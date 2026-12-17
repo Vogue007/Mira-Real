@@ -180,7 +180,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
   </div>
 </section>
 
-<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.4/dist/mqtt.min.js"></script>
 <script>
 {
 /* ================= Config ================= */
@@ -197,7 +197,6 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 
 /* ================= Estado ================= */
 const me={id:null,name:'',color:COLORS[0][1]};
-let peer=null,isHost=false,hostConn=null,conns={};       // conns: id->DataConnection (host)
 let room={code:'',players:[],mode:'ffa',time:300,state:'lobby'}; // players:{id,name,color,team,hp,alive,kills}
 let solo=false;
 
@@ -211,67 +210,75 @@ function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.to
 function readName(){me.name=$('name').value.trim().slice(0,12)||'Jogador'+Math.floor(Math.random()*90+10);try{localStorage.setItem('mr_name',me.name);localStorage.setItem('mr_color',me.color)}catch(e){}}
 function menuErr(t){$('menuErr').textContent=t}
 
-/* ================= Rede (PeerJS, host autoritativo) ================= */
+/* ================= Rede (MQTT por WebSocket, dono da sala é autoritativo) =================
+   Mensagens passam por um servidor MQTT público (não depende de conexão direta entre celulares).
+   Tópicos: <base>/<SALA>/h  (para o dono) · <base>/<SALA>/a (do dono para todos) */
+const BROKERS=window.MQTT_BROKERS||['wss://broker.hivemq.com:8884/mqtt','wss://broker.emqx.io:8084/mqtt'];
+const TOPIC='mirareal/v3/';
+let net=null,isHost=false,hostSeen=0,lastSeen={},joinTimer=0,beatTimer=0;
 function rnd(){const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';return Array.from({length:4},()=>a[Math.floor(Math.random()*a.length)]).join('')}
-function needPeer(){if(!window.Peer){menuErr('Não foi possível carregar a rede. Verifique a internet.');return false}return true}
+function uid(){return Math.random().toString(36).slice(2,10)}
+function needNet(){if(!window.mqtt){menuErr('Não foi possível carregar a rede. Verifique a internet.');return false}return true}
+function netConnect(code,onMsg,onUp){
+  let bi=0;const open=()=>{
+    const c=mqtt.connect(BROKERS[bi],{clientId:'mr_'+uid(),clean:true,keepalive:20,reconnectPeriod:2000,connectTimeout:7000});
+    let ok=false;
+    c.on('connect',()=>{ok=true;c.subscribe([TOPIC+code+'/a',TOPIC+code+'/h'],{qos:0},()=>onUp&&onUp())});
+    c.on('message',(t,buf)=>{let d;try{d=JSON.parse(buf.toString())}catch(e){return}if(d&&typeof d==='object')onMsg(t.endsWith('/h')?'h':'a',d)});
+    c.on('offline',()=>lobbyErr('Reconectando…'));c.on('reconnect',()=>{if(!ok&&BROKERS.length>1){c.end(true);bi=(bi+1)%BROKERS.length;net.c=open()}});
+    c.on('connect',()=>lobbyErr(''));
+    return c};
+  net={code,c:open(),pub(to,m){try{this.c.publish(TOPIC+code+'/'+to,JSON.stringify(m),{qos:0})}catch(e){}},end(){try{this.c.end(true)}catch(e){}}};
+}
+function broadcast(m){net&&net.pub('a',m)}
+function sendHost(m){m.from=me.id;if(isHost)hostRecv(m);else net&&net.pub('h',m)}
 
-$('bCreate').onclick=()=>{readName();if(!needPeer())return;menuErr('Criando sala…');startHost(rnd(),0)};
-function startHost(code,tries){
-  isHost=true;room={code,players:[],mode:'ffa',time:300,state:'lobby'};
-  peer=new Peer(PREFIX+code,window.PEER_OPTS||{});
-  peer.on('open',id=>{if(room.players.length)return;me.id=id;room.players=[mkPlayer(id,me.name,me.color)];menuErr('');enterLobby()});
-  peer.on('error',err=>{if(err.type==='unavailable-id'&&tries<5&&!room.players.length){peer.destroy();startHost(rnd(),tries+1)}
-    else if(err.type!=='peer-unavailable'){menuErr('Erro de rede: '+err.type);lobbyErr('Conexão instável ('+err.type+'). Tentando de novo…')}});
-  // celular foi para segundo plano (ex.: abriu o WhatsApp para mandar o código): reconecta sozinho ao voltar
-  peer.on('disconnected',()=>{lobbyErr('Reconectando a sala…');setTimeout(()=>{try{if(peer&&peer.disconnected&&!peer.destroyed)peer.reconnect()}catch(e){}},800)});
-  peer.on('open',()=>lobbyErr(''));
-  peer.on('connection',c=>{
-    c.on('data',d=>hostRecv(c,d));
-    c.on('close',()=>dropPlayer(c.peer));
-  });
-}
-function mkPlayer(id,name,color){return{id,name:String(name).slice(0,12),color,team:0,hp:MAX_HP,alive:true,kills:0}}
-function dropPlayer(id){delete conns[id];const p=room.players.find(p=>p.id===id);if(!p)return;
-  if(room.state==='lobby'){room.players=room.players.filter(x=>x.id!==id)}else{p.alive=false;p.hp=0;feed(esc(p.name)+' saiu')}
+$('bCreate').onclick=()=>{readName();if(!needNet())return;menuErr('Criando sala…');
+  isHost=true;me.id='p'+uid();const code=rnd();room={code,players:[mkPlayer(me.id,me.name,me.color)],mode:'ffa',time:300,state:'lobby'};
+  netConnect(code,(ch,d)=>{if(ch==='h')hostRecv(d)},()=>{menuErr('');if(!$('lobby').classList.contains('on')&&room.state==='lobby')enterLobby();broadcast({t:'room',room})});
+  clearInterval(beatTimer);beatTimer=setInterval(()=>{ // batimento: avisa que a sala existe e remove quem sumiu
+    if(!isHost)return;broadcast({t:'beat',room});const now=Date.now();
+    for(const p of room.players)if(p.id!==me.id&&now-(lastSeen[p.id]||now)>(room.state==='lobby'?10000:25000))dropPlayer(p.id)},2500)};
+function mkPlayer(id,name,color){return{id,name:String(name).slice(0,12),color:/^#[0-9a-f]{6}$/i.test(color)?color:'#888888',team:0,hp:MAX_HP,alive:true,kills:0}}
+function dropPlayer(id){delete lastSeen[id];const p=room.players.find(p=>p.id===id);if(!p)return;
+  if(room.state==='lobby'){room.players=room.players.filter(x=>x.id!==id)}else{if(p.alive)feed(esc(p.name)+' saiu');p.alive=false;p.hp=0}
   broadcast({t:'room',room});onRoom();checkEnd()}
-function hostRecv(c,d){
-  if(!d||typeof d!=='object')return;
+function hostRecv(d){
+  const id=String(d.from||'');if(!id)return;lastSeen[id]=Date.now();
   if(d.t==='join'){
-    if(room.state!=='lobby'){c.send({t:'deny',why:'A partida já começou.'});return}
-    if(room.players.length>=MAX_PLAYERS){c.send({t:'deny',why:'Sala cheia (máx. 4).'});return}
-    conns[c.peer]=c;room.players.push(mkPlayer(c.peer,d.name,d.color));broadcast({t:'room',room});onRoom();return}
-  if(d.t==='shot')applyShot(c.peer,d);
+    const known=room.players.find(p=>p.id===id);
+    if(known){broadcast({t:'room',room});return}
+    if(room.state!=='lobby'){broadcast({t:'deny',to:id,why:'A partida já começou.'});return}
+    if(room.players.length>=MAX_PLAYERS){broadcast({t:'deny',to:id,why:'Sala cheia (máx. 4).'});return}
+    room.players.push(mkPlayer(id,d.name,d.color));broadcast({t:'room',room});onRoom();return}
+  if(d.t==='bye'){dropPlayer(id);return}
+  if(d.t==='shot')applyShot(id,d);
 }
-function broadcast(m){for(const c of Object.values(conns)){try{c.send(m)}catch(e){}}}
-function sendHost(m){if(isHost)hostRecv({peer:me.id,send:m2=>clientRecv(m2)},m);else if(hostConn)hostConn.send(m)}
 
 $('bJoin').onclick=()=>{readName();const code=$('joinCode').value.trim().toUpperCase().replace(/0/g,'O').replace(/1/g,'I');if(code.length!==4){menuErr('Digite o código de 4 letras.');return}
-  if(!needPeer())return;isHost=false;try{peer&&peer.destroy()}catch(e){}
-  let tries=0,joined=false;const MAXT=12; // ~40 s procurando a sala
-  menuErr('Procurando a sala '+code+'…');$('bJoin').disabled=true;
-  peer=new Peer(window.PEER_OPTS||{});
-  const attempt=()=>{if(joined||!peer||peer.destroyed)return;tries++;
-    if(tries>MAXT){menuErr('Sala '+code+' não encontrada. Confira o código e peça para quem criou a sala deixar o jogo aberto na tela.');$('bJoin').disabled=false;peer.destroy();return}
-    if(tries>1)menuErr('Procurando a sala '+code+'… (tentativa '+tries+')');
-    const c=peer.connect(PREFIX+code,{reliable:true});let opened=false;
-    const to=setTimeout(()=>{if(!opened){try{c.close()}catch(e){}attempt()}},6000);
-    c.on('open',()=>{opened=true;joined=true;clearTimeout(to);hostConn=c;$('bJoin').disabled=false;c.send({t:'join',name:me.name,color:me.color})});
-    c.on('data',clientRecv);
-    c.on('close',()=>{if(opened&&hostConn===c&&room.state!=='ended'&&room.code){alertMsg('A conexão com o dono da sala caiu.');leave()}});
-  };
-  peer.on('open',id=>{me.id=id;attempt()});
-  peer.on('error',err=>{if(err.type==='peer-unavailable'){if(!joined)setTimeout(attempt,2500)} // dono da sala fora do ar no momento: tenta de novo
-    else{menuErr('Erro de rede: '+err.type);$('bJoin').disabled=false}});
-  peer.on('disconnected',()=>{try{if(!peer.destroyed)peer.reconnect()}catch(e){}});
+  if(!needNet())return;isHost=false;net&&net.end();me.id='p'+uid();room={code:'',players:[],mode:'ffa',time:300,state:'lobby'};
+  let tries=0;menuErr('Procurando a sala '+code+'…');$('bJoin').disabled=true;
+  const ask=()=>{if(room.code)return;tries++;
+    if(tries>15){clearInterval(joinTimer);menuErr('Sala '+code+' não encontrada. Confira o código e peça para quem criou a sala deixar o jogo aberto na tela.');$('bJoin').disabled=false;net&&net.end();net=null;return}
+    if(tries>2)menuErr('Procurando a sala '+code+'… ('+tries+')');sendHost({t:'join',name:me.name,color:me.color})};
+  netConnect(code,(ch,d)=>{if(ch==='a')clientRecv(d)},()=>{clearInterval(joinTimer);ask();joinTimer=setInterval(ask,2500)});
+  clearInterval(beatTimer);beatTimer=setInterval(()=>{if(isHost||!room.code)return;sendHost({t:'ping'});
+    if(Date.now()-hostSeen>20000&&room.state!=='ended'){menuErr('A conexão com o dono da sala caiu.');leave()}},3000);
 };
 function lobbyErr(t){$('lobbyErr').textContent=t}
 // convite por link: .../#FX5L já preenche o código
 {const h=location.hash.slice(1).toUpperCase();if(/^[A-Z0-9]{4}$/.test(h))$('joinCode').value=h}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&peer&&peer.disconnected&&!peer.destroyed){try{peer.reconnect()}catch(e){}}});
 function clientRecv(d){
-  if(!d||typeof d!=='object')return;
-  if(d.t==='deny'){menuErr(d.why);$('bJoin').disabled=false;hostConn=null;peer&&peer.destroy();return}
-  if(d.t==='room'){const first=!room.code;room=d.room;if(first||$('menu').classList.contains('on')){menuErr('');enterLobby()}onRoom();return}
+  if(isHost)return;
+  if(d.to&&d.to!==me.id)return;
+  hostSeen=Date.now();
+  if(d.t==='deny'){clearInterval(joinTimer);menuErr(d.why);$('bJoin').disabled=false;net&&net.end();net=null;return}
+  if(d.room&&!d.room.players.some(p=>p.id===me.id))return; // ainda não entrei nesta sala
+  if(d.t==='room'||d.t==='beat'){const first=!room.code;
+    if(d.t==='beat'&&room.state==='playing'&&d.room.state==='playing'){room.players=d.room.players;room.endAt=d.room.endAt;drawAlive();return}
+    if(!first&&d.room.state==='playing'&&!running&&room.state!=='playing'){room=d.room;startGame();return} // perdeu o aviso de início
+    room=d.room;if(first){clearInterval(joinTimer);$('bJoin').disabled=false;menuErr('');enterLobby()}
+    if(room.state==='lobby'&&!$('lobby').classList.contains('on')&&!$('end').classList.contains('on'))enterLobby();onRoom();return}
   if(d.t==='start'){room=d.room;startGame();return}
   if(d.t==='hit')onHit(d);
   if(d.t==='end'){room=d.room;endGame(d)}
@@ -301,7 +308,7 @@ $('bStart').onclick=()=>{
   broadcast({t:'start',room});startGame();
 };
 $('bLeave').onclick=leave;
-function leave(){stopGame();try{peer&&peer.destroy()}catch(e){}peer=null;hostConn=null;conns={};isHost=false;solo=false;room={code:'',players:[],mode:'ffa',time:300,state:'lobby'};show('menu')}
+function leave(){stopGame();if(net){if(!isHost&&room.code)sendHost({t:'bye'});const n=net;setTimeout(()=>n.end(),300)}net=null;clearInterval(joinTimer);clearInterval(beatTimer);$('bJoin').disabled=false;isHost=false;solo=false;room={code:'',players:[],mode:'ffa',time:300,state:'lobby'};show('menu')}
 
 /* ================= Regras (host) ================= */
 function applyShot(shooterId,d){
