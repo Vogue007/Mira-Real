@@ -11,9 +11,9 @@ const BASE = new URL('./models/', import.meta.url).href;
 // Cada arma: arquivo, comprimento na cena, pose no quadril e na mira.
 // O cano dos modelos aponta para -X; giramos -90° em Y para ele apontar para a frente (-Z).
 const GUNS = {
-  pistol: { file: 'pistol.glb', len: 0.21, hip: [0.085, -0.088, -0.28], ads: [0, -0.052, -0.3], yaw: 0.06, kick: 0.05, rise: 0.11 },
-  rifle:  { file: 'fuzil.glb',  len: 0.68, hip: [0.12, -0.132, -0.38],  ads: [0, -0.065, -0.3], yaw: 0.05, kick: 0.025, rise: 0.035 },
-  sniper: { file: 'rifle.glb',  len: 0.68, hip: [0.12, -0.13, -0.38], ads: [0, -0.06, -0.24], yaw: 0.05, kick: 0.07, rise: 0.12 },
+  pistol: { file: 'pistol.glb', len: 0.21, my: 0.033, port: 0.0, hip: [0.085, -0.088, -0.28], ads: [0, -0.052, -0.3], yaw: 0.06, kick: 0.05, rise: 0.11 },
+  rifle:  { file: 'fuzil.glb',  len: 0.68, my: 0.062, port: 0.06, hip: [0.12, -0.132, -0.38],  ads: [0, -0.065, -0.3], yaw: 0.05, kick: 0.025, rise: 0.035 },
+  sniper: { file: 'rifle.glb',  len: 0.68, my: 0.05, port: 0.07, hip: [0.12, -0.13, -0.38], ads: [0, -0.06, -0.24], yaw: 0.05, kick: 0.07, rise: 0.12 },
 };
 
 let renderer, scene, camera, rig, gunHolder, flash, flashLight, cur = null, models = {}, last = performance.now();
@@ -48,7 +48,7 @@ async function init(canvas, onProgress) {
   flash = new THREE.Sprite(new THREE.SpriteMaterial({ map: makeFlashTexture(), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
   flash.scale.set(.16, .16, 1); flash.visible = false;
   flashLight = new THREE.PointLight(0xffb050, 0, 1.2, 2);
-  rig.add(flashLight);
+
   const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
   let done = 0;
   await Promise.all(Object.entries(GUNS).map(async ([k, G]) => {
@@ -81,8 +81,10 @@ function setWeapon(k, instant) {
   if (cur) gunHolder.remove(cur);
   cur = models[k]; gunHolder.add(cur);
   buildArms();
-  cur.add(flash); flash.position.set(0, 0.012, cur.userData.muzzleZ - 0.03);
-  flashLight.position.set(0, 0, cur.userData.muzzleZ);
+  const G = GUNS[k]; // no espaço local da arma o cano aponta para -X
+  cur.add(flash); flash.position.set(cur.userData.muzzleZ - 0.025, G.my, 0);
+  cur.add(flashLight); flashLight.position.set(cur.userData.muzzleZ - 0.02, G.my, 0);
+  setupLaser(k);
   anim.swap = instant ? 1 : 0;
 }
 
@@ -146,13 +148,13 @@ function loop(now) {
 
   anim.flashT -= dt; flash.visible = anim.flashT > 0; flashLight.intensity = anim.flashT > 0 ? 6 : 0;
   if (flash.visible) { flash.material.rotation = Math.random() * 6.28; const k = 0.12 + Math.random() * 0.08; flash.scale.set(k, k, 1); }
-  fxStep(dt);
+  fxStep(dt); tracerStep(dt); laserStep();
   renderer.render(scene, camera);
 }
 
 // ================= Braços e mãos (geometria procedural, masculino/feminino, tom de pele) =================
 import { RoundedBoxGeometry } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/geometries/RoundedBoxGeometry.js';
-const SKINS = ['#f1c7a5', '#d9a074', '#a86b45', '#6b4128'];
+const SKINS = ['#e3b48f', '#c08156', '#9a5f3b', '#5e3922'];
 const armCfg = { female: false, skin: 1 };
 // Empunhaduras medidas em cada modelo (metros, eixo da arma: frente = -Z).
 // g = cabo (mão direita); f = apoio (mão esquerda). t = inclinação do cabo (rad). kind: 'grip' (cabo vertical) | 'rail' (guarda-mão horizontal)
@@ -207,17 +209,29 @@ function nail(tip, prev, r, mat) {
   const m = new THREE.Mesh(new THREE.SphereGeometry(r * 0.75, 8, 6), mat); m.scale.set(1, 0.45, 1.3);
   m.position.copy(tip); const d = new THREE.Vector3().subVectors(tip, prev).normalize(); m.lookAt(tip.clone().add(d)); return m;
 }
-let armsGroup = null;
+let armsGroup = null, skinTex = null, clothTex = null;
+function noiseTex(n, amp, lines) { const c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d'); const im = g.createImageData(n, n);
+  for (let i = 0; i < n * n; i++) { const v = 128 + (Math.random() - .5) * amp + (lines ? Math.sin((i % n) * .9) * 18 : 0); im.data[i * 4] = im.data[i * 4 + 1] = im.data[i * 4 + 2] = v; im.data[i * 4 + 3] = 255; }
+  g.putImageData(im, 0, 0); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(4, 4); return t; }
+// antebraço com formato real: fino no punho, músculo mais largo perto do cotovelo, levemente achatado
+function forearm(a, b, rw, re, mat) {
+  const pts = []; for (let i = 0; i <= 14; i++) { const u = i / 14; const r = rw + (re - rw) * (u < .55 ? Math.pow(u / .55, 1.6) * .92 : .92 + (u - .55) / .45 * .08) + Math.sin(u * Math.PI) * rw * .08; pts.push(new THREE.Vector2(r, u)); }
+  const geo = new THREE.LatheGeometry(pts, 28); const d = new THREE.Vector3().subVectors(b, a), len = d.length();
+  const m = new THREE.Mesh(geo, mat); m.scale.set(0.86, len, 1); m.position.copy(a); m.quaternion.setFromUnitVectors(Y, d.normalize()); return m; }
+function sleeveMesh(a, b, r0, r1, mat) {
+  const pts = []; for (let i = 0; i <= 24; i++) { const u = i / 24; pts.push(new THREE.Vector2((r0 + (r1 - r0) * u) * (1 + .07 * Math.sin(u * 23) + .03 * Math.sin(u * 51)), u)); }
+  const geo = new THREE.LatheGeometry(pts, 24); const d = new THREE.Vector3().subVectors(b, a), len = d.length();
+  const m = new THREE.Mesh(geo, mat); m.scale.set(0.9, len, 1); m.position.copy(a); m.quaternion.setFromUnitVectors(Y, d.normalize()); return m; }
 function buildArms() {
   if (!cur) return;
   if (armsGroup) { armsGroup.parent && armsGroup.parent.remove(armsGroup); armsGroup.traverse(o => o.geometry && o.geometry.dispose()); }
   const f = armCfg.female, skinC = new THREE.Color(SKINS[armCfg.skin] || SKINS[1]);
   const mats = {
-    skin: new THREE.MeshStandardMaterial({ color: skinC, roughness: 0.68, metalness: 0, envMapIntensity: 0.35, side: THREE.DoubleSide }),
-    glove: new THREE.MeshStandardMaterial({ color: f ? '#232428' : '#1b1c1f', roughness: 0.78, metalness: 0.05, envMapIntensity: 0.5, side: THREE.DoubleSide }),
+    skin: new THREE.MeshPhysicalMaterial({ color: skinC.clone().multiplyScalar(0.6), roughness: 0.6, metalness: 0, envMapIntensity: 0.15, sheen: 0.15, sheenColor: new THREE.Color('#ff8a70'), sheenRoughness: .6, bumpMap: skinTex || (skinTex = noiseTex(128, 60)), bumpScale: 0.6, side: THREE.DoubleSide }),
+    glove: new THREE.MeshStandardMaterial({ color: f ? '#232428' : '#1b1c1f', roughness: 0.78, bumpMap: clothTex || (clothTex = noiseTex(128, 90, true)), bumpScale: 0.8, metalness: 0.05, envMapIntensity: 0.5, side: THREE.DoubleSide }),
     knuck: new THREE.MeshStandardMaterial({ color: '#2e3036', roughness: 0.5, metalness: 0.2 }),
     nail: new THREE.MeshStandardMaterial({ color: '#b8336a', roughness: 0.25, metalness: 0.1 }),
-    sleeve: new THREE.MeshStandardMaterial({ color: f ? '#2c2f3d' : '#4a5a3c', roughness: 0.9, side: THREE.DoubleSide }),
+    sleeve: new THREE.MeshStandardMaterial({ color: f ? '#2c2f3d' : '#4a5a3c', roughness: 0.92, bumpMap: clothTex || (clothTex = noiseTex(128, 90, true)), bumpScale: 1.2, side: THREE.DoubleSide }),
     cuff: new THREE.MeshStandardMaterial({ color: f ? '#1c1e28' : '#38452d', roughness: 0.85 }),
     watch: new THREE.MeshStandardMaterial({ color: '#15161a', roughness: 0.4, metalness: 0.6 }),
   };
@@ -234,13 +248,13 @@ function buildArms() {
     // antebraço até o cotovelo (fora da tela)
     const wrist = hand.localToWorld(hand.userData.wrist.clone()); armsGroup.worldToLocal(wrist);
     const el = new THREE.Vector3(...elbow), rw = f ? 0.024 : 0.03, re = f ? 0.036 : 0.047;
-    const wc = new THREE.Mesh(new THREE.SphereGeometry(rw * 1.02, 14, 10), mats.skin); wc.position.copy(wrist); armsGroup.add(wc);
-    armsGroup.add(taper(wrist, el, rw, re, mats.skin));
+    const wc = new THREE.Mesh(new THREE.SphereGeometry(rw * 0.92, 14, 10), mats.glove); wc.position.copy(wrist); armsGroup.add(wc);
+    armsGroup.add(forearm(wrist, el, rw, re, mats.skin));
     const s0 = wrist.clone().lerp(el, f ? 0.42 : 0.3);
-    armsGroup.add(taper(s0, el.clone().addScaledVector(new THREE.Vector3().subVectors(el, wrist).normalize(), 0.1), (rw + (re - rw) * (f ? 0.42 : 0.3)) * 1.22, re * 1.3, mats.sleeve));
+    armsGroup.add(sleeveMesh(s0, el.clone().addScaledVector(new THREE.Vector3().subVectors(el, wrist).normalize(), 0.1), (rw + (re - rw) * (f ? 0.42 : 0.3)) * 1.25, re * 1.32, mats.sleeve));
     const cuff = new THREE.Mesh(new THREE.TorusGeometry((rw + (re - rw) * (f ? 0.42 : 0.3)) * 1.18, f ? 0.004 : 0.006, 8, 20), mats.cuff);
     cuff.position.copy(s0); cuff.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), new THREE.Vector3().subVectors(el, wrist).normalize()); armsGroup.add(cuff);
-    if (side === 'L' && !f) { const w = taper(wrist.clone().lerp(el, 0.06), wrist.clone().lerp(el, 0.13), rw * 1.12, rw * 1.14, mats.watch); armsGroup.add(w); }
+    if (side === 'L' && !f) { const w = taper(wrist.clone().lerp(el, 0.07), wrist.clone().lerp(el, 0.1), rw * 1.06, rw * 1.08, mats.watch); armsGroup.add(w); }
     if (side === 'L' && f) { const b = new THREE.Mesh(new THREE.TorusGeometry(rw * 1.08, 0.0025, 6, 20), new THREE.MeshStandardMaterial({ color: '#d4af37', metalness: 1, roughness: 0.25 }));
       b.position.copy(wrist.clone().lerp(el, 0.07)); b.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), new THREE.Vector3().subVectors(el, wrist).normalize()); armsGroup.add(b); }
   };
@@ -267,18 +281,27 @@ function spawn(kind, pos, vel, life, s0, s1, color, opacity = 1) {
 }
 const _v = new THREE.Vector3(), _q = new THREE.Quaternion();
 function muzzleFx() {
-  const pos = flash.getWorldPosition(new THREE.Vector3()); cur.getWorldQuaternion(_q); const fwd = new THREE.Vector3(0, 0, -1).applyQuaternion(_q);
+  const pos = flash.getWorldPosition(new THREE.Vector3()); cur.getWorldQuaternion(_q); const fwd = new THREE.Vector3(-1, 0, 0).applyQuaternion(_q);
   const n = st.wp === 'sniper' ? 16 : 10;
-  for (let i = 0; i < n; i++) { const v = fwd.clone().multiplyScalar(1.8 + Math.random() * 2.2).add(new THREE.Vector3((Math.random() - .5) * 1.4, (Math.random() - .3) * 1.2, (Math.random() - .5) * 1.4));
-    spawn('spark', pos, v, .07 + Math.random() * .14, .007 + Math.random() * .007, .002, 0xffd27a); }
+  for (let i = 0; i < n; i++) { const v = fwd.clone().multiplyScalar(.8 + Math.random() * 1.6).add(new THREE.Vector3((Math.random() - .5) * 1.1, (Math.random() - .2) * 1.0, (Math.random() - .5) * 1.1));
+    spawn('spark', pos, v, .14 + Math.random() * .2, .012 + Math.random() * .01, .003, 0xffd27a); }
+  // rastro da bala: risco brilhante saindo do cano em direção à mira
+  tracer(pos);
   const k = st.wp === 'sniper' ? 2 : 1;
   for (let i = 0; i < 2 + k; i++) spawn('smoke', pos.clone().addScaledVector(fwd, .02 * i), fwd.clone().multiplyScalar(.25 + Math.random() * .2).add(new THREE.Vector3((Math.random() - .5) * .1, .12, 0)), .7 + Math.random() * .6 * k, .03, .14 * k, 0xd8d8d8, .32);
   // cápsula ejetada para a direita
   const sh = new THREE.Mesh(new THREE.CylinderGeometry(.0045, .0045, st.wp === 'pistol' ? .018 : .03, 8), shellMat || (shellMat = new THREE.MeshStandardMaterial({ color: '#c8a040', metalness: 1, roughness: .3 })));
-  const sp = cur.localToWorld(new THREE.Vector3(.02, .02, st.wp === 'pistol' ? .0 : .05)); sh.position.copy(sp);
+  const sp = cur.localToWorld(new THREE.Vector3(GUNS[st.wp].port, GUNS[st.wp].my - .01, -.02)); sh.position.copy(sp);
   fxRoot.add(sh); shells.push({ m: sh, v: new THREE.Vector3(.7 + Math.random() * .4, .9 + Math.random() * .4, .15), w: new THREE.Vector3(Math.random() * 20, Math.random() * 20, 0), life: .7 });
 }
-let shellMat = null;
+let shellMat = null, tracerM = null;
+function tracer(from) {
+  if (!tracerM) { tracerM = new THREE.Mesh(new THREE.CylinderGeometry(0.0015, 0.004, 1, 6, 1, true), new THREE.MeshBasicMaterial({ color: 0xffe08a, transparent: true, opacity: .95, blending: THREE.AdditiveBlending, depthWrite: false })); fxRoot.add(tracerM); }
+  const to = new THREE.Vector3(0, 0, -30), d = to.clone().sub(from); tracerM.userData = { from: from.clone(), d, t: 0 }; tracerM.visible = true;
+}
+function tracerStep(dt) { if (!tracerM || !tracerM.visible) return; const u = tracerM.userData; u.t += dt; const k = u.t / .09; if (k >= 1) { tracerM.visible = false; return; }
+  const a = u.from.clone().addScaledVector(u.d, k * .6), b = u.from.clone().addScaledVector(u.d, Math.min(1, k * .6 + .12)); const dd = b.clone().sub(a);
+  tracerM.position.copy(a).addScaledVector(dd, .5); tracerM.scale.set(1, dd.length(), 1); tracerM.quaternion.setFromUnitVectors(Y, dd.normalize()); tracerM.material.opacity = .95 * (1 - k); }
 function nadeThrow(fuse) {
   if (!nadeModel) return; const m = nadeModel.clone(); fxRoot.add(m);
   nade = { m, t: 0, fuse: fuse / 1000, a: new THREE.Vector3(.14, -.14, -.32), b: new THREE.Vector3(0, -.45, -4.2) };
@@ -310,13 +333,40 @@ function fxStep(dt) {
   if (boomT > 0) { boomT -= dt; boomLight.intensity = Math.max(0, boomT / .45) * 60; }
 }
 
+// ================= Laser vermelho (pistola) =================
+let laser = null;
+function setupLaser(k) {
+  if (!laser) {
+    const mod = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.014, 0.02), new THREE.MeshStandardMaterial({ color: '#16171a', roughness: .5, metalness: .4 }));
+    const lens = new THREE.Mesh(new THREE.CircleGeometry(0.003, 12), new THREE.MeshBasicMaterial({ color: 0xff2020 }));
+    const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.0012, 0.004, 1, 8, 1, true), new THREE.MeshBasicMaterial({ color: 0xff2a2a, transparent: true, opacity: .9, blending: THREE.AdditiveBlending, depthWrite: false }));
+    const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); const r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.2, 'rgba(255,40,40,1)'); r.addColorStop(1, 'rgba(255,0,0,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64);
+    const dot = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false }));
+    laser = { mod, lens, beam, dot }; scene.add(beam); scene.add(dot);
+  }
+  const on = k === 'pistol'; laser.beam.visible = laser.dot.visible = on;
+  if (on) { cur.add(laser.mod); laser.mod.position.set(cur.userData.muzzleZ + 0.035, -0.005, 0); cur.add(laser.lens); laser.lens.position.set(cur.userData.muzzleZ + 0.0195, -0.005, 0); laser.lens.rotation.y = -Math.PI / 2; }
+  else { laser.mod.parent && laser.mod.parent.remove(laser.mod); laser.lens.parent && laser.lens.parent.remove(laser.lens); }
+}
+const _a = new THREE.Vector3(), _b = new THREE.Vector3();
+function laserStep() {
+  if (!laser || st.wp !== 'pistol') return;
+  const vis = anim.hideK < .5; laser.beam.visible = laser.dot.visible = vis; if (!vis) return;
+  laser.lens.getWorldPosition(_a); cur.getWorldQuaternion(_q);
+  // o laser aponta para onde a arma aponta, encontrando a mira lá longe
+  _b.set(-1, 0, 0).applyQuaternion(_q).multiplyScalar(18).add(_a); _b.lerp(new THREE.Vector3(0, 0, -18), .85); // zerado na mira
+  const d = _b.clone().sub(_a), L = d.length(); laser.beam.position.copy(_a).addScaledVector(d, .5); laser.beam.scale.set(1, L, 1);
+  laser.beam.quaternion.setFromUnitVectors(Y, d.normalize());
+  laser.dot.position.copy(_b); const k = 0.32 + Math.random() * .06; laser.dot.scale.set(k, k, 1);
+}
 window.VM3 = {
   ready: false,
   async start(canvas, onProgress) { await init(canvas, onProgress); this.ready = true; },
   enableSensors,
   setWeapon(k) { if (k !== st.wp) setWeapon(k); },
   sync(s) { st.aiming = !!s.aiming; st.hidden = !!s.hidden; if (s.wp && s.wp !== st.wp) setWeapon(s.wp); },
-  fire() { anim.recoil = 1; anim.flashT = 0.05; muzzleFx(); },
+  fire() { anim.recoil = 1; anim.flashT = 0.07; muzzleFx(); },
   throwNade(ms) { nadeThrow(ms); },
   setArms(c) { Object.assign(armCfg, c); buildArms(); },
   debug() { return { THREE, scene, camera, renderer, gunHolder, get cur() { return cur; }, get arms() { return armsGroup; } }; },

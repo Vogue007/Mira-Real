@@ -269,7 +269,7 @@ function drawProf(){if(!prof)return;const s=prof.stats;$('pAv').textContent=prof
 function openAcc(edit){$('accT').textContent=edit?'Editar perfil':'Criar conta';$('bSaveAcc').textContent=edit?'Salvar':'Criar conta';
   $('bCancelAcc').style.display=edit?'':'none';$('bResetAcc').style.display=edit?'':'none';$('accErr').textContent='';
   $('name').value=prof?prof.name:'';me.color=prof?prof.color:COLORS[0][1];accSex=prof&&prof.sex||'m';accSkin=prof&&prof.skin!=null?prof.skin:1;drawColors();drawArmsPick();show('account')}
-let accSex='m',accSkin=1;const SKINS=['#f1c7a5','#d9a074','#a86b45','#6b4128'];
+let accSex='m',accSkin=1;const SKINS=['#e3b48f','#c08156','#9a5f3b','#5e3922'];
 function drawArmsPick(){[...$('sexPick').children].forEach(b=>b.classList.toggle('sel',b.dataset.s===accSex));
   $('skinPick').innerHTML=SKINS.map((c,i)=>`<button data-k="${i}" aria-label="Tom ${i+1}" style="background:${c}" class="${i===accSkin?'sel':''}"></button>`).join('')}
 $('sexPick').addEventListener('click',e=>{if(e.target.dataset.s){accSex=e.target.dataset.s;drawArmsPick()}});
