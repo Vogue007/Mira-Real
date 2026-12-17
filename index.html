@@ -44,6 +44,8 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 #game{padding:0;background:#000;overflow:hidden}
 #cam{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .15s}
 #fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+@keyframes beat{0%,100%{opacity:.25}15%{opacity:.7}30%{opacity:.35}45%{opacity:.6}}
+#vign.low{animation:beat 1.1s infinite}
 #vign{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .4s;background:radial-gradient(ellipse at center,transparent 35%,rgba(255,20,40,.75) 100%)}
 #cross{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px;pointer-events:none}
 #cross.lock circle,#cross.lock line{stroke:var(--red)}
@@ -163,6 +165,10 @@ label{font-weight:600;color:var(--dim);font-size:14px}
     <input id="name" maxlength="12" autocomplete="off" placeholder="Ex.: Lobo">
     <label>Cor da sua camiseta (é assim que o jogo sabe quem foi atingido)</label>
     <div class="colors" id="colors"></div>
+    <label>Braços do personagem</label>
+    <div class="modes" id="sexPick"><button data-s="m">Masculino</button><button data-s="f">Feminino</button></div>
+    <label>Tom de pele</label>
+    <div class="colors" id="skinPick"></div>
     <button class="main" id="bSaveAcc">Criar conta</button>
     <button id="bCancelAcc" style="display:none">Cancelar</button>
     <button id="bResetAcc" style="display:none">Apagar estatísticas</button>
@@ -262,7 +268,13 @@ function drawProf(){if(!prof)return;const s=prof.stats;$('pAv').textContent=prof
   $('pStats').innerHTML=[['Partidas',s.games],['Vitórias',s.wins],['Abates',s.kills],['Precisão',acc]].map(([l,v])=>`<div><b>${v}</b><span>${l}</span></div>`).join('')}
 function openAcc(edit){$('accT').textContent=edit?'Editar perfil':'Criar conta';$('bSaveAcc').textContent=edit?'Salvar':'Criar conta';
   $('bCancelAcc').style.display=edit?'':'none';$('bResetAcc').style.display=edit?'':'none';$('accErr').textContent='';
-  $('name').value=prof?prof.name:'';me.color=prof?prof.color:COLORS[0][1];drawColors();show('account')}
+  $('name').value=prof?prof.name:'';me.color=prof?prof.color:COLORS[0][1];accSex=prof&&prof.sex||'m';accSkin=prof&&prof.skin!=null?prof.skin:1;drawColors();drawArmsPick();show('account')}
+let accSex='m',accSkin=1;const SKINS=['#f1c7a5','#d9a074','#a86b45','#6b4128'];
+function drawArmsPick(){[...$('sexPick').children].forEach(b=>b.classList.toggle('sel',b.dataset.s===accSex));
+  $('skinPick').innerHTML=SKINS.map((c,i)=>`<button data-k="${i}" aria-label="Tom ${i+1}" style="background:${c}" class="${i===accSkin?'sel':''}"></button>`).join('')}
+$('sexPick').addEventListener('click',e=>{if(e.target.dataset.s){accSex=e.target.dataset.s;drawArmsPick()}});
+$('skinPick').addEventListener('click',e=>{const k=e.target.dataset.k;if(k!=null){accSkin=+k;drawArmsPick()}});
+function armsCfg(){return{female:prof&&prof.sex==='f',skin:prof&&prof.skin!=null?prof.skin:1}}
 $('bEdit').onclick=()=>openAcc(true);
 $('bCancelAcc').onclick=()=>show('menu');
 $('bResetAcc').onclick=()=>{if($('bResetAcc').dataset.sure){prof.stats=NEWSTATS();saveProf();useProf();$('bResetAcc').textContent='Apagar estatísticas';delete $('bResetAcc').dataset.sure;show('menu')}
@@ -270,7 +282,7 @@ $('bResetAcc').onclick=()=>{if($('bResetAcc').dataset.sure){prof.stats=NEWSTATS(
 $('bSaveAcc').onclick=()=>{const n=$('name').value.trim().replace(/\s+/g,' ').slice(0,12);
   if(n.length<2){$('accErr').textContent='O apelido precisa ter pelo menos 2 letras.';return}
   if(!prof)prof={tag:String(Math.floor(Math.random()*9000+1000)),created:Date.now(),stats:NEWSTATS()};
-  prof.name=n;prof.color=me.color;saveProf();useProf();show('menu')};
+  prof.name=n;prof.color=me.color;prof.sex=accSex;prof.skin=accSkin;saveProf();window.VM3?.ready&&VM3.setArms(armsCfg());useProf();show('menu')};
 function drawColors(){$('colors').innerHTML=COLORS.map(([n,c])=>`<button data-c="${c}" aria-label="${n}" title="${n}" style="background:${c}" class="${c===me.color?'sel':''}"></button>`).join('')}
 drawColors();
 $('colors').addEventListener('click',e=>{const c=e.target.dataset.c;if(c){me.color=c;drawColors()}});
@@ -424,7 +436,7 @@ function resetInv(){inv={};for(const k in WEAPONS)inv[k]={ammo:WEAPONS[k].mag,ma
 resetInv();
 const video=$('cam'),fx=$('fx'),g=fx.getContext('2d'),samp=document.createElement('canvas'),sg=samp.getContext('2d',{willReadFrequently:true});
 const crop=document.createElement('canvas'),cg=crop.getContext('2d');
-const pops=[]; // números de dano
+const pops=[],sparks=[]; // números de dano
 
 $('bSolo').onclick=()=>{readName();solo=true;isHost=false;me.id='solo';room={code:'',players:[mkPlayer('solo',me.name,me.color)],mode:'ffa',time:300,state:'playing',endAt:Date.now()+300000};startGame()};
 
@@ -486,12 +498,15 @@ function frame(){
   for(let i=pops.length-1;i>=0;i--){const p=pops[i],k=(now-p.t)/900;if(k>1){pops.splice(i,1);continue}
     g.globalAlpha=1-k;g.font=`700 ${p.big?40:32}px Rajdhani,sans-serif`;g.fillStyle=p.big?'#ff4d5e':'#fff';g.strokeStyle='rgba(0,0,0,.6)';g.lineWidth=4;
     g.strokeText(p.txt,p.x,p.y-k*50);g.fillText(p.txt,p.x,p.y-k*50);g.globalAlpha=1}
-  if(nadeLive){const k=(now-nadeLive.t)/NADE_FUSE,cx=innerWidth/2,cy=innerHeight/2;
+  if(nadeLive&&!window.VM3?.ready){const k=(now-nadeLive.t)/NADE_FUSE,cx=innerWidth/2,cy=innerHeight/2;
     if(!nadeLive.boomAt){const r=Math.max(6,40*(1-k)),yy=innerHeight-(innerHeight-cy)*k-Math.sin(k*Math.PI)*innerHeight*.25;
       g.fillStyle='#3d4a2a';g.strokeStyle='#cde';g.lineWidth=2;g.beginPath();g.arc(cx,yy,r,0,7);g.fill();g.stroke()}
     else{const b=(now-nadeLive.boomAt)/600,R=Math.min(innerWidth,innerHeight)*.42*(.4+b);g.globalAlpha=Math.max(0,1-b);
       const gr=g.createRadialGradient(cx,cy,0,cx,cy,R);gr.addColorStop(0,'#fff6c0');gr.addColorStop(.4,'#ff9a2a');gr.addColorStop(1,'rgba(120,40,0,0)');g.fillStyle=gr;g.beginPath();g.arc(cx,cy,R,0,7);g.fill();g.globalAlpha=1}}
   if(window.VM3?.ready)VM3.sync({wp,aiming,hidden:$('vm').classList.contains('hide')||!myAlive()});
+  for(let i=sparks.length-1;i>=0;i--){const s=sparks[i],k=(now-s.t)/s.life;if(k>1){sparks.splice(i,1);continue}const dt=(now-s.t)/1000,x=s.x+s.vx*dt,y=s.y+s.vy*dt+300*dt*dt;
+    g.strokeStyle=`rgba(255,${200-k*120|0},90,${1-k})`;g.lineWidth=2;g.beginPath();g.moveTo(x,y);g.lineTo(x-s.vx*.03,y-s.vy*.03);g.stroke()}
+  $('vign').classList.toggle('low',myHp>0&&myHp<35&&!solo);
   if(firing)tryFire();
   if(!solo&&room.endAt){const s=Math.max(0,Math.ceil((room.endAt-Date.now())/1000));$('timer').textContent=String(s/60|0).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
   raf=requestAnimationFrame(frame);
@@ -509,6 +524,7 @@ function tryFire(){
   const t=targetAtCenter();
   if(t){const head=(innerHeight/2-t.y)<t.h*.18;const dmg=head?W.head:W.body;
     pops.push({txt:String(dmg),x:innerWidth/2+(Math.random()*30-15),y:t.y+20,t:now,big:head});
+    for(let i=0;i<14;i++){const a=Math.random()*6.28,s=120+Math.random()*260;sparks.push({x:innerWidth/2,y:innerHeight/2,vx:Math.cos(a)*s,vy:Math.sin(a)*s-60,t:now,life:180+Math.random()*220})}
     if(solo){soloStats.hits++}else{prof.stats.hits++;sendHost({t:'shot',w:wp,head,rgb:sampleShirt(t.d)})}}
   if(I.ammo===0&&I.mags>0)setTimeout(reload,250);
 }
@@ -522,7 +538,7 @@ function setAim(on){aiming=on;const v=$('vm');v.classList.toggle('ads',on&&wp!==
 /* granada: voa até a mira e explode; atinge quem estiver perto do centro da tela */
 function throwNade(){
   if(!myAlive()||nadeLive||nades<=0){if(nades<=0)status('Sem granadas',800);return}
-  const n=NADES-nades;nades--;$('nadeN').textContent=nades;nadeLive={t:performance.now(),n};feed('Granada lançada!');pinSnd();$('vm').classList.add('hide');setTimeout(()=>$('vm').classList.toggle('hide',aiming&&wp==='sniper'),900);
+  const n=NADES-nades;nades--;$('nadeN').textContent=nades;nadeLive={t:performance.now(),n};feed('Granada lançada!');pinSnd();window.VM3?.ready&&VM3.throwNade(NADE_FUSE);$('vm').classList.add('hide');setTimeout(()=>$('vm').classList.toggle('hide',aiming&&wp==='sniper'),900);
   setTimeout(()=>{const R=Math.min(innerWidth,innerHeight)*.42,cx=innerWidth/2,cy=innerHeight/2,now=performance.now();
     boom();flash();navigator.vibrate&&navigator.vibrate([80,40,120]);nadeLive={t:nadeLive.t,n,boomAt:now};
     if(now-detAt<800)for(const d of dets){const[x,y,w,h]=mapBox(d.bbox),dist=Math.hypot(x+w/2-cx,y+h/2-cy);
@@ -623,7 +639,7 @@ function drawVM(){const v=VM[wp];$('vm').innerHTML=`<svg viewBox="0 0 400 300" p
   $('vm').className='draw w-'+wp;void $('vm').offsetWidth;$('vm').className='w-'+wp+(aiming&&wp!=='sniper'?' ads':aiming?' hide':'')}
 let vm3Loading=false;
 function load3D(){if(window.VM3?.ready||vm3Loading)return;vm3Loading=true;
-  import('./vm3d.js').then(()=>window.VM3.start($('vm3'))).then(()=>{$('vm').style.visibility='hidden';window.VM3.setWeapon(wp)})
+  import('./vm3d.js').then(()=>window.VM3.start($('vm3'))).then(()=>{$('vm').style.visibility='hidden';window.VM3.setWeapon(wp);VM3.setArms(armsCfg())})
   .catch(e=>{console.warn('3D indisponível, usando desenho 2D',e);vm3Loading=false})}
 function askSensors(){try{const a=[window.DeviceOrientationEvent,window.DeviceMotionEvent];for(const E of a)if(E&&E.requestPermission)E.requestPermission().catch(()=>{})}catch(e){}}
 ['bCreate','bJoin','bSolo'].forEach(id=>$(id).addEventListener('click',askSensors));

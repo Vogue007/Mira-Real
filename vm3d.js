@@ -11,9 +11,9 @@ const BASE = new URL('./models/', import.meta.url).href;
 // Cada arma: arquivo, comprimento na cena, pose no quadril e na mira.
 // O cano dos modelos aponta para -X; giramos -90° em Y para ele apontar para a frente (-Z).
 const GUNS = {
-  pistol: { file: 'pistol.glb', len: 0.21, hip: [0.105, -0.12, -0.33], ads: [0, -0.052, -0.3], yaw: 0.06, kick: 0.05, rise: 0.11 },
-  rifle:  { file: 'fuzil.glb',  len: 0.68, hip: [0.13, -0.15, -0.40],  ads: [0, -0.065, -0.3], yaw: 0.05, kick: 0.025, rise: 0.035 },
-  sniper: { file: 'rifle.glb',  len: 0.68, hip: [0.13, -0.145, -0.40], ads: [0, -0.06, -0.24], yaw: 0.05, kick: 0.07, rise: 0.12 },
+  pistol: { file: 'pistol.glb', len: 0.21, hip: [0.085, -0.088, -0.28], ads: [0, -0.052, -0.3], yaw: 0.06, kick: 0.05, rise: 0.11 },
+  rifle:  { file: 'fuzil.glb',  len: 0.68, hip: [0.12, -0.132, -0.38],  ads: [0, -0.065, -0.3], yaw: 0.05, kick: 0.025, rise: 0.035 },
+  sniper: { file: 'rifle.glb',  len: 0.68, hip: [0.12, -0.13, -0.38], ads: [0, -0.06, -0.24], yaw: 0.05, kick: 0.07, rise: 0.12 },
 };
 
 let renderer, scene, camera, rig, gunHolder, flash, flashLight, cur = null, models = {}, last = performance.now();
@@ -43,6 +43,7 @@ async function init(canvas, onProgress) {
   const key = new THREE.DirectionalLight(0xffffff, 1.6); key.position.set(0.5, 1.2, 0.6); scene.add(key);
   camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.01, 10);
   rig = new THREE.Group(); scene.add(rig);
+  fxInit();
   gunHolder = new THREE.Group(); rig.add(gunHolder);
   flash = new THREE.Sprite(new THREE.SpriteMaterial({ map: makeFlashTexture(), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
   flash.scale.set(.16, .16, 1); flash.visible = false;
@@ -62,6 +63,10 @@ async function init(canvas, onProgress) {
     turn.userData.muzzleZ = -(size.x * s) / 2; turn.userData.topY = (box.max.y - ctr.y) * s;
     models[k] = turn; done++; onProgress && onProgress(done / 3);
   }));
+  try { // granada 3D
+    const g = await loader.loadAsync(BASE + 'grenade.glb'); const m = g.scene; const box = new THREE.Box3().setFromObject(m), size = box.getSize(new THREE.Vector3()), ctr = box.getCenter(new THREE.Vector3());
+    m.position.sub(ctr); nadeModel = new THREE.Group(); nadeModel.add(m); nadeModel.scale.setScalar(0.11 / Math.max(size.x, size.y, size.z));
+  } catch (e) { console.warn('granada 3D', e); }
   resize(); addEventListener('resize', resize);
   setWeapon(st.wp, true);
   enableSensors();
@@ -75,6 +80,7 @@ function setWeapon(k, instant) {
   if (!models[k]) return; st.wp = k;
   if (cur) gunHolder.remove(cur);
   cur = models[k]; gunHolder.add(cur);
+  buildArms();
   cur.add(flash); flash.position.set(0, 0.012, cur.userData.muzzleZ - 0.03);
   flashLight.position.set(0, 0, cur.userData.muzzleZ);
   anim.swap = instant ? 1 : 0;
@@ -140,7 +146,168 @@ function loop(now) {
 
   anim.flashT -= dt; flash.visible = anim.flashT > 0; flashLight.intensity = anim.flashT > 0 ? 6 : 0;
   if (flash.visible) { flash.material.rotation = Math.random() * 6.28; const k = 0.12 + Math.random() * 0.08; flash.scale.set(k, k, 1); }
+  fxStep(dt);
   renderer.render(scene, camera);
+}
+
+// ================= Braços e mãos (geometria procedural, masculino/feminino, tom de pele) =================
+import { RoundedBoxGeometry } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/geometries/RoundedBoxGeometry.js';
+const SKINS = ['#f1c7a5', '#d9a074', '#a86b45', '#6b4128'];
+const armCfg = { female: false, skin: 1 };
+// Empunhaduras medidas em cada modelo (metros, eixo da arma: frente = -Z).
+// g = cabo (mão direita); f = apoio (mão esquerda). t = inclinação do cabo (rad). kind: 'grip' (cabo vertical) | 'rail' (guarda-mão horizontal)
+const GRIPS = {
+  pistol: { R: { p: [0, -0.042, 0.058], t: -0.42, r: 0.016 }, L: { p: [0, -0.05, 0.062], t: -0.42, r: 0.027, kind: 'support' }, elbowR: [0.16, -0.3, 0.32], elbowL: [-0.2, -0.3, 0.3] },
+  rifle:  { R: { p: [0, -0.022, 0.15], t: -0.33, r: 0.017 }, L: { p: [0, 0.062, -0.13], r: 0.022, kind: 'rail' }, elbowR: [0.2, -0.3, 0.36], elbowL: [-0.16, -0.34, 0.05] },
+  sniper: { R: { p: [0, -0.03, 0.15], t: -0.3, r: 0.017 }, L: { p: [0, -0.02, -0.081], t: 0, r: 0.016, kind: 'grip' }, elbowR: [0.2, -0.3, 0.36], elbowL: [-0.16, -0.34, 0.08] },
+};
+const Y = new THREE.Vector3(0, 1, 0);
+function seg(a, b, r, mat) { // cápsula entre dois pontos
+  const d = new THREE.Vector3().subVectors(b, a), len = d.length();
+  const m = new THREE.Mesh(new THREE.CapsuleGeometry(r, Math.max(0.001, len), 4, 10), mat);
+  m.position.copy(a).addScaledVector(d, 0.5); m.quaternion.setFromUnitVectors(Y, d.normalize()); return m;
+}
+function taper(a, b, r0, r1, mat, rs = 16) {
+  const d = new THREE.Vector3().subVectors(b, a), len = d.length();
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(r1, r0, len, rs, 1, false), mat);
+  m.position.copy(a).addScaledVector(d, 0.5); m.quaternion.setFromUnitVectors(Y, d.normalize()); return m;
+}
+// Mão direita fechada em volta de um cilindro de raio gr com eixo Y (topo = +Y, frente = -Z).
+function buildHand(gr, mats, f, opts = {}) {
+  const h = new THREE.Group(), k = f ? 0.88 : 1, fr = (f ? 0.0078 : 0.0096);
+  const R = gr + fr * 0.9;
+  const P = (th, y, rr = R) => new THREE.Vector3(Math.cos(th) * rr, y, Math.sin(th) * rr);
+  const D = Math.PI / 180;
+  // palma (lado direito + costas do cabo)
+  const palm = new THREE.Mesh(new RoundedBoxGeometry(0.026 * k, 0.088 * k, 0.07 * k, 3, 0.012 * k), mats.skin);
+  const pa = 38 * D; palm.position.copy(P(pa, -0.012 * k, gr + 0.013 * k)); palm.rotation.y = -pa; h.add(palm);
+  if (mats.knuck) { const kn = new THREE.Mesh(new RoundedBoxGeometry(0.012 * k, 0.07 * k, 0.03 * k, 2, 0.005 * k), mats.knuck); const ka = -12 * D;
+    kn.position.copy(P(ka, -0.002 * k, gr + 0.024 * k)); kn.rotation.y = -ka; h.add(kn); }
+  // dedos médio, anelar, mínimo enrolados; indicador reto ao longo da arma (ou enrolado no apoio)
+  const ys = [0.026, 0.006, -0.014, -0.033].map(v => v * k);
+  const lens = [[-5, -62, -118, -160], [-5, -64, -122, -165], [-5, -62, -118, -158], [-5, -58, -108, -145]];
+  ys.forEach((y, i) => {
+    const r = fr * (i === 3 ? 0.82 : i === 0 ? 0.98 : 1);
+    if (i === 0 && opts.trigger) { // indicador estendido no lado da armação
+      const a = P(-8 * D, y + 0.006, R), b = new THREE.Vector3(R * 1.02, y + 0.014, -0.045 * k), c = new THREE.Vector3(R * 0.96, y + 0.016, -0.075 * k);
+      h.add(seg(a, b, r, mats.skin)); h.add(seg(b, c, r * 0.95, mats.tip || mats.skin)); if (f) h.add(nail(c, b, r, mats.nail)); return;
+    }
+    const th = lens[i].map(v => v * D); let prev = P(th[0], y);
+    for (let j = 1; j < th.length; j++) { const p = P(th[j], y - j * 0.002, R * (1 - j * 0.02)); h.add(seg(prev, p, r * (1 - j * 0.06), j === th.length - 1 ? (mats.tip || mats.skin) : mats.skin)); prev = p; }
+    if (f) h.add(nail(prev, P(th[th.length - 2], y), r, mats.nail));
+  });
+  // polegar: por cima, descendo pelo lado esquerdo
+  const t0 = P(70 * D, 0.03 * k, gr + 0.01), t1 = P(150 * D, 0.042 * k, gr + 0.012), t2 = P(195 * D, 0.03 * k, gr + 0.011), t3 = P(222 * D, 0.012 * k, gr + 0.01);
+  h.add(seg(t0, t1, fr * 1.2, mats.skin)); h.add(seg(t1, t2, fr * 1.1, mats.skin)); h.add(seg(t2, t3, fr, mats.tip || mats.skin)); if (f) h.add(nail(t3, t2, fr, mats.nail));
+  // punho: atrás e abaixo da palma
+  h.userData.wrist = P(60 * D, -0.07 * k, gr + 0.012);
+  return h;
+}
+function nail(tip, prev, r, mat) {
+  const m = new THREE.Mesh(new THREE.SphereGeometry(r * 0.75, 8, 6), mat); m.scale.set(1, 0.45, 1.3);
+  m.position.copy(tip); const d = new THREE.Vector3().subVectors(tip, prev).normalize(); m.lookAt(tip.clone().add(d)); return m;
+}
+let armsGroup = null;
+function buildArms() {
+  if (!cur) return;
+  if (armsGroup) { armsGroup.parent && armsGroup.parent.remove(armsGroup); armsGroup.traverse(o => o.geometry && o.geometry.dispose()); }
+  const f = armCfg.female, skinC = new THREE.Color(SKINS[armCfg.skin] || SKINS[1]);
+  const mats = {
+    skin: new THREE.MeshStandardMaterial({ color: skinC, roughness: 0.68, metalness: 0, envMapIntensity: 0.35, side: THREE.DoubleSide }),
+    glove: new THREE.MeshStandardMaterial({ color: f ? '#232428' : '#1b1c1f', roughness: 0.78, metalness: 0.05, envMapIntensity: 0.5, side: THREE.DoubleSide }),
+    knuck: new THREE.MeshStandardMaterial({ color: '#2e3036', roughness: 0.5, metalness: 0.2 }),
+    nail: new THREE.MeshStandardMaterial({ color: '#b8336a', roughness: 0.25, metalness: 0.1 }),
+    sleeve: new THREE.MeshStandardMaterial({ color: f ? '#2c2f3d' : '#4a5a3c', roughness: 0.9, side: THREE.DoubleSide }),
+    cuff: new THREE.MeshStandardMaterial({ color: f ? '#1c1e28' : '#38452d', roughness: 0.85 }),
+    watch: new THREE.MeshStandardMaterial({ color: '#15161a', roughness: 0.4, metalness: 0.6 }),
+  };
+  const g = GRIPS[st.wp]; armsGroup = new THREE.Group();
+  const mk = (side, G, elbow) => {
+    const hand = buildHand(G.r, { skin: mats.glove, nail: mats.nail, tip: f ? mats.skin : mats.glove, knuck: mats.knuck }, f, { trigger: side === 'R' });
+    const holder = new THREE.Group(); holder.add(hand);
+    if (side === 'L') hand.scale.x = -1;
+    holder.position.set(...G.p);
+    if (G.kind === 'rail') { holder.rotation.set(-Math.PI / 2, 0, 0); hand.rotation.y = 4.05; }
+    else if (G.kind === 'support') { holder.rotation.x = G.t; hand.position.y = -0.022; hand.rotation.y = 0.25; }
+    else holder.rotation.x = G.t || 0;
+    armsGroup.add(holder); holder.updateMatrixWorld(true);
+    // antebraço até o cotovelo (fora da tela)
+    const wrist = hand.localToWorld(hand.userData.wrist.clone()); armsGroup.worldToLocal(wrist);
+    const el = new THREE.Vector3(...elbow), rw = f ? 0.024 : 0.03, re = f ? 0.036 : 0.047;
+    const wc = new THREE.Mesh(new THREE.SphereGeometry(rw * 1.02, 14, 10), mats.skin); wc.position.copy(wrist); armsGroup.add(wc);
+    armsGroup.add(taper(wrist, el, rw, re, mats.skin));
+    const s0 = wrist.clone().lerp(el, f ? 0.42 : 0.3);
+    armsGroup.add(taper(s0, el.clone().addScaledVector(new THREE.Vector3().subVectors(el, wrist).normalize(), 0.1), (rw + (re - rw) * (f ? 0.42 : 0.3)) * 1.22, re * 1.3, mats.sleeve));
+    const cuff = new THREE.Mesh(new THREE.TorusGeometry((rw + (re - rw) * (f ? 0.42 : 0.3)) * 1.18, f ? 0.004 : 0.006, 8, 20), mats.cuff);
+    cuff.position.copy(s0); cuff.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), new THREE.Vector3().subVectors(el, wrist).normalize()); armsGroup.add(cuff);
+    if (side === 'L' && !f) { const w = taper(wrist.clone().lerp(el, 0.06), wrist.clone().lerp(el, 0.13), rw * 1.12, rw * 1.14, mats.watch); armsGroup.add(w); }
+    if (side === 'L' && f) { const b = new THREE.Mesh(new THREE.TorusGeometry(rw * 1.08, 0.0025, 6, 20), new THREE.MeshStandardMaterial({ color: '#d4af37', metalness: 1, roughness: 0.25 }));
+      b.position.copy(wrist.clone().lerp(el, 0.07)); b.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), new THREE.Vector3().subVectors(el, wrist).normalize()); armsGroup.add(b); }
+  };
+  gunHolder.add(armsGroup); armsGroup.updateMatrixWorld(true);
+  mk('R', g.R, g.elbowR); mk('L', g.L, g.elbowL);
+}
+
+// ================= Efeitos: faíscas, fumaça, cápsulas, granada e explosão =================
+function texSpark() { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d');
+  const r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(255,255,240,1)'); r.addColorStop(.3, 'rgba(255,200,90,.9)'); r.addColorStop(1, 'rgba(255,120,20,0)');
+  g.fillStyle = r; g.fillRect(0, 0, 64, 64); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
+function texSmoke() { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d');
+  for (let i = 0; i < 26; i++) { const x = 64 + (Math.random() - .5) * 50, y = 64 + (Math.random() - .5) * 50, rr = 18 + Math.random() * 30;
+    const r = g.createRadialGradient(x, y, 0, x, y, rr); r.addColorStop(0, 'rgba(255,255,255,.22)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
+let TX = null; const parts = [], shells = [], fxRoot = new THREE.Group();
+let nade = null, nadeModel = null, boomLight = null;
+function fxInit() { TX = { spark: texSpark(), smoke: texSmoke() }; scene.add(fxRoot); boomLight = new THREE.PointLight(0xff9a40, 0, 12, 1.5); scene.add(boomLight); }
+function spawn(kind, pos, vel, life, s0, s1, color, opacity = 1) {
+  const add = kind !== 'smoke';
+  const m = new THREE.SpriteMaterial({ map: kind === 'smoke' ? TX.smoke : TX.spark, color, transparent: true, opacity, depthWrite: false, blending: add ? THREE.AdditiveBlending : THREE.NormalBlending });
+  const sp = new THREE.Sprite(m); sp.position.copy(pos); sp.scale.setScalar(s0); m.rotation = Math.random() * 6.28; fxRoot.add(sp);
+  parts.push({ sp, vel, life, max: life, s0, s1, kind, op: opacity, spin: (Math.random() - .5) * 2 });
+}
+const _v = new THREE.Vector3(), _q = new THREE.Quaternion();
+function muzzleFx() {
+  const pos = flash.getWorldPosition(new THREE.Vector3()); cur.getWorldQuaternion(_q); const fwd = new THREE.Vector3(0, 0, -1).applyQuaternion(_q);
+  const n = st.wp === 'sniper' ? 16 : 10;
+  for (let i = 0; i < n; i++) { const v = fwd.clone().multiplyScalar(1.8 + Math.random() * 2.2).add(new THREE.Vector3((Math.random() - .5) * 1.4, (Math.random() - .3) * 1.2, (Math.random() - .5) * 1.4));
+    spawn('spark', pos, v, .07 + Math.random() * .14, .007 + Math.random() * .007, .002, 0xffd27a); }
+  const k = st.wp === 'sniper' ? 2 : 1;
+  for (let i = 0; i < 2 + k; i++) spawn('smoke', pos.clone().addScaledVector(fwd, .02 * i), fwd.clone().multiplyScalar(.25 + Math.random() * .2).add(new THREE.Vector3((Math.random() - .5) * .1, .12, 0)), .7 + Math.random() * .6 * k, .03, .14 * k, 0xd8d8d8, .32);
+  // cápsula ejetada para a direita
+  const sh = new THREE.Mesh(new THREE.CylinderGeometry(.0045, .0045, st.wp === 'pistol' ? .018 : .03, 8), shellMat || (shellMat = new THREE.MeshStandardMaterial({ color: '#c8a040', metalness: 1, roughness: .3 })));
+  const sp = cur.localToWorld(new THREE.Vector3(.02, .02, st.wp === 'pistol' ? .0 : .05)); sh.position.copy(sp);
+  fxRoot.add(sh); shells.push({ m: sh, v: new THREE.Vector3(.7 + Math.random() * .4, .9 + Math.random() * .4, .15), w: new THREE.Vector3(Math.random() * 20, Math.random() * 20, 0), life: .7 });
+}
+let shellMat = null;
+function nadeThrow(fuse) {
+  if (!nadeModel) return; const m = nadeModel.clone(); fxRoot.add(m);
+  nade = { m, t: 0, fuse: fuse / 1000, a: new THREE.Vector3(.14, -.14, -.32), b: new THREE.Vector3(0, -.45, -4.2) };
+}
+function explode(at) {
+  const p = at || new THREE.Vector3(0, -.4, -4.2);
+  spawn('fire', p, new THREE.Vector3(0, .3, 0), .38, .6, 3.2, 0xffb24a);
+  spawn('fire', p, new THREE.Vector3(0, .5, 0), .55, .4, 2.2, 0xff6a1a);
+  for (let i = 0; i < 46; i++) { const v = new THREE.Vector3((Math.random() - .5), Math.random() * .9 + .1, (Math.random() - .5)).normalize().multiplyScalar(3 + Math.random() * 6);
+    spawn('spark', p, v, .25 + Math.random() * .5, .03 + Math.random() * .03, .005, 0xffc46a); }
+  for (let i = 0; i < 22; i++) { const v = new THREE.Vector3((Math.random() - .5) * 1.4, .25 + Math.random() * .6, (Math.random() - .5) * 1.4);
+    const g = 0x666666 + Math.floor(Math.random() * 0x30) * 0x010101;
+    spawn('smoke', p.clone().add(new THREE.Vector3((Math.random() - .5) * .6, Math.random() * .3, (Math.random() - .5) * .6)), v, 2.8 + Math.random() * 2.2, .5 + Math.random() * .4, 2.6 + Math.random() * 1.6, g, .75); }
+  boomLight.position.copy(p).add(new THREE.Vector3(0, .5, 1)); boomLight.intensity = 60; boomT = .45;
+}
+let boomT = 0;
+function fxStep(dt) {
+  for (let i = parts.length - 1; i >= 0; i--) { const P = parts[i]; P.life -= dt; if (P.life <= 0) { fxRoot.remove(P.sp); P.sp.material.dispose(); parts.splice(i, 1); continue; }
+    const k = 1 - P.life / P.max; P.sp.position.addScaledVector(P.vel, dt);
+    if (P.kind === 'spark') P.vel.y -= 4 * dt; else P.vel.multiplyScalar(1 - dt * (P.kind === 'smoke' ? .6 : 2));
+    P.sp.scale.setScalar(P.s0 + (P.s1 - P.s0) * (P.kind === 'smoke' ? 1 - Math.pow(1 - k, 2) : k));
+    P.sp.material.rotation += P.spin * dt;
+    P.sp.material.opacity = P.op * (P.kind === 'smoke' ? Math.min(1, k * 6) * (1 - k) : 1 - k * k); }
+  for (let i = shells.length - 1; i >= 0; i--) { const S = shells[i]; S.life -= dt; if (S.life <= 0) { fxRoot.remove(S.m); S.m.geometry.dispose(); shells.splice(i, 1); continue; }
+    S.v.y -= 5 * dt; S.m.position.addScaledVector(S.v, dt); S.m.rotation.x += S.w.x * dt; S.m.rotation.y += S.w.y * dt; }
+  if (nade) { nade.t += dt; const k = Math.min(1, nade.t / Math.min(.9, nade.fuse * .7));
+    nade.m.position.lerpVectors(nade.a, nade.b, k); nade.m.position.y += Math.sin(k * Math.PI) * .55; nade.m.rotation.x += dt * 9; nade.m.rotation.z += dt * 4;
+    if (nade.t >= nade.fuse) { const p = nade.m.position.clone(); fxRoot.remove(nade.m); nade = null; explode(p); } }
+  if (boomT > 0) { boomT -= dt; boomLight.intensity = Math.max(0, boomT / .45) * 60; }
 }
 
 window.VM3 = {
@@ -149,6 +316,9 @@ window.VM3 = {
   enableSensors,
   setWeapon(k) { if (k !== st.wp) setWeapon(k); },
   sync(s) { st.aiming = !!s.aiming; st.hidden = !!s.hidden; if (s.wp && s.wp !== st.wp) setWeapon(s.wp); },
-  fire() { anim.recoil = 1; anim.flashT = 0.05; },
+  fire() { anim.recoil = 1; anim.flashT = 0.05; muzzleFx(); },
+  throwNade(ms) { nadeThrow(ms); },
+  setArms(c) { Object.assign(armCfg, c); buildArms(); },
+  debug() { return { THREE, scene, camera, renderer, gunHolder, get cur() { return cur; }, get arms() { return armsGroup; } }; },
   reload(ms) { anim.reloadDur = ms / 1000; anim.reload = 1; },
 };
