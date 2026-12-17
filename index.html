@@ -64,7 +64,6 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 .ctl{position:absolute;border-radius:50%;width:78px;height:78px;min-height:0;padding:0;background:rgba(10,16,32,.35);border:2px solid rgba(255,255,255,.75);font-size:14px;backdrop-filter:blur(2px)}
 .ctl:active,.ctl.on{background:rgba(79,209,255,.4)}
 #bFire{right:max(26px,env(safe-area-inset-right));bottom:max(36px,env(safe-area-inset-bottom));width:96px;height:96px;font-size:18px}
-#bFire2{left:max(70px,env(safe-area-inset-left));bottom:max(150px,env(safe-area-inset-bottom))}
 #bAim{left:max(26px,env(safe-area-inset-left));bottom:max(36px,env(safe-area-inset-bottom))}
 #bReload{right:max(140px,env(safe-area-inset-right));bottom:max(40px,env(safe-area-inset-bottom));width:60px;height:60px;font-size:22px}
 #bPause{left:12px;top:max(10px,env(safe-area-inset-top));width:40px;height:40px;position:relative;font-size:15px}
@@ -85,22 +84,30 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 #pausem.on{display:flex}
 
 /* ===== arma em primeira pessoa ===== */
-#vm{position:absolute;right:max(9vw,60px);bottom:-3vh;width:min(70vw,120vh);height:min(72vh,80vw);pointer-events:none;transition:transform .2s ease-out;transform-origin:100% 100%}
-#vm svg{width:100%;height:100%;overflow:visible;animation:sway 3.2s ease-in-out infinite;filter:drop-shadow(0 6px 10px rgba(0,0,0,.45))}
+#vm{position:absolute;left:50%;bottom:-17vh;width:min(96vw,125vh);height:70vh;transform:translateX(-50%);pointer-events:none;transition:transform .2s ease-out}
+#vm svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 6px 12px rgba(0,0,0,.5))}
+#vm .gun{animation:sway 3.2s ease-in-out infinite;transform-box:view-box;transform-origin:50% 100%}
+#vm .slide,#vm .mag,#vm .body{transform-box:view-box;transform-origin:50% 100%}
 #vm .mflash{opacity:0}
 #vm.fire .mflash{opacity:1}
-#vm.fire svg{animation:kick .13s ease-out}
-#vm.fire.k-sniper svg{animation:kickBig .45s ease-out}
-#vm.reload svg{animation:rl var(--rl,1.6s) ease-in-out}
-#vm.draw svg{animation:drawIn .35s ease-out}
-#vm.ads{transform:translateX(-24%) translateY(8%) scale(1.12)}
-#vm.hide{transform:translateY(110%)}
-@keyframes sway{0%,100%{transform:translate(0,0)}50%{transform:translate(-.6%,1.2%)}}
-@keyframes kick{0%{transform:translate(0,0) rotate(0)}30%{transform:translate(2.5%,5%) rotate(2.5deg)}100%{transform:translate(0,0) rotate(0)}}
-@keyframes kickBig{0%{transform:none}15%{transform:translate(4%,9%) rotate(6deg)}100%{transform:none}}
-@keyframes rl{0%{transform:none}20%,75%{transform:translate(6%,32%) rotate(14deg)}100%{transform:none}}
-@keyframes drawIn{0%{transform:translateY(60%) rotate(10deg)}100%{transform:none}}
-@media (orientation:portrait){#vm{width:125vw;height:46vh;right:-4vw}#wbar{top:calc(max(10px,env(safe-area-inset-top)) + 48px)}}
+#vm.fire .gun{animation:kick .13s ease-out}
+#vm.fire .slide{animation:slideBack .1s ease-out}
+#vm.fire.w-sniper .gun{animation:kickBig .5s ease-out}
+#vm.reload .gun{animation:rlGun var(--rl,1.6s) ease-in-out}
+#vm.reload .mag{animation:rlMag var(--rl,1.6s) ease-in-out}
+#vm.reload .slide{animation:rlRack var(--rl,1.6s) ease-in-out}
+#vm.draw .gun{animation:drawIn .35s ease-out}
+#vm.ads{transform:translateX(-50%) translateY(6%) scale(1.15)}
+#vm.hide{transform:translateX(-50%) translateY(110%)}
+@keyframes sway{0%,100%{transform:translate(0,0)}50%{transform:translate(-1px,3px)}}
+@keyframes kick{0%{transform:none}30%{transform:translateY(12px) scale(1.03)}100%{transform:none}}
+@keyframes slideBack{0%{transform:none}40%{transform:translateY(14px)}100%{transform:none}}
+@keyframes kickBig{0%{transform:none}15%{transform:translateY(26px) rotate(3deg) scale(1.05)}100%{transform:none}}
+@keyframes rlGun{0%{transform:none}15%,80%{transform:translate(-30px,40px) rotate(-24deg)}100%{transform:none}}
+@keyframes rlMag{0%,15%{transform:none;opacity:1}32%{transform:translateY(160px);opacity:0}48%{transform:translateY(160px);opacity:0}62%{transform:translateY(40px);opacity:1}72%,100%{transform:none;opacity:1}}
+@keyframes rlRack{0%,78%{transform:none}84%{transform:translateY(16px)}90%,100%{transform:none}}
+@keyframes drawIn{0%{transform:translateY(70%) rotate(-20deg)}100%{transform:none}}
+@media (orientation:portrait){#vm{width:130vw;height:46vh;bottom:-6vh}#wbar{top:calc(max(10px,env(safe-area-inset-top)) + 48px)}}
 /* ===== conta ===== */
 .prof{display:flex;align-items:center;gap:14px;background:var(--panel);border-radius:14px;padding:14px}
 .prof .av{width:52px;height:52px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:24px;font-weight:700;color:#0d1424}
@@ -199,7 +206,6 @@ label{font-weight:600;color:var(--dim);font-size:14px}
   <div class="hud" id="ammow"><span id="wname" style="font-size:13px">PISTOLA</span><span id="ammotxt">17</span><div id="mag"></div><span id="reserve" style="font-size:13px;color:#ccd">x3</span></div>
   <div id="status"></div><div id="wbar"></div>
   <button class="ctl" id="bAim">MIRA</button>
-  <button class="ctl" id="bFire2" aria-label="Atirar">FOGO</button>
   <button class="ctl" id="bReload" aria-label="Recarregar">⟳</button>
   <button class="ctl" id="bNade" aria-label="Granada">GRANADA<br><b id="nadeN">2</b></button>
   <button class="ctl" id="bFire">FOGO</button>
@@ -492,7 +498,7 @@ function tryFire(){
   if(!myAlive()){return}
   if(!W.auto&&fireHeld)return;fireHeld=true;
   if(I.ammo<=0){status('Sem munição — recarregue',900);click();if(I.mags>0)reload();return}
-  lastShot=now;I.ammo--;drawAmmo();bang(wp);flash();$('vm').classList.toggle('k-sniper',wp==='sniper');vmAnim('fire',wp==='sniper'?450:wp==='rifle'?90:130);navigator.vibrate&&navigator.vibrate(wp==='sniper'?60:18);
+  lastShot=now;I.ammo--;drawAmmo();bang(wp);flash();vmAnim('fire',wp==='sniper'?450:wp==='rifle'?90:130);navigator.vibrate&&navigator.vibrate(wp==='sniper'?60:18);
   if(wp==='sniper'&&aiming){video.style.transform=`scale(${W.zoom}) translateY(-1.5%)`;setTimeout(()=>{if(aiming&&wp==='sniper')video.style.transform=`scale(${W.zoom})`},180)}
   soloStats.shots++;if(!solo)prof.stats.shots++;
   const t=targetAtCenter();
@@ -536,63 +542,80 @@ function onHit(m){
 }
 function onDrop(m){if(m.to===me.id&&myAlive()){inv[wp].mags++;drawAmmo();feed('+1 carregador');navigator.vibrate&&navigator.vibrate([30,40,30])}}
 
-/* ================= Arma em primeira pessoa (desenho + animações) ================= */
-const GLOVE='url(#gGlove)',METAL='url(#gMetal)',DARK='#15171b',EDGE='#4a5160';
+/* ================= Arma em primeira pessoa: vista por trás, apontando para a mira ================= */
 const VM_DEFS=`<defs>
- <linearGradient id="gMetal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4b525e"/><stop offset=".35" stop-color="#262a31"/><stop offset="1" stop-color="#121418"/></linearGradient>
- <linearGradient id="gGlove" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#55565a"/><stop offset="1" stop-color="#202124"/></linearGradient>
- <linearGradient id="gSleeve" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#56664d"/><stop offset="1" stop-color="#263020"/></linearGradient>
+ <linearGradient id="gTop" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#596170"/><stop offset="1" stop-color="#2a2f37"/></linearGradient>
+ <linearGradient id="gSide" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#14161a"/><stop offset="1" stop-color="#2b3038"/></linearGradient>
+ <linearGradient id="gFace" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a404a"/><stop offset="1" stop-color="#1b1e23"/></linearGradient>
+ <linearGradient id="gGlove" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a5b60"/><stop offset="1" stop-color="#1e1f22"/></linearGradient>
+ <linearGradient id="gSleeve" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b6b51"/><stop offset="1" stop-color="#242c1f"/></linearGradient>
  <radialGradient id="gFlash"><stop offset="0" stop-color="#fffbe0"/><stop offset=".35" stop-color="#ffd25a"/><stop offset=".7" stop-color="#ff7a1a" stop-opacity=".7"/><stop offset="1" stop-color="#ff5a00" stop-opacity="0"/></radialGradient>
- <linearGradient id="gLens" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7fd0ff"/><stop offset="1" stop-color="#0b2a44"/></linearGradient>
+ <radialGradient id="gLens" cx=".4" cy=".35"><stop offset="0" stop-color="#9fdcff"/><stop offset=".5" stop-color="#1d4f75"/><stop offset="1" stop-color="#05121e"/></radialGradient>
 </defs>`;
-const FLASH=(x,y,s)=>`<g class="mflash" transform="translate(${x} ${y}) scale(${s})"><circle r="34" fill="url(#gFlash)"/><path d="M0-6L-70-2L0 0L-70 4L0 6L-40 26L4 4L-6 40L8 2L-40-28z" fill="#ffe27a" opacity=".9"/></g>`;
-const SLEEVE=`<path d="M300 215 Q360 190 420 200 L420 320 L250 320 Q262 262 300 215z" fill="url(#gSleeve)"/>`;
+const FLASH=(y,s)=>`<g class="mflash" transform="translate(200 ${y}) scale(${s})"><circle r="30" fill="url(#gFlash)"/><path d="M0-48L5-8L40-30L8 0L44 22L4 6L0 40L-4 6L-44 22L-8 0L-40-30L-5-8z" fill="#ffe27a" opacity=".85"/></g>`;
+// luvas e mangas (mão direita no cabo, mão esquerda apoiando)
+const ARM_R=`<path d="M232 236 L300 300 L222 300 L206 262 Z" fill="url(#gSleeve)"/>`;
+const ARM_L=`<path d="M168 236 L100 300 L178 300 L194 262 Z" fill="url(#gSleeve)"/>`;
+const HANDS_P=`${ARM_R}${ARM_L}
+  <path d="M168 168 Q150 178 150 214 Q152 250 186 258 L214 258 Q248 250 250 214 Q250 178 232 168 Z" fill="url(#gGlove)" stroke="#0d0d0e" stroke-width="2"/>
+  <path d="M158 196 q20 6 42 4 M156 214 q22 7 44 5 M158 232 q20 6 40 4" stroke="#0d0d0e" stroke-width="2.5" fill="none"/>
+  <path d="M231 170 Q244 150 236 128 Q232 120 226 126 L222 166 Z" fill="url(#gGlove)" stroke="#0d0d0e" stroke-width="2"/>
+  <path d="M169 170 Q156 150 164 128 Q168 120 174 126 L178 166 Z" fill="url(#gGlove)" stroke="#0d0d0e" stroke-width="2"/>`;
 const VM={
- pistol:{tf:'rotate(-14 290 210)',flash:[78,150,1],svg:`${SLEEVE}
-  <path d="M268 182 L316 182 L338 290 L282 298 Z" fill="${DARK}"/>
-  <path d="M130 174 L312 174 L312 188 L250 188 L240 204 L214 204 L206 188 L134 188 Z" fill="url(#gMetal)" stroke="${EDGE}" stroke-width="1.5"/>
-  <path d="M212 190 q2 26 24 26 l12 0" fill="none" stroke="${DARK}" stroke-width="6"/>
-  <rect x="84" y="138" width="246" height="38" rx="6" fill="url(#gMetal)" stroke="${EDGE}" stroke-width="2"/>
-  <rect x="84" y="138" width="246" height="9" rx="4" fill="#5b6370" opacity=".55"/>
-  ${Array.from({length:7},(_,i)=>`<rect x="${262+i*8}" y="148" width="3" height="24" fill="#0c0d10"/>`).join('')}
-  <rect x="72" y="150" width="14" height="14" rx="3" fill="#0c0d10"/><rect x="96" y="130" width="10" height="9" fill="${DARK}"/><rect x="306" y="128" width="16" height="11" fill="${DARK}"/>
-  <path d="M250 190 Q240 214 262 226 L300 236 Q322 240 330 222 L338 196 Q320 176 286 178 Z" fill="${GLOVE}"/>
-  <path d="M262 226 q-14 10 -4 24 l40 14 q16 4 22 -10 l6 -22" fill="${GLOVE}" stroke="#0e0e0f" stroke-width="2"/>
-  <path d="M258 250 q-12 12 0 24 l40 12 q16 2 20 -12" fill="${GLOVE}" stroke="#0e0e0f" stroke-width="2"/>
-  <path d="M282 178 Q236 168 214 182 Q208 196 236 196 L284 194 Z" fill="#2e2e30" stroke="#0e0e0f" stroke-width="2"/>
-  <path d="M268 232 l40 10 M262 256 l38 12" stroke="#505054" stroke-width="2" opacity=".6"/>`},
- rifle:{tf:'rotate(-9 300 210)',flash:[-6,150,1.25],svg:`${SLEEVE}
-  <rect x="0" y="144" width="70" height="12" rx="3" fill="url(#gMetal)"/><rect x="-10" y="141" width="22" height="18" rx="3" fill="${DARK}"/>
-  <path d="M62 132 L190 132 L196 170 L62 168 Z" fill="url(#gMetal)" stroke="${EDGE}" stroke-width="1.5"/>
-  ${Array.from({length:6},(_,i)=>`<rect x="${76+i*18}" y="142" width="10" height="16" rx="2" fill="#0c0d10"/>`).join('')}
-  <path d="M188 126 L380 126 L380 178 L300 178 L292 190 L188 182 Z" fill="url(#gMetal)" stroke="${EDGE}" stroke-width="2"/>
-  <rect x="150" y="116" width="200" height="11" fill="#20242a"/>${Array.from({length:12},(_,i)=>`<rect x="${152+i*16}" y="113" width="10" height="5" fill="#0c0d10"/>`).join('')}
-  <path d="M250 104 L270 104 L276 116 L244 116 Z" fill="${DARK}"/><rect x="254" y="96" width="12" height="10" rx="2" fill="#2d323a"/>
-  <rect x="126" y="108" width="8" height="18" fill="${DARK}"/>
-  <path d="M206 182 L246 182 L262 268 L228 276 Z" fill="${DARK}" stroke="${EDGE}" stroke-width="1.5"/>
-  <path d="M318 178 L346 178 L362 262 L334 268 Z" fill="${DARK}"/>
-  <path d="M300 188 Q292 214 316 226 L352 236 Q372 238 376 220 L380 196 Q356 178 322 180 Z" fill="${GLOVE}"/>
-  <path d="M316 226 q-12 12 0 24 l36 12 q16 2 20 -12" fill="${GLOVE}" stroke="#0e0e0f" stroke-width="2"/>
-  <path d="M60 168 Q50 196 82 204 L150 206 Q176 202 170 176 L160 166 Z" fill="${GLOVE}" stroke="#0e0e0f" stroke-width="2"/>
-  <path d="M78 188 l80 2 M80 198 l70 0" stroke="#505054" stroke-width="2" opacity=".6"/>
-  <path d="M150 206 Q170 250 140 320 L250 320 Q220 240 168 190 Z" fill="url(#gSleeve)"/>`},
- sniper:{tf:'rotate(-8 300 210)',flash:[-96,152,1.4],svg:`${SLEEVE}
-  <rect x="-90" y="146" width="230" height="10" rx="3" fill="url(#gMetal)"/><rect x="-100" y="142" width="26" height="18" rx="3" fill="${DARK}"/>
-  <path d="M60 136 L200 136 L206 168 L60 166 Z" fill="#2c3327" stroke="#4d5a44" stroke-width="1.5"/>
-  <path d="M196 128 L390 128 L390 176 L300 178 L290 190 L196 176 Z" fill="url(#gMetal)" stroke="${EDGE}" stroke-width="2"/>
-  <rect x="190" y="116" width="20" height="14" fill="${DARK}"/><rect x="300" y="116" width="20" height="14" fill="${DARK}"/>
-  <rect x="170" y="86" width="176" height="32" rx="12" fill="url(#gMetal)" stroke="${EDGE}" stroke-width="2"/>
-  <path d="M150 80 L184 84 L184 120 L150 124 Z" fill="${DARK}"/><ellipse cx="150" cy="102" rx="6" ry="22" fill="url(#gLens)"/>
-  <rect x="246" y="76" width="18" height="12" rx="2" fill="#20242a"/><path d="M340 90 L372 84 L372 120 L340 114 Z" fill="${DARK}"/>
-  <path d="M330 176 q22 6 22 26 l-10 4" fill="none" stroke="#2d323a" stroke-width="8" stroke-linecap="round"/><circle cx="344" cy="206" r="8" fill="#2d323a"/>
-  <path d="M318 178 L346 178 L362 262 L334 268 Z" fill="${DARK}"/>
-  <path d="M300 188 Q292 214 316 226 L352 236 Q372 238 376 220 L380 196 Q356 178 322 180 Z" fill="${GLOVE}"/>
-  <path d="M316 226 q-12 12 0 24 l36 12 q16 2 20 -12" fill="${GLOVE}" stroke="#0e0e0f" stroke-width="2"/>
-  <path d="M70 166 Q60 194 92 202 L160 204 Q186 200 180 174 L170 164 Z" fill="${GLOVE}" stroke="#0e0e0f" stroke-width="2"/>
-  <path d="M160 204 Q180 250 150 320 L260 320 Q230 240 178 188 Z" fill="url(#gSleeve)"/>`}
+ pistol:{flash:[30,1],svg:`<g class="body">
+  <path d="M176 178 L224 178 L236 262 L164 262 Z" fill="#17191d"/>
+  <g class="mag"><path d="M182 236 L218 236 L222 300 L178 300 Z" fill="#202329" stroke="#3a404a" stroke-width="1.5"/></g>
+  <path d="M170 160 L230 160 L232 182 L168 182 Z" fill="url(#gFace)"/>
+  ${HANDS_P}
+  <g class="slide">
+   <path d="M166 118 L189 34 L211 34 L234 118 Z" fill="url(#gTop)" stroke="#5f6878" stroke-width="1.5"/>
+   <path d="M166 118 L189 34 L189 44 L166 160 Z" fill="url(#gSide)"/><path d="M234 118 L211 34 L211 44 L234 160 Z" fill="url(#gSide)"/>
+   <rect x="166" y="118" width="68" height="44" rx="4" fill="url(#gFace)" stroke="#4a5160" stroke-width="1.5"/>
+   ${[0,1,2,3,4].map(i=>`<rect x="170" y="${124+i*7}" width="60" height="2.5" fill="#0c0d10"/>`).join('')}
+   <path d="M172 104 L190 104 L190 118 L172 118 Z M210 104 L228 104 L228 118 L210 118 Z" fill="#0f1114"/>
+   <circle cx="181" cy="110" r="2" fill="#fff"/><circle cx="219" cy="110" r="2" fill="#fff"/>
+   <path d="M197 24 L203 24 L204 36 L196 36 Z" fill="#0f1114"/><circle cx="200" cy="28" r="2" fill="#7CFF6B"/>
+  </g></g>`},
+ rifle:{flash:[20,1.2],svg:`<g class="body">
+  <path d="M100 300 L190 112 L214 104 L174 300 Z" fill="url(#gSleeve)"/>
+  <path d="M184 120 L190 40 L210 40 L216 120 Z" fill="#2a2f36"/>${[0,1,2,3].map(i=>`<rect x="${189+i*0}" y="${52+i*16}" width="22" height="6" fill="#0f1114" opacity=".8"/>`).join('')}
+  <circle cx="200" cy="26" r="7" fill="#0f1114" stroke="#3a404a" stroke-width="2"/>
+  <path d="M194 46 L206 46 L203 20 L197 20 Z" fill="#0f1114"/>
+  <path d="M170 104 Q160 120 176 126 L216 122 Q230 116 222 100 L212 92 L182 94 Z" fill="url(#gGlove)" stroke="#0d0d0e" stroke-width="2"/>
+  <path d="M178 106 l36 -2 M180 114 l34 -2" stroke="#0d0d0e" stroke-width="2"/>
+  <g class="mag"><path d="M170 160 L198 160 L176 236 L148 228 Z" fill="#23262c" stroke="#3a404a" stroke-width="1.5"/></g>
+  <path d="M160 140 L188 46 L212 46 L240 140 Z" fill="url(#gTop)" stroke="#5f6878" stroke-width="1.5"/>
+  ${Array.from({length:10},(_,i)=>{const y=50+i*i*1.0+i*8,w=12+i*2.6;return`<rect x="${200-w}" y="${y}" width="${2*w}" height="${2+i*.3}" fill="#121418"/>`}).join('')}
+  <path d="M160 140 L188 46 L188 60 L160 180 Z" fill="url(#gSide)"/><path d="M240 140 L212 46 L212 60 L240 180 Z" fill="url(#gSide)"/>
+  <g class="slide"><rect x="160" y="138" width="80" height="48" rx="5" fill="url(#gFace)" stroke="#4a5160" stroke-width="1.5"/>
+   <path d="M186 122 L214 122 L214 140 L186 140 Z" fill="#0f1114"/><circle cx="200" cy="130" r="6" fill="none" stroke="#5f6878" stroke-width="2.5"/>
+   <rect x="236" y="150" width="20" height="8" rx="3" fill="#0f1114"/></g>
+  <path d="M168 186 L232 186 L262 300 L138 300 Z" fill="#1a1c20" stroke="#33383f" stroke-width="1.5"/>
+  ${ARM_R}
+  <path d="M226 176 Q210 190 214 226 Q222 254 252 252 Q276 244 274 210 Q270 178 246 170 Z" fill="url(#gGlove)" stroke="#0d0d0e" stroke-width="2"/>
+  <path d="M220 200 q24 6 50 2 M220 218 q24 6 50 2" stroke="#0d0d0e" stroke-width="2.5" fill="none"/>
+  <path d="M236 174 Q236 150 226 140 L218 146 L224 178 Z" fill="url(#gGlove)" stroke="#0d0d0e" stroke-width="2"/></g>`},
+ sniper:{flash:[10,1.4],svg:`<g class="body">
+  <path d="M100 300 L190 128 L214 120 L174 300 Z" fill="url(#gSleeve)"/>
+  <rect x="196" y="16" width="8" height="110" fill="#22262c"/><rect x="193" y="10" width="14" height="14" rx="2" fill="#0f1114"/>
+  <path d="M176 150 L190 60 L210 60 L224 150 Z" fill="#33402c"/>
+  <path d="M170 122 Q160 138 176 144 L216 140 Q230 134 222 118 L212 110 L182 112 Z" fill="url(#gGlove)" stroke="#0d0d0e" stroke-width="2"/>
+  <g class="mag"><path d="M178 172 L204 172 L198 212 L174 210 Z" fill="#23262c" stroke="#3a404a" stroke-width="1.5"/></g>
+  <path d="M164 160 L188 70 L212 70 L236 160 Z" fill="url(#gTop)" stroke="#5f6878" stroke-width="1.5"/>
+  <path d="M164 160 L188 70 L188 84 L164 196 Z" fill="url(#gSide)"/><path d="M236 160 L212 70 L212 84 L236 196 Z" fill="url(#gSide)"/>
+  <rect x="180" y="118" width="40" height="14" fill="#0f1114"/>
+  <path d="M168 120 L184 52 L216 52 L232 120 Z" fill="url(#gTop)" stroke="#5f6878" stroke-width="1.5"/>
+  <ellipse cx="200" cy="52" rx="20" ry="12" fill="#1a1d22" stroke="#5f6878" stroke-width="2"/>
+  <rect x="192" y="74" width="16" height="10" rx="2" fill="#2a2f36"/>
+  <g class="slide"><ellipse cx="200" cy="122" rx="34" ry="30" fill="#14161a" stroke="#4a5160" stroke-width="3"/><ellipse cx="200" cy="122" rx="25" ry="22" fill="url(#gLens)"/>
+   <path d="M236 176 q26 -2 30 18" stroke="#2d323a" stroke-width="8" fill="none" stroke-linecap="round"/><circle cx="266" cy="196" r="8" fill="#2d323a"/></g>
+  <path d="M166 192 L234 192 L262 300 L138 300 Z" fill="#2c3527" stroke="#3d4a36" stroke-width="1.5"/>
+  ${ARM_R}
+  <path d="M226 186 Q210 200 214 236 Q222 264 252 262 Q276 254 274 220 Q270 188 246 180 Z" fill="url(#gGlove)" stroke="#0d0d0e" stroke-width="2"/>
+  <path d="M220 210 q24 6 50 2 M220 228 q24 6 50 2" stroke="#0d0d0e" stroke-width="2.5" fill="none"/></g>`}
 };
-function drawVM(){const v=VM[wp];$('vm').innerHTML=`<svg viewBox="-110 0 530 320" preserveAspectRatio="xMaxYMax meet">${VM_DEFS}<g class="gun" transform="${v.tf}">${v.svg}${FLASH(...v.flash)}</g></svg>`;
-  $('vm').className='draw';void $('vm').offsetWidth;$('vm').className=aiming?'ads':''}
+function drawVM(){const v=VM[wp];$('vm').innerHTML=`<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMax meet">${VM_DEFS}<g class="gun">${v.svg}${FLASH(...v.flash)}</g></svg>`;
+  $('vm').className='draw w-'+wp;void $('vm').offsetWidth;$('vm').className='w-'+wp+(aiming&&wp!=='sniper'?' ads':aiming?' hide':'')}
 function vmAnim(c,ms){const e=$('vm');e.classList.remove(c);void e.offsetWidth;e.classList.add(c);clearTimeout(e['t'+c]);e['t'+c]=setTimeout(()=>e.classList.remove(c),ms)}
 
 /* HUD */
@@ -650,7 +673,6 @@ function pinSnd(){if(!audio())return;const t=ac.currentTime;tick(t,5000,.4);tick
 /* controles */
 function hold(el,on,off){el.addEventListener('pointerdown',e=>{e.preventDefault();audio();on()});['pointerup','pointercancel','pointerleave'].forEach(t=>el.addEventListener(t,off))}
 hold($('bFire'),()=>{firing=true;fireHeld=false;tryFire()},()=>{firing=false;fireHeld=false});
-hold($('bFire2'),()=>{firing=true;fireHeld=false;tryFire()},()=>{firing=false;fireHeld=false});
 $('bNade').addEventListener('pointerdown',e=>{e.preventDefault();audio();throwNade()});
 $('bAim').addEventListener('pointerdown',e=>{e.preventDefault();setAim(!aiming)});
 $('bReload').addEventListener('pointerdown',e=>{e.preventDefault();reload()});
