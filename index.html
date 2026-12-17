@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0d1424">
 <title>Mira Real — tiro em realidade aumentada</title>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -108,6 +109,8 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 @keyframes rlRack{0%,78%{transform:none}84%{transform:translateY(16px)}90%,100%{transform:none}}
 @keyframes drawIn{0%{transform:translateY(70%) rotate(-20deg)}100%{transform:none}}
 @media (orientation:portrait){#vm{width:130vw;height:46vh;bottom:-6vh}#wbar{top:calc(max(10px,env(safe-area-inset-top)) + 48px)}}
+#vm3{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#game,#game *{touch-action:none;-webkit-touch-callout:none}
 /* ===== conta ===== */
 .prof{display:flex;align-items:center;gap:14px;background:var(--panel);border-radius:14px;padding:14px}
 .prof .av{width:52px;height:52px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:24px;font-weight:700;color:#0d1424}
@@ -198,7 +201,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 <section class="screen" id="game">
   <video id="cam" playsinline muted autoplay></video>
   <canvas id="fx"></canvas>
-  <div id="vm"></div><div id="scope"></div><div id="vign"></div>
+  <div id="vm"></div><canvas id="vm3"></canvas><div id="scope"></div><div id="vign"></div>
   <svg id="cross" viewBox="0 0 46 46"><g stroke="#fff" stroke-width="2" fill="none"><circle cx="23" cy="23" r="12"/><line x1="23" y1="0" x2="23" y2="8"/><line x1="23" y1="38" x2="23" y2="46"/><line x1="0" y1="23" x2="8" y2="23"/><line x1="38" y1="23" x2="46" y2="23"/></g><circle cx="23" cy="23" r="2" fill="#fff"/></svg>
   <div class="hud" id="top"><button id="bPause" class="ctl" style="pointer-events:auto" aria-label="Pausar">II</button><span id="timer">05:00</span><span id="alive"></span></div>
   <div class="hud" id="feed"></div>
@@ -234,8 +237,8 @@ const ICON={pistol:'<svg viewBox="0 0 34 16"><path d="M4 3h22v4h-9l-2 8H9l2-8H4z
 // dano no corpo/cabeça, pente, carregadores extras, ms entre tiros, automática, recarga ms, zoom da mira
 const WEAPONS={
   pistol:{name:'Pistola',body:23,head:46,mag:17,mags:3,rate:220,auto:false,reload:1600,zoom:1.6,info:'Equilibrada'},
-  rifle:{name:'Fuzil',body:14,head:28,mag:30,mags:3,rate:110,auto:true,reload:2200,zoom:1.8,info:'Automático'},
-  sniper:{name:'Rifle',body:60,head:100,mag:5,mags:3,rate:1300,auto:false,reload:2800,zoom:3.5,info:'Luneta, longo alcance'}};
+  rifle:{name:'Fuzil',body:14,head:28,mag:30,mags:3,rate:110,auto:true,reload:2200,zoom:1.6,info:'Automático'},
+  sniper:{name:'Rifle',body:60,head:100,mag:8,mags:3,rate:700,auto:false,reload:2600,zoom:3.5,info:'Mira óptica, longo alcance'}};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
@@ -436,6 +439,7 @@ async function startGame(){
     try{await loadScript('https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js');await loadScript('https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js');
       model=await cocoSsd.load({base:'lite_mobilenet_v2'});}catch(e){$('loadTxt').textContent='Falha ao carregar o detector.';$('loadSub').textContent=String(e.message||e);return}}
   $('loading').style.display='none';
+  load3D();
   if(solo)feed('Treino: aponte para uma pessoa e atire');
   detectLoop();cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);
 }
@@ -487,6 +491,7 @@ function frame(){
       g.fillStyle='#3d4a2a';g.strokeStyle='#cde';g.lineWidth=2;g.beginPath();g.arc(cx,yy,r,0,7);g.fill();g.stroke()}
     else{const b=(now-nadeLive.boomAt)/600,R=Math.min(innerWidth,innerHeight)*.42*(.4+b);g.globalAlpha=Math.max(0,1-b);
       const gr=g.createRadialGradient(cx,cy,0,cx,cy,R);gr.addColorStop(0,'#fff6c0');gr.addColorStop(.4,'#ff9a2a');gr.addColorStop(1,'rgba(120,40,0,0)');g.fillStyle=gr;g.beginPath();g.arc(cx,cy,R,0,7);g.fill();g.globalAlpha=1}}
+  if(window.VM3?.ready)VM3.sync({wp,aiming,hidden:$('vm').classList.contains('hide')||!myAlive()});
   if(firing)tryFire();
   if(!solo&&room.endAt){const s=Math.max(0,Math.ceil((room.endAt-Date.now())/1000));$('timer').textContent=String(s/60|0).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
   raf=requestAnimationFrame(frame);
@@ -616,7 +621,13 @@ const VM={
 };
 function drawVM(){const v=VM[wp];$('vm').innerHTML=`<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMax meet">${VM_DEFS}<g class="gun">${v.svg}${FLASH(...v.flash)}</g></svg>`;
   $('vm').className='draw w-'+wp;void $('vm').offsetWidth;$('vm').className='w-'+wp+(aiming&&wp!=='sniper'?' ads':aiming?' hide':'')}
-function vmAnim(c,ms){const e=$('vm');e.classList.remove(c);void e.offsetWidth;e.classList.add(c);clearTimeout(e['t'+c]);e['t'+c]=setTimeout(()=>e.classList.remove(c),ms)}
+let vm3Loading=false;
+function load3D(){if(window.VM3?.ready||vm3Loading)return;vm3Loading=true;
+  import('./vm3d.js').then(()=>window.VM3.start($('vm3'))).then(()=>{$('vm').style.visibility='hidden';window.VM3.setWeapon(wp)})
+  .catch(e=>{console.warn('3D indisponível, usando desenho 2D',e);vm3Loading=false})}
+function askSensors(){try{const a=[window.DeviceOrientationEvent,window.DeviceMotionEvent];for(const E of a)if(E&&E.requestPermission)E.requestPermission().catch(()=>{})}catch(e){}}
+['bCreate','bJoin','bSolo'].forEach(id=>$(id).addEventListener('click',askSensors));
+function vmAnim(c,ms){if(window.VM3?.ready){if(c==='fire')VM3.fire();if(c==='reload')VM3.reload(ms)}const e=$('vm');e.classList.remove(c);void e.offsetWidth;e.classList.add(c);clearTimeout(e['t'+c]);e['t'+c]=setTimeout(()=>e.classList.remove(c),ms)}
 
 /* HUD */
 function drawAmmo(){const W=WEAPONS[wp],I=inv[wp];$('wname').textContent=W.name.toUpperCase();$('ammotxt').textContent=I.ammo;$('reserve').textContent='x'+I.mags;$('mag').innerHTML=Array.from({length:W.mag},(_,i)=>`<i class="${i<I.ammo?'':'e'}"></i>`).join('')}
@@ -634,7 +645,9 @@ function alertMsg(t){menuErr(t)}
 let ac=null,master=null,verb=null,noiseBuf=null;
 function audio(){try{if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();
   const comp=ac.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=6;comp.attack.value=.002;comp.release.value=.15;comp.connect(ac.destination);
-  master=ac.createGain();master.gain.value=.9;master.connect(comp);
+  master=ac.createGain();master.gain.value=.9;
+  const sat=ac.createWaveShaper(),cv=new Float32Array(1024);for(let i=0;i<1024;i++){const x=i/511.5-1;cv[i]=Math.tanh(2.2*x)/Math.tanh(2.2)}sat.curve=cv;sat.oversample='2x';
+  master.connect(sat).connect(comp);
   noiseBuf=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
   // eco de ambiente aberto: resposta ao impulso gerada (cauda que decai em ~1,6 s com reflexões)
   const L=ac.sampleRate*1.6,ir=ac.createBuffer(2,L,ac.sampleRate);for(let c=0;c<2;c++){const x=ir.getChannelData(c);for(let i=0;i<L;i++){const t=i/L;x[i]=(Math.random()*2-1)*Math.pow(1-t,3.2)*(i<ac.sampleRate*.03?.2:1)}}
@@ -647,9 +660,9 @@ function noise(t,dur,type,freq,q,peak,att,dec,wet){const a=ac,s=a.createBufferSo
 function thump(t,f0,f1,peak,dec,wet){const a=ac,o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dec);
   env(g,t,peak,.002,dec);o.connect(g).connect(master);if(wet){const w=a.createGain();w.gain.value=wet;g.connect(w).connect(verb)}o.start(t);o.stop(t+dec+.05)}
 const GUNSND={ // estalo(hp), corpo(lp), grave, eco
-  pistol:{crack:[2600,.9,.035],body:[1400,.8,.16],th:[160,45,1,.12],wet:.35},
-  rifle:{crack:[3200,.8,.025],body:[1800,.7,.09],th:[130,40,.9,.08],wet:.28},
-  sniper:{crack:[2200,1,.05],body:[900,1,.42],th:[95,28,1,.35],wet:.7}};
+  pistol:{crack:[2400,1,.04],body:[1600,.9,.18],th:[170,48,1,.13],wet:.4},
+  rifle:{crack:[2800,1,.03],body:[1300,.95,.14],th:[120,38,1,.11],wet:.38},
+  sniper:{crack:[2000,1,.06],body:[800,1,.5],th:[85,25,1,.4],wet:.75}};
 function bang(w){if(!audio())return;const t=ac.currentTime+.005,S=GUNSND[w]||GUNSND.pistol;
   noise(t,0,'highpass',S.crack[0],.7,S.crack[1],.0008,S.crack[2],S.wet*.6);
   noise(t,0,'lowpass',S.body[0],.5,S.body[1],.002,S.body[2],S.wet);
@@ -682,6 +695,10 @@ $('bQuit').onclick=leave;
 addEventListener('keydown',e=>{if(!running)return;if(e.code==='Space'&&!e.repeat){firing=true;fireHeld=false;tryFire()}if(e.key==='r')reload();if(e.key==='a')setAim(!aiming);if(e.key==='g')throwNade();if(WEAPONS[['pistol','rifle','sniper'][e.key-1]])setWeapon(['pistol','rifle','sniper'][e.key-1])});
 addEventListener('keyup',e=>{if(e.code==='Space'){firing=false;fireHeld=false}});
 addEventListener('contextmenu',e=>e.preventDefault());
+// impede o zoom do navegador com toque duplo ou pinça (iPhone ignora user-scalable=no)
+for(const ev of['gesturestart','gesturechange','dblclick'])document.addEventListener(ev,e=>e.preventDefault(),{passive:false});
+let lastTouch=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-lastTouch<350&&!/INPUT|TEXTAREA/.test(e.target.tagName))e.preventDefault();lastTouch=n},{passive:false});
+document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
 
 /* fim */
 function endGame(m){
