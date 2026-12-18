@@ -16,11 +16,11 @@ const GUNS = {
   sniper: { file: 'rifle.glb',  len: 0.68, my: 0.05, port: 0.07, hip: [0.12, -0.13, -0.38], ads: [0, -0.06, -0.24], yaw: 0.05, kick: 0.07, rise: 0.12 },
 };
 
-let renderer, scene, camera, rig, gunHolder, flash, flashLight, cur = null, models = {}, last = performance.now();
-const st = { wp: 'pistol', aiming: false, hidden: false };
+let world = null, renderer, scene, camera, rig, gunHolder, flash, flashLight, cur = null, models = {}, last = performance.now();
+const st = { wp: 'pistol', aiming: false, hidden: false, gyro: true, walk: 0 };
 const anim = { recoil: 0, reload: 0, reloadDur: 1, swap: 1, adsK: 0, hideK: 0, flashT: 0 };
 // movimento do celular
-const mot = { yawV: 0, pitchV: 0, rollV: 0, swayX: 0, swayY: 0, roll: 0, lastA: null, lastB: null, lastG: null, bob: 0, acc: 0 };
+const mot = { lx: 0, ly: 0, yawV: 0, pitchV: 0, rollV: 0, swayX: 0, swayY: 0, roll: 0, lastA: null, lastB: null, lastG: null, bob: 0, acc: 0 };
 
 function makeFlashTexture() {
   const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d');
@@ -91,12 +91,12 @@ function setWeapon(k, instant) {
 
 // sensores: giro do celular -> a arma "atrasa" e inclina (inércia), como uma arma de verdade
 function onOrient(e) {
-  if (e.alpha == null) return;
+  if (e.alpha == null || !st.gyro) return;
   const d = (a, b) => { let x = a - b; if (x > 180) x -= 360; if (x < -180) x += 360; return x; };
   if (mot.lastA != null) { mot.yawV += d(e.alpha, mot.lastA); mot.pitchV += d(e.beta, mot.lastB); mot.rollV += d(e.gamma, mot.lastG); }
   mot.lastA = e.alpha; mot.lastB = e.beta; mot.lastG = e.gamma;
 }
-function onMotion(e) { const a = e.acceleration; if (!a || a.x == null) return; const m = Math.hypot(a.x, a.y, a.z); mot.acc += (m - mot.acc) * 0.2; }
+function onMotion(e) { if (!st.gyro) return; const a = e.acceleration; if (!a || a.x == null) return; const m = Math.hypot(a.x, a.y, a.z); mot.acc += (m - mot.acc) * 0.2; }
 async function enableSensors() {
   try {
     if (typeof DeviceOrientationEvent !== 'undefined' && DeviceOrientationEvent.requestPermission) await DeviceOrientationEvent.requestPermission();
@@ -115,10 +115,13 @@ function loop(now) {
   const land = innerWidth > innerHeight;
   const yawRate = land ? mot.pitchV : mot.yawV, pitchRate = land ? -mot.yawV : mot.pitchV;
   mot.yawV = mot.pitchV = 0; const rollRate = mot.rollV; mot.rollV = 0;
+  // modo Arena: o giro vem do dedo/mouse e o balanço do andar vem da velocidade do personagem
+  const yawR = yawRate + mot.lx, pitchR = pitchRate + mot.ly; mot.lx = mot.ly = 0;
+  if (!st.gyro) mot.acc = lerp(mot.acc, st.walk * 1.6, 0.12);
   // mola amortecida: a arma fica para trás do movimento e volta
-  mot.swayX = lerp(mot.swayX, THREE.MathUtils.clamp(-yawRate * 0.012, -0.06, 0.06), 0.25);
-  mot.swayY = lerp(mot.swayY, THREE.MathUtils.clamp(-pitchRate * 0.012, -0.05, 0.05), 0.25);
-  mot.roll = lerp(mot.roll, THREE.MathUtils.clamp(yawRate * 0.02 + rollRate * 0.01, -0.35, 0.35), 0.18);
+  mot.swayX = lerp(mot.swayX, THREE.MathUtils.clamp(-yawR * 0.012, -0.06, 0.06), 0.25);
+  mot.swayY = lerp(mot.swayY, THREE.MathUtils.clamp(-pitchR * 0.012, -0.05, 0.05), 0.25);
+  mot.roll = lerp(mot.roll, THREE.MathUtils.clamp(yawR * 0.02 + rollRate * 0.01, -0.35, 0.35), 0.18);
   mot.bob += dt * (2.2 + Math.min(6, mot.acc * 3));
   const bobA = 0.004 + Math.min(0.012, mot.acc * 0.004);
 
@@ -151,7 +154,8 @@ function loop(now) {
   if (flash.visible) { flash.material.rotation = Math.random() * 6.28; const k = 0.12 + Math.random() * 0.08; flash.scale.set(k, k, 1); }
   fxStep(dt); tracerStep(dt); laserStep(); lootStep(dt); holesStep(dt);
   renderer.autoClear = false; renderer.clear();
-  if (lootRender()) renderer.clearDepth();
+  if (world) { try { world(dt, now); } catch (e) { console.warn('arena', e); } renderer.clearDepth(); }
+  else if (lootRender()) renderer.clearDepth();
   renderer.render(scene, camera);
 }
 
@@ -407,10 +411,8 @@ async function lootInit(loader) {
   addEventListener('deviceorientationabsolute', worldOrient); addEventListener('deviceorientation', worldOrient);
 }
 const addMat = (map, o = 1) => new THREE.MeshBasicMaterial({ map, transparent: true, opacity: o, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
-function addLoot(id, dx, dz, dist) {
-  if (!W3.scene || W3.items.has(id)) return;
-  const L = Math.hypot(dx, dz) || 1, d = THREE.MathUtils.clamp(+dist || 6, 1.5, 40);
-  const root = new THREE.Group(); root.position.set(dx / L * d, -EYE, dz / L * d); root.userData = { t: 0, dist: d, grab: -1, id };
+function makeLoot(id) { // caixa com anel, brilho, feixe e partículas (usada no modo câmera e na Arena)
+  const root = new THREE.Group(); root.userData = { t: 0, dist: 0, grab: -1, id };
   const box = W3.box.clone(); box.rotation.y = Math.random() * 6.28; root.add(box);
   const ring = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.5), addMat(W3.tex.ring, .95)); ring.rotation.x = -Math.PI / 2; ring.position.y = .015; root.add(ring);
   const ring2 = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 1.0), addMat(W3.tex.ring, .6)); ring2.rotation.x = -Math.PI / 2; ring2.position.y = .02; root.add(ring2);
@@ -419,20 +421,29 @@ function addLoot(id, dx, dz, dist) {
   const parts = []; for (let i = 0; i < 26; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: W3.tex.dot, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
     s.userData = { a: Math.random() * 6.28, r: .25 + Math.random() * .45, p: Math.random(), v: .25 + Math.random() * .35, w: (Math.random() - .5) * 1.5 }; root.add(s); parts.push(s); }
   root.userData.fx = { box, ring, ring2, glow, beam, parts };
+  return root;
+}
+function addLoot(id, dx, dz, dist) {
+  if (!W3.scene || W3.items.has(id)) return;
+  const L = Math.hypot(dx, dz) || 1, d = THREE.MathUtils.clamp(+dist || 6, 1.5, 40);
+  const root = makeLoot(id); root.position.set(dx / L * d, -EYE, dz / L * d); root.userData.dist = d;
   W3.scene.add(root); W3.items.set(id, root);
 }
 function removeLoot(id, grabbed) { const r = W3.items.get(id); if (!r) return; if (grabbed) r.userData.grab = 0; else { W3.scene.remove(r); W3.items.delete(id); } }
 function clearLoot() { for (const r of W3.items.values()) W3.scene.remove(r); W3.items.clear(); }
+function animLoot(r, dt) { // devolve false quando a animação de "pegou" terminou
+  const u = r.userData, f = u.fx; u.t += dt;
+  f.ring.rotation.z += dt * .6; f.ring2.rotation.z -= dt * 1.1; const pul = .85 + Math.sin(u.t * 4) * .15;
+  f.glow.material.opacity = .7 * pul; f.beam.material.opacity = .3 * pul; f.beam.rotation.y += dt * .8; f.box.position.y = Math.max(0, Math.sin(u.t * 2.2)) * .012;
+  for (const s of f.parts) { const q = s.userData; q.p += dt * q.v; if (q.p > 1) { q.p = 0; q.a = Math.random() * 6.28; } q.a += dt * q.w;
+    const rr = q.r * (1 - q.p * .5); s.position.set(Math.cos(q.a) * rr, .05 + q.p * 1.3, Math.sin(q.a) * rr); s.material.opacity = Math.sin(q.p * Math.PI); const k = .05 + (1 - q.p) * .05; s.scale.set(k, k, 1); }
+  if (u.grab >= 0) { u.grab += dt; const g = u.grab / .7; f.box.scale.setScalar(Math.max(0, 1 - g) * 1 + g * .2); f.box.position.y = g * 1.2;
+    [f.ring, f.ring2, f.glow, f.beam].forEach(m => m.material.opacity *= Math.max(0, 1 - g)); f.beam.scale.set(1 + g * 2, 1 + g, 1 + g * 2);
+    if (g >= 1) return false; }
+  return true;
+}
 function lootStep(dt) {
-  for (const r of W3.items.values()) { const u = r.userData, f = u.fx; u.t += dt;
-    f.ring.rotation.z += dt * .6; f.ring2.rotation.z -= dt * 1.1; const pul = .85 + Math.sin(u.t * 4) * .15;
-    f.glow.material.opacity = .7 * pul; f.beam.material.opacity = .3 * pul; f.beam.rotation.y += dt * .8; f.box.position.y = Math.max(0, Math.sin(u.t * 2.2)) * .012;
-    for (const s of f.parts) { const q = s.userData; q.p += dt * q.v; if (q.p > 1) { q.p = 0; q.a = Math.random() * 6.28; } q.a += dt * q.w;
-      const rr = q.r * (1 - q.p * .5); s.position.set(Math.cos(q.a) * rr, .05 + q.p * 1.3, Math.sin(q.a) * rr); s.material.opacity = Math.sin(q.p * Math.PI); const k = .05 + (1 - q.p) * .05; s.scale.set(k, k, 1); }
-    if (u.grab >= 0) { u.grab += dt; const g = u.grab / .7; f.box.scale.setScalar(Math.max(0, 1 - g) * 1 + g * .2); f.box.position.y = g * 1.2;
-      [f.ring, f.ring2, f.glow, f.beam].forEach(m => m.material.opacity *= Math.max(0, 1 - g)); f.beam.scale.set(1 + g * 2, 1 + g, 1 + g * 2);
-      if (g >= 1) { W3.scene.remove(r); W3.items.delete(u.id); } }
-  }
+  for (const r of W3.items.values()) if (!animLoot(r, dt)) { W3.scene.remove(r); W3.items.delete(r.userData.id); }
 }
 function worldFov() { const land = innerWidth > innerHeight, LONG = 68, t = Math.tan(THREE.MathUtils.degToRad(LONG / 2));
   const v = land ? 2 * Math.atan(t * innerHeight / innerWidth) : THREE.MathUtils.degToRad(LONG); return 2 * Math.atan(Math.tan(v / 2) / (W3.zoom || 1)); }
@@ -503,5 +514,11 @@ window.VM3 = {
   reload(ms) { anim.reloadDur = ms / 1000; anim.reload = 1; },
   impact(wp) { addHole(wp); }, clearHoles,
   addLoot, removeLoot, clearLoot, lootAtCenter, lootHint, aimDir,
-  fovV() { return worldFov(); }, hasOrient() { return W3.has; }, setZoom(z) { W3.zoom = z || 1; },
+  fovV() { return worldFov(); },
+  // ---- ganchos do modo Arena 3D (sem câmera) ----
+  setWorld(fn) { world = fn || null; }, setGyro(on) { st.gyro = !!on; if (!on) mot.yawV = mot.pitchV = mot.rollV = 0; },
+  look(dYawDeg, dPitchDeg) { mot.lx += dYawDeg; mot.ly += dPitchDeg; }, walk(k) { st.walk = k; },
+  gunClone(k) { const m = models[k]; if (!m) return null; const g = new THREE.Group(); g.rotation.y = m.rotation.y; g.add(m.children[0].clone()); return g; },
+  nadeClone() { return nadeModel ? nadeModel.clone() : null; }, makeLoot, animLoot, fxTex() { return TX; },
+  get renderer() { return renderer; }, get envMap() { return scene && scene.environment; }, hasOrient() { return W3.has; }, setZoom(z) { W3.zoom = z || 1; },
 };
