@@ -1,0 +1,75 @@
+// Carteira NeewCoin: login, saldo, compras e apostas, tudo validado no servidor (Supabase).
+// Expõe window.NHW e dispara o evento 'nhw' no window quando algo muda.
+const C = window.NH_CONFIG || {};
+const W = window.NHW = {
+  configured: !!(C.supabaseUrl && C.supabaseAnonKey),
+  ready: false, user: null, info: null,
+};
+const emit = () => window.dispatchEvent(new Event('nhw'));
+let sb = null, profiled = null;
+
+async function rpc(fn, args) {
+  if (!sb) throw new Error('Carteira indisponível.');
+  const { data, error } = await sb.rpc(fn, args || {});
+  if (error) throw new Error(error.message || 'Erro no servidor.');
+  return data;
+}
+
+W.refresh = async () => {
+  if (!W.user) { W.info = null; emit(); return null; }
+  try {
+    if (profiled !== W.user.id) {
+      let p = null; try { p = JSON.parse(localStorage.getItem('mr_profile') || 'null') } catch (e) {}
+      W.info = await rpc('ensure_profile', { p_nick: p?.name || null, p_color: p?.color || null });
+      profiled = W.user.id;
+    } else W.info = await rpc('wallet');
+  } catch (e) { console.warn(e) }
+  emit(); return W.info;
+};
+W.balance = () => W.info ? Number(W.info.balance) : 0;
+W.sendCode = async email => {
+  const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + location.pathname } });
+  if (error) throw new Error(error.message);
+};
+W.verify = async (email, token) => {
+  const { error } = await sb.auth.verifyOtp({ email, token, type: 'email' });
+  if (error) throw new Error(error.message);
+};
+W.logout = async () => { await sb.auth.signOut(); };
+W.daily = async () => { W.info = await rpc('claim_daily'); emit(); return W.info; };
+W.history = () => rpc('history', { p_limit: 30 });
+W.buy = async (item, key, room) => { const r = await rpc('buy_item', { p_item: item, p_key: key, p_room: room || null }); if (W.info) W.info.balance = r.balance; emit(); return r; };
+W.prices = async () => { const { data } = await sb.from('items').select('code,name,price').eq('active', true); return Object.fromEntries((data || []).map(i => [i.code, Number(i.price)])); };
+const after = async p => { const r = await p; W.refresh(); return r; };
+W.wagerCreate = (code, kind, amount, nick, slots) => after(rpc('wager_create', { p_code: code, p_kind: kind, p_amount: amount, p_nick: nick, p_slots: slots || null }));
+W.wagerJoin = (id, nick) => after(rpc('wager_join', { p_match: id, p_nick: nick }));
+W.wagerLeave = id => after(rpc('wager_leave', { p_match: id }));
+W.wagerLock = (id, teams) => rpc('wager_lock', { p_match: id, p_teams: teams });
+W.wagerReport = (id, result) => after(rpc('wager_report', { p_match: id, p_result: result }));
+W.wagerInfo = id => rpc('wager_info', { p_match: id });
+W.deposit = async (provider, coins) => {
+  const fn = { stripe: 'stripe-checkout', pix: 'pix-create', usdt: 'usdt-create' }[provider];
+  const { data, error } = await sb.functions.invoke(fn, { body: { coins } });
+  if (error) {
+    let msg = error.message; try { msg = (await error.context.json()).error || msg } catch (e) {}
+    throw new Error(msg);
+  }
+  if (data?.error) throw new Error(data.error);
+  return data;
+};
+
+if (W.configured) {
+  try {
+    const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
+    sb = createClient(C.supabaseUrl, C.supabaseAnonKey, { auth: { persistSession: true, detectSessionInUrl: true, flowType: 'implicit' } });
+    const { data } = await sb.auth.getSession();
+    W.user = data.session?.user || null;
+    sb.auth.onAuthStateChange((_ev, session) => {
+      const u = session?.user || null;
+      if ((u && u.id) !== (W.user && W.user.id)) { W.user = u; W.refresh(); }
+    });
+    W.ready = true; emit(); W.refresh();
+    // depósitos chegam pelo servidor: atualiza o saldo de tempos em tempos
+    setInterval(() => { if (W.user && document.visibilityState === 'visible') W.refresh() }, 20000);
+  } catch (e) { console.warn('carteira', e); W.configured = false; emit(); }
+} else emit();

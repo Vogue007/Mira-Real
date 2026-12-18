@@ -1,0 +1,43 @@
+# Publica o banco (migrations) e as Edge Functions da carteira no Supabase.
+# Precisa dos secrets do repositório: SUPABASE_ACCESS_TOKEN, SUPABASE_PROJECT_REF, SUPABASE_DB_PASSWORD.
+# Opcionais (chaves de pagamento): STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, MP_ACCESS_TOKEN, MP_WEBHOOK_SECRET,
+# NOWPAYMENTS_API_KEY, NOWPAYMENTS_IPN_SECRET, NOWPAYMENTS_SANDBOX.
+name: Supabase
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['supabase/**', '.github/workflows/supabase.yml']
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    if: ${{ vars.SUPABASE_ENABLED == 'true' || github.event_name == 'workflow_dispatch' }}
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with: { version: latest }
+      - name: Ligar ao projeto
+        run: supabase link --project-ref "${{ secrets.SUPABASE_PROJECT_REF }}" -p "${{ secrets.SUPABASE_DB_PASSWORD }}"
+      - name: Banco de dados
+        run: supabase db push -p "${{ secrets.SUPABASE_DB_PASSWORD }}"
+      - name: Chaves de pagamento
+        env:
+          STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
+          STRIPE_WEBHOOK_SECRET: ${{ secrets.STRIPE_WEBHOOK_SECRET }}
+          MP_ACCESS_TOKEN: ${{ secrets.MP_ACCESS_TOKEN }}
+          MP_WEBHOOK_SECRET: ${{ secrets.MP_WEBHOOK_SECRET }}
+          NOWPAYMENTS_API_KEY: ${{ secrets.NOWPAYMENTS_API_KEY }}
+          NOWPAYMENTS_IPN_SECRET: ${{ secrets.NOWPAYMENTS_IPN_SECRET }}
+          NOWPAYMENTS_SANDBOX: ${{ secrets.NOWPAYMENTS_SANDBOX }}
+        run: |
+          : > .secrets.env
+          for k in STRIPE_SECRET_KEY STRIPE_WEBHOOK_SECRET MP_ACCESS_TOKEN MP_WEBHOOK_SECRET NOWPAYMENTS_API_KEY NOWPAYMENTS_IPN_SECRET NOWPAYMENTS_SANDBOX; do
+            v="${!k}"; [ -n "$v" ] && echo "$k=$v" >> .secrets.env
+          done
+          echo "SITE_URL=https://neewhonor.com" >> .secrets.env
+          supabase secrets set --env-file .secrets.env
+          rm .secrets.env
+      - name: Edge Functions
+        run: supabase functions deploy --use-api
