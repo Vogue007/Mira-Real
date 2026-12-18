@@ -26,12 +26,12 @@ Nada recebe dinheiro de verdade enquanto `settings.real_money = false` (padrão)
 | Meio | Conta de teste | Secrets |
 |---|---|---|
 | Cartão (Stripe) | dashboard.stripe.com, modo teste, chave `sk_test_...` | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` |
-| Pix (Mercado Pago) | mercadopago.com.br/developers, credenciais de teste `TEST-...` | `MP_ACCESS_TOKEN`, `MP_WEBHOOK_SECRET` (opcional) |
+| Pix (PeachPag) | peachpag.com, Integrações > API Peach, chave `peach_test_...` | `PEACH_API_KEY` (opcional: `PIX_MAX_BRL`, padrão 5000) |
 | USDT TRC20 (NOWPayments) | account-sandbox.nowpayments.io | `NOWPAYMENTS_API_KEY`, `NOWPAYMENTS_IPN_SECRET`, `NOWPAYMENTS_SANDBOX=true` |
 
 Endereços de aviso (webhooks) para cadastrar em cada provedor:
 - Stripe: `https://<projeto>.supabase.co/functions/v1/stripe-webhook` (evento `checkout.session.completed`)
-- Mercado Pago: já vai em cada cobrança (`pix-webhook`)
+- PeachPag: Integrações > Webhooks, evento `venda.paga`, endereço `https://<projeto>.supabase.co/functions/v1/pix-webhook`
 - NOWPayments: já vai em cada cobrança (`usdt-webhook`)
 
 ## Regras (tabela `settings`)
@@ -40,3 +40,16 @@ Endereços de aviso (webhooks) para cadastrar em cada provedor:
 - `real_money` só deve virar `true` depois de parecer jurídico, licença e aprovação dos provedores.
 
 Preços da loja na tabela `items`. Disputas: `select admin_resolve('<id da partida>', '{"winner":0}')` ou `null` para devolver a todos.
+
+## Saques (Pix manual)
+
+O PeachPag não tem API para enviar Pix, então o admin paga cada saque à mão.
+
+1. Veja a fila no SQL Editor: `select * from public.withdraw_queue;`
+2. Pague o Pix (valor `brl`) para a `pix_key`. Antes de confirmar no banco, confira se o nome e o CPF do recebedor batem com `full_name` e `cpf`.
+3. Registre: `select admin_withdraw_paid('<id>', '<id end-to-end do Pix>');`
+4. Para recusar e devolver as moedas: `select admin_withdraw_reject('<id>', 'motivo');`
+5. Para recusar uma verificação: `select admin_kyc_set('<user_id>', 'rejected', 'motivo');`
+
+Regras: só sai saldo vindo de depósitos e prêmios (bônus e moedas de teste ficam), o jogador precisa de verificação
+(nome, CPF válido e único, celular, 18+), a troca de chave Pix pede código do e-mail e bloqueia saques por 24 h.
