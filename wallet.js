@@ -47,6 +47,11 @@ W.wagerLeave = id => after(rpc('wager_leave', { p_match: id }));
 W.wagerLock = (id, teams) => rpc('wager_lock', { p_match: id, p_teams: teams });
 W.wagerReport = (id, result) => after(rpc('wager_report', { p_match: id, p_result: result }));
 W.wagerInfo = id => rpc('wager_info', { p_match: id });
+W.wdInfo = () => rpc('withdraw_info');
+W.kyc = (name, cpf, phone, birth) => rpc('kyc_submit', { p_name: name, p_cpf: cpf, p_phone: phone, p_birth: birth });
+W.keySet = (type, key) => rpc('payout_key_set', { p_type: type, p_key: key });
+W.withdraw = coins => after(rpc('withdraw_request', { p_coins: coins }));
+W.wdCancel = id => after(rpc('withdraw_cancel', { p_id: id }));
 W.pixCheck = async (depositId, simulate) => {
   const { data, error } = await sb.functions.invoke('pix-check', { body: { deposit_id: depositId, simulate: !!simulate } });
   if (error) { let msg = error.message; try { msg = (await error.context.json()).error || msg } catch (e) {} throw new Error(msg); }

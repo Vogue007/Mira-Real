@@ -335,8 +335,12 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 .nh #wDep{margin-top:10px}
 .nh .pay{margin-top:12px;background:#0a121f;border:1px solid #33415a;border-radius:12px;padding:14px;display:grid;gap:10px;justify-items:center;text-align:center}
 .nh .pay img{width:200px;height:200px;background:#fff;border-radius:8px;padding:6px}
+.nh .pay .qr{width:220px;height:220px;background:#fff;border-radius:8px;margin:0 auto}.nh .pay .qr svg{width:100%;height:100%;display:block}
 .nh .pay code{font-size:12px;word-break:break-all;color:#cfe0ff;user-select:all;-webkit-user-select:all}
 .nh .pay button{width:100%}
+.nh .wd{display:grid;gap:12px}.nh .wd form{display:grid;gap:12px}.nh .wd label{font-size:13px;color:#aab6c8}.nh .wd .field input,.nh .wd .field select{flex:1;background:none;border:0;color:inherit;font:inherit;min-width:0}.nh .wd .field select option{color:#000}
+.nh .wd{background:#0a121fcc;border:1px solid #33415a;border-radius:12px;padding:14px}.nh .wd .chk{display:flex;gap:10px;align-items:center;font-size:13px;color:#d8e0ea}.nh .wd .chk input{width:20px;height:20px;flex:0 0 20px;min-height:0;padding:0;margin:0;accent-color:var(--gold)}.nh .wd .note{font-size:13px;color:#aab6c8;margin:0}.nh .wd .row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.nh .wd .wl div{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:6px 0;border-bottom:1px solid #223047}.nh .wd .wl button{min-height:32px;font-size:12px;padding:0 10px}
 .nh .hist{display:grid;gap:6px;max-height:260px;overflow:auto}
 .nh .hist div{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:8px 2px;border-bottom:1px solid #243149}
 .nh .hist span{color:var(--muted)}
@@ -405,6 +409,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 <div><h2>Depositar</h2><div class="field"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4"/><path d="m16.71 13.88.7.71-2.82 2.82"/></svg><input id="wAmt" inputmode="decimal" placeholder="Quantas NeewCoins" value="10" aria-label="Quantas NeewCoins"></div>
 <div id="wDep" class="options" role="group" aria-label="Forma de pagamento"><button type="button" data-p="pix">Pix</button><button type="button" data-p="stripe">Cartão</button><button type="button" data-p="usdt">USDT TRC20</button></div>
 <div id="wPay"></div><div role="alert" id="wErr2"></div></div>
+<div id="wWd"><h2>Sacar</h2><div id="wWdBody" class="wd"></div><div role="alert" id="wErr3"></div></div>
 <div><h2>Extrato</h2><div id="wHist" class="hist"><p>Sem movimentações ainda.</p></div></div>
 <button class="link" id="wOut" type="button">Sair da conta</button>
 </div>
@@ -489,6 +494,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 
 <script src="i18n.js"></script>
 <script src="config.js"></script>
+<script src="assets/vendor/qrcode.js"></script>
 <script type="module" src="wallet.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.4/dist/mqtt.min.js"></script>
 <script>
@@ -1122,7 +1128,7 @@ drawWalletRow();
 
 /* ---- tela da carteira ---- */
 function openWallet(){const cur=document.querySelector('.screen.on');walletFrom=cur&&cur.id!=='wallet'?cur.id:'menu';show('wallet');$('wallet').scrollTop=0;
-  $('wPay').innerHTML='';$('wErr2').textContent='';drawWallet();const W=NW();if(W&&W.user){W.refresh();drawHist()}}
+  $('wPay').innerHTML='';$('wErr2').textContent='';drawWallet();const W=NW();if(W&&W.user){W.refresh();drawHist();wdKeyEdit=false;wdCodeSent=false;drawWd()}}
 function drawWallet(){const W=NW();$('wOff').hidden=!!W;$('wLogin').hidden=!W||!!W.user;$('wMain').hidden=!W||!W.user;
   if(!W||!W.user){$('wCodeBox').hidden=!wEmailSent;$('wSend').textContent=wEmailSent?'Entrar com o código':'Receber link de acesso';return}
   const i=W.info||{};$('wWho').textContent=W.user.email||'';$('wBig').textContent=nc(i.balance);
@@ -1138,13 +1144,68 @@ $('wLogin').onsubmit=async e=>{e.preventDefault();const W=NW();if(!W)return;$('w
 $('wEmail').oninput=()=>{if(wEmailSent){wEmailSent='';drawWallet()}};
 $('wOut').onclick=()=>nhModal('Sair da conta?','Seu saldo continua guardado na conta.','Sair',async()=>{await NW()?.logout();drawWallet()});
 $('wDaily').onclick=async()=>{try{await NW().daily();nhToast('Bônus recebido!');drawHist()}catch(e){nhToast(e.message)}};
-const KIND={bonus:'Bônus',buy:'Compra',stake:'Aposta',refund:'Devolução',prize:'Prêmio',deposit:'Depósito'},PROV={stripe:'cartão',pix:'Pix',usdt:'USDT'};
+const KIND={withdraw:'Saque',withdraw_back:'Saque devolvido',bonus:'Bônus',buy:'Compra',stake:'Aposta',refund:'Devolução',prize:'Prêmio',deposit:'Depósito'},PROV={stripe:'cartão',pix:'Pix',usdt:'USDT'};
 async function drawHist(){const W=NW();if(!W||!W.user)return;let h;try{h=await W.history()}catch(e){return}
   if(!h||!h.length){const p=document.createElement('p');p.textContent='Sem movimentações ainda.';$('wHist').replaceChildren(p);return}
   $('wHist').replaceChildren(...h.map(r=>{const d=document.createElement('div'),v=Number(r.amount),mt=r.meta||{};
     const what=(KIND[r.kind]||r.kind)+(mt.name?': '+mt.name:mt.code?' · sala '+mt.code:'')+(mt.provider?' · '+(PROV[mt.provider]||mt.provider):'');
     d.innerHTML='<span></span><b></b>';d.querySelector('span').textContent=new Date(r.created_at).toLocaleDateString(window.NHI18N?NHI18N.locale:'pt-BR',{day:'2-digit',month:'2-digit'})+' · '+what;
     const b=d.querySelector('b');b.textContent=(v>0?'+':'')+nc(v);b.className=v>0?'in':'out';return d}))}
+/* ---- saque (KYC + chave Pix + pedido) ---- */
+let wdInfo=null,wdKeyEdit=false,wdCodeSent=false;
+const KTYPE={cpf:'CPF',email:'E-mail',phone:'Telefone',random:'Chave aleatória'},WST={requested:'Em análise',paid:'Pago',rejected:'Recusado',cancelled:'Cancelado'};
+function el(h){const t=document.createElement('template');t.innerHTML=h.trim();return t.content.firstElementChild}
+function fld(id,label,attrs){return '<div><label for="'+id+'">'+label+'</label><div class="field"><input id="'+id+'" '+(attrs||'')+'></div></div>'}
+async function drawWd(){const W=NW(),box=$('wWdBody');if(!W||!W.user||!W.wdInfo)return;
+  try{wdInfo=await W.wdInfo()}catch(e){$('wErr3').textContent=e.message;return}
+  const i=wdInfo,parts=[];box.replaceChildren();$('wErr3').textContent='';
+  if(!i.kyc||i.kyc.status==='rejected'){
+    const f=el('<form novalidate><p class="note">Para sacar, verifique sua conta uma vez. O Pix só é pago para o titular desta conta.</p>'+
+      fld('kName','Nome completo (como no documento)','autocomplete="name" maxlength="120"')+fld('kCpf','CPF','inputmode="numeric" maxlength="14" placeholder="000.000.000-00"')+
+      fld('kPhone','Celular com DDD','type="tel" autocomplete="tel" placeholder="(11) 91234-5678"')+fld('kBirth','Data de nascimento','type="date"')+
+      '<label class="chk"><input type="checkbox" id="kOk"><span>Tenho 18 anos ou mais e os dados são meus.</span></label><button class="gold" type="submit">Verificar conta</button></form>');
+    if(i.kyc&&i.kyc.note)f.prepend(el('<p class="note"></p>')),f.firstChild.textContent='Verificação recusada: '+i.kyc.note;
+    f.onsubmit=async e=>{e.preventDefault();const b=f.querySelector('button');b.disabled=true;$('wErr3').textContent='';
+      try{if(!$('kOk').checked)throw new Error('Confirme que tem 18 anos ou mais.');
+        await W.kyc($('kName').value,$('kCpf').value,$('kPhone').value,$('kBirth').value||null);nhToast('Conta verificada');drawWd()}
+      catch(err){$('wErr3').textContent=err.message}finally{b.disabled=false}};
+    box.append(f);return}
+  const who=el('<p class="note"></p>');who.textContent='Titular: '+i.kyc.name+' · CPF '+i.kyc.cpf;box.append(who);
+  if(!i.key||wdKeyEdit){
+    const f=el('<form novalidate>'+(i.key?'<p class="note">Para trocar a chave, confirme com o código que enviamos ao seu e-mail.</p>':'<p class="note">Cadastre a chave Pix que vai receber os saques. Ela precisa estar no seu nome.</p>')+
+      '<div><label for="kType">Tipo de chave</label><div class="field"><select id="kType"><option value="cpf">CPF</option><option value="email">E-mail</option><option value="phone">Telefone</option><option value="random">Chave aleatória</option></select></div></div>'+
+      fld('kKey','Chave Pix','autocomplete="off" maxlength="80"')+(i.key?'<div id="kCodeBox" '+(wdCodeSent?'':'hidden')+'>'+fld('kCode','Código do e-mail','inputmode="numeric" maxlength="10" autocomplete="one-time-code" placeholder="123456"')+'</div>':'')+
+      '<button class="gold" type="submit"></button>'+(i.key?'<button type="button" id="kCancel">Cancelar</button>':'')+'</form>');
+    const sb=f.querySelector('button[type=submit]');sb.textContent=!i.key?'Salvar chave Pix':wdCodeSent?'Confirmar troca':'Enviar código para o e-mail';
+    f.querySelector('#kType').onchange=e=>{if(e.target.value==='cpf')$('kKey').placeholder='Seu CPF';else $('kKey').placeholder=''};
+    f.onsubmit=async e=>{e.preventDefault();sb.disabled=true;$('wErr3').textContent='';
+      try{const t=$('kType').value,k=$('kKey').value.trim();if(!k)throw new Error('Digite a chave Pix.');
+        if(i.key&&!wdCodeSent){await W.sendCode(W.user.email);wdCodeSent=true;nhToast('Código enviado para '+W.user.email);
+          const kv={t,k};await drawWd();$('kType').value=kv.t;$('kKey').value=kv.k;return}
+        if(i.key){const c=$('kCode').value.trim();if(c.length<6)throw new Error('Digite o código que chegou no e-mail.');await W.verify(W.user.email,c)}
+        await W.keySet(t,k);wdKeyEdit=false;wdCodeSent=false;nhToast('Chave Pix salva');drawWd()}
+      catch(err){$('wErr3').textContent=err.message}finally{sb.disabled=false}};
+    const c=f.querySelector('#kCancel');if(c)c.onclick=()=>{wdKeyEdit=false;wdCodeSent=false;drawWd()};
+    box.append(f);if(!i.key)return}
+  else{const r=el('<div class="row"><p class="note"></p><button type="button">Trocar chave</button></div>');
+    r.querySelector('p').textContent='Chave Pix ('+(KTYPE[i.key.type]||i.key.type)+'): '+i.key.masked;r.querySelector('button').onclick=()=>{wdKeyEdit=true;wdCodeSent=false;drawWd()};box.append(r)}
+  if(!i.real_money){box.append(el('<p class="note">Saques ficam disponíveis quando o dinheiro real estiver ligado.</p>'))}
+  else if(!wdKeyEdit){
+    const ready=i.key&&new Date(i.key.ready_at)>new Date(),rate=Number(i.rate||0);
+    const f=el('<form novalidate><p class="note"></p><div class="field"><input id="kAmt" inputmode="decimal" aria-label="Quantas NeewCoins sacar" placeholder="Quantas NeewCoins"></div><p class="note" id="kBrl"></p><button class="gold" type="submit">Sacar por Pix</button></form>');
+    f.querySelector('p').textContent='Disponível para saque: '+nc(i.withdrawable)+' NC'+(rate?' (≈ R$ '+nc(Number(i.withdrawable)*rate)+')':'')+'. Mínimo '+nc(i.min)+' NC. Bônus e moedas de teste não saem.';
+    if(ready){f.querySelector('button').disabled=true;f.querySelector('#kBrl').textContent='Por segurança, os saques voltam '+new Date(i.key.ready_at).toLocaleString(window.NHI18N?NHI18N.locale:'pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+', 24 h depois da troca da chave.'}
+    f.querySelector('#kAmt').oninput=e=>{const v=parseFloat(e.target.value.replace(',','.'));if(!ready)$('kBrl').textContent=v>0&&rate?'Você recebe cerca de R$ '+nc(Math.floor(v*rate*100)/100):''};
+    f.onsubmit=async e=>{e.preventDefault();const b=f.querySelector('button');b.disabled=true;$('wErr3').textContent='';
+      try{const v=Math.round(parseFloat($('kAmt').value.replace(',','.'))*100)/100;if(!(v>0))throw new Error('Digite quantas NeewCoins quer sacar.');
+        await W.withdraw(v);nhToast('Saque pedido. O Pix cai em até 1 dia útil.');drawWd();drawHist()}
+      catch(err){$('wErr3').textContent=err.message;b.disabled=false}};
+    box.append(f)}
+  if(i.list&&i.list.length){const l=el('<div class="wl"></div>');
+    for(const w of i.list){const d=el('<div><span></span><b></b></div>');d.querySelector('span').textContent=new Date(w.at).toLocaleDateString(window.NHI18N?NHI18N.locale:'pt-BR',{day:'2-digit',month:'2-digit'})+' · '+nc(w.coins)+' NC → R$ '+nc(w.brl);
+      d.querySelector('b').textContent=(WST[w.status]||w.status)+(w.note?' ('+w.note+')':'');
+      if(w.status==='requested'){const c=el('<button type="button">Cancelar</button>');c.onclick=async()=>{c.disabled=true;try{await W.wdCancel(w.id);nhToast('Saque cancelado');drawWd();drawHist()}catch(err){$('wErr3').textContent=err.message;c.disabled=false}};d.append(c)}
+      l.append(d)}box.append(l)}}
 async function copyTxt(t,ok){try{await navigator.clipboard.writeText(t);nhToast(ok)}catch(e){nhModal('Copie manualmente',t)}}
 let pixTimer=0;
 function pixPoll(id,el,now){clearTimeout(pixTimer);if(!id)return;const W=NW(),t0=Date.now();
@@ -1154,6 +1215,7 @@ function pixPoll(id,el,now){clearTimeout(pixTimer);if(!id)return;const W=NW(),t0
       if(r.status==='em_analise')el.textContent='Pagamento em conferência…'}catch(e){}
     pixTimer=setTimeout(tick,5000)};
   pixTimer=setTimeout(tick,now?300:5000)}
+function pixQR(t){try{if(!t||!window.qrcode)return'';const q=qrcode(0,'M');q.addData(t);q.make();return q.createSvgTag({cellSize:6,margin:3,scalable:true})}catch(e){return''}}
 $('wDep').onclick=async e=>{const b=e.target.closest('[data-p]');const W=NW();if(!b||!W)return;
   const coins=Math.round(parseFloat($('wAmt').value.replace(',','.'))*100)/100;$('wErr2').textContent='';$('wPay').innerHTML='';
   if(!(coins>0)){$('wErr2').textContent='Digite quantas NeewCoins você quer.';return}
@@ -1162,7 +1224,8 @@ $('wDep').onclick=async e=>{const b=e.target.closest('[data-p]');const W=NW();if
     const box=document.createElement('div');box.className='pay';
     if(b.dataset.p==='pix'){box.innerHTML='<p></p><img alt="QR Code Pix"><code></code><button type="button">Copiar código Pix</button>';
       box.querySelector('p').textContent='Pague R$ '+nc(r.brl)+' (dólar do dia a R$ '+Number(r.rate).toLocaleString(window.NHI18N?NHI18N.locale:'pt-BR',{minimumFractionDigits:4})+')'+(r.test?' · modo de teste':'');
-      if(r.qr_base64)box.querySelector('img').src=/^data:/.test(r.qr_base64)?r.qr_base64:'data:image/png;base64,'+r.qr_base64;else box.querySelector('img').remove();
+      {const im=box.querySelector('img'),svg=pixQR(r.qr);if(svg){const d=document.createElement('div');d.className='qr';d.setAttribute('role','img');d.setAttribute('aria-label','QR Code Pix');d.innerHTML=svg;im.replaceWith(d)}
+        else if(r.qr_base64){im.onerror=()=>im.remove();im.src=/^data:/.test(r.qr_base64)?r.qr_base64:'data:image/png;base64,'+String(r.qr_base64).replace(/\s/g,'')}else im.remove()}
       box.querySelector('code').textContent=r.qr||'';box.querySelector('button').onclick=()=>copyTxt(r.qr||'','Código Pix copiado');
       const st=document.createElement('p');st.textContent='Aguardando o pagamento…';box.appendChild(st);
       if(r.test){const sim=document.createElement('button');sim.type='button';sim.textContent='Simular pagamento (teste)';box.appendChild(sim);
