@@ -3,7 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#0d1424">
+<meta name="theme-color" content="#090f19">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Neewhonor">
 <title>Neewhonor — tiro em realidade aumentada</title>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -355,6 +363,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 <div class="or">ou entre com código</div>
 <form id="joinForm" novalidate><div class="field"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="9" y2="9"/><line x1="4" x2="20" y1="15" y2="15"/><line x1="10" x2="8" y1="3" y2="21"/><line x1="16" x2="14" y1="3" y2="21"/></svg><input id="joinCode" maxlength="4" aria-label="Código da sala" placeholder="Código" autocapitalize="characters" spellcheck="false" autocomplete="off"></div><button id="bJoin">Entrar <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button></form><div id="menuErr" role="alert"></div>
 <button id="bSolo"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg> Treino solo <span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h.01"/><path d="M8.5 16.429a5 5 0 0 1 7 0"/><path d="M5 12.859a10 10 0 0 1 5.17-2.69"/><path d="M19 12.859a10 10 0 0 0-2.007-1.523"/><path d="M2 8.82a15 15 0 0 1 4.177-2.643"/><path d="M22 8.82a15 15 0 0 0-11.288-3.764"/><path d="m2 2 20 20"/></svg> Sem internet</span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button>
+<button id="bInstall" class="link" type="button" hidden><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg> Instalar o app no celular</button>
 </div></div></main></section>
 <!-- SALA -->
 <section class="screen nh" id="lobby"><main><header><div class="marca"><img src="assets/logo.png" alt=""><b>NEEW<span>HONOR</span></b></div><button aria-label="Como jogar" class="ajuda"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button></header><div class="pg">
@@ -514,7 +523,7 @@ function hostRecv(d){
     if(known){broadcast({t:'room',room});return}
     if(room.state!=='lobby'){broadcast({t:'deny',to:id,why:'A partida já começou.'});return}
     if(room.players.length>=MAX_PLAYERS){broadcast({t:'deny',to:id,why:'Sala cheia (máx. 4).'});return}
-    room.players.push(mkPlayer(id,d.name,d.color));broadcast({t:'room',room});onRoom();return}
+    room.players.push(mkPlayer(id,d.name,d.color));broadcast({t:'room',room});onRoom();notify(String(d.name||'Alguém').slice(0,12)+' entrou na sala '+room.code,'Volte ao jogo para iniciar a partida.');return}
   if(d.t==='bye'){dropPlayer(id);return}
   if(d.t==='shot')applyShot(id,d);
   if(d.t==='inv'){const b=hostBoxes[id];if(b&&!b.taken){const m={};for(const k in WEAPONS)m[k]=Math.max(0,Math.min(9,(d.mags&&d.mags[k])|0));b.loot={mags:m,nades:Math.max(0,Math.min(5,d.nades|0))}}}
@@ -547,7 +556,7 @@ function clientRecv(d){
     if(!first&&d.room.state==='playing'&&!running&&room.state!=='playing'){room=d.room;startGame();return} // perdeu o aviso de início
     room=d.room;if(first){clearInterval(joinTimer);$('bJoin').disabled=false;menuErr('');enterLobby()}
     if(room.state==='lobby'&&!$('lobby').classList.contains('on')&&!$('end').classList.contains('on'))enterLobby();onRoom();return}
-  if(d.t==='start'){room=d.room;startGame();return}
+  if(d.t==='start'){room=d.room;notify(room.series&&room.series.round>1?'Partida '+room.series.round+' começou!':'A partida começou!','Volte ao jogo: o dono da sala iniciou.');startGame();return}
   if(d.t==='hit')onHit(d);
   if(d.t==='end'){room=d.room;endGame(d)}
   if(d.t==='drop')onDrop(d);
@@ -998,6 +1007,26 @@ function endGame(m){
 let nextT=0;
 $('bAgain').onclick=()=>{clearInterval(nextT);if(isHost){room.state='lobby';room.series=null;room.players.forEach(p=>{p.hp=MAX_HP;p.alive=true});broadcast({t:'room',room})}else room.state='lobby';enterLobby()};
 $('bMenu').onclick=leave;
+
+/* ================= App instalável (PWA) e notificações ================= */
+let swReg=null,installEv=null;
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').then(r=>swReg=r).catch(e=>console.warn('sw',e));
+const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone;
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEv=e;$('bInstall').hidden=false});
+addEventListener('appinstalled',()=>{installEv=null;$('bInstall').hidden=true;nhToast('App instalado!')});
+if(isIOS&&!isStandalone())$('bInstall').hidden=false;
+$('bInstall').onclick=async()=>{askNotify();
+  if(installEv){installEv.prompt();const r=await installEv.userChoice.catch(()=>null);if(r&&r.outcome==='accepted')$('bInstall').hidden=true;installEv=null;return}
+  if(isIOS)nhModal('Instalar no iPhone','1. Toque no botão Compartilhar (o quadrado com a seta para cima) na barra do Safari.\n2. Escolha "Adicionar à Tela de Início".\n3. Abra o Neewhonor pelo ícone. Assim ele também pode mandar notificações.');
+  else nhModal('Instalar o app','Abra o menu do navegador (⋮) e toque em "Instalar app" ou "Adicionar à tela inicial".')};
+function askNotify(){try{if(window.Notification&&Notification.permission==='default')Notification.requestPermission()}catch(e){}}
+['bCreate','bJoin'].forEach(id=>$(id).addEventListener('click',askNotify));
+async function notify(title,body){try{
+  if(!window.Notification||Notification.permission!=='granted'||!document.hidden)return;
+  const opt={body,icon:'icons/icon-192.png',badge:'icons/badge-96.png',tag:'nh-'+title,renotify:true,vibrate:[120,60,120],lang:'pt-BR'};
+  const reg=swReg||(navigator.serviceWorker&&await navigator.serviceWorker.getRegistration());
+  if(reg&&reg.showNotification)reg.showNotification(title,opt);else new Notification(title,opt)}catch(e){console.warn('notificação',e)}}
 }
 </script>
 </body>

@@ -1,0 +1,31 @@
+// Service worker do Neewhonor: abre rápido, guarda modelos e bibliotecas, e mostra notificações.
+const V = 'nh-v1';
+const CORE = ['./', 'index.html', 'vm3d.js', 'showcase.js', 'manifest.webmanifest', 'favicon.ico',
+  'assets/logo.png', 'assets/herois.webp', 'assets/sala.webp', 'assets/dm-400.ttf', 'assets/dm-700.ttf', 'assets/bc-700.ttf', 'assets/bc-700i.ttf',
+  'icons/icon-192.png', 'icons/icon-96.png', 'icons/badge-96.png'];
+self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
+self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
+const CACHEABLE = /^https:\/\/(cdn\.jsdelivr\.net|storage\.googleapis\.com|tfhub\.dev|www\.kaggle\.com|fonts\.(googleapis|gstatic)\.com)\//;
+self.addEventListener('fetch', e => {
+  const r = e.request; if (r.method !== 'GET') return;
+  const u = new URL(r.url), same = u.origin === location.origin;
+  if (r.mode === 'navigate') { // página: rede primeiro (pega atualizações), cache se estiver sem internet
+    e.respondWith(fetch(r).then(res => { const cp = res.clone(); caches.open(V).then(c => c.put('index.html', cp)); return res; })
+      .catch(() => caches.match('index.html')));
+    return;
+  }
+  if (!same && !CACHEABLE.test(r.url)) return;
+  // arquivos: usa o que está guardado e atualiza por trás
+  e.respondWith(caches.open(V).then(async c => {
+    const hit = await c.match(r, { ignoreSearch: same });
+    const net = fetch(r).then(res => { if (res.ok || res.type === 'opaque') c.put(r, res.clone()); return res; }).catch(() => hit);
+    return hit || net;
+  }));
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => {
+    for (const c of cs) if ('focus' in c) return c.focus();
+    return self.clients.openWindow('./');
+  }));
+});
