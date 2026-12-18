@@ -41,7 +41,7 @@ W.history = () => rpc('history', { p_limit: 30 });
 W.buy = async (item, key, room) => { const r = await rpc('buy_item', { p_item: item, p_key: key, p_room: room || null }); if (W.info) W.info.balance = r.balance; emit(); return r; };
 W.prices = async () => { const { data } = await sb.from('items').select('code,name,price').eq('active', true); return Object.fromEntries((data || []).map(i => [i.code, Number(i.price)])); };
 const after = async p => { const r = await p; W.refresh(); return r; };
-W.wagerCreate = (code, kind, amount, nick) => after(rpc('wager_create', { p_code: code, p_kind: kind, p_amount: amount, p_nick: nick }));
+W.wagerCreate = (code, kind, amount, nick, slots) => after(rpc('wager_create', { p_code: code, p_kind: kind, p_amount: amount, p_nick: nick, p_slots: slots || null }));
 W.wagerJoin = (id, nick) => after(rpc('wager_join', { p_match: id, p_nick: nick }));
 W.wagerLeave = id => after(rpc('wager_leave', { p_match: id }));
 W.wagerLock = (id, teams) => rpc('wager_lock', { p_match: id, p_teams: teams });

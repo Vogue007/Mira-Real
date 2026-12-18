@@ -105,7 +105,7 @@ create table public.matches(
   code text not null,                       -- código da sala (4 letras)
   kind text not null check (kind in ('duel','team','ffa')),
   stake numeric(18,2) not null check (stake > 0),   -- quanto cada jogador paga
-  slots int not null check (slots between 2 and 4),
+  slots int not null check (slots between 2 and 10),
   rake numeric(5,4) not null,
   creator uuid not null references auth.users,
   status text not null default 'open' check (status in ('open','locked','settled','disputed','void','cancelled')),
@@ -235,16 +235,17 @@ begin
 end $$;
 
 -- Abre uma partida com aposta e já paga a parte de quem criou.
--- duel: p_amount = pote total (2 jogadores). team: pote total (4 jogadores, 2x2).
--- ffa: p_amount = entrada de cada jogador (2 a 4), quem elimina leva a entrada do eliminado.
-create function public.wager_create(p_code text, p_kind text, p_amount numeric, p_nick text default null)
+-- duel: p_amount = pote total (2 jogadores). team: pote total, p_slots = 4, 6, 8 ou 10 (2x2 a 5x5).
+-- ffa: p_amount = entrada de cada jogador (2 a 10), quem elimina leva a entrada do eliminado.
+create function public.wager_create(p_code text, p_kind text, p_amount numeric, p_nick text default null, p_slots int default null)
 returns jsonb language plpgsql security definer set search_path = public as $$
 declare u uuid := uid_or_fail(); s settings; v_slots int; v_stake numeric; m uuid;
 begin
   select * into s from settings;
   if p_kind not in ('duel','team','ffa') then raise exception 'tipo inválido'; end if;
   if p_amount is null or p_amount <> round(p_amount,2) or p_amount <= 0 then raise exception 'valor inválido'; end if;
-  v_slots := case p_kind when 'duel' then 2 when 'team' then 4 else 4 end;
+  v_slots := case p_kind when 'duel' then 2 when 'team' then coalesce(p_slots,4) else 10 end;
+  if p_kind = 'team' and v_slots not in (4,6,8,10) then raise exception 'equipes de 2 a 5 jogadores'; end if;
   v_stake := case when p_kind = 'ffa' then p_amount else p_amount / v_slots end;
   if v_stake <> round(v_stake,2) then raise exception 'o pote precisa dividir em partes iguais por jogador'; end if;
   if v_stake < s.min_stake or v_stake > s.max_stake then raise exception 'valor por jogador deve ficar entre % e %', s.min_stake, s.max_stake; end if;
@@ -334,7 +335,7 @@ begin
     if not found then raise exception 'jogador sem pagamento na sala'; end if;
   end loop;
   if mt.kind = 'team' and (select count(distinct team) from match_players where match_id = p_match) <> 2 then raise exception 'equipes inválidas'; end if;
-  if mt.kind = 'team' and exists(select 1 from match_players where match_id = p_match group by team having count(*) <> 2) then raise exception 'equipes precisam ter 2 jogadores'; end if;
+  if mt.kind = 'team' and exists(select 1 from match_players where match_id = p_match group by team having count(*) <> mt.slots / 2) then raise exception 'as duas equipes precisam ter o mesmo número de jogadores'; end if;
   update matches set status = 'locked', locked_at = now() where id = p_match;
   return wager_info(p_match);
 end $$;
@@ -455,7 +456,7 @@ end $$;
 -- ---------------------------------------------------------------- permissões
 revoke all on all functions in schema public from public, anon, authenticated;
 grant execute on function public.ensure_profile(text,text), public.wallet(), public.claim_daily(), public.history(int),
-  public.buy_item(text,text,text), public.wager_create(text,text,numeric,text), public.wager_join(uuid,text),
+  public.buy_item(text,text,text), public.wager_create(text,text,numeric,text,int), public.wager_join(uuid,text),
   public.wager_info(uuid), public.wager_leave(uuid), public.wager_lock(uuid,jsonb), public.wager_report(uuid,jsonb),
   public.uid_or_fail(), public.norm_result(jsonb), public.bal(text)
   to authenticated;

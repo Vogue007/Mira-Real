@@ -346,6 +346,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 .nh #wRow .id strong{font-size:20px}
 .nh #bWallet{font-size:13px;padding:0 13px;min-height:44px}
 .nh #bets{display:grid;grid-template-columns:1fr 1fr}
+.nh #betSize{margin-top:10px}.nh #betSize[hidden]{display:none}
 .nh .betcfg{display:grid;grid-template-columns:1.2fr 1fr;gap:10px;margin-top:10px}
 .nh .betcfg[hidden]{display:none}
 .nh #betInfo{color:var(--gold)}
@@ -410,7 +411,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 <div class="intro">
 <small><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/></svg> Realidade aumentada</small>
 <h1>Mira <em>Real</em></h1>
-<p><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 21a8 8 0 0 0-16 0"/><circle cx="10" cy="8" r="5"/><path d="M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3"/></svg> 2 a 4 jogadores</p>
+<p><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 21a8 8 0 0 0-16 0"/><circle cx="10" cy="8" r="5"/><path d="M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3"/></svg> 2 a 10 jogadores</p>
 </div>
 <div class="menu">
 <div class="ficha">
@@ -433,11 +434,12 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 <div class="players"><h2>Jogadores <span id="total">1 / 4</span></h2><div id="plist"></div></div>
 <div><h2>Arma inicial <button id="trocar" aria-label="Sobre a troca de armas"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button></h2>
 <div id="wpick" class="options" role="group" aria-label="Arma inicial"></div><p id="fatos" aria-live="polite"></p></div>
-<div><h2>Modo</h2><div id="modes" class="options" role="group" aria-label="Modo"><button data-m="ffa"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><line x1="13" x2="19" y1="19" y2="13"/><line x1="16" x2="20" y1="16" y2="20"/><line x1="19" x2="21" y1="21" y2="19"/><polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5"/><line x1="5" x2="9" y1="14" y2="18"/><line x1="7" x2="4" y1="17" y2="20"/><line x1="3" x2="5" y1="19" y2="21"/></svg> Todos contra todos</button><button data-m="team"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M16 3.128a4 4 0 0 1 0 7.744"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/></svg> Equipes 2×2</button></div></div>
+<div><h2>Modo</h2><div id="modes" class="options" role="group" aria-label="Modo"><button data-m="ffa"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><line x1="13" x2="19" y1="19" y2="13"/><line x1="16" x2="20" y1="16" y2="20"/><line x1="19" x2="21" y1="21" y2="19"/><polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5"/><line x1="5" x2="9" y1="14" y2="18"/><line x1="7" x2="4" y1="17" y2="20"/><line x1="3" x2="5" y1="19" y2="21"/></svg> Todos contra todos</button><button data-m="team"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M16 3.128a4 4 0 0 1 0 7.744"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/></svg> Equipes</button></div></div>
 <div><h2>Modalidade</h2><div id="fmts" class="options" role="group" aria-label="Modalidade"><button data-f="time"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6h4"/></svg> Por tempo</button><button data-f="bo3"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg> Melhor de 3</button></div><p id="fmtInfo" class="fmtinfo"></p></div>
 <div><h2 id="durT">Duração</h2><div id="times" class="options" role="group" aria-label="Duração"><button data-t="180">3 min</button><button data-t="300">5 min</button><button data-t="600">10 min</button></div></div>
 <div id="betBox" hidden><h2>Aposta em NeewCoin <span id="betTag"></span></h2>
-<div id="bets" class="options" role="group" aria-label="Aposta"><button data-b="">Sem aposta</button><button data-b="duel">X1</button><button data-b="team">2x2</button><button data-b="ffa">Recompensa</button></div>
+<div id="bets" class="options" role="group" aria-label="Aposta"><button data-b="">Sem aposta</button><button data-b="duel">X1</button><button data-b="team">Equipes</button><button data-b="ffa">Recompensa</button></div>
+<div id="betSize" class="options" role="group" aria-label="Tamanho das equipes" hidden><button data-s="4">2x2</button><button data-s="6">3x3</button><button data-s="8">4x4</button><button data-s="10">5x5</button></div>
 <div id="betCfg" class="betcfg" hidden><div class="field"><input id="betAmt" inputmode="decimal" placeholder="Valor" aria-label="Valor da aposta"></div><button id="bBetOpen" type="button">Abrir aposta</button></div>
 <p id="betInfo" class="fmtinfo"></p>
 <button id="bBetPay" class="gold" type="button" hidden>Pagar e participar</button>
@@ -489,7 +491,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 {
 /* ================= Config ================= */
 const COLORS=[['Vermelho','#e53935'],['Azul','#1e63e5'],['Verde','#2fa84f'],['Amarelo','#f5d000'],['Laranja','#ff7a00'],['Roxo','#8e3bd1'],['Branco','#f2f2f2'],['Preto','#1a1a1a']];
-const MAX_HP=100,MAX_PLAYERS=4,PREFIX='mirareal-v1-',NADES=2,NADE_DMG=60,NADE_FUSE=1300;
+const MAX_HP=100,MAX_PLAYERS=10,PREFIX='mirareal-v1-',NADES=2,NADE_DMG=60,NADE_FUSE=1300;
 const ICON={pistol:'<svg viewBox="0 0 34 16"><path d="M4 3h22v4h-9l-2 8H9l2-8H4z"/></svg>',rifle:'<svg viewBox="0 0 34 16"><path d="M1 4h26v2h6v2h-8l-3 2h-3l-1 5h-4l1-5H9l-2 3H3l2-5H1z"/></svg>',sniper:'<svg viewBox="0 0 34 16"><path d="M10 1h9v3h-9zM1 5h32v2H22l-3 2h-4l-2 6H9l2-6H6l-3 3H1z"/></svg>'};
 // dano no corpo/cabeça, pente, carregadores extras, ms entre tiros, automática, recarga ms, zoom da mira
 const WEAPONS={
@@ -547,7 +549,7 @@ function menuErr(t){$('menuErr').textContent=t}
 function nhModal(t,txt,cta='Entendi',yes=null){const d=$('nhDlg');d.querySelector('h2').textContent=t;d.querySelector('p').textContent=txt;$('nhOk').textContent=cta;$('nhClose').hidden=!yes;
   $('nhOk').onclick=()=>{d.close();yes&&yes()};$('nhClose').onclick=()=>d.close();d.showModal()}
 let toastT=0;function nhToast(t){$('nhToast').textContent=t;clearTimeout(toastT);toastT=setTimeout(()=>$('nhToast').textContent='',3000)}
-document.querySelectorAll('.ajuda').forEach(b=>b.onclick=()=>nhModal('Como jogar','Aponte a câmera para o adversário e atire. Cada pessoa deve selecionar a cor da camiseta que está vestindo: é assim que o jogo sabe quem foi atingido.\n\nCrie uma sala e mande o código, ou entre com o código de um amigo. De 2 a 4 jogadores.'));
+document.querySelectorAll('.ajuda').forEach(b=>b.onclick=()=>nhModal('Como jogar','Aponte a câmera para o adversário e atire. Cada pessoa deve selecionar a cor da camiseta que está vestindo: é assim que o jogo sabe quem foi atingido.\n\nCrie uma sala e mande o código, ou entre com o código de um amigo. De 2 a 10 jogadores.'));
 $('trocar').onclick=()=>nhModal('Arma inicial','Escolha a arma com que você quer começar. Você pode trocar de arma durante a partida.');
 $('joinCode').addEventListener('input',()=>{$('joinCode').value=$('joinCode').value.toUpperCase();menuErr('')});
 $('joinForm').onsubmit=e=>e.preventDefault();
@@ -592,7 +594,7 @@ function hostRecv(d){
     const known=room.players.find(p=>p.id===id);
     if(known){broadcast({t:'room',room});return}
     if(room.state!=='lobby'){broadcast({t:'deny',to:id,why:'A partida já começou.'});return}
-    if(room.players.length>=MAX_PLAYERS){broadcast({t:'deny',to:id,why:'Sala cheia (máx. 4).'});return}
+    if(room.players.length>=MAX_PLAYERS){broadcast({t:'deny',to:id,why:'Sala cheia (máx. 10).'});return}
     if(room.wager&&room.players.length>=wagerSlots()){broadcast({t:'deny',to:id,why:'Aposta completa.'});return}
     room.players.push(mkPlayer(id,d.name,d.color));broadcast({t:'room',room});onRoom();notify(String(d.name||'Alguém').slice(0,12)+' entrou na sala '+room.code,'Volte ao jogo para iniciar a partida.');return}
   if(d.t==='bye'){dropPlayer(id);return}
@@ -654,9 +656,9 @@ function onRoom(){
     [...$('times').children].forEach(b=>{b.setAttribute('aria-pressed',+b.dataset.t===room.time);b.disabled=!isHost});
     const bo3=room.fmt==='bo3';[...$('fmts').children].forEach(b=>{b.setAttribute('aria-pressed',b.dataset.f===(room.fmt||'time'));b.disabled=!isHost||!!room.wager});
     $('durT').textContent=bo3?'Tempo de cada partida':'Duração';$('fmtInfo').textContent=bo3?'3 partidas: quem vencer 2 leva a rodada.':'';
-    const n=room.players.length,ready=isHost&&n>=2&&!(room.mode==='team'&&n!==4);
+    const n=room.players.length,ready=isHost&&n>=2&&!(room.mode==='team'&&(n<4||n%2));
     $('bStart').disabled=!ready;$('bStart').classList.toggle('gold',ready);
-    $('startTxt').textContent=!isHost?' Aguardando o dono iniciar':n<2?' Aguardando jogadores':room.mode==='team'&&n!==4?' Aguardando 4 jogadores':' Iniciar partida';
+    $('startTxt').textContent=!isHost?' Aguardando o dono iniciar':n<2?' Aguardando jogadores':room.mode==='team'&&(n<4||n%2)?' Equipes precisam de 4, 6, 8 ou 10 jogadores':' Iniciar partida';
     drawBet();
   }
   if(room.state==='playing')drawAlive();
@@ -962,7 +964,7 @@ function vmAnim(c,ms){if(window.VM3?.ready){if(c==='fire')VM3.fire();if(c==='rel
 
 /* ================= Rádio da equipe (segure FALAR) =================
    Voz em 8 kHz codificada em µ-law (8 KB/s), enviada em pacotes de ~100 ms pelo mesmo servidor de mensagens.
-   Equipes 2x2: só a sua equipe ouve. Todos contra todos: a sala inteira ouve. */
+   Equipes: só a sua equipe ouve. Todos contra todos: a sala inteira ouve. */
 let mic=null,micNode=null,talking=false,voiceSeq=0;const vPlay={};
 function voiceTeam(){const p=room.players.find(p=>p.id===me.id);return room.mode==='team'&&p?'t'+p.team:'all'}
 function muEnc(s){const B=0x84,C=32635;let x=Math.max(-1,Math.min(1,s))*32767|0,sign=(x>>8)&0x80;if(sign)x=-x;if(x>C)x=C;x+=B;let e=7;for(let m=0x4000;(x&m)===0&&e>0;m>>=1)e--;const man=(x>>(e+3))&0x0f;return~(sign|(e<<4)|man)&0xff}
@@ -1065,7 +1067,7 @@ function endGame(m){
   stopGame();video.style.filter='';show('end');
   const mine=room.players.find(p=>p.id===me.id);const won=m.win!==null&&mine&&mine.team===m.win;
   $('endT').textContent=m.win===null?'EMPATE':won?'VITÓRIA':'DERROTA';$('endT').className=m.win===null?'':won?'win':'lose';
-  $('endSub').textContent=(room.mode==='team'?'Equipes 2x2':'Todos contra todos')+' · '+room.players.length+' jogadores';
+  $('endSub').textContent=(room.mode==='team'?'Equipes '+room.players.length/2+'x'+room.players.length/2:'Todos contra todos')+' · '+room.players.length+' jogadores';
   const S=room.series;clearInterval(nextT);$('bAgain').disabled=false;
   if(S){const teams=[...new Set(room.players.map(p=>p.team))],nm=t=>room.players.filter(p=>p.team===t).map(p=>p.id===me.id?'Você':p.name).join(' + ');
     const placar=teams.map(t=>nm(t)+' '+(S.wins[t]||0)).join('  ·  ');
@@ -1107,7 +1109,7 @@ async function notify(title,body){try{
    Aqui só fica a interface e a troca de avisos pela sala. */
 const NW=()=>window.NHW&&window.NHW.configured?window.NHW:null;
 const nc=v=>Number(v||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
-let prices={mag_pistol:.25,mag_rifle:.5,mag_sniper:.75,nade:1},pricesLoaded=false,walletFrom='menu',wEmailSent='',betPick='',myPaidWager=null;
+let prices={mag_pistol:.25,mag_rifle:.5,mag_sniper:.75,nade:1},pricesLoaded=false,walletFrom='menu',wEmailSent='',betPick='',betSize=4,myPaidWager=null;
 function drawWalletRow(){const W=NW();$('wBal').textContent=!W?'Em breve':!W.user?'Entrar':nc(W.balance())+' NC'}
 addEventListener('nhw',()=>{const W=NW();drawWalletRow();if($('wallet').classList.contains('on'))drawWallet();if($('lobby').classList.contains('on'))drawBet();drawShop();
   if(W&&W.ready&&!pricesLoaded){pricesLoaded=true;W.prices().then(p=>{Object.assign(prices,p);drawShop()}).catch(()=>{})}});
@@ -1159,45 +1161,50 @@ $('wDep').onclick=async e=>{const b=e.target.closest('[data-p]');const W=NW();if
   setTimeout(()=>{if(prof){openWallet();nhToast(q==='ok'?'Pagamento recebido. O saldo aparece em instantes.':'Pagamento cancelado.')}},400)}}
 
 /* ---- aposta na sala ---- */
-function betMath(kind,amount,rake){const r=rake==null?.2:Number(rake);
+function betMath(kind,amount,rake,size){const r=rake==null?.2:Number(rake);
   if(kind==='ffa')return{stake:amount,net:Math.floor(amount*(1-r)*100)/100};
-  const slots=kind==='duel'?2:4,cut=Math.round(amount*r*100)/100,prize=Math.round((amount-cut)*100)/100;
+  const slots=kind==='duel'?2:(size||4),cut=Math.round(amount*r*100)/100,prize=Math.round((amount-cut)*100)/100;
   return{stake:Math.round(amount/slots*100)/100,pot:amount,prize,each:Math.floor(prize/(slots/2)*100)/100,slots}}
-function betText(w){const m=betMath(w.kind,w.amount,w.rake),pc=Math.round((w.rake==null?.2:w.rake)*100)+'%';
+function betText(w){const m=betMath(w.kind,w.amount,w.rake,w.slots),pc=Math.round((w.rake==null?.2:w.rake)*100)+'%';
   if(w.kind==='ffa')return'Entrada de '+nc(m.stake)+' NC por jogador. Quem eliminar alguém leva '+nc(m.net)+' NC ('+pc+' fica com a NEEWHONOR). Quem não cair recupera os seus '+nc(m.net)+'.';
-  return'Pote '+nc(m.pot)+' NC · cada um paga '+nc(m.stake)+' · prêmio '+nc(m.prize)+' NC '+(w.kind==='team'?'('+nc(m.each)+' para cada vencedor)':'para o vencedor')+' · '+pc+' fica com a NEEWHONOR · melhor de 3.'}
-function wagerSlots(){const w=room.wager;return!w?MAX_PLAYERS:w.kind==='duel'?2:4}
+  return'Pote '+nc(m.pot)+' NC · cada um paga '+nc(m.stake)+' · prêmio '+nc(m.prize)+' NC '+(w.kind==='team'?'('+nc(m.each)+' para cada um dos '+m.slots/2+' vencedores)':'para o vencedor')+' · '+pc+' fica com a NEEWHONOR · melhor de 3.'}
+function wagerSlots(){const w=room.wager;return!w?MAX_PLAYERS:w.kind==='duel'?2:w.kind==='team'?w.slots:MAX_PLAYERS}
 function wagerReady(){const w=room.wager;if(!w)return true;const n=room.players.length;
-  return room.players.every(p=>w.paid&&w.paid[p.id])&&(w.kind==='duel'?n===2:w.kind==='team'?n===4:n>=2)}
+  return room.players.every(p=>w.paid&&w.paid[p.id])&&(w.kind==='duel'?n===2:w.kind==='team'?n===w.slots:n>=2)}
 function drawBet(){const W=NW(),w=room.wager,box=$('betBox');box.hidden=!W||solo||room.state!=='lobby';if(box.hidden)return;
   [...$('bets').children].forEach(b=>{b.setAttribute('aria-pressed',(w?w.kind:betPick)===b.dataset.b);b.disabled=!isHost||!!w});
   $('betCfg').hidden=!isHost||!!w||!betPick;
+  $('betSize').hidden=w?w.kind!=='team':!isHost||betPick!=='team';
+  [...$('betSize').children].forEach(b=>{b.setAttribute('aria-pressed',+b.dataset.s===(w?w.slots:betSize));b.disabled=!isHost||!!w});
   $('betAmt').placeholder=betPick==='ffa'?'Entrada por jogador':'Valor total do pote';
   $('betTag').textContent=w?(w.locked?'travada':'aberta'):'';
-  $('betInfo').textContent=w?betText(w):betPick==='ffa'?'Cada jogador vale a entrada. Quem elimina leva.':betPick==='team'?'4 jogadores, 2 contra 2, melhor de 3.':betPick==='duel'?'2 jogadores, melhor de 3.':'';
+  $('betInfo').textContent=w?betText(w):betPick==='ffa'?'Cada jogador vale a entrada. Quem elimina leva.':betPick==='team'?betSize+' jogadores, '+betSize/2+' contra '+betSize/2+', melhor de 3.':betPick==='duel'?'2 jogadores, melhor de 3.':'';
   const paid=w&&w.paid&&w.paid[me.id];$('bBetPay').hidden=!w||isHost||!!paid||!!w.locked;
-  if(w)$('bBetPay').textContent='Pagar '+nc(betMath(w.kind,w.amount,w.rake).stake)+' NC e participar';
+  if(w)$('bBetPay').textContent='Pagar '+nc(betMath(w.kind,w.amount,w.rake,w.slots).stake)+' NC e participar';
   if(w&&room.state==='lobby'){const n=room.players.length,ok=isHost&&n>=2&&wagerReady();$('bStart').disabled=!ok;$('bStart').classList.toggle('gold',ok);
     const falta=room.players.filter(p=>!(w.paid&&w.paid[p.id])).length;
-    $('startTxt').textContent=!isHost?(paid?' Pago. Aguardando o dono iniciar':' Pague para participar'):w.kind==='duel'&&n!==2?' Aguardando 2 jogadores':w.kind==='team'&&n!==4?' Aguardando 4 jogadores':falta?' Aguardando '+falta+' pagamento'+(falta>1?'s':''):' Iniciar partida'}
+    $('startTxt').textContent=!isHost?(paid?' Pago. Aguardando o dono iniciar':' Pague para participar'):w.kind==='duel'&&n!==2?' Aguardando 2 jogadores':w.kind==='team'&&n!==w.slots?' Aguardando '+w.slots+' jogadores':falta?' Aguardando '+falta+' pagamento'+(falta>1?'s':''):' Iniciar partida'}
   // marca quem já pagou na lista
   if(w)[...$('plist').children].forEach((d,i)=>{const p=room.players[i];if(!p)return;const s=d.querySelector('span');if(s&&!s.dataset.bet){s.dataset.bet=1;s.textContent=(s.textContent?s.textContent+' · ':'')+(w.paid&&w.paid[p.id]?'pago ✓':'falta pagar')}})}
+$('betSize').onclick=e=>{const b=e.target.closest('[data-s]');if(!b||!isHost||room.wager)return;betSize=+b.dataset.s;drawBet()};
 $('bets').onclick=e=>{const b=e.target.closest('[data-b]');if(!b||!isHost||room.wager)return;betPick=b.dataset.b;lobbyErr('');drawBet()};
 function needLogin(txt){nhModal('Entre na carteira',txt,'Abrir carteira',openWallet)}
 $('bBetOpen').onclick=()=>{const W=NW();if(!W)return;if(!W.user){needLogin('Para abrir uma aposta, entre na sua conta NeewCoin.');return}
   const amount=Math.round(parseFloat($('betAmt').value.replace(',','.'))*100)/100,kind=betPick;
   if(!(amount>0)){lobbyErr('Digite o valor da aposta.');return}
   if(kind==='duel'&&room.players.length>2){lobbyErr('X1 é para 2 jogadores, e já tem '+room.players.length+' na sala.');return}
-  const w0={kind,amount,rake:W.info&&W.info.rake},m=betMath(kind,amount,w0.rake);
+  const slots=kind==='team'?betSize:kind==='duel'?2:null;
+  if(kind==='team'&&room.players.length>slots){lobbyErr('Equipes '+slots/2+'x'+slots/2+' são '+slots+' jogadores, e já tem '+room.players.length+' na sala.');return}
+  const w0={kind,amount,slots,rake:W.info&&W.info.rake},m=betMath(kind,amount,w0.rake,slots);
   if(W.balance()<m.stake){nhModal('Saldo insuficiente','Sua parte é '+nc(m.stake)+' NC e seu saldo é '+nc(W.balance())+' NC.','Abrir carteira',openWallet);return}
   nhModal('Abrir aposta?',betText(w0)+' Sua parte ('+nc(m.stake)+' NC) sai da carteira agora e fica guardada até o fim. Se a partida não começar, volta para você.','Pagar e abrir',async()=>{
     $('bBetOpen').disabled=true;lobbyErr('');
-    try{const r=await W.wagerCreate(room.code,kind,amount,me.name);const p0=room.players.find(p=>p.id===me.id);if(p0)p0.uid=W.user.id;
-      room.wager={id:r.id,kind,amount,rake:Number(r.rake),locked:false,paid:{[me.id]:true}};
+    try{const r=await W.wagerCreate(room.code,kind,amount,me.name,slots);const p0=room.players.find(p=>p.id===me.id);if(p0)p0.uid=W.user.id;
+      room.wager={id:r.id,kind,amount,slots:r.slots,rake:Number(r.rake),locked:false,paid:{[me.id]:true}};
       room.mode=kind==='team'?'team':'ffa';room.fmt=kind==='ffa'?'time':'bo3';onRoom();broadcast({t:'room',room});nhToast('Aposta aberta')}
     catch(err){lobbyErr(err.message)}finally{$('bBetOpen').disabled=false}})};
 $('bBetPay').onclick=()=>{const W=NW(),w=room.wager;if(!W||!w)return;if(!W.user){needLogin('Para participar da aposta, entre na sua conta NeewCoin.');return}
-  const st=betMath(w.kind,w.amount,w.rake).stake;
+  const st=betMath(w.kind,w.amount,w.rake,w.slots).stake;
   if(W.balance()<st){nhModal('Saldo insuficiente','Você precisa de '+nc(st)+' NC e tem '+nc(W.balance())+' NC.','Abrir carteira',openWallet);return}
   nhModal('Participar da aposta?',betText(w)+' '+nc(st)+' NC saem da sua carteira agora e ficam guardados até o fim. Se a partida não começar, você recebe de volta.','Pagar '+nc(st)+' NC',async()=>{
     $('bBetPay').disabled=true;lobbyErr('');
@@ -1215,7 +1222,7 @@ function wagerKill(s,t){if(room.wager&&room.wager.locked&&s.uid&&t.uid)(room.kil
 
 /* ---- durante e depois da partida ---- */
 function drawPot(){const w=room.wager,el=$('pot'),on=!!(w&&w.locked&&running&&!solo);el.classList.toggle('on',on);if(!on)return;
-  const m=betMath(w.kind,w.amount,w.rake);el.textContent=w.kind==='ffa'?'🎯 '+nc(m.net)+' NC por eliminação':'🏆 POTE '+nc(m.pot)+' NC · PRÊMIO '+nc(m.prize)}
+  const m=betMath(w.kind,w.amount,w.rake,w.slots);el.textContent=w.kind==='ffa'?'🎯 '+nc(m.net)+' NC por eliminação':'🏆 POTE '+nc(m.pot)+' NC · PRÊMIO '+nc(m.prize)}
 function drawShop(){const W=NW(),on=!!(W&&W.user)&&running&&!solo;$('bShop').classList.toggle('on',on);if(!on)$('shop').classList.remove('on');
   $('buyMagP').textContent=nc(prices['mag_'+wp]);$('buyNadeP').textContent=nc(prices.nade)}
 $('bShop').addEventListener('pointerdown',e=>{e.preventDefault();$('shop').classList.toggle('on');drawShop()});
