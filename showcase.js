@@ -1,0 +1,62 @@
+// Vitrine da sala: as armas 3D do jogo girando devagar nos cartões de escolha.
+// Um único renderer WebGL fora da tela desenha cada arma e copia para o <canvas> do cartão.
+import * as THREE from 'three';
+import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/meshopt_decoder.module.js';
+import { RoomEnvironment } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/environments/RoomEnvironment.js';
+
+const BASE = new URL('./models/', import.meta.url).href;
+const FILES = { pistol: 'pistol.glb', rifle: 'fuzil.glb', sniper: 'rifle.glb' };
+// ajuste fino por arma: tamanho relativo e inclinação de apresentação
+const LOOK = { pistol: { s: 0.82, tilt: 0.12 }, rifle: { s: 1.0, tilt: 0.08 }, sniper: { s: 1.0, tilt: 0.08 } };
+
+let renderer, scene, camera, cards = [], models = {}, playing = false, raf = 0, last = 0, sel = 'pistol', t0 = performance.now();
+
+function init() {
+  const cv = document.createElement('canvas');
+  renderer = new THREE.WebGLRenderer({ canvas: cv, alpha: true, antialias: true, preserveDrawingBuffer: true });
+  renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.1;
+  renderer.setClearColor(0x000000, 0);
+  scene = new THREE.Scene();
+  const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x404858, 1.0));
+  const key = new THREE.DirectionalLight(0xffffff, 2.0); key.position.set(1, 2, 2); scene.add(key);
+  const rim = new THREE.DirectionalLight(0xbfd8ff, 1.2); rim.position.set(-2, 1, -2); scene.add(rim);
+  camera = new THREE.PerspectiveCamera(32, 1.5, 0.05, 20); camera.position.set(0, 0.42, 1.7); camera.lookAt(0, 0, 0);
+  const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
+  for (const [k, f] of Object.entries(FILES)) {
+    loader.loadAsync(BASE + f).then(g => {
+      const m = g.scene; const box = new THREE.Box3().setFromObject(m), size = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
+      m.position.sub(c); const wrap = new THREE.Group(); wrap.add(m); wrap.scale.setScalar(LOOK[k].s / Math.max(size.x, size.y, size.z));
+      const spin = new THREE.Group(); spin.add(wrap); spin.rotation.z = LOOK[k].tilt; spin.visible = false; scene.add(spin);
+      models[k] = spin;
+    }).catch(e => console.warn('vitrine', k, e));
+  }
+}
+
+function frame(now) {
+  raf = playing ? requestAnimationFrame(frame) : 0;
+  if (now - last < 30) return; last = now; // ~30 quadros por segundo bastam
+  const t = (now - t0) / 1000;
+  for (const c of cards) {
+    const k = c.dataset.g, m = models[k]; if (!m || !c.isConnected) continue;
+    const w = Math.max(2, Math.round(c.clientWidth * Math.min(2, devicePixelRatio))), h = Math.max(2, Math.round(c.clientHeight * Math.min(2, devicePixelRatio)));
+    if (!w || !h) continue;
+    if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+    renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+    for (const o of Object.values(models)) o.visible = false;
+    m.visible = true;
+    const big = k === sel ? 1.06 : 1; m.scale.setScalar(big);
+    m.rotation.y = t * 0.6 + (k === 'rifle' ? 2.1 : k === 'sniper' ? 4.2 : 0); // giro lento, cada uma num ângulo
+    m.position.y = Math.sin(t * 1.3 + k.length) * 0.012;
+    renderer.render(scene, camera);
+    const g = c.getContext('2d'); g.clearRect(0, 0, w, h); g.drawImage(renderer.domElement, 0, 0, w, h);
+  }
+}
+
+window.SHOW = {
+  mount(list) { if (!renderer) init(); cards = list; },
+  play() { if (!renderer || playing) return; playing = true; raf = requestAnimationFrame(frame); },
+  pause() { playing = false; if (raf) cancelAnimationFrame(raf); raf = 0; },
+  select(k) { sel = k; },
+};

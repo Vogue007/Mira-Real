@@ -121,90 +121,255 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 .prof .av{width:52px;height:52px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:24px;font-weight:700;color:#0d1424}
 .prof b{font-size:22px;display:block;line-height:1.1}.prof small{color:var(--dim)}
 .prof button{margin-left:auto;min-height:40px;padding:0 12px;font-size:14px}
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;text-align:center}
-.stats div{background:#0a1020;border-radius:10px;padding:8px 4px}.stats b{display:block;font-size:22px;color:var(--acc)}.stats span{font-size:12px;color:var(--dim)}
 /* ===== fim ===== */
 #end{background:#14203a;text-align:center}
 #endT{font-size:72px;line-height:1;margin:0;letter-spacing:.04em}
 #endT.win{color:#7fb7ff}#endT.lose{color:var(--red)}
 .score{display:grid;gap:6px;text-align:left}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ===== Telas Neewhonor (perfil, início, sala) ===== */
+.screen.nh{padding:0;display:none;background:#04080e;overflow-y:auto;overflow-x:hidden;-webkit-user-select:auto;user-select:auto}
+.screen.nh.on{display:block}
+.nh button{padding:1px 6px;letter-spacing:normal;border-radius:10px;border-width:1px}
+.nh label{color:inherit}
+.nh input{border:none;padding:0;background:transparent;border-radius:0}
+.nh h1 b{color:inherit}
+.nh .foto-arma canvas{width:100%;height:100%;display:block;pointer-events:none}
+.nh #bStart.gold{background:linear-gradient(105deg,#ffda79,#ffb636);color:#161308;border:none;cursor:pointer}
+@font-face{font-family:DM;src:url(assets/dm-400.ttf)}
+@font-face{font-family:DM;src:url(assets/dm-700.ttf);font-weight:700}
+@font-face{font-family:BC;src:url(assets/bc-700.ttf);font-weight:700}
+@font-face{font-family:BC;src:url(assets/bc-700i.ttf);font-weight:700;font-style:italic}
+.nh{--bg:#090f19;--panel:#151f2f;--edge:#354256;--muted:#afbed0;--gold:#ffca5c;--white:#f6f8fc;--gap:clamp(14px,2.2svh,24px);--p:clamp(16px,5.2vw,26px);color-scheme:dark}
+.nh *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+.nh,.nh h1,.nh h2,.nh p{margin:0}
+.nh{font:15px DM,sans-serif;color:var(--white);background:#04080e}
+.nh main{position:relative;max-width:490px;margin:auto;background:var(--bg);min-height:100svh;isolation:isolate}
+.nh header,.nh .marca,.nh .line,.nh .field,.nh .priv,.nh .convite,.nh .aviso,.nh .link,.nh .or,.nh .stats,.nh .options,.nh .swatches,.nh small,.nh button,.nh #bSolo span,.nh h2,#menu .intro p{display:flex;align-items:center}
+.nh header{position:absolute;top:env(safe-area-inset-top);z-index:2;left:var(--p);right:var(--p);height:66px;justify-content:space-between}
+.nh .marca{gap:8px;font:italic 700 24px BC;letter-spacing:-.4px;text-shadow:0 2px 4px #000}
+.nh .marca img{width:34px;height:36px}
+.nh .marca span,.nh em,.nh small,.nh h2 span,.nh #roomCode,#menu .intro svg{color:var(--gold)}
+.nh button,.nh input{font:700 15px DM;color:inherit;min-width:0}
+.nh button,.nh .field{border:1px solid var(--edge);background:linear-gradient(145deg,#192537,#111b2b);border-radius:10px;min-height:48px;gap:8px;justify-content:center}
+.nh button{cursor:pointer;transition:filter .16s,transform .16s;touch-action:manipulation}
+.nh button:not(:disabled):active{transform:translateY(1px);filter:brightness(.9)}
+@media(hover:hover){.nh button:not(:disabled):hover{filter:brightness(1.22)}
+}
+.nh button:focus-visible,.nh .field:focus-within{outline:3px solid #84d7ff;outline-offset:2px}
+.nh svg{width:20px;height:20px;flex:none}
+.nh .ajuda,.nh .link,.nh #trocar,.nh #roomCode{background:none;border:0;padding:0}
+.nh .ajuda{width:44px;min-height:44px;border-radius:50%;background:#08101db0;border:1px solid #ffffff45}
+.nh .ajuda svg{width:23px;height:23px}
+.nh .pg{position:relative;padding:env(safe-area-inset-top) var(--p) max(env(safe-area-inset-bottom),18px);display:flex;flex-direction:column;min-height:100svh}
+.nh .art,.nh .art:after{position:absolute;inset:0;pointer-events:none}
+.nh .art{height:calc(var(--h) + env(safe-area-inset-top) + 28px);z-index:-1;background:url(assets/sala.webp) no-repeat right bottom/auto 89%}
+.nh small{font:700 12px DM;letter-spacing:1.6px;gap:7px;text-transform:uppercase}
+.nh i{transform:skew(-18deg);background:repeating-linear-gradient(90deg,var(--gold) 0px 4px,transparent 4px 7px);width:18px;height:12px}
+.nh h1{font:italic 700 clamp(56px,15vw,70px)/.88 BC;text-transform:uppercase;letter-spacing:-1.4px;margin:9px 0 0 -2px;-webkit-text-stroke:1px}
+.nh h2,.nh label{font:700 16px/1.3 DM;justify-content:space-between;margin-bottom:9px}
+.nh label{display:block}
+.nh h2 span{font-size:13px}
+.nh p{font-size:14px;color:var(--muted);line-height:1.43}
+.nh #dados,.nh .lobby,.nh .menu{display:flex;flex-direction:column;flex:1;justify-content:space-between;gap:var(--gap)}
+.nh .field{background:#0a121f;color:#a2b1c6;gap:10px;padding:0 14px}
+.nh input{color:#fff;outline:none;background:transparent;border:none;min-height:48px;width:100%;padding:0;font-size:16px}
+.nh input::placeholder{color:#91a2ba;font-weight:400}
+.nh [role=alert]:not(:empty){font-size:14px;color:#ff988c;margin-top:6px}
+.nh .swatches{margin:-4px;flex-wrap:wrap}
+.nh #colors{margin-top:8px}
+.nh .swatches button{position:relative;background:none;padding:0;border:0;min-height:46px;flex:1}
+.nh #skinPick button{max-width:54px}
+.nh .swatches button:before{content:"";background:var(--c);border-radius:50%;width:clamp(31px,8.65vw,38px);aspect-ratio:1;box-shadow:inset 0 0 0 1px #fff3}
+.nh .swatches button[aria-pressed=true]:before{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--gold)}
+.nh .swatches button[aria-pressed=true]:after{content:"";position:absolute;width:12px;height:6px;border-left:3px solid;border-bottom:3px solid;transform:rotate(-45deg) translate(1px,-1px);color:var(--ink)}
+.nh .options{gap:9px}
+.nh .options button{flex:1;min-height:48px;font-size:14px}
+.nh .options button[aria-pressed=true]{background:linear-gradient(112deg,#3f321f,#211f21);color:var(--gold);border-color:var(--gold);box-shadow:inset 0 0 15px #ffbb4410}
+.nh .gold{width:100%;background:linear-gradient(105deg,#ffda79,#ffb636);border:none;color:#161308;font:italic 700 23px BC;text-transform:uppercase;letter-spacing:.65px;min-height:56px;position:relative;overflow:hidden;border-radius:8px;clip-path:polygon(0 0,100% 0,100% calc(100% - 13px),calc(100% - 13px) 100%,0 100%);box-shadow:inset 0 1px 0 #ffeaac}
+.nh .gold:after{content:"";position:absolute;top:0;bottom:0;right:-6px;background:repeating-linear-gradient(90deg,#79400d29 0px 7px,transparent 7px 12px);transform:skew(-21deg);width:39px}
+.nh .gold svg{width:23px;height:23px;stroke-width:2.5}
+.nh .priv{margin:13px 0 0;gap:6px;justify-content:center;font-size:13px}
+.nh .priv svg{width:15px;height:15px}
+#menu .intro p{gap:7px;color:white;font-weight:700}
+.nh .menu{justify-content:space-evenly;gap:15px}
+.nh .ficha{background:linear-gradient(125deg,#1a283c,#101928);border:1px solid #33415a;border-radius:15px}
+.nh .line{padding:14px 16px;gap:12px}
+.nh .avatar{border-radius:50%;width:47px;aspect-ratio:1;flex:none;display:grid;place-items:center;color:var(--ink);background:var(--c);box-shadow:inset 0 0 0 1px #ffffff4a,inset 0 -10px 15px #0002;font:italic 700 27px BC}
+.nh .id{flex:1;min-width:0}
+.nh .id strong{font:700 22px BC;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.nh .id p{font-size:13px}
+.nh #bEdit{font-size:13px;padding:0 13px;min-height:44px}
+.nh #bEdit svg{width:15px}
+.nh .stats{border-top:1px solid #344053;padding:15px 0 17px;text-align:center}
+.nh .stats div{flex:1;font-size:12px;color:var(--muted)}
+.nh .stats div+div{border-left:1px solid #354155}
+.nh .stats svg{width:17px;height:17px;color:var(--gold);vertical-align:0}
+.nh .stats b{font:700 24px BC;color:#fff;display:inline-block;margin:0 0 3px 6px}
+.nh .stats b:after{content:"";display:block}
+.nh .stats div{display:grid;grid-template-columns:auto auto;justify-content:center;align-items:center}
+.nh .stats div span{grid-column:1/-1}
+.nh .or{gap:12px;color:#a9b9d0;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1.25px}
+.nh .or:before,.nh .or:after{content:"";height:1px;background:#2a384b;flex:1}
+.nh #joinForm{display:grid;grid-template-columns:1.35fr 1fr;gap:10px}
+.nh #joinForm input{text-transform:uppercase;letter-spacing:2px}
+.nh #joinForm input::placeholder{text-transform:none;letter-spacing:0}
+.nh #bSolo{padding:0 14px;min-height:54px}
+.nh #bSolo>svg:first-child{color:var(--gold)}
+.nh #bSolo span{margin-left:auto;color:var(--muted);font-size:13px;font-weight:400;gap:6px}
+.nh #bSolo span svg{width:15px}
+.nh #menuErr:empty,.nh [hidden]{display:none!important}
+#lobby{--h:190px;padding-bottom:max(8px,env(safe-area-inset-bottom))}
+#lobby .art{background-position:center bottom;background-size:auto 128%}
+#lobby .art:after{background:linear-gradient(var(--bg),#0a13207a 43%,#09101aaa 68%,var(--bg))}
+.nh .lobby{padding-top:72px;gap:14px}
+.nh .convite{justify-content:space-between}
+.nh #roomCode{font:700 48px/.95 BC;letter-spacing:5px;gap:10px;margin-top:2px}
+.nh #roomCode svg{width:19px;color:#fff}
+.nh .convite small{color:#d8e2ee;font-size:11px}
+.nh #bInvite{padding:0 14px;min-height:45px;font-size:14px;background:#101928c9;border-color:#ffffff55}
+.nh #bInvite svg{color:var(--gold)}
+.nh .aviso{align-items:flex-start;font-size:13px;gap:8px;color:#c9d4e3}
+.nh .aviso svg{width:16px;height:16px;margin-top:2px;color:var(--gold)}
+.nh .players .line{background:#152033;padding:9px 13px;border-radius:10px;gap:10px;border-left:3px solid var(--c);margin-top:6px}
+.nh .players .avatar{width:35px;font-size:21px}
+.nh .players strong{font:700 15px DM}
+.nh .players .line>span{color:var(--gold);font-weight:700;font-size:13px}
+.nh #trocar{min-height:44px;width:44px;margin:-12px 0 -12px -1px;color:var(--muted)}
+.nh #trocar svg{width:17px}
+.nh .lobby>div:nth-child(4) h2{justify-content:flex-start}
+.nh #wpick button{flex-direction:column;gap:4px;font:700 17px BC;min-height:78px;position:relative}
+.nh #wpick button{padding:0 0 6px;gap:5px;min-height:96px;overflow:hidden;background:#111c2b}
+.nh #wpick button[aria-pressed=true]{background:#352918;border-color:var(--gold)}
+.nh .foto-arma{display:grid;place-items:center;isolation:isolate;width:100%;height:clamp(62px,16vw,74px);background:radial-gradient(ellipse,#eef4fb,#a0b4cc);padding:3px 4px}
+.nh #wpick button[aria-pressed=true] .foto-arma{background:radial-gradient(ellipse,#fff4ce,#e1ac4e)}
+.nh .arma{width:100%;min-width:0;height:clamp(54px,14vw,65px);object-fit:contain;mix-blend-mode:multiply;pointer-events:none}
+.nh #wpick button:not(:nth-child(2)) .arma{transform:scaleX(-1)}
+.nh #wpick button:nth-child(3) .arma{filter:contrast(1.35);transform:scaleX(-1) rotate(10deg)}
+.nh #wpick [aria-pressed=true]:after{content:"";position:absolute;right:6px;top:6px;width:7px;height:7px;background:#38240b;border-radius:50%;box-shadow:0 0 0 1px #fff4ce}
+.nh #fatos{font-size:13px;text-align:center;color:#b8c8dc;margin:9px 0 0}
+.nh #fatos b{color:#edf3fa}
+.nh #modes button{gap:6px;font-size:13px;padding:0 4px}
+.nh #modes svg{width:17px}
+.nh #bStart{width:100%;background:#1b2635;border-color:#2d394b;color:#bcc8d6;cursor:default;min-height:52px}
+.nh .link{width:100%;color:#c5cfdd;min-height:46px;margin-top:3px;font-size:14px}
+.nh .link svg{width:17px}
+.nh dialog{color:var(--white);width:min(365px,90%);background:#121c2a;padding:22px;border:1px solid #415064;border-radius:16px}
+.nh dialog::backdrop{background:#030810bd;backdrop-filter:blur(6px)}
+.nh dialog h2{font:italic 700 29px BC;text-transform:uppercase}
+.nh dialog p{white-space:pre-line;margin-bottom:20px;font-size:15px;color:#d8e2ef}
+.nh #nhToast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#eff3fc;color:#121926;padding:12px 18px;border-radius:12px;width:max-content;max-width:90%;font-weight:700;box-shadow:0 5px 30px #0009;pointer-events:none}
+.nh #nhToast:empty{display:none}
+@media(max-width:384px){.nh{--p:16px}
+.nh #modes svg{display:none}
+.nh .options{gap:7px}
+#menu small{font-size:10px}
+.nh #fatos{font-size:12px}
+}
+@media(max-width:375px){.nh #colors button{flex:0 0 25%}
+.nh #colors{max-width:220px}
+.nh #bInvite{padding:0 9px}
+.nh #bSolo{font-size:14px;padding:0 8px}
+.nh #bSolo span{font-size:12px}
+#menu h1{font-size:74px}
+.nh .options button{font-size:13px}
+}
+@media(max-height:795px){.nh .lobby{gap:12px}
+.nh .intro{padding-top:56px}
+#account{--h:222px}
+#menu{--h:300px}
+.nh .menu{gap:12px}
+}
+@media(min-width:600px){.nh main{box-shadow:0 0 140px #253c5944}
+}
+@media(prefers-reduced-motion:reduce){.nh button{transition:none}
+}
+.nh header{top:env(safe-area-inset-top);height:60px}
+.nh main,.nh .pg{min-height:100svh}
+.nh .pg{padding-top:env(safe-area-inset-top)}
+.nh .resumo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));max-width:1272px;margin:auto;gap:15px}
+.nh .resumo img{width:100%}
+#account,#menu{--alto:min(49vw,240px)}
+#account .art,#menu .art{top:51px;height:var(--alto);background:url(assets/herois.webp) center center/100% 100% no-repeat}
+#account .art:after,#menu .art:after{content:"";background:linear-gradient(180deg,var(--bg),transparent 12%,transparent 53%,#090f19b3 82%,var(--bg))}
+.nh .intro{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-shadow:0 2px 12px #000;height:calc(var(--alto) + 68px);padding-bottom:18px}
+#account h1,#menu h1{margin:0;font-size:clamp(38px,11.5vw,55px);line-height:1.02;letter-spacing:-.5px;text-align:center}
+#menu{padding-bottom:max(env(safe-area-inset-bottom),24px)}
+#menu .intro{height:calc(var(--alto) + 145px);padding-bottom:16px;gap:10px}
+#menu h1{font-size:clamp(48px,14vw,68px)}
+#menu small{letter-spacing:1.4px;font-size:11px}
+#menu .intro p{font-size:13px;color:#cfdbee}
+#menu .intro p svg{width:16px}
+#account #dados{gap:16px}
+#account .priv{margin-top:10px}
+#lobby .art:after{content:""}
+#lobby .lobby{padding-top:68px}
+.nh #modes button:disabled,.nh #times button:disabled{opacity:.8;cursor:default}
+@media(min-width:376px) and (max-width:395px){.nh .swatches button:before{width:32px}
+}
+@media(max-width:375px){.nh #colors{max-width:100%}
+.nh #colors button{flex:0 0 25%}
+}
+@media(max-width:355px){.nh #modes button{font-size:12px}
+}
+
+
 </style>
 </head>
 <body>
 
-<!-- MENU -->
-<section class="screen on" id="menu">
-  <div class="card">
-    <div class="hero" aria-hidden="true">
-      <svg viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice">
-        <g stroke="#4fd1ff" stroke-width="3" fill="none" opacity=".9">
-          <circle cx="200" cy="80" r="44"/><circle cx="200" cy="80" r="4" fill="#4fd1ff"/>
-          <line x1="200" y1="20" x2="200" y2="52"/><line x1="200" y1="108" x2="200" y2="140"/>
-          <line x1="140" y1="80" x2="172" y2="80"/><line x1="228" y1="80" x2="260" y2="80"/>
-        </g>
-        <g fill="#ff4d5e" font-family="Rajdhani" font-weight="700" font-size="22"><text x="250" y="48">-25</text></g>
-        <path d="M60 160 q20-60 40-60 q20 0 40 60z" fill="#2a4a7d"/><circle cx="100" cy="88" r="14" fill="#2a4a7d"/>
-        <path d="M300 160 q16-46 32-46 q16 0 32 46z" fill="#22406c"/><circle cx="332" cy="104" r="11" fill="#22406c"/>
-      </svg>
-    </div>
-    <h1>NEEW<b>HONOR</b></h1>
-    <p class="sub">Tiro em realidade aumentada. Aponte a câmera para o adversário e atire. De 1 contra 1 até 4 jogadores.</p>
-    <div class="prof"><span class="av" id="pAv"></span><div><b id="pName"></b><small id="pTag"></small></div><button id="bEdit">Editar perfil</button></div>
-    <div class="stats" id="pStats"></div>
-    <button class="main" id="bCreate">Criar sala</button>
-    <div class="row"><input id="joinCode" maxlength="4" placeholder="Código" autocomplete="off" style="text-transform:uppercase"><button id="bJoin">Entrar</button></div>
-    <button id="bSolo">Treino sozinho (sem rede)</button>
-    <p class="err" id="menuErr"></p>
-  </div>
-</section>
-
 <!-- CONTA -->
-<section class="screen" id="account">
-  <div class="card">
-    <h2 id="accT">Criar conta</h2>
-    <p class="sub">Seu perfil fica salvo neste celular. O login online chega junto com as carteiras.</p>
-    <label for="name">Apelido</label>
-    <input id="name" maxlength="12" autocomplete="off" placeholder="Ex.: Lobo">
-    <label>Cor da sua camiseta (é assim que o jogo sabe quem foi atingido)</label>
-    <div class="colors" id="colors"></div>
-    <label>Braços do personagem</label>
-    <div class="modes" id="sexPick"><button data-s="m">Masculino</button><button data-s="f">Feminino</button></div>
-    <label>Tom de pele</label>
-    <div class="colors" id="skinPick"></div>
-    <button class="main" id="bSaveAcc">Criar conta</button>
-    <button id="bCancelAcc" style="display:none">Cancelar</button>
-    <button id="bResetAcc" style="display:none">Apagar estatísticas</button>
-    <p class="err" id="accErr"></p>
-  </div>
-</section>
+<section class="screen nh" id="account"><main><header><div class="marca"><img src="assets/logo.png" alt=""><b>NEEW<span>HONOR</span></b></div><button aria-label="Como jogar" class="ajuda"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button></header><div class="pg">
+<div class="art" role="img" aria-label="Raven, Kaio, Atlas, Maya e Luna"></div>
+<div class="intro">
 
-<!-- LOBBY -->
-<section class="screen" id="lobby">
-  <div class="card">
-    <h2>Sala</h2>
-    <div class="code" id="roomCode">----</div>
-    <p class="sub" id="lobbyHint">Passe o código para os outros jogadores.</p>
-    <button id="bInvite" style="display:none">Copiar link de convite</button>
-    <div class="plist" id="plist"></div>
-    <label>Sua arma inicial (dá para trocar durante a partida)</label>
-    <div class="wpick" id="wpick"></div>
-    <div id="hostCtl" style="display:none;gap:12px" class="card">
-      <label>Modo</label>
-      <div class="modes" id="modes">
-        <button data-m="ffa" class="sel">Todos contra todos</button>
-        <button data-m="team">Equipes 2x2</button>
-      </div>
-      <label>Tempo da partida</label>
-      <div class="modes" id="times">
-        <button data-t="180">3 min</button><button data-t="300" class="sel">5 min</button><button data-t="600">10 min</button>
-      </div>
-      <button class="main" id="bStart" disabled>Iniciar partida</button>
-    </div>
-    <button id="bLeave">Sair</button>
-    <p class="err" id="lobbyErr"></p>
-  </div>
-</section>
+<h1><span id="acao">Criar</span> <em>perfil</em></h1>
+</div>
+<form id="dados" novalidate>
+<div><label for="nick">Apelido</label><div class="field"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg><input id="name" maxlength="12" placeholder="Ex.: Lobo" autocomplete="nickname" required></div><div role="alert" id="accErr"></div></div>
+<div><h2>Cor da camiseta <span id="cor"></span></h2>
+<p>Escolha a cor que você está vestindo. A câmera usa essa cor para identificar quem foi atingido.</p>
+<div id="colors" class="swatches" role="group" aria-label="Cor da camiseta"></div></div>
+<div><h2>Braços do personagem</h2>
+<div id="sexPick" class="options" role="group" aria-label="Braços do personagem"><button type="button" data-s="m"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5"/><path d="m21 3-6.75 6.75"/><circle cx="10" cy="14" r="6"/></svg> Masculino</button><button type="button" data-s="f"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15v7"/><path d="M9 19h6"/><circle cx="12" cy="9" r="6"/></svg> Feminino</button></div></div>
+<div><h2>Tom de pele</h2><div id="skinPick" class="swatches" role="group" aria-label="Tom de pele"></div></div>
+<div><button class="gold" type="submit" id="bSaveAcc"><span id="salvar">Criar perfil</span> <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button>
+<button id="bCancelAcc" type="button" class="link" hidden>Cancelar</button>
+<p class="priv"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg> Perfil salvo neste celular</p></div>
+</form></div></main></section>
+<!-- MENU -->
+<section class="screen nh on" id="menu"><main><header><div class="marca"><img src="assets/logo.png" alt=""><b>NEEW<span>HONOR</span></b></div><button aria-label="Como jogar" class="ajuda"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button></header><div class="pg"><div class="art" role="img" aria-label="Raven, Kaio, Atlas, Maya e Luna"></div>
+<div class="intro">
+<small><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/></svg> Realidade aumentada</small>
+<h1>Mira <em>Real</em></h1>
+<p><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 21a8 8 0 0 0-16 0"/><circle cx="10" cy="8" r="5"/><path d="M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3"/></svg> 2 a 4 jogadores</p>
+</div>
+<div class="menu">
+<div class="ficha">
+<div class="line" id="pLine"><div class="avatar" id="pAv"></div><div class="id"><strong id="pName"></strong><p id="pTag"></p></div><button id="bEdit" aria-label="Editar perfil"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg> Editar</button></div>
+<div class="stats" id="pStats"><div><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" x2="10" y1="11" y2="11"/><line x1="8" x2="8" y1="9" y2="13"/><line x1="15" x2="15.01" y1="12" y2="12"/><line x1="18" x2="18.01" y1="10" y2="10"/><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"/></svg><b>0</b><span>Partidas</span></div><div><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14.66v1.626a2 2 0 0 1-.976 1.696A5 5 0 0 0 7 21.978"/><path d="M14 14.66v1.626a2 2 0 0 0 .976 1.696A5 5 0 0 1 17 21.978"/><path d="M18 9h1.5a1 1 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z"/><path d="M6 9H4.5a1 1 0 0 1 0-5H6"/></svg><b>0</b><span>Vitórias</span></div><div><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="22" x2="18" y1="12" y2="12"/><line x1="6" x2="2" y1="12" y2="12"/><line x1="12" x2="12" y1="6" y2="2"/><line x1="12" x2="12" y1="22" y2="18"/></svg><b>0</b><span>Abates</span></div><div><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/></svg><b>–</b><span>Precisão</span></div></div>
+</div>
+<button id="bCreate" class="gold"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg> Criar sala</button>
+<div class="or">ou entre com código</div>
+<form id="joinForm" novalidate><div class="field"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="9" y2="9"/><line x1="4" x2="20" y1="15" y2="15"/><line x1="10" x2="8" y1="3" y2="21"/><line x1="16" x2="14" y1="3" y2="21"/></svg><input id="joinCode" maxlength="4" aria-label="Código da sala" placeholder="Código" autocapitalize="characters" spellcheck="false" autocomplete="off"></div><button id="bJoin">Entrar <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button></form><div id="menuErr" role="alert"></div>
+<button id="bSolo"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg> Treino solo <span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h.01"/><path d="M8.5 16.429a5 5 0 0 1 7 0"/><path d="M5 12.859a10 10 0 0 1 5.17-2.69"/><path d="M19 12.859a10 10 0 0 0-2.007-1.523"/><path d="M2 8.82a15 15 0 0 1 4.177-2.643"/><path d="M22 8.82a15 15 0 0 0-11.288-3.764"/><path d="m2 2 20 20"/></svg> Sem internet</span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button>
+</div></div></main></section>
+<!-- SALA -->
+<section class="screen nh" id="lobby"><main><header><div class="marca"><img src="assets/logo.png" alt=""><b>NEEW<span>HONOR</span></b></div><button aria-label="Como jogar" class="ajuda"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button></header><div class="pg">
+<div class="art"></div>
+<div class="lobby">
+<div class="convite"><div><small>Código da sala</small><button id="roomCode" aria-label="Copiar código"><span id="codeTxt">----</span> <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button></div>
+<button id="bInvite"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17H7A5 5 0 0 1 7 7h2"/><path d="M15 7h2a5 5 0 1 1 0 10h-2"/><line x1="8" x2="16" y1="12" y2="12"/></svg> Copiar convite</button></div>
+<p class="aviso" id="lobbyHintP"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg><span id="lobbyHint">Depois de enviar o convite, volte ao jogo e mantenha esta tela aberta para a sala continuar ativa.</span></p>
+<div class="players"><h2>Jogadores <span id="total">1 / 4</span></h2><div id="plist"></div></div>
+<div><h2>Arma inicial <button id="trocar" aria-label="Sobre a troca de armas"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button></h2>
+<div id="wpick" class="options" role="group" aria-label="Arma inicial"></div><p id="fatos" aria-live="polite"></p></div>
+<div><h2>Modo</h2><div id="modes" class="options" role="group" aria-label="Modo"><button data-m="ffa"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><line x1="13" x2="19" y1="19" y2="13"/><line x1="16" x2="20" y1="16" y2="20"/><line x1="19" x2="21" y1="21" y2="19"/><polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5"/><line x1="5" x2="9" y1="14" y2="18"/><line x1="7" x2="4" y1="17" y2="20"/><line x1="3" x2="5" y1="19" y2="21"/></svg> Todos contra todos</button><button data-m="team"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M16 3.128a4 4 0 0 1 0 7.744"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/></svg> Equipes 2×2</button></div></div>
+<div><h2>Duração</h2><div id="times" class="options" role="group" aria-label="Duração"><button data-t="180">3 min</button><button data-t="300">5 min</button><button data-t="600">10 min</button></div></div>
+<div><button id="bStart" disabled><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6h4"/></svg><span id="startTxt"> Aguardando jogadores</span></button><p id="lobbyErr" role="alert"></p><button class="link" id="bLeave"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/></svg> Sair da sala</button></div>
+</div></div></main></section>
+<div class="nh" id="nhLayer"><dialog id="nhDlg"><h2></h2><p></p><button class="gold" id="nhOk">Entendi</button><button id="nhClose" class="link">Cancelar</button></dialog><div id="nhToast" role="status"></div></div>
 
 <!-- JOGO -->
 <section class="screen" id="game">
@@ -267,33 +432,44 @@ if(!prof){let n='',c=null;try{n=localStorage.getItem('mr_name')||'';c=localStora
   if(n)prof={name:n,color:c||COLORS[0][1],tag:String(Math.floor(Math.random()*9000+1000)),created:Date.now(),stats:NEWSTATS()}} // migra quem já jogou
 function saveProf(){try{localStorage.setItem('mr_profile',JSON.stringify(prof))}catch(e){}}
 function useProf(){if(!prof)return;prof.stats=Object.assign(NEWSTATS(),prof.stats||{});me.name=prof.name;me.color=prof.color;drawProf()}
-function drawProf(){if(!prof)return;const s=prof.stats;$('pAv').textContent=prof.name[0].toUpperCase();$('pAv').style.background=prof.color;
-  $('pName').textContent=prof.name;$('pTag').textContent='#'+prof.tag+' · '+(COLORS.find(c=>c[1]===prof.color)||['Cor'])[0];
-  const acc=s.shots?Math.round(100*s.hits/s.shots)+'%':'–';
-  $('pStats').innerHTML=[['Partidas',s.games],['Vitórias',s.wins],['Abates',s.kills],['Precisão',acc]].map(([l,v])=>`<div><b>${v}</b><span>${l}</span></div>`).join('')}
-function openAcc(edit){$('accT').textContent=edit?'Editar perfil':'Criar conta';$('bSaveAcc').textContent=edit?'Salvar':'Criar conta';
-  $('bCancelAcc').style.display=edit?'':'none';$('bResetAcc').style.display=edit?'':'none';$('accErr').textContent='';
-  $('name').value=prof?prof.name:'';me.color=prof?prof.color:COLORS[0][1];accSex=prof&&prof.sex||'m';accSkin=prof&&prof.skin!=null?prof.skin:1;drawColors();drawArmsPick();show('account')}
+function tintEl(el,c){el.style.setProperty('--c',c);const n=parseInt(c.slice(1),16),l=(0.299*(n>>16&255)+0.587*(n>>8&255)+0.114*(n&255));el.style.setProperty('--ink',l>150?'#111622':'white')}
+function colorName(c){return(COLORS.find(x=>x[1]===c)||['Cor'])[0]}
+function drawProf(){if(!prof)return;const s=prof.stats;$('pAv').textContent=Array.from(prof.name)[0].toUpperCase();tintEl($('pLine'),prof.color);
+  $('pName').textContent=prof.name;$('pTag').textContent='#'+prof.tag+' · '+colorName(prof.color);
+  const acc=s.shots?Math.round(100*s.hits/s.shots)+'%':'–';const v=[s.games,s.wins,s.kills,acc];
+  [...$('pStats').children].forEach((d,i)=>d.querySelector('b').textContent=v[i])}
+function openAcc(edit){$('acao').textContent=edit?'Editar':'Criar';$('salvar').textContent=edit?'Salvar alterações':'Criar perfil';
+  $('bCancelAcc').hidden=!edit;$('accErr').textContent='';
+  $('name').value=prof?prof.name:'';me.color=prof?prof.color:COLORS[0][1];accSex=prof&&prof.sex||'m';accSkin=prof&&prof.skin!=null?prof.skin:1;drawColors();drawArmsPick();show('account');$('account').scrollTop=0}
 let accSex='m',accSkin=1;const SKINS=['#e3b48f','#c08156','#9a5f3b','#5e3922'];
-function drawArmsPick(){[...$('sexPick').children].forEach(b=>b.classList.toggle('sel',b.dataset.s===accSex));
-  $('skinPick').innerHTML=SKINS.map((c,i)=>`<button data-k="${i}" aria-label="Tom ${i+1}" style="background:${c}" class="${i===accSkin?'sel':''}"></button>`).join('')}
-$('sexPick').addEventListener('click',e=>{if(e.target.dataset.s){accSex=e.target.dataset.s;drawArmsPick()}});
-$('skinPick').addEventListener('click',e=>{const k=e.target.dataset.k;if(k!=null){accSkin=+k;drawArmsPick()}});
+function drawArmsPick(){[...$('sexPick').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===accSex));
+  if(!$('skinPick').children.length)$('skinPick').innerHTML=SKINS.map((c,i)=>`<button type="button" data-k="${i}" aria-label="Tom ${i+1}"></button>`).join('');
+  [...$('skinPick').children].forEach((b,i)=>{tintEl(b,SKINS[i]);b.style.setProperty('--ink',i<2?'#111622':'white');b.setAttribute('aria-pressed',i===accSkin)})}
+$('sexPick').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b){accSex=b.dataset.s;drawArmsPick()}});
+$('skinPick').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){accSkin=+b.dataset.k;drawArmsPick()}});
 function armsCfg(){return{female:prof&&prof.sex==='f',skin:prof&&prof.skin!=null?prof.skin:1}}
 $('bEdit').onclick=()=>openAcc(true);
 $('bCancelAcc').onclick=()=>show('menu');
-$('bResetAcc').onclick=()=>{if($('bResetAcc').dataset.sure){prof.stats=NEWSTATS();saveProf();useProf();$('bResetAcc').textContent='Apagar estatísticas';delete $('bResetAcc').dataset.sure;show('menu')}
-  else{$('bResetAcc').dataset.sure=1;$('bResetAcc').textContent='Toque de novo para confirmar'}};
-$('bSaveAcc').onclick=()=>{const n=$('name').value.trim().replace(/\s+/g,' ').slice(0,12);
-  if(n.length<2){$('accErr').textContent='O apelido precisa ter pelo menos 2 letras.';return}
+$('dados').onsubmit=e=>{e.preventDefault();const n=$('name').value.trim().replace(/\s+/g,' ').slice(0,12);
+  if(n.length<2){$('accErr').textContent=n?'O apelido precisa ter pelo menos 2 letras.':'Digite seu apelido.';$('name').focus();return}
   if(!prof)prof={tag:String(Math.floor(Math.random()*9000+1000)),created:Date.now(),stats:NEWSTATS()};
   prof.name=n;prof.color=me.color;prof.sex=accSex;prof.skin=accSkin;saveProf();window.VM3?.ready&&VM3.setArms(armsCfg());useProf();show('menu')};
-function drawColors(){$('colors').innerHTML=COLORS.map(([n,c])=>`<button data-c="${c}" aria-label="${n}" title="${n}" style="background:${c}" class="${c===me.color?'sel':''}"></button>`).join('')}
+$('name').oninput=()=>$('accErr').textContent='';
+function drawColors(){if(!$('colors').children.length)$('colors').innerHTML=COLORS.map(([n,c])=>`<button type="button" data-c="${c}" aria-label="${n}"></button>`).join('');
+  [...$('colors').children].forEach(b=>{tintEl(b,b.dataset.c);b.setAttribute('aria-pressed',b.dataset.c===me.color)});$('cor').textContent=colorName(me.color)}
 drawColors();
-$('colors').addEventListener('click',e=>{const c=e.target.dataset.c;if(c){me.color=c;drawColors()}});
-function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id))}
+$('colors').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){me.color=b.dataset.c;drawColors()}});
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));if(window.SHOW)id==='lobby'?SHOW.play():SHOW.pause()}
 function readName(){if(prof){me.name=prof.name;me.color=prof.color}}
 function menuErr(t){$('menuErr').textContent=t}
+/* janela e aviso no estilo das telas */
+function nhModal(t,txt,cta='Entendi',yes=null){const d=$('nhDlg');d.querySelector('h2').textContent=t;d.querySelector('p').textContent=txt;$('nhOk').textContent=cta;$('nhClose').hidden=!yes;
+  $('nhOk').onclick=()=>{d.close();yes&&yes()};$('nhClose').onclick=()=>d.close();d.showModal()}
+let toastT=0;function nhToast(t){$('nhToast').textContent=t;clearTimeout(toastT);toastT=setTimeout(()=>$('nhToast').textContent='',3000)}
+document.querySelectorAll('.ajuda').forEach(b=>b.onclick=()=>nhModal('Como jogar','Aponte a câmera para o adversário e atire. Cada pessoa deve selecionar a cor da camiseta que está vestindo: é assim que o jogo sabe quem foi atingido.\n\nCrie uma sala e mande o código, ou entre com o código de um amigo. De 2 a 4 jogadores.'));
+$('trocar').onclick=()=>nhModal('Arma inicial','Escolha a arma com que você quer começar. Você pode trocar de arma durante a partida.');
+$('joinCode').addEventListener('input',()=>{$('joinCode').value=$('joinCode').value.toUpperCase();menuErr('')});
+$('joinForm').onsubmit=e=>e.preventDefault();
 if(prof){useProf()}else openAcc(false);
 
 /* ================= Rede (MQTT por WebSocket, dono da sala é autoritativo) =================
@@ -378,28 +554,35 @@ function clientRecv(d){
 }
 
 /* ================= Lobby ================= */
-function enterLobby(){show('lobby');$('roomCode').textContent=room.code;$('hostCtl').style.display=isHost?'grid':'none';
-  $('lobbyHint').textContent=isHost?'Mande o código ou o link para os outros (até 4). Depois volte para esta tela e deixe o jogo aberto: a sala só existe enquanto ele estiver na tela.':'Aguardando o dono da sala iniciar…';
-  $('bInvite').style.display=isHost?'':'none';onRoom()}
-$('bInvite').onclick=async()=>{const url=location.origin+location.pathname+'#'+room.code;
-  try{await navigator.clipboard.writeText('Bora jogar Neewhonor! Entre na sala '+room.code+': '+url);$('bInvite').textContent='Link copiado!'}catch(e){$('bInvite').textContent=url}
-  setTimeout(()=>$('bInvite').textContent='Copiar link de convite',2500)};
+function enterLobby(){show('lobby');$('lobby').scrollTop=0;$('codeTxt').textContent=room.code;$('roomCode').setAttribute('aria-label','Copiar código '+room.code);
+  $('lobbyHint').textContent=isHost?'Depois de enviar o convite, volte ao jogo e mantenha esta tela aberta para a sala continuar ativa.':'Aguardando o dono da sala iniciar a partida.';
+  $('bInvite').style.visibility=isHost?'':'hidden';drawPick();onRoom()}
+$('bInvite').onclick=async()=>{const url=location.origin+location.pathname+'#'+room.code,msg='Bora jogar Neewhonor! Entre na sala '+room.code+': '+url;
+  try{await navigator.clipboard.writeText(msg);nhToast('Convite copiado')}catch(e){nhModal('Copie manualmente',msg)}};
+$('roomCode').onclick=async()=>{try{await navigator.clipboard.writeText(room.code);nhToast('Código copiado')}catch(e){nhModal('Código da sala',room.code)}};
 function onRoom(){
   if(room.state==='lobby'&&$('lobby').classList.contains('on')){
-    $('plist').innerHTML=room.players.map((p,i)=>`<div class="pl"><span class="dot" style="background:${esc(p.color)}"></span>${esc(p.name)}<span class="tag">${i===0?'dono':''}${p.id===me.id?' (você)':''}</span></div>`).join('');
-    const n=room.players.length;$('bStart').disabled=n<2||(room.mode==='team'&&n!==4);
-    $('bStart').textContent=n<2?'Aguardando jogadores…':room.mode==='team'&&n!==4?'Equipes precisam de 4':'Iniciar partida ('+n+' jogadores)';
+    $('total').textContent=room.players.length+' / '+MAX_PLAYERS;
+    $('plist').replaceChildren(...room.players.map((p,i)=>{const d=document.createElement('div');d.className='line';
+      d.innerHTML='<div class="avatar"></div><div class="id"><strong></strong></div><span></span>';tintEl(d,p.color);
+      d.querySelector('.avatar').textContent=Array.from(p.name||'?')[0].toUpperCase();d.querySelector('strong').textContent=p.name;
+      d.querySelector('span').textContent=i===0?(p.id===me.id?'Dono (você)':'Dono'):(p.id===me.id?'Você':'');return d}));
+    [...$('modes').children].forEach(b=>{b.setAttribute('aria-pressed',b.dataset.m===room.mode);b.disabled=!isHost});
+    [...$('times').children].forEach(b=>{b.setAttribute('aria-pressed',+b.dataset.t===room.time);b.disabled=!isHost});
+    const n=room.players.length,ready=isHost&&n>=2&&!(room.mode==='team'&&n!==4);
+    $('bStart').disabled=!ready;$('bStart').classList.toggle('gold',ready);
+    $('startTxt').textContent=!isHost?' Aguardando o dono iniciar':n<2?' Aguardando jogadores':room.mode==='team'&&n!==4?' Aguardando 4 jogadores':' Iniciar partida';
   }
   if(room.state==='playing')drawAlive();
 }
-$('modes').onclick=e=>{const m=e.target.dataset.m;if(!m)return;room.mode=m;[...$('modes').children].forEach(b=>b.classList.toggle('sel',b===e.target));onRoom()};
-$('times').onclick=e=>{const t=e.target.dataset.t;if(!t)return;room.time=+t;[...$('times').children].forEach(b=>b.classList.toggle('sel',b===e.target))};
+$('modes').onclick=e=>{const b=e.target.closest('[data-m]');if(!b||!isHost)return;room.mode=b.dataset.m;onRoom();broadcast({t:'room',room})};
+$('times').onclick=e=>{const b=e.target.closest('[data-t]');if(!b||!isHost)return;room.time=+b.dataset.t;onRoom();broadcast({t:'room',room})};
 $('bStart').onclick=()=>{
   room.state='playing';room.startAt=Date.now();room.endAt=Date.now()+room.time*1000;
   room.players.forEach((p,i)=>{p.hp=MAX_HP;p.alive=true;p.kills=0;p.nades={};p.team=room.mode==='team'?(i%2):i});hostBoxes={};
   broadcast({t:'start',room});startGame();
 };
-$('bLeave').onclick=leave;
+$('bLeave').onclick=()=>nhModal('Sair da sala?',isHost?'Ao sair, você encerra a sala.':'Você vai voltar ao início.','Sair da sala',leave);
 function leave(){stopGame();if(net){if(!isHost&&room.code)sendHost({t:'bye'});const n=net;setTimeout(()=>n.end(),300)}net=null;clearInterval(joinTimer);clearInterval(beatTimer);$('bJoin').disabled=false;isHost=false;solo=false;room={code:'',players:[],mode:'ffa',time:300,state:'lobby'};show('menu')}
 
 /* ================= Regras (host) ================= */
@@ -561,7 +744,11 @@ function throwNade(){
         if(solo)soloStats.hits++;else sendHost({t:'shot',w:'nade',n,k,rgb:sampleShirt(d),...aimInfo(h)})}}
     setTimeout(()=>nadeLive=null,600)},NADE_FUSE)}
 function drawWbar(){$('wbar').innerHTML=Object.entries(WEAPONS).map(([k,W])=>`<button data-w="${k}" class="${k===wp?'sel':''}" aria-label="${W.name}">${ICON[k]}${W.name}</button>`).join('');$('nadeN').textContent=nades}
-function drawPick(){$('wpick').innerHTML=Object.entries(WEAPONS).map(([k,W])=>`<button data-w="${k}" class="${k===wp?'sel':''}">${ICON[k]}${W.name}<small>${W.info}<br>dano ${W.body}/${W.head} · pente ${W.mag}</small></button>`).join('')}
+function drawPick(){const box=$('wpick');
+  if(!box.children.length){box.innerHTML=Object.entries(WEAPONS).map(([k,W])=>`<button type="button" data-w="${k}"><span class="foto-arma"><canvas data-g="${k}"></canvas></span>${W.name}</button>`).join('');
+    if(!window.SHOW)import('./showcase.js').then(()=>{SHOW.mount([...box.querySelectorAll('canvas')]);$('lobby').classList.contains('on')?SHOW.play():SHOW.pause();SHOW.select(wp)}).catch(e=>console.warn('vitrine 3D',e))}
+  [...box.children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.w===wp));const W=WEAPONS[wp];
+  $('fatos').innerHTML=W.info+'  ·  Dano <b>'+W.body+'/'+W.head+'</b>  ·  Pente <b>'+W.mag+'</b>';window.SHOW&&SHOW.select(wp)}
 drawPick();
 $('wpick').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setWeapon(b.dataset.w)});
 $('wbar').addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(b){e.preventDefault();setWeapon(b.dataset.w)}});
