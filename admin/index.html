@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#090f19">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<title>NEEWHONOR · Painel admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d1424;--panel:#17213a;--panel2:#111a2e;--line:#2c3a5e;--ink:#eef3ff;--dim:#8d9bbd;--acc:#4fd1ff;--red:#ff4d5e;--ok:#5cf2a0;--warn:#ffc24f;
+  --s1:#338ced;--s2:#e76624}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Rajdhani,system-ui,sans-serif}
+button{font:inherit;font-weight:700;color:var(--ink);background:var(--panel);border:2px solid var(--line);border-radius:10px;min-height:40px;padding:0 14px;cursor:pointer}
+button.main{background:var(--acc);color:#04121c;border-color:var(--acc)}
+button.ok{border-color:var(--ok);color:var(--ok)}
+button.bad{border-color:var(--red);color:var(--red)}
+button.sm{min-height:32px;padding:0 10px;font-size:14px}
+button:disabled{opacity:.4;cursor:default}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:#0a1020;border:2px solid var(--line);border-radius:10px;min-height:42px;padding:0 12px;width:100%}
+textarea{padding:8px 12px;min-height:70px}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+label{display:grid;gap:4px;font-weight:600;color:var(--dim);font-size:14px}
+label.chk{display:flex;align-items:center;gap:8px;color:var(--ink);font-size:16px}
+label.chk input{width:22px;min-height:22px}
+h1{margin:0;font-size:24px}h1 b{color:var(--acc)}
+h2{margin:0 0 10px;font-size:22px}
+h3{margin:0 0 6px;font-size:18px}
+.dim{color:var(--dim)}.err{color:var(--red)}.okc{color:var(--ok)}.warnc{color:var(--warn)}
+.wrap{max-width:1180px;margin:0 auto;padding:16px}
+#login .box{max-width:420px;margin:12vh auto;display:grid;gap:12px;background:var(--panel);border-radius:16px;padding:24px}
+header{position:sticky;top:0;z-index:5;background:#090f19ee;backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;gap:12px;padding-top:10px;padding-bottom:0;flex-wrap:wrap}
+header .who{margin-left:auto;display:flex;gap:10px;align-items:center;font-size:14px}
+nav{display:flex;gap:4px;overflow-x:auto;width:100%;padding:8px 0 0;scrollbar-width:none}
+nav button{flex:none;border:0;border-bottom:3px solid transparent;border-radius:0;background:none;color:var(--dim);white-space:nowrap;min-height:42px}
+nav button[aria-current=page]{color:var(--ink);border-bottom-color:var(--acc)}
+.pill{display:inline-block;min-width:20px;padding:0 6px;border-radius:10px;background:var(--red);color:#fff;font-size:12px;line-height:20px;text-align:center;margin-left:4px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-bottom:16px}
+.tile{background:var(--panel);border-radius:14px;padding:14px;display:grid;gap:2px}
+.tile .k{color:var(--dim);font-size:14px;font-weight:600}
+.tile .v{font-size:28px;font-weight:700;line-height:1.1}
+.tile .s{color:var(--dim);font-size:13px}
+.tile.link{cursor:pointer;border:2px solid transparent}.tile.link:hover{border-color:var(--line)}
+.tile.alert{border:2px solid var(--warn)}
+.panel{background:var(--panel);border-radius:14px;padding:14px;margin-bottom:16px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.bar select,.bar input{width:auto;min-width:160px}
+.seg{display:flex;gap:4px;flex-wrap:wrap}
+.seg button{min-height:34px;font-size:14px}
+.seg button[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}
+.cards{display:grid;gap:10px}
+.card{background:var(--panel);border-radius:14px;padding:14px;display:grid;gap:8px}
+.card .top{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.card .amt{font-size:26px;font-weight:700}
+.kv{display:grid;grid-template-columns:max-content 1fr;gap:2px 12px;font-size:15px}
+.kv dt{color:var(--dim)}.kv dd{margin:0;word-break:break-all}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.badge{display:inline-block;padding:1px 8px;border-radius:8px;font-size:13px;font-weight:700;border:1px solid currentColor}
+.b-ok{color:var(--ok)}.b-bad{color:var(--red)}.b-warn{color:var(--warn)}.b-dim{color:var(--dim)}.b-acc{color:var(--acc)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;color:var(--dim);font-weight:600;font-size:13px;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:7px 8px;border-bottom:1px solid #1f2a46;vertical-align:top}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.click{cursor:pointer}tr.click:hover td{background:#1c2846}
+.scroll{overflow-x:auto}
+.copy{font-family:ui-monospace,monospace;font-size:14px;background:#0a1020;border-radius:6px;padding:1px 6px}
+.empty{color:var(--dim);padding:24px;text-align:center}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+/* gráfico */
+.chart{position:relative}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart .tip{position:absolute;pointer-events:none;background:#0a1020;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:14px;white-space:nowrap;display:none;z-index:2}
+.legend{display:flex;gap:16px;font-size:14px;color:var(--ink);margin:4px 0 8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+/* janela */
+#modal{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:20;padding:16px}
+#modal.on{display:flex}
+#modal .box{background:var(--panel);border-radius:16px;padding:20px;width:100%;max-width:560px;max-height:90vh;overflow:auto;display:grid;gap:12px}
+#modal .box.wide{max-width:960px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--panel);border:2px solid var(--ok);border-radius:12px;padding:10px 16px;display:none;z-index:30;font-weight:600}
+#toast.bad{border-color:var(--red)}
+</style>
+</head>
+<body>
+<section id="login" hidden>
+  <div class="box">
+    <h1>NEEW<b>HONOR</b> · Admin</h1>
+    <p class="dim" style="margin:0">Entre com o e-mail de administrador. Vamos mandar um código de 6 dígitos.</p>
+    <div id="lStep1" style="display:grid;gap:10px">
+      <label>E-mail<input id="lEmail" type="email" autocomplete="email" placeholder="seu@email.com"></label>
+      <button class="main" id="lSend">Enviar código</button>
+    </div>
+    <div id="lStep2" style="display:grid;gap:10px" hidden>
+      <label>Código do e-mail<input id="lCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000"></label>
+      <button class="main" id="lVerify">Entrar</button>
+      <button id="lBack">Usar outro e-mail</button>
+    </div>
+    <p class="err" id="lErr"></p>
+  </div>
+</section>
+
+<section id="denied" hidden>
+  <div class="wrap" style="max-width:480px;margin-top:12vh;text-align:center;display:grid;gap:12px">
+    <h1>Acesso negado</h1>
+    <p class="dim">A conta <b id="dEmail"></b> não é de administrador.</p>
+    <button id="dOut">Sair e entrar com outra conta</button>
+  </div>
+</section>
+
+<section id="app" hidden>
+  <header><div class="wrap">
+    <h1>NEEW<b>HONOR</b> · Admin</h1>
+    <div class="who"><span class="dim" id="aEmail"></span><button class="sm" id="aOut">Sair</button></div>
+    <nav id="tabs">
+      <button data-t="resumo">Resumo</button>
+      <button data-t="saques">Saques<span class="pill" id="pSaques" hidden></span></button>
+      <button data-t="kyc">Verificações<span class="pill" id="pKyc" hidden></span></button>
+      <button data-t="jogadores">Jogadores</button>
+      <button data-t="depositos">Depósitos</button>
+      <button data-t="partidas">Partidas<span class="pill" id="pPartidas" hidden></span></button>
+      <button data-t="regras">Regras e preços</button>
+      <button data-t="registro">Registro</button>
+    </nav>
+  </div></header>
+  <main class="wrap" id="view"></main>
+</section>
+
+<div id="modal" role="dialog" aria-modal="true"><div class="box" id="mBox"></div></div>
+<div id="toast" role="status"></div>
+
+<script src="../config.js"></script>
+<script type="module">
+const C = window.NH_CONFIG || {};
+const $ = id => document.getElementById(id);
+const view = $('view');
+const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
+const sb = createClient(C.supabaseUrl, C.supabaseAnonKey, { auth: { persistSession: true, detectSessionInUrl: true, flowType: 'implicit' } });
+
+// ---------------------------------------------------------------- utilidades
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const num = (v, d = 2) => Number(v || 0).toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d });
+const nc = v => num(v) + ' NC';
+const brl = v => 'R$ ' + num(v);
+const dt = v => v ? new Date(v).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' }) : '–';
+const dOnly = v => v ? new Date(v + (String(v).length === 10 ? 'T12:00:00' : '')).toLocaleDateString('pt-BR') : '–';
+const cpfFmt = c => c && c.length === 11 ? `${c.slice(0, 3)}.${c.slice(3, 6)}.${c.slice(6, 9)}-${c.slice(9)}` : esc(c);
+const short = id => String(id || '').slice(0, 8);
+async function rpc(fn, args) {
+  const { data, error } = await sb.rpc(fn, args || {});
+  if (error) throw new Error(error.message || 'Erro no servidor');
+  return data;
+}
+let toastT;
+function toast(msg, bad) { const t = $('toast'); t.textContent = msg; t.className = bad ? 'bad' : ''; t.style.display = 'block'; clearTimeout(toastT); toastT = setTimeout(() => t.style.display = 'none', 3500); }
+async function copy(text) { try { await navigator.clipboard.writeText(text); toast('Copiado: ' + text); } catch (e) { toast('Não deu para copiar', true); } }
+document.addEventListener('click', e => { const b = e.target.closest('[data-copy]'); if (b) copy(b.dataset.copy); });
+
+const ST = {
+  w: { requested: ['Pendente', 'b-warn'], paid: ['Pago', 'b-ok'], rejected: ['Recusado', 'b-bad'], cancelled: ['Cancelado', 'b-dim'] },
+  k: { submitted: ['Aguardando', 'b-warn'], approved: ['Aprovada', 'b-ok'], rejected: ['Recusada', 'b-bad'] },
+  d: { pending: ['Aguardando', 'b-warn'], paid: ['Pago', 'b-ok'], failed: ['Falhou', 'b-bad'], expired: ['Expirado', 'b-dim'] },
+  m: { open: ['Aberta', 'b-acc'], locked: ['Em jogo', 'b-warn'], settled: ['Paga', 'b-ok'], disputed: ['Em disputa', 'b-bad'], void: ['Anulada', 'b-dim'], cancelled: ['Cancelada', 'b-dim'] },
+};
+const badge = (g, s) => { const x = ST[g][s] || [s || 'sem', 'b-dim']; return `<span class="badge ${x[1]}">${esc(x[0])}</span>`; };
+const KIND = { withdraw: 'Saque', withdraw_back: 'Saque devolvido', withdraw_paid: 'Saque pago', bonus: 'Bônus', buy: 'Compra', stake: 'Aposta', refund: 'Devolução', prize: 'Prêmio', deposit: 'Depósito', adjust: 'Ajuste' };
+const PROV = { stripe: 'Cartão', pix: 'Pix', usdt: 'USDT' };
+const MKIND = { duel: 'X1', team: 'Equipes', ffa: 'Todos contra todos' };
+const KEYT = { cpf: 'CPF', email: 'E-mail', phone: 'Celular', random: 'Aleatória' };
+const ACT = { saque_pago: 'Saque marcado como pago', saque_recusado: 'Saque recusado', verificacao_approved: 'Verificação aprovada', verificacao_rejected: 'Verificação recusada',
+  verificacao_submitted: 'Verificação reaberta', partida_resolvida: 'Partida resolvida', ajuste_saldo: 'Ajuste de saldo', configuracao: 'Regras alteradas', preco_item: 'Preço alterado' };
+
+// ---------------------------------------------------------------- janela (em vez de alert/prompt)
+function ask({ title, html = '', fields = [], ok = 'Confirmar', danger = false, wide = false, noButtons = false }) {
+  return new Promise(res => {
+    const box = $('mBox'); box.className = 'box' + (wide ? ' wide' : '');
+    box.innerHTML = `<h2>${esc(title)}</h2>${html}` + fields.map(f => f.type === 'check'
+      ? `<label class="chk"><input type="checkbox" data-f="${f.name}" ${f.value ? 'checked' : ''}> ${esc(f.label)}</label>`
+      : f.type === 'textarea' ? `<label>${esc(f.label)}<textarea data-f="${f.name}" placeholder="${esc(f.placeholder || '')}">${esc(f.value || '')}</textarea></label>`
+      : `<label>${esc(f.label)}<input data-f="${f.name}" type="${f.type || 'text'}" ${f.step ? `step="${f.step}"` : ''} inputmode="${f.inputmode || ''}" placeholder="${esc(f.placeholder || '')}" value="${esc(f.value ?? '')}"></label>`).join('')
+      + `<p class="err" id="mErr"></p><div class="acts">${noButtons ? '<button id="mNo">Fechar</button>' : `<button class="${danger ? 'bad' : 'main'}" id="mOk">${esc(ok)}</button><button id="mNo">Cancelar</button>`}</div>`;
+    $('modal').classList.add('on');
+    const close = v => { $('modal').classList.remove('on'); res(v); };
+    $('mNo').onclick = () => close(null);
+    if ($('mOk')) $('mOk').onclick = () => {
+      const v = {}; box.querySelectorAll('[data-f]').forEach(i => v[i.dataset.f] = i.type === 'checkbox' ? i.checked : i.value.trim());
+      v.__err = m => { $('mErr').textContent = m; }; v.__close = () => close(v); v.__box = box;
+      res(v);
+    };
+    const first = box.querySelector('[data-f]'); if (first) first.focus();
+  });
+}
+const closeModal = () => $('modal').classList.remove('on');
+$('modal').addEventListener('click', e => { if (e.target === $('modal')) closeModal(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+// Roda a ação; se der erro, mostra na janela e deixa tentar de novo.
+function act(opts, run) {
+  return new Promise(async res => {
+    const v = await ask(opts); if (!v) return res(null);
+    const attempt = async () => {
+      const btn = $('mOk'); btn.disabled = true;
+      v.__box.querySelectorAll('[data-f]').forEach(i => v[i.dataset.f] = i.type === 'checkbox' ? i.checked : i.value.trim());
+      try { const r = await run(v); closeModal(); res(r ?? true); }
+      catch (e) { v.__err(e.message); btn.disabled = false; }
+    };
+    $('mOk').onclick = attempt;
+    $('mNo').onclick = () => { closeModal(); res(null); };
+    attempt();
+  });
+}
+
+// ---------------------------------------------------------------- login
+let me = null;
+async function boot() {
+  const { data } = await sb.auth.getSession();
+  const u = data.session?.user;
+  ['login', 'denied', 'app'].forEach(s => $(s).hidden = true);
+  if (!u) { $('login').hidden = false; return; }
+  try { me = await rpc('adm_me'); }
+  catch (e) { $('dEmail').textContent = u.email; $('denied').hidden = false; return; }
+  $('aEmail').textContent = me.email; $('app').hidden = false;
+  go(location.hash.slice(1) || 'resumo');
+}
+let lEmail = '';
+$('lSend').onclick = async () => {
+  lEmail = $('lEmail').value.trim().toLowerCase(); $('lErr').textContent = '';
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(lEmail)) { $('lErr').textContent = 'E-mail inválido.'; return; }
+  $('lSend').disabled = true;
+  const { error } = await sb.auth.signInWithOtp({ email: lEmail, options: { emailRedirectTo: location.origin + location.pathname } });
+  $('lSend').disabled = false;
+  if (error) { $('lErr').textContent = error.message; return; }
+  $('lStep1').hidden = true; $('lStep2').hidden = false; $('lCode').focus();
+};
+$('lVerify').onclick = async () => {
+  $('lErr').textContent = ''; $('lVerify').disabled = true;
+  const { error } = await sb.auth.verifyOtp({ email: lEmail, token: $('lCode').value.trim(), type: 'email' });
+  $('lVerify').disabled = false;
+  if (error) { $('lErr').textContent = 'Código errado ou vencido.'; return; }
+  boot();
+};
+$('lBack').onclick = () => { $('lStep1').hidden = false; $('lStep2').hidden = true; };
+$('lCode').addEventListener('keydown', e => { if (e.key === 'Enter') $('lVerify').click(); });
+$('lEmail').addEventListener('keydown', e => { if (e.key === 'Enter') $('lSend').click(); });
+const logout = async () => { await sb.auth.signOut(); boot(); };
+$('aOut').onclick = logout; $('dOut').onclick = logout;
+sb.auth.onAuthStateChange(ev => { if (ev === 'SIGNED_OUT') boot(); });
+
+// ---------------------------------------------------------------- abas
+const TABS = {};
+let cur = null;
+function go(t) {
+  if (!TABS[t]) t = 'resumo';
+  closeModal(); cur = t; if (location.hash.slice(1) !== t) history.replaceState(null, '', '#' + t);
+  document.querySelectorAll('#tabs button').forEach(b => b.dataset.t === t ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+  render();
+}
+$('tabs').addEventListener('click', e => { const b = e.target.closest('button[data-t]'); if (b) go(b.dataset.t); });
+window.addEventListener('hashchange', () => { if (me) go(location.hash.slice(1)); });
+async function render() {
+  const t = cur; view.innerHTML = '<p class="empty">Carregando…</p>';
+  try { await TABS[t](); } catch (e) { if (cur === t) view.innerHTML = `<p class="empty err">${esc(e.message)}</p>`; }
+}
+function pills(o) {
+  const set = (id, n) => { $(id).hidden = !n; $(id).textContent = n; };
+  set('pSaques', o.wd_pending?.count || 0); set('pKyc', o.kyc_pending || 0); set('pPartidas', o.matches?.disputed || 0);
+}
+setInterval(async () => { if (me && document.visibilityState === 'visible') try { pills(await rpc('adm_overview')); } catch (e) {} }, 60000);
+const seg = (name, opts, val) => `<div class="seg" data-seg="${name}">${opts.map(([v, l]) => `<button data-v="${v}" aria-pressed="${v === val}">${esc(l)}</button>`).join('')}</div>`;
+function onSeg(name, fn) { view.querySelector(`[data-seg="${name}"]`)?.addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (b) fn(b.dataset.v); }); }
+
+// ---------------------------------------------------------------- Resumo
+TABS.resumo = async () => {
+  const o = await rpc('adm_overview'); pills(o);
+  const a = o.accounts || {}, s = o.settings || {};
+  const revenue = Number(a['house:rake'] || 0) + Number(a['house:shop'] || 0);
+  const owed = Number(o.wallets) + Number(o.escrow) + Number(a['hold:withdraw'] || 0);
+  const rate = o.rate?.usd_brl;
+  const tile = (k, v, sub = '', extra = '') => `<div class="tile ${extra}"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${sub}</div></div>`;
+  view.innerHTML = `
+  <div class="tiles">
+    ${tile('Dinheiro real', s.real_money ? '<span class="okc">Ligado</span>' : '<span class="warnc">Desligado</span>', s.real_money ? 'Depósitos e saques valem dinheiro' : 'Só moedas de teste')}
+    ${tile('Receita da casa', nc(revenue), `Taxa das partidas ${nc(a['house:rake'])} · Loja ${nc(a['house:shop'])}`)}
+    ${tile('Depósitos reais', nc(o.dep_real.total), `${brl(o.dep_real.brl)} em Pix · hoje ${nc(o.dep_real.today)} · 7 dias ${nc(o.dep_real.d7)}`)}
+    ${tile('Saques pagos', brl(o.wd_paid.brl), `${o.wd_paid.count} saques · ${nc(o.wd_paid.coins)}`)}
+    <div class="tile link ${o.wd_pending.count ? 'alert' : ''}" data-go="saques"><div class="k">Saques para pagar</div><div class="v">${o.wd_pending.count}</div><div class="s">${brl(o.wd_pending.brl)} · ${nc(o.wd_pending.coins)}</div></div>
+    ${tile('Saldo dos jogadores', nc(owed), `Carteiras ${nc(o.wallets)} · em partidas ${nc(o.escrow)} · saques ${nc(a['hold:withdraw'])}`)}
+    <div class="tile link ${o.kyc_pending ? 'alert' : ''}" data-go="kyc"><div class="k">Verificações aguardando</div><div class="v">${o.kyc_pending}</div><div class="s">Contas pedindo para sacar</div></div>
+    <div class="tile link ${o.matches.disputed ? 'alert' : ''}" data-go="partidas"><div class="k">Partidas em disputa</div><div class="v">${o.matches.disputed || 0}</div><div class="s">${o.matches_24h} partida${o.matches_24h == 1 ? '' : 's'} com aposta nas últimas 24 h</div></div>
+    ${tile('Jogadores', num(o.users, 0), `${o.users_7d} novos em 7 dias · ${o.active_24h} entraram hoje`)}
+    ${tile('Cotação do dólar', rate ? 'R$ ' + num(rate, 4) : '–', o.rate ? 'PTAX de ' + dOnly(o.rate.day) + ' · 1 NC = 1 US$' : '')}
+  </div>
+  <div class="panel">
+    <h3>Depósitos e saques por dia (últimos 30 dias, em NC)</h3>
+    <div class="legend"><span><i style="background:var(--s1)"></i>Depósitos reais</span><span><i style="background:var(--s2)"></i>Saques pagos</span></div>
+    <div class="chart" id="chart"></div>
+    <details style="margin-top:8px"><summary class="dim" style="cursor:pointer">Ver tabela</summary><div class="scroll"><table>
+      <tr><th>Dia</th><th class="n">Depósitos</th><th class="n">Saques</th><th class="n">Taxa partidas</th><th class="n">Loja</th><th class="n">Novos jogadores</th></tr>
+      ${o.series.slice().reverse().map(r => `<tr><td>${dOnly(r.day)}</td><td class="n">${num(r.dep)}</td><td class="n">${num(r.wd)}</td><td class="n">${num(r.rake)}</td><td class="n">${num(r.shop)}</td><td class="n">${r.users}</td></tr>`).join('')}
+    </table></div></details>
+  </div>
+  <div class="panel">
+    <h3>Contas da casa</h3>
+    <p class="dim" style="margin:0 0 8px;font-size:14px">Valores negativos são saídas (bônus dados, dinheiro que entrou pelos provedores). ${o.dep_test ? `Depósitos de teste: ${nc(o.dep_test)}.` : ''}</p>
+    <div class="scroll"><table><tr><th>Conta</th><th class="n">Saldo</th></tr>
+      ${Object.entries(a).sort().map(([k, v]) => `<tr><td>${esc(ACC[k] || k)}</td><td class="n">${nc(v)}</td></tr>`).join('') || '<tr><td colspan=2 class="dim">Nada ainda</td></tr>'}
+    </table></div>
+  </div>`;
+  view.querySelectorAll('[data-go]').forEach(el => el.onclick = () => go(el.dataset.go));
+  drawChart($('chart'), o.series);
+};
+const ACC = { 'house:rake': 'Taxa das partidas', 'house:shop': 'Loja (munição e granadas)', 'house:bonus': 'Bônus dados', 'house:adjust': 'Ajustes manuais',
+  'hold:withdraw': 'Saques aguardando pagamento', 'ext:pix': 'Entradas por Pix', 'ext:stripe': 'Entradas por cartão', 'ext:usdt': 'Entradas por USDT', 'ext:pix_out': 'Saídas por Pix (saques pagos)' };
+
+function drawChart(el, rows) {
+  const W = 900, H = 240, L = 48, B = 26, T = 8, R = 8;
+  const max = Math.max(1, ...rows.map(r => Math.max(+r.dep, +r.wd)));
+  const nice = (() => { const p = Math.pow(10, Math.floor(Math.log10(max))); for (const m of [1, 2, 2.5, 5, 10]) if (m * p >= max) return m * p; })();
+  const pw = (W - L - R) / rows.length, bw = Math.max(2, Math.min(14, (pw - 6) / 2));
+  const y = v => T + (H - T - B) * (1 - v / nice);
+  let g = '';
+  for (let i = 0; i <= 4; i++) { const v = nice * i / 4; g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="#24304f" stroke-width="1"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end" fill="#8d9bbd" font-size="12">${num(v, v < 10 && v % 1 ? 1 : 0)}</text>`; }
+  const bar = (x, v, c) => { const h = (H - T - B) * (v / nice); if (h <= 0) return ''; const r = Math.min(4, bw / 2, h); const yy = H - B - h;
+    return `<path d="M${x},${H - B}V${yy + r}Q${x},${yy} ${x + r},${yy}H${x + bw - r}Q${x + bw},${yy} ${x + bw},${yy + r}V${H - B}Z" fill="${c}"/>`; };
+  rows.forEach((r, i) => {
+    const cx = L + pw * i + pw / 2;
+    g += bar(cx - bw - 1, +r.dep, 'var(--s1)') + bar(cx + 1, +r.wd, 'var(--s2)');
+    if (i % 5 === 0 || i === rows.length - 1) g += `<text x="${cx}" y="${H - 8}" text-anchor="middle" fill="#8d9bbd" font-size="12">${new Date(r.day + 'T12:00:00').toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })}</text>`;
+    g += `<rect class="hit" data-i="${i}" x="${L + pw * i}" y="${T}" width="${pw}" height="${H - T - B}" fill="transparent"/>`;
+  });
+  g += `<line x1="${L}" x2="${W - R}" y1="${H - B}" y2="${H - B}" stroke="#3a4870" stroke-width="1"/>`;
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Depósitos e saques por dia">${g}</svg><div class="tip"></div>`;
+  const tip = el.querySelector('.tip');
+  el.querySelectorAll('.hit').forEach(h => {
+    h.addEventListener('mouseenter', () => h.setAttribute('fill', '#ffffff10'));
+    h.addEventListener('mouseleave', () => { h.setAttribute('fill', 'transparent'); tip.style.display = 'none'; });
+    h.addEventListener('mousemove', e => {
+      const r = rows[h.dataset.i], bx = el.getBoundingClientRect();
+      tip.innerHTML = `<b>${dOnly(r.day)}</b><br><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--s1)"></i> Depósitos ${nc(r.dep)}<br><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--s2)"></i> Saques ${nc(r.wd)}<br><span class="dim">Taxa ${nc(r.rake)} · Loja ${nc(r.shop)} · ${r.users} novos</span>`;
+      tip.style.display = 'block';
+      let x = e.clientX - bx.left + 14; if (x + tip.offsetWidth > bx.width) x = e.clientX - bx.left - tip.offsetWidth - 14;
+      tip.style.left = x + 'px'; tip.style.top = Math.max(0, e.clientY - bx.top - 30) + 'px';
+    });
+  });
+}
+
+// ---------------------------------------------------------------- Saques
+let wdStatus = 'requested';
+TABS.saques = async () => {
+  const list = await rpc('adm_withdrawals', { p_status: wdStatus, p_limit: 200 });
+  view.innerHTML = `<div class="bar">${seg('st', [['requested', 'Para pagar'], ['paid', 'Pagos'], ['rejected', 'Recusados'], ['cancelled', 'Cancelados'], ['all', 'Todos']], wdStatus)}</div>
+  ${wdStatus === 'requested' ? `<div class="panel dim" style="font-size:15px"><b style="color:var(--ink)">Como pagar:</b> faça o Pix do valor em reais para a chave do jogador (no app do banco ou na carteira Peach).
+    Antes de enviar, confira se o nome e o CPF que o banco mostra são os mesmos daqui. Depois toque em <b style="color:var(--ink)">Marquei como pago</b> e cole o ID do Pix (E2E) do comprovante.
+    Se algo estiver errado, toque em <b style="color:var(--ink)">Recusar</b>: as moedas voltam para o jogador.</div>` : ''}
+  <div class="cards">${list.map(wdCard).join('') || '<p class="empty">Nenhum saque aqui.</p>'}</div>`;
+  onSeg('st', v => { wdStatus = v; render(); });
+  view.querySelectorAll('[data-pay]').forEach(b => b.onclick = () => wdPay(list.find(w => w.id === b.dataset.pay)));
+  view.querySelectorAll('[data-rej]').forEach(b => b.onclick = () => wdReject(list.find(w => w.id === b.dataset.rej)));
+  view.querySelectorAll('[data-user]').forEach(b => b.onclick = () => openUser(b.dataset.user));
+};
+function wdCard(w) {
+  const pend = w.status === 'requested', warn = [];
+  if (w.kyc !== 'approved') warn.push(w.kyc === 'rejected' ? 'Verificação recusada' : 'Verificação ainda não aprovada');
+  if (+w.cpf_other) warn.push('Este CPF aparece em saques de outra conta');
+  if (+w.coins > +w.deposited * 3 && +w.coins > 50) warn.push('Saque bem maior que o total depositado (confira as partidas)');
+  return `<div class="card">
+    <div class="top"><span class="amt">${brl(w.brl)}</span><span class="dim">${nc(w.coins)} · cotação ${num(w.fx_rate, 4)}</span>${badge('w', w.status)}<span class="dim" style="margin-left:auto">${dt(w.created_at)}</span></div>
+    ${warn.map(x => `<div class="warnc">⚠ ${esc(x)}</div>`).join('')}
+    <dl class="kv">
+      <dt>Nome</dt><dd>${esc(w.full_name)} <button class="sm" data-copy="${esc(w.full_name)}">Copiar</button></dd>
+      <dt>CPF</dt><dd>${cpfFmt(w.cpf)}</dd>
+      <dt>Chave Pix</dt><dd><span class="copy">${esc(w.pix_key)}</span> <span class="dim">(${KEYT[w.key_type] || esc(w.key_type)})</span> <button class="sm" data-copy="${esc(w.pix_key)}">Copiar</button></dd>
+      <dt>Valor</dt><dd>${brl(w.brl)} <button class="sm" data-copy="${num(w.brl)}">Copiar</button></dd>
+      <dt>Conta</dt><dd>${esc(w.email)} · ${badge('k', w.kyc)} · depositou ${nc(w.deposited)} · já sacou ${nc(w.withdrawn)}</dd>
+      ${w.e2e ? `<dt>ID do Pix</dt><dd class="copy">${esc(w.e2e)}</dd>` : ''}
+      ${w.note ? `<dt>Motivo</dt><dd>${esc(w.note)}</dd>` : ''}
+      ${w.decided_at ? `<dt>Decidido</dt><dd>${dt(w.decided_at)}</dd>` : ''}
+    </dl>
+    <div class="acts">${pend ? `<button class="ok" data-pay="${w.id}">Marquei como pago</button><button class="bad" data-rej="${w.id}">Recusar e devolver</button>` : ''}<button data-user="${w.user_id}">Ver jogador</button></div>
+  </div>`;
+}
+async function wdPay(w) {
+  const r = await act({ title: 'Confirmar pagamento', ok: 'Confirmar pagamento',
+    html: `<p>Você já enviou <b>${brl(w.brl)}</b> para <b>${esc(w.full_name)}</b> (chave ${esc(w.pix_key)})?</p><p class="dim" style="margin:0">Isto não envia dinheiro; só registra que você pagou.</p>`,
+    fields: [{ name: 'e2e', label: 'ID do Pix (E2E) do comprovante', placeholder: 'E00000000202612181234abcdef...' }] },
+    v => rpc('adm_withdraw_paid', { p_id: w.id, p_e2e: v.e2e }));
+  if (r) { toast('Saque registrado como pago'); render(); }
+}
+async function wdReject(w) {
+  const r = await act({ title: 'Recusar saque', ok: 'Recusar e devolver as moedas', danger: true,
+    html: `<p>As ${nc(w.coins)} voltam para a carteira de ${esc(w.full_name)}.</p>`,
+    fields: [{ name: 'note', label: 'Motivo (o jogador vê)', type: 'textarea', placeholder: 'Ex.: a chave Pix não está no nome do titular' }] },
+    v => rpc('adm_withdraw_reject', { p_id: w.id, p_note: v.note }));
+  if (r) { toast('Saque recusado e moedas devolvidas'); render(); }
+}
+
+// ---------------------------------------------------------------- Verificações
+let kycStatus = 'submitted';
+TABS.kyc = async () => {
+  const list = await rpc('adm_kyc_list', { p_status: kycStatus, p_limit: 200 });
+  view.innerHTML = `<div class="bar">${seg('st', [['submitted', 'Aguardando'], ['approved', 'Aprovadas'], ['rejected', 'Recusadas'], ['all', 'Todas']], kycStatus)}</div>
+  <div class="cards">${list.map(k => `<div class="card">
+    <div class="top"><h3 style="margin:0">${esc(k.full_name)}</h3>${badge('k', k.status)}<span class="dim" style="margin-left:auto">${dt(k.created_at)}</span></div>
+    <dl class="kv"><dt>CPF</dt><dd>${cpfFmt(k.cpf)} <button class="sm" data-copy="${esc(k.cpf)}">Copiar</button></dd>
+      <dt>Nascimento</dt><dd>${dOnly(k.birth_date)} (${k.age} anos)</dd><dt>Celular</dt><dd>${esc(k.phone)}</dd><dt>E-mail</dt><dd>${esc(k.email)}</dd>
+      <dt>Saldo</dt><dd>${nc(k.balance)}</dd>${k.note ? `<dt>Motivo</dt><dd>${esc(k.note)}</dd>` : ''}</dl>
+    <div class="acts">${k.status !== 'approved' ? `<button class="ok" data-ap="${k.user_id}">Aprovar</button>` : ''}${k.status !== 'rejected' ? `<button class="bad" data-rj="${k.user_id}">Recusar</button>` : ''}<button data-user="${k.user_id}">Ver jogador</button></div>
+  </div>`).join('') || '<p class="empty">Nenhuma verificação aqui.</p>'}</div>
+  <p class="dim" style="font-size:14px">Dica: confira o CPF e o nome na consulta pública da Receita Federal antes de aprovar. Recusar faz o jogador enviar os dados de novo.</p>`;
+  onSeg('st', v => { kycStatus = v; render(); });
+  view.querySelectorAll('[data-ap]').forEach(b => b.onclick = async () => { try { await rpc('adm_kyc_set', { p_user: b.dataset.ap, p_status: 'approved', p_note: null }); toast('Verificação aprovada'); render(); } catch (e) { toast(e.message, true); } });
+  view.querySelectorAll('[data-rj]').forEach(b => b.onclick = async () => {
+    const r = await act({ title: 'Recusar verificação', ok: 'Recusar', danger: true, fields: [{ name: 'note', label: 'Motivo (o jogador vê)', type: 'textarea', placeholder: 'Ex.: o nome não bate com o CPF' }] },
+      v => rpc('adm_kyc_set', { p_user: b.dataset.rj, p_status: 'rejected', p_note: v.note }));
+    if (r) { toast('Verificação recusada'); render(); }
+  });
+  view.querySelectorAll('[data-user]').forEach(b => b.onclick = () => openUser(b.dataset.user));
+};
+
+// ---------------------------------------------------------------- Jogadores
+let uQ = '', uPage = 0;
+TABS.jogadores = async () => {
+  const per = 50, r = await rpc('adm_users', { p_q: uQ || null, p_limit: per, p_offset: uPage * per });
+  view.innerHTML = `<div class="bar"><input id="uQ" placeholder="Buscar por e-mail, apelido, nome ou CPF" value="${esc(uQ)}" style="flex:1"><button id="uGo" class="main">Buscar</button></div>
+  <p class="dim" style="margin:0 0 8px">${r.total} jogador${r.total === 1 ? '' : 'es'}</p>
+  <div class="panel scroll" style="padding:4px"><table>
+    <tr><th>E-mail</th><th>Apelido</th><th>Verificação</th><th class="n">Saldo</th><th class="n">Depositou</th><th class="n">Sacou</th><th>Criado</th><th>Último login</th></tr>
+    ${r.rows.map(u => `<tr class="click" data-user="${u.id}"><td>${esc(u.email)}</td><td>${esc(u.nick || '–')}</td><td>${u.kyc ? badge('k', u.kyc) : '<span class="dim">–</span>'}</td>
+      <td class="n">${num(u.balance)}</td><td class="n">${num(u.deposited)}</td><td class="n">${num(u.withdrawn)}</td><td>${dt(u.created_at)}</td><td>${dt(u.last_sign_in_at)}</td></tr>`).join('') || '<tr><td colspan=8 class="empty">Ninguém encontrado</td></tr>'}
+  </table></div>
+  <div class="acts">${uPage ? '<button id="uPrev">Anterior</button>' : ''}${(uPage + 1) * per < r.total ? '<button id="uNext">Próxima</button>' : ''}</div>`;
+  const search = () => { uQ = $('uQ').value.trim(); uPage = 0; render(); };
+  $('uGo').onclick = search; $('uQ').addEventListener('keydown', e => { if (e.key === 'Enter') search(); });
+  if ($('uPrev')) $('uPrev').onclick = () => { uPage--; render(); };
+  if ($('uNext')) $('uNext').onclick = () => { uPage++; render(); };
+  view.querySelectorAll('[data-user]').forEach(b => b.onclick = () => openUser(b.dataset.user));
+};
+async function openUser(id) {
+  let u; try { u = await rpc('adm_user', { p_user: id }); } catch (e) { toast(e.message, true); return; }
+  const k = u.kyc, pk = u.key;
+  const html = `<p class="dim" style="margin:0">${esc(u.email)} · ${esc(u.nick || 'sem apelido')} ${u.admin ? '· <span class="badge b-acc">admin</span>' : ''}</p>
+    <div class="tiles" style="margin:0"><div class="tile"><div class="k">Saldo</div><div class="v">${nc(u.balance)}</div></div><div class="tile"><div class="k">Pode sacar</div><div class="v">${nc(u.withdrawable)}</div></div></div>
+    <div class="grid2">
+      <div><h3>Verificação ${k ? badge('k', k.status) : ''}</h3>${k ? `<dl class="kv"><dt>Nome</dt><dd>${esc(k.full_name)}</dd><dt>CPF</dt><dd>${cpfFmt(k.cpf)}</dd><dt>Nascimento</dt><dd>${dOnly(k.birth_date)}</dd><dt>Celular</dt><dd>${esc(k.phone)}</dd>${k.note ? `<dt>Motivo</dt><dd>${esc(k.note)}</dd>` : ''}</dl>` : '<p class="dim">Não enviou</p>'}</div>
+      <div><h3>Chave Pix</h3>${pk ? `<dl class="kv"><dt>Tipo</dt><dd>${KEYT[pk.key_type] || esc(pk.key_type)}</dd><dt>Chave</dt><dd class="copy">${esc(pk.pix_key)}</dd><dt>Trocas</dt><dd>${pk.changes}</dd><dt>Atualizada</dt><dd>${dt(pk.updated_at)}</dd></dl>` : '<p class="dim">Não cadastrou</p>'}
+        <dl class="kv"><dt>Criado</dt><dd>${dt(u.created_at)}</dd><dt>Último login</dt><dd>${dt(u.last_sign_in_at)}</dd><dt>ID</dt><dd class="copy">${esc(u.id)}</dd></dl></div>
+    </div>
+    <div class="acts"><button class="main" id="uAdj">Ajustar saldo</button></div>
+    <h3>Extrato</h3><div class="scroll"><table><tr><th>Quando</th><th>O quê</th><th class="n">Valor</th></tr>
+      ${u.history.map(h => `<tr><td>${dt(h.created_at)}</td><td>${esc(KIND[h.kind] || h.kind)}${h.meta?.name ? ': ' + esc(h.meta.name) : h.meta?.code ? ' · sala ' + esc(h.meta.code) : ''}${h.meta?.note ? ' · ' + esc(h.meta.note) : ''}</td><td class="n ${+h.amount < 0 ? 'err' : 'okc'}">${+h.amount > 0 ? '+' : ''}${num(h.amount)}</td></tr>`).join('') || '<tr><td colspan=3 class="dim">Sem movimentos</td></tr>'}</table></div>
+    <h3>Depósitos</h3><div class="scroll"><table><tr><th>Quando</th><th>Meio</th><th>Status</th><th class="n">NC</th><th class="n">Cobrado</th></tr>
+      ${u.deposits.map(d => `<tr><td>${dt(d.created_at)}</td><td>${PROV[d.provider] || esc(d.provider)}${d.test ? ' <span class="badge b-dim">teste</span>' : ''}</td><td>${badge('d', d.status)}</td><td class="n">${num(d.coins)}</td><td class="n">${d.local_amount ? esc(d.currency || '') + ' ' + num(d.local_amount) : '–'}</td></tr>`).join('') || '<tr><td colspan=5 class="dim">Nenhum</td></tr>'}</table></div>
+    <h3>Saques</h3><div class="scroll"><table><tr><th>Quando</th><th>Status</th><th class="n">NC</th><th class="n">R$</th><th>Chave</th></tr>
+      ${u.withdrawals.map(w => `<tr><td>${dt(w.created_at)}</td><td>${badge('w', w.status)}</td><td class="n">${num(w.coins)}</td><td class="n">${num(w.brl)}</td><td>${esc(w.pix_key)}</td></tr>`).join('') || '<tr><td colspan=5 class="dim">Nenhum</td></tr>'}</table></div>
+    <h3>Partidas</h3><div class="scroll"><table><tr><th>Quando</th><th>Sala</th><th>Tipo</th><th>Status</th><th class="n">Pagou</th><th class="n">Recebeu</th></tr>
+      ${u.matches.map(m => `<tr><td>${dt(m.created_at)}</td><td>${esc(m.code)}</td><td>${MKIND[m.kind] || esc(m.kind)}</td><td>${badge('m', m.status)}</td><td class="n">${num(m.paid)}</td><td class="n">${m.payout == null ? '–' : num(m.payout)}</td></tr>`).join('') || '<tr><td colspan=6 class="dim">Nenhuma</td></tr>'}</table></div>`;
+  ask({ title: 'Jogador', html, wide: true, noButtons: true });
+  $('uAdj').onclick = async () => {
+    const r = await act({ title: 'Ajustar saldo', ok: 'Aplicar ajuste',
+      html: `<p class="dim" style="margin:0">${esc(u.email)} · saldo atual ${nc(u.balance)}. Use número negativo para tirar moedas. Fica registrado.</p>`,
+      fields: [{ name: 'amount', label: 'Valor em NC (ex.: 10 ou -5)', inputmode: 'decimal' }, { name: 'note', label: 'Motivo', type: 'textarea', placeholder: 'Ex.: reembolso de partida com falha' },
+        { name: 'wd', label: 'Pode ser sacado (sem marcar, entra como bônus)', type: 'check' }] },
+      v => { const a = Number(String(v.amount).replace(',', '.')); if (!a) throw new Error('Digite um valor'); return rpc('adm_adjust', { p_user: u.id, p_amount: a, p_note: v.note, p_withdrawable: v.wd }); });
+    if (r) { toast('Saldo ajustado: ' + nc(r.balance)); openUser(u.id); }
+  };
+}
+
+// ---------------------------------------------------------------- Depósitos
+let depStatus = 'all';
+TABS.depositos = async () => {
+  const list = await rpc('adm_deposits', { p_status: depStatus, p_limit: 300 });
+  view.innerHTML = `<div class="bar">${seg('st', [['all', 'Todos'], ['paid', 'Pagos'], ['pending', 'Aguardando'], ['expired', 'Expirados'], ['failed', 'Falharam']], depStatus)}</div>
+  <div class="panel scroll" style="padding:4px"><table><tr><th>Quando</th><th>Jogador</th><th>Meio</th><th>Status</th><th class="n">NC</th><th class="n">Cobrado</th><th>Pago em</th><th>ID no provedor</th></tr>
+    ${list.map(d => `<tr class="click" data-user="${d.user_id}"><td>${dt(d.created_at)}</td><td>${esc(d.email)}</td><td>${PROV[d.provider] || esc(d.provider)}${d.test ? ' <span class="badge b-dim">teste</span>' : ''}</td><td>${badge('d', d.status)}</td>
+      <td class="n">${num(d.coins)}</td><td class="n">${d.local_amount ? esc(d.currency || '') + ' ' + num(d.local_amount) : '–'}</td><td>${dt(d.paid_at)}</td><td class="copy" style="font-size:12px">${esc(d.provider_ref || '')}</td></tr>`).join('') || '<tr><td colspan=8 class="empty">Nenhum depósito</td></tr>'}
+  </table></div>`;
+  onSeg('st', v => { depStatus = v; render(); });
+  view.querySelectorAll('[data-user]').forEach(b => b.onclick = () => openUser(b.dataset.user));
+};
+
+// ---------------------------------------------------------------- Partidas
+let mStatus = 'disputed';
+TABS.partidas = async () => {
+  const list = await rpc('adm_matches', { p_status: mStatus, p_limit: 100 });
+  view.innerHTML = `<div class="bar">${seg('st', [['disputed', 'Em disputa'], ['locked', 'Em jogo'], ['open', 'Abertas'], ['settled', 'Pagas'], ['all', 'Todas']], mStatus)}</div>
+  ${mStatus === 'disputed' ? '<div class="panel dim" style="font-size:15px">Em disputa = os jogadores informaram resultados diferentes. O dinheiro está guardado. Escolha quem venceu (olhando os relatos e, se tiver, os vídeos) ou devolva a aposta a todos.</div>' : ''}
+  <div class="cards">${list.map(mCard).join('') || '<p class="empty">Nenhuma partida aqui.</p>'}</div>`;
+  onSeg('st', v => { mStatus = v; render(); });
+  view.querySelectorAll('[data-res]').forEach(b => b.onclick = () => mResolve(list.find(m => m.id === b.dataset.res), b.dataset.r));
+  view.querySelectorAll('[data-user]').forEach(b => b.onclick = () => openUser(b.dataset.user));
+};
+const nickOf = (m, uid) => { const p = m.players.find(p => p.uid === uid); return p ? (p.nick || p.email) : short(uid); };
+function reportText(m, r) {
+  if (!r) return '<span class="dim">não informou</span>';
+  if (r.kills) return r.kills.length ? r.kills.map(k => `${esc(nickOf(m, k.killer))} eliminou ${esc(nickOf(m, k.victim))}`).join('; ') : 'ninguém eliminado';
+  if (r.winner == null) return 'empate / anular';
+  return (m.kind === 'duel' ? 'venceu ' : 'venceu a equipe ') + teamName(m, r.winner);
+}
+const teamName = (m, t) => m.kind === 'duel' ? esc(m.players.filter(p => p.team == t).map(p => p.nick || p.email).join(', ') || String(t)) : (+t === 0 ? 'A' : +t === 1 ? 'B' : esc(t)) + ' (' + esc(m.players.filter(p => p.team == t).map(p => p.nick || p.email).join(', ')) + ')';
+function mCard(m) {
+  const can = m.status === 'disputed' || m.status === 'locked';
+  const pot = +m.pot || m.players.reduce((a, p) => a + +p.paid, 0);
+  let opts = '';
+  if (can) {
+    if (m.kind !== 'ffa') opts = [...new Set(m.players.map(p => p.team).filter(t => t != null))].sort().map(t => `<button class="ok" data-res="${m.id}" data-r='${JSON.stringify({ winner: t })}'>Vitória: ${m.kind === 'duel' ? '' : 'equipe '}${teamName(m, t)}</button>`).join('');
+    else { const seen = new Set(); m.players.filter(p => p.report).forEach(p => { const k = JSON.stringify(p.report); if (seen.has(k)) return; seen.add(k); opts += `<button class="ok" data-res="${m.id}" data-r='${esc(k)}'>Pagar como ${esc(p.nick || p.email)} relatou</button>`; }); }
+    opts += `<button class="bad" data-res="${m.id}" data-r="null">Devolver a aposta a todos</button>`;
+  }
+  return `<div class="card">
+    <div class="top"><h3 style="margin:0">Sala ${esc(m.code)}</h3><span class="dim">${MKIND[m.kind] || esc(m.kind)} · ${nc(m.stake)} por jogador · pote ${nc(pot)} · taxa ${Math.round(m.rake * 100)}%</span>${badge('m', m.status)}<span class="dim" style="margin-left:auto">${dt(m.created_at)}</span></div>
+    <div class="scroll"><table><tr><th>Jogador</th>${m.kind === 'team' ? '<th>Equipe</th>' : ''}<th class="n">Pagou</th><th class="n">Recebeu</th><th>O que informou</th></tr>
+      ${m.players.map(p => `<tr><td><a href="#" data-user="${p.uid}" style="color:var(--acc)">${esc(p.nick || '–')}</a> <span class="dim">${esc(p.email)}</span></td>${m.kind === 'team' ? `<td>${p.team == null ? '–' : +p.team === 0 ? 'A' : 'B'}</td>` : ''}<td class="n">${num(p.paid)}</td><td class="n">${p.payout == null ? '–' : num(p.payout)}</td><td>${reportText(m, p.report)}</td></tr>`).join('')}
+    </table></div>
+    ${can ? `<div class="acts">${opts}</div>` : ''}
+  </div>`;
+}
+async function mResolve(m, r) {
+  const res = JSON.parse(r);
+  const what = res == null ? `devolver ${nc(m.stake)} a cada jogador` : res.kills ? 'pagar conforme esse relato' : `pagar o prêmio para ${m.kind === 'duel' ? '' : 'a equipe '}${teamName(m, res.winner)}`;
+  const ok = await act({ title: 'Resolver partida ' + m.code, ok: 'Confirmar', danger: res == null, html: `<p>Vai ${what}. Isto não pode ser desfeito.</p>` },
+    () => rpc('adm_match_resolve', { p_match: m.id, p_result: res }));
+  if (ok) { toast('Partida resolvida'); render(); }
+}
+view.addEventListener('click', e => { const a = e.target.closest('a[data-user]'); if (a) { e.preventDefault(); openUser(a.dataset.user); } });
+
+// ---------------------------------------------------------------- Regras e preços
+const SET = [
+  ['rake', 'Taxa da casa nas apostas (%)', 'pct'], ['min_stake', 'Aposta mínima por jogador (NC)'], ['max_stake', 'Aposta máxima por jogador (NC)'],
+  ['min_deposit', 'Depósito mínimo (NC)'], ['max_deposit', 'Depósito máximo (NC)'], ['min_withdraw', 'Saque mínimo (NC)'], ['max_withdraw', 'Saque máximo (NC)'],
+  ['key_cooldown_hours', 'Espera depois de trocar a chave Pix (horas)', 'int'], ['signup_bonus', 'Bônus de cadastro (só com dinheiro real desligado)'], ['daily_bonus', 'Bônus diário (só com dinheiro real desligado)'],
+];
+TABS.regras = async () => {
+  const [o, items] = await Promise.all([rpc('adm_overview'), rpc('adm_items')]);
+  const s = o.settings;
+  view.innerHTML = `<div class="grid2">
+    <div class="panel" style="display:grid;gap:10px;align-content:start"><h2>Regras</h2>
+      ${SET.map(([k, l, t]) => `<label>${esc(l)}<input data-s="${k}" inputmode="decimal" value="${t === 'pct' ? num(s[k] * 100, 2).replace(/,00$/, '') : t === 'int' ? s[k] : num(s[k])}"></label>`).join('')}
+      <label class="chk"><input type="checkbox" id="sReal" ${s.real_money ? 'checked' : ''}> Dinheiro real ligado (depósitos e saques de verdade)</label>
+      <p class="err" id="sErr"></p><button class="main" id="sSave">Salvar regras</button>
+    </div>
+    <div class="panel" style="align-content:start"><h2>Preços da loja</h2>
+      <table><tr><th>Item</th><th class="n">Preço (NC)</th><th>À venda</th><th></th></tr>
+      ${items.map(i => `<tr><td>${esc(i.name)}</td><td class="n"><input data-ip="${esc(i.code)}" inputmode="decimal" value="${num(i.price)}" style="width:100px;text-align:right"></td><td><input type="checkbox" data-ia="${esc(i.code)}" ${i.active ? 'checked' : ''} style="width:22px;min-height:22px"></td><td><button class="sm" data-is="${esc(i.code)}">Salvar</button></td></tr>`).join('')}
+      </table></div>
+  </div>`;
+  const val = x => { x = String(x).trim(); return Number(x.includes(',') ? x.replace(/\./g, '').replace(',', '.') : x); };
+  $('sSave').onclick = async () => {
+    $('sErr').textContent = '';
+    const patch = {};
+    for (const [k, , t] of SET) {
+      const el = view.querySelector(`[data-s="${k}"]`); let v = val(el.value);
+      if (!Number.isFinite(v)) { $('sErr').textContent = 'Valor inválido em: ' + el.parentElement.firstChild.textContent; return; }
+      if (t === 'pct') v = Math.round(v * 100) / 10000; if (t === 'int') v = Math.round(v);
+      if (Number(s[k]) !== v) patch[k] = v;
+    }
+    const real = $('sReal').checked; if (real !== s.real_money) patch.real_money = real;
+    if (!Object.keys(patch).length) { toast('Nada mudou'); return; }
+    if ('real_money' in patch || 'rake' in patch) {
+      const ok = await ask({ title: 'Confirmar mudança', ok: 'Sim, mudar', danger: true,
+        html: `<p>${'real_money' in patch ? (real ? 'Ligar dinheiro real: depósitos passam a valer dinheiro e os saques ficam liberados.' : 'Desligar dinheiro real: saques param e só moedas de teste valem.') : ''} ${'rake' in patch ? `Taxa da casa passa a ser ${num(patch.rake * 100)}% nas novas partidas.` : ''}</p>` });
+      closeModal(); if (!ok) return;
+    }
+    try { await rpc('adm_settings_set', { p_patch: patch }); toast('Regras salvas'); render(); } catch (e) { $('sErr').textContent = e.message; }
+  };
+  view.querySelectorAll('[data-is]').forEach(b => b.onclick = async () => {
+    const c = b.dataset.is;
+    try { await rpc('adm_item_set', { p_code: c, p_price: val(view.querySelector(`[data-ip="${c}"]`).value), p_active: view.querySelector(`[data-ia="${c}"]`).checked }); toast('Preço salvo'); }
+    catch (e) { toast(e.message, true); }
+  });
+};
+
+// ---------------------------------------------------------------- Registro
+TABS.registro = async () => {
+  const list = await rpc('adm_log', { p_limit: 300 });
+  const det = l => { const d = l.details || {}; return Object.entries(d).filter(([k]) => k !== 'antes').map(([k, v]) => `${esc(k)}: ${esc(typeof v === 'object' ? JSON.stringify(v) : v)}`).join(' · '); };
+  view.innerHTML = `<p class="dim">Tudo que muda dinheiro ou regras pelo painel fica aqui, com quem fez e quando.</p>
+  <div class="panel scroll" style="padding:4px"><table><tr><th>Quando</th><th>Quem</th><th>Ação</th><th>Alvo</th><th>Detalhes</th></tr>
+    ${list.map(l => `<tr><td>${dt(l.at)}</td><td>${esc(l.admin_email)}</td><td>${esc(ACT[l.action] || l.action)}</td><td class="copy" style="font-size:12px">${esc(short(l.target))}</td><td style="font-size:14px">${det(l)}</td></tr>`).join('') || '<tr><td colspan=5 class="empty">Nada ainda</td></tr>'}
+  </table></div>`;
+};
+
+boot();
+</script>
+</body>
+</html>

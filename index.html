@@ -1144,7 +1144,7 @@ $('wLogin').onsubmit=async e=>{e.preventDefault();const W=NW();if(!W)return;$('w
 $('wEmail').oninput=()=>{if(wEmailSent){wEmailSent='';drawWallet()}};
 $('wOut').onclick=()=>nhModal('Sair da conta?','Seu saldo continua guardado na conta.','Sair',async()=>{await NW()?.logout();drawWallet()});
 $('wDaily').onclick=async()=>{try{await NW().daily();nhToast('Bônus recebido!');drawHist()}catch(e){nhToast(e.message)}};
-const KIND={withdraw:'Saque',withdraw_back:'Saque devolvido',bonus:'Bônus',buy:'Compra',stake:'Aposta',refund:'Devolução',prize:'Prêmio',deposit:'Depósito'},PROV={stripe:'cartão',pix:'Pix',usdt:'USDT'};
+const KIND={withdraw:'Saque',withdraw_back:'Saque devolvido',adjust:'Ajuste',bonus:'Bônus',buy:'Compra',stake:'Aposta',refund:'Devolução',prize:'Prêmio',deposit:'Depósito'},PROV={stripe:'cartão',pix:'Pix',usdt:'USDT'};
 async function drawHist(){const W=NW();if(!W||!W.user)return;let h;try{h=await W.history()}catch(e){return}
   if(!h||!h.length){const p=document.createElement('p');p.textContent='Sem movimentações ainda.';$('wHist').replaceChildren(p);return}
   $('wHist').replaceChildren(...h.map(r=>{const d=document.createElement('div'),v=Number(r.amount),mt=r.meta||{};
