@@ -3,6 +3,9 @@
 // A página principal chama window.ARENA.* e passa um "ctx" com a sala, a rede e as regras.
 // Mapa original: "Pátio 7", um pátio de contêineres com um galpão no meio, simétrico para os dois lados.
 import * as THREE from 'three';
+import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/meshopt_decoder.module.js';
+import * as SkeletonUtils from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/utils/SkeletonUtils.js';
 
 const V = window.VM3;
 const EYE = 1.6, RAD = 0.34, SPEED = 4.6, ADS_SPEED = 2.4, G = 9.8;
@@ -188,7 +191,49 @@ function tagSprite(text, color) {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false })); s.scale.set(1.1, .275, 1); return s;
 }
+// ================= Personagens (modelos 3D do Meshy) =================
+// Luna e Raven têm esqueleto com animação de andar/correr; Atlas e Maya ainda vieram sem esqueleto (ficam parados na pose).
+const CHARS = { luna: 'lunar.glb', raven: 'shadow.glb', atlas: 'obsidian.glb', maya: 'ember.glb' };
+const CHAR_MODELS = {};
+let charsLoading = null;
+function loadChars() {
+  if (charsLoading) return charsLoading;
+  const L = new GLTFLoader(); L.setMeshoptDecoder(MeshoptDecoder);
+  charsLoading = Promise.all(Object.entries(CHARS).map(async ([k, f]) => {
+    try { const g = await L.loadAsync(new URL('./models/chars/' + f, import.meta.url).href); const m = g.scene;
+      const bb = new THREE.Box3().setFromObject(m), sc = 1.78 / (bb.max.y - bb.min.y);
+      let hand = null; m.traverse(o => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; if (o.material) o.material.envMapIntensity = .6; } if (o.isBone && !hand && /right.?hand$/i.test(o.name)) hand = o.name; });
+      CHAR_MODELS[k] = { scene: m, anims: g.animations, scale: sc, y0: -bb.min.y * sc, hand, rigged: g.animations.length > 0 };
+    } catch (e) { console.warn('personagem', k, e); }
+  }));
+  return charsLoading;
+}
+function makeCharAvatar(p, ally) {
+  const C = CHAR_MODELS[p.char]; if (!C) return null;
+  const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
+  const m = C.rigged ? SkeletonUtils.clone(C.scene) : C.scene.clone();
+  m.scale.setScalar(C.scale); m.position.y = C.y0; m.rotation.y = Math.PI; body.add(m); // os modelos olham para +Z; o jogo usa -Z
+  const A = { root, up: new THREE.Group(), legs: null, body, model: m, gunAt: new THREE.Group(), gun: null, wp: null, phase: 0, char: p.char };
+  if (C.rigged) { A.mixer = new THREE.AnimationMixer(m); A.acts = {};
+    for (const c of C.anims) { const a = A.mixer.clipAction(c); a.play(); a.setEffectiveWeight(0); A.acts[c.name.toLowerCase()] = a; } }
+  // arma: na frente do peito, apontando para onde o jogador olha
+  A.gunAt.position.set(.16, 1.25, -.36); root.add(A.gunAt);
+  const blob = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: TEX.blob, transparent: true, depthWrite: false })); blob.rotation.x = -Math.PI / 2; blob.position.y = .015; root.add(blob);
+  // anel no chão na cor do jogador, para saber quem é quem
+  const ring = new THREE.Mesh(new THREE.RingGeometry(.36, .42, 32), new THREE.MeshBasicMaterial({ color: new THREE.Color(p.color), transparent: true, opacity: .85, depthWrite: false })); ring.rotation.x = -Math.PI / 2; ring.position.y = .02; root.add(ring);
+  const tag = tagSprite(p.name, ally ? '#5cf2a0' : '#ff8a8a'); tag.position.y = 2.05; if (ally) { tag.material.depthTest = false; tag.renderOrder = 5; } root.add(tag); A.tag = tag;
+  return A;
+}
+function charAnim(A, k, dt) { // k = velocidade / velocidade máxima
+  if (!A.mixer) { A.phase += dt * 9 * k; A.body.position.y = Math.abs(Math.sin(A.phase)) * .04 * Math.min(1, k); return; }
+  const w = A.acts.walking, r = A.acts.running;
+  const run = THREE.MathUtils.clamp((k - .55) / .3, 0, 1), mv = THREE.MathUtils.clamp(k / .12, 0, 1);
+  if (w) { w.setEffectiveWeight(1 - run); w.timeScale = mv < .05 ? 0 : (.5 + k) * mv; if (mv < .05) w.time = .02; }
+  if (r) { r.setEffectiveWeight(run); r.timeScale = .7 + k * .5; }
+  A.mixer.update(dt);
+}
 function makeAvatar(p, ally) {
+  const CA = p.char && makeCharAvatar(p, ally); if (CA) return CA;
   const root = new THREE.Group();
   const cloth = new THREE.MeshStandardMaterial({ color: 0x3a3f33, roughness: .9 }), boot = new THREE.MeshStandardMaterial({ color: 0x1c1b19, roughness: .8 });
   const vest = new THREE.MeshStandardMaterial({ color: new THREE.Color(p.color), roughness: .55 }), skin = new THREE.MeshStandardMaterial({ color: SKIN[p.skin ?? 1], roughness: .7 });
@@ -353,9 +398,10 @@ function stepNades(dt) {
 
 // ================= Bonecos de treino (modo solo) =================
 const PATROL = [[[-14, -3], [-14, 5]], [[-4, -7], [4, -7]], [[14, -6], [14, 4]], [[-4, 14], [4, 16]], [[22, -12], [22, 0]]];
+let dummySeed = 0;
 function makeDummies() {
-  clearDummies();
-  for (let i = 0; i < 3; i++) { const A = makeAvatar({ name: 'Alvo ' + (i + 1), color: ['#ff7a00', '#e53935', '#8e3bd1'][i], skin: i }, false); setAvatarGun(A, WKEYS[i]); scene.add(A.root);
+  clearDummies(); dummySeed = Math.floor(Math.random() * 4);
+  for (let i = 0; i < 3; i++) { const ks = Object.keys(CHAR_MODELS), A = makeAvatar({ name: 'Alvo ' + (i + 1), color: ['#ff7a00', '#e53935', '#8e3bd1'][i], skin: i, char: ks.length ? ks[(i + dummySeed) % ks.length] : null }, false); setAvatarGun(A, WKEYS[i]); scene.add(A.root);
     const path = PATROL[i]; dummies.push({ id: 'dummy' + i, A, path, k: Math.random(), dir: 1, x: path[0][0], z: path[0][1], hp: 100, alive: true, fall: 0, back: 0, yaw: 0 }); }
 }
 function clearDummies() { for (const D of dummies) scene && scene.remove(D.A.root); dummies.length = 0; }
@@ -366,11 +412,11 @@ function stepDummies(dt) {
     const [a, b] = D.path, L = Math.hypot(b[0] - a[0], b[1] - a[1]); D.k += D.dir * dt * 1.8 / L; if (D.k > 1 || D.k < 0) { D.dir *= -1; D.k = Math.max(0, Math.min(1, D.k)); }
     D.x = a[0] + (b[0] - a[0]) * D.k; D.z = a[1] + (b[1] - a[1]) * D.k;
     const tx = (b[0] - a[0]) * D.dir, tz = (b[1] - a[1]) * D.dir, wantYaw = Math.atan2(-tx, -tz); D.yaw += angDiff(wantYaw, D.yaw) * Math.min(1, dt * 6);
-    D.A.root.position.set(D.x, 0, D.z); D.A.root.rotation.y = D.yaw; walkAnim(D.A, 1, dt);
+    D.A.root.position.set(D.x, 0, D.z); D.A.root.rotation.y = D.yaw; walkAnim(D.A, .4, dt);
   }
 }
 const angDiff = (a, b) => { let d = a - b; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; return d; };
-function walkAnim(A, k, dt) { A.phase += dt * 9 * k; const s = Math.sin(A.phase) * .55 * Math.min(1, k); A.legs[0].rotation.x = s; A.legs[1].rotation.x = -s; }
+function walkAnim(A, k, dt) { if (!A.legs) return charAnim(A, k, dt); A.phase += dt * 9 * k; const s = Math.sin(A.phase) * .55 * Math.min(1, k); A.legs[0].rotation.x = s; A.legs[1].rotation.x = -s; }
 
 // ================= Outros jogadores (rede) =================
 function peer(id) {
@@ -403,7 +449,7 @@ function stepPeers(dt) {
     const S = samplePeer(P, t); if (!S) continue;
     const px = P.cur.x, pz = P.cur.z; P.cur = { x: S.x, z: S.z };
     const sp = Math.hypot(S.x - px, S.z - pz) / Math.max(dt, 1e-3); P.speed += (sp - P.speed) * Math.min(1, dt * 8);
-    const A = P.A; A.root.position.set(S.x, 0, S.z); A.root.rotation.y = S.y; A.up.rotation.x = S.q * .7; setAvatarGun(A, WKEYS[S.w] || 'pistol');
+    const A = P.A; A.root.position.set(S.x, 0, S.z); A.root.rotation.y = S.y; A.up.rotation.x = S.q * .7; if (!A.legs) A.gunAt.rotation.x = S.q; setAvatarGun(A, WKEYS[S.w] || 'pistol');
     const alive = ctx.isAlive(id);
     if (!alive) { P.fall = Math.min(1, P.fall + dt * 2.5); A.root.rotation.x = -P.fall * Math.PI / 2; A.tag.visible = false; }
     else { P.fall = 0; A.root.rotation.x = 0; A.tag.visible = true; walkAnim(A, P.speed / SPEED, dt); }
@@ -588,7 +634,7 @@ function draw2d(g) {
 
 // ================= Início e fim =================
 async function start(c) {
-  ctx = c; if (!built) build();
+  ctx = c; if (!built) build(); await loadChars();
   const r = V.renderer; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; r.shadowMap.autoUpdate = false; r.shadowMap.needsUpdate = true;
   r.setPixelRatio(Math.min(1.5, devicePixelRatio));
   if (!bound) { bindInput(); bound = true; }
@@ -618,6 +664,6 @@ function onNet(d) { if (!on || !d) return; if (d.t === 's') onState(d); else if 
 window.ARENA = {
   start, stop, onNet, fire, throwNade, aimLock, draw2d, hurtFrom,
   checkShot, checkNade, near, posOf, addLoot, removeLoot, clearLoot,
-  get on() { return on; },
+  get on() { return on; }, CHARS: Object.keys(CHARS), loadChars,
   _debug: { me, peers, hist, BOXES, rayMap, rayPlayer, collide, dummies },
 };
