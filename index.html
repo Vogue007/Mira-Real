@@ -67,6 +67,9 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 .ctl{position:absolute;border-radius:50%;width:78px;height:78px;min-height:0;padding:0;background:rgba(10,16,32,.35);border:2px solid rgba(255,255,255,.75);font-size:14px;backdrop-filter:blur(2px)}
 .ctl:active,.ctl.on{background:rgba(79,209,255,.4)}
 #bFire{right:max(26px,env(safe-area-inset-right));bottom:max(36px,env(safe-area-inset-bottom));width:96px;height:96px;font-size:18px}
+#bTalk{left:max(26px,env(safe-area-inset-left));bottom:max(128px,env(safe-area-inset-bottom));width:64px;height:64px;font-size:13px}
+#bTalk.on{background:rgba(92,242,160,.5);border-color:#5cf2a0}
+#speak{position:absolute;left:50%;top:calc(max(10px,env(safe-area-inset-top)) + 8px);transform:translateX(-50%);background:rgba(20,60,40,.75);color:#5cf2a0;font-weight:700;padding:3px 12px;border-radius:8px;display:none;pointer-events:none}
 #bAim{left:max(26px,env(safe-area-inset-left));bottom:max(36px,env(safe-area-inset-bottom))}
 #bReload{right:max(140px,env(safe-area-inset-right));bottom:max(40px,env(safe-area-inset-bottom));width:60px;height:60px;font-size:22px}
 #bPause{left:12px;top:max(10px,env(safe-area-inset-top));width:40px;height:40px;position:relative;font-size:15px}
@@ -215,6 +218,8 @@ label{font-weight:600;color:var(--dim);font-size:14px}
   <div class="hud" id="ammow"><span id="wname" style="font-size:13px">PISTOLA</span><span id="ammotxt">17</span><div id="mag"></div><span id="reserve" style="font-size:13px;color:#ccd">x3</span></div>
   <div id="status"></div><div id="wbar"></div>
   <button class="ctl" id="bAim">MIRA</button>
+  <button class="ctl" id="bTalk" aria-label="Segure para falar">FALAR</button>
+  <div id="speak"></div>
   <button class="ctl" id="bReload" aria-label="Recarregar">⟳</button>
   <button class="ctl" id="bNade" aria-label="Granada">GRANADA<br><b id="nadeN">2</b></button>
   <button class="ctl" id="bFire">FOGO</button>
@@ -304,8 +309,8 @@ function netConnect(code,onMsg,onUp){
   let bi=0;const open=()=>{
     const c=mqtt.connect(BROKERS[bi],{clientId:'mr_'+uid(),clean:true,keepalive:20,reconnectPeriod:2000,connectTimeout:7000});
     let ok=false;
-    c.on('connect',()=>{ok=true;c.subscribe([TOPIC+code+'/a',TOPIC+code+'/h'],{qos:0},()=>onUp&&onUp())});
-    c.on('message',(t,buf)=>{let d;try{d=JSON.parse(buf.toString())}catch(e){return}if(d&&typeof d==='object')onMsg(t.endsWith('/h')?'h':'a',d)});
+    c.on('connect',()=>{ok=true;c.subscribe([TOPIC+code+'/a',TOPIC+code+'/h',TOPIC+code+'/v/#'],{qos:0},()=>onUp&&onUp())});
+    c.on('message',(t,buf)=>{if(t.includes('/v/'))return onVoice(t,buf);let d;try{d=JSON.parse(buf.toString())}catch(e){return}if(d&&typeof d==='object')onMsg(t.endsWith('/h')?'h':'a',d)});
     c.on('offline',()=>lobbyErr('Reconectando…'));c.on('reconnect',()=>{if(!ok&&BROKERS.length>1){c.end(true);bi=(bi+1)%BROKERS.length;net.c=open()}});
     c.on('connect',()=>lobbyErr(''));
     return c};
@@ -441,7 +446,7 @@ const pops=[],sparks=[]; // números de dano
 $('bSolo').onclick=()=>{readName();solo=true;isHost=false;me.id='solo';room={code:'',players:[mkPlayer('solo',me.name,me.color)],mode:'ffa',time:300,state:'playing',endAt:Date.now()+300000};startGame()};
 
 async function startGame(){
-  show('game');video.style.filter='';running=true;resetInv();reloading=false;drawWbar();drawVM();myHp=MAX_HP;soloStats={hits:0,shots:0};drawAmmo();drawHp();drawAlive();
+  show('game');$('bTalk').style.display=solo?'none':'';video.style.filter='';running=true;resetInv();reloading=false;drawWbar();drawVM();myHp=MAX_HP;soloStats={hits:0,shots:0};drawAmmo();drawHp();drawAlive();
   $('loading').style.display='flex';$('loadTxt').textContent='Abrindo a câmera…';$('loadSub').textContent='';
   try{
     if(!stream){stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false})}
@@ -456,7 +461,7 @@ async function startGame(){
   detectLoop();cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);
 }
 function loadScript(src){return new Promise((ok,no)=>{if(document.querySelector(`script[src="${src}"]`))return ok();const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('não carregou '+src));document.head.appendChild(s)})}
-function stopGame(){running=false;cancelAnimationFrame(raf);firing=false;aiming=false;video.style.transform='';$('pausem').classList.remove('on');$('scope').classList.remove('on');$('bAim').classList.remove('on')}
+function stopGame(){running=false;talking=false;cancelAnimationFrame(raf);firing=false;aiming=false;video.style.transform='';$('pausem').classList.remove('on');$('scope').classList.remove('on');$('bAim').classList.remove('on')}
 
 async function detectLoop(){
   while(running){
@@ -645,6 +650,34 @@ function askSensors(){try{const a=[window.DeviceOrientationEvent,window.DeviceMo
 ['bCreate','bJoin','bSolo'].forEach(id=>$(id).addEventListener('click',askSensors));
 function vmAnim(c,ms){if(window.VM3?.ready){if(c==='fire')VM3.fire();if(c==='reload')VM3.reload(ms)}const e=$('vm');e.classList.remove(c);void e.offsetWidth;e.classList.add(c);clearTimeout(e['t'+c]);e['t'+c]=setTimeout(()=>e.classList.remove(c),ms)}
 
+/* ================= Rádio da equipe (segure FALAR) =================
+   Voz em 8 kHz codificada em µ-law (8 KB/s), enviada em pacotes de ~100 ms pelo mesmo servidor de mensagens.
+   Equipes 2x2: só a sua equipe ouve. Todos contra todos: a sala inteira ouve. */
+let mic=null,micNode=null,talking=false,voiceSeq=0;const vPlay={};
+function voiceTeam(){const p=room.players.find(p=>p.id===me.id);return room.mode==='team'&&p?'t'+p.team:'all'}
+function muEnc(s){const B=0x84,C=32635;let x=Math.max(-1,Math.min(1,s))*32767|0,sign=(x>>8)&0x80;if(sign)x=-x;if(x>C)x=C;x+=B;let e=7;for(let m=0x4000;(x&m)===0&&e>0;m>>=1)e--;const man=(x>>(e+3))&0x0f;return~(sign|(e<<4)|man)&0xff}
+const MU=new Float32Array(256);for(let i=0;i<256;i++){const u=~i&0xff,s=u&0x80,e=(u>>4)&7,m=u&0x0f;let x=((m<<3)+0x84)<<e;x-=0x84;MU[i]=(s?-x:x)/32768}
+async function micOn(){
+  if(mic)return true;const a=audio();if(!a)return false;
+  try{mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}catch(e){status('Permita o microfone para falar',1500);return false}
+  const src=a.createMediaStreamSource(mic),proc=a.createScriptProcessor(2048,1,1),mute=a.createGain();mute.gain.value=0;
+  const ratio=a.sampleRate/8000;let acc=[],pos=0;
+  proc.onaudioprocess=ev=>{if(!talking||!net)return;const inp=ev.inputBuffer.getChannelData(0);
+    for(;pos<inp.length;pos+=ratio){acc.push(muEnc(inp[pos|0]*1.6))}pos-=inp.length;
+    while(acc.length>=800){const pkt=new Uint8Array(acc.splice(0,800));try{net.c.publish(TOPIC+net.code+'/v/'+voiceTeam()+'/'+me.id,pkt,{qos:0})}catch(e){}}};
+  src.connect(proc);proc.connect(mute).connect(a.destination);micNode=proc;return true}
+function onVoice(topic,buf){
+  const parts=topic.split('/'),team=parts[parts.length-2],from=parts[parts.length-1];
+  if(from===me.id||!running)return;if(team!==voiceTeam()&&team!=='all')return;
+  const a=audio();if(!a)return;const n=buf.length,ab=a.createBuffer(1,n,8000),d=ab.getChannelData(0);for(let i=0;i<n;i++)d[i]=MU[buf[i]];
+  const P=vPlay[from]||(vPlay[from]={t:0,last:0});const now=a.currentTime;if(P.t<now+0.05)P.t=now+0.15; // pequeno atraso para não picotar
+  const s=a.createBufferSource();s.buffer=ab;const f=a.createBiquadFilter();f.type='bandpass';f.frequency.value=1500;f.Q.value=.5; // som de rádio
+  const g=a.createGain();g.gain.value=1.4;s.connect(f).connect(g).connect(master||a.destination);s.start(P.t);P.t+=n/8000;P.last=Date.now();
+  const p=room.players.find(x=>x.id===from);if(p){const el=$('speak');el.textContent=p.name+' falando';el.style.display='block';clearTimeout(el._t);el._t=setTimeout(()=>el.style.display='none',600)}}
+async function talk(on){
+  if(on){if(solo){status('O rádio funciona nas partidas online',1200);return}if(!(await micOn()))return;talking=true;$('bTalk').classList.add('on');tick&&audio()&&tick(ac.currentTime,1800,.3)}
+  else{talking=false;$('bTalk').classList.remove('on')}}
+
 /* HUD */
 function drawAmmo(){const W=WEAPONS[wp],I=inv[wp];$('wname').textContent=W.name.toUpperCase();$('ammotxt').textContent=I.ammo;$('reserve').textContent='x'+I.mags;$('mag').innerHTML=Array.from({length:W.mag},(_,i)=>`<i class="${i<I.ammo?'':'e'}"></i>`).join('')}
 function drawHp(){$('hptxt').textContent=myHp;$('hpfill').style.height=myHp+'%';$('hpfill').style.background=myHp>50?'#fff':myHp>25?'#ffd34d':'#ff4d5e'}
@@ -705,6 +738,7 @@ hold($('bFire'),()=>{firing=true;fireHeld=false;tryFire()},()=>{firing=false;fir
 $('bNade').addEventListener('pointerdown',e=>{e.preventDefault();audio();throwNade()});
 $('bAim').addEventListener('pointerdown',e=>{e.preventDefault();setAim(!aiming)});
 $('bReload').addEventListener('pointerdown',e=>{e.preventDefault();reload()});
+$('bTalk').addEventListener('pointerdown',e=>{e.preventDefault();talk(true)});['pointerup','pointercancel','pointerleave'].forEach(x=>$('bTalk').addEventListener(x,()=>talk(false)));
 $('bPause').onclick=()=>$('pausem').classList.add('on');
 $('bResume').onclick=()=>$('pausem').classList.remove('on');
 $('bQuit').onclick=leave;

@@ -269,6 +269,8 @@ function texSpark() { const c = document.createElement('canvas'); c.width = c.he
 function texSmoke() { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d');
   for (let i = 0; i < 26; i++) { const x = 64 + (Math.random() - .5) * 50, y = 64 + (Math.random() - .5) * 50, rr = 18 + Math.random() * 30;
     const r = g.createRadialGradient(x, y, 0, x, y, rr); r.addColorStop(0, 'rgba(255,255,255,.22)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128); }
+  // máscara redonda: nada de bordas quadradas aparecendo quando a fumaça se desfaz
+  g.globalCompositeOperation = 'destination-in'; const m = g.createRadialGradient(64, 64, 20, 64, 64, 63); m.addColorStop(0, 'rgba(0,0,0,1)'); m.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = m; g.fillRect(0, 0, 128, 128);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
 let TX = null; const parts = [], shells = [], fxRoot = new THREE.Group();
 let nade = null, nadeModel = null, boomLight = null;
@@ -311,7 +313,7 @@ function explode(at) {
   spawn('fire', p, new THREE.Vector3(0, .3, 0), .38, .6, 3.2, 0xffb24a);
   spawn('fire', p, new THREE.Vector3(0, .5, 0), .55, .4, 2.2, 0xff6a1a);
   for (let i = 0; i < 46; i++) { const v = new THREE.Vector3((Math.random() - .5), Math.random() * .9 + .1, (Math.random() - .5)).normalize().multiplyScalar(3 + Math.random() * 6);
-    spawn('spark', p, v, .25 + Math.random() * .5, .03 + Math.random() * .03, .005, 0xffc46a); }
+    spawn('spark', p, v, .18 + Math.random() * .28, .03 + Math.random() * .03, .004, 0xffc46a); }
   for (let i = 0; i < 22; i++) { const v = new THREE.Vector3((Math.random() - .5) * 1.4, .25 + Math.random() * .6, (Math.random() - .5) * 1.4);
     const g = 0x666666 + Math.floor(Math.random() * 0x30) * 0x010101;
     spawn('smoke', p.clone().add(new THREE.Vector3((Math.random() - .5) * .6, Math.random() * .3, (Math.random() - .5) * .6)), v, 2.8 + Math.random() * 2.2, .5 + Math.random() * .4, 2.6 + Math.random() * 1.6, g, .75); }
@@ -324,7 +326,8 @@ function fxStep(dt) {
     if (P.kind === 'spark') P.vel.y -= 4 * dt; else P.vel.multiplyScalar(1 - dt * (P.kind === 'smoke' ? .6 : 2));
     P.sp.scale.setScalar(P.s0 + (P.s1 - P.s0) * (P.kind === 'smoke' ? 1 - Math.pow(1 - k, 2) : k));
     P.sp.material.rotation += P.spin * dt;
-    P.sp.material.opacity = P.op * (P.kind === 'smoke' ? Math.min(1, k * 6) * (1 - k) : 1 - k * k); }
+    P.sp.material.opacity = P.op * (P.kind === 'smoke' ? Math.min(1, k * 6) * Math.pow(1 - k, 2.2) : 1 - k * k);
+    if (k > .5 && P.sp.material.opacity < 0.01) P.life = 0; }
   for (let i = shells.length - 1; i >= 0; i--) { const S = shells[i]; S.life -= dt; if (S.life <= 0) { fxRoot.remove(S.m); S.m.geometry.dispose(); shells.splice(i, 1); continue; }
     S.v.y -= 5 * dt; S.m.position.addScaledVector(S.v, dt); S.m.rotation.x += S.w.x * dt; S.m.rotation.y += S.w.y * dt; }
   if (nade) { nade.t += dt; const k = Math.min(1, nade.t / Math.min(.9, nade.fuse * .7));
