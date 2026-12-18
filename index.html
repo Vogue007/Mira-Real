@@ -743,7 +743,7 @@ function tryFire(){
     pops.push({txt:String(dmg),x:innerWidth/2+(Math.random()*30-15),y:t.y+20,t:now,big:head});
     for(let i=0;i<14;i++){const a=Math.random()*6.28,s=120+Math.random()*260;sparks.push({x:innerWidth/2,y:innerHeight/2,vx:Math.cos(a)*s,vy:Math.sin(a)*s-60,t:now,life:180+Math.random()*220})}
     if(solo){soloStats.hits++}else{prof.stats.hits++;sendHost({t:'shot',w:wp,head,rgb:sampleShirt(t.d),...aimInfo(t.h)})}}
-  else if(!tryGrab())window.VM3?.impact&&VM3.impact(wp);
+  else tryGrab();
   if(I.ammo===0&&I.mags>0)setTimeout(reload,250);
 }
 function reload(){const W=WEAPONS[wp],I=inv[wp],w0=wp;if(reloading||I.ammo===W.mag||I.mags<=0||!myAlive())return;reloading=true;status('Recarregando…',W.reload);reloadSnd(wp,W.reload);$('vm').style.setProperty('--rl',W.reload+'ms');vmAnim('reload',W.reload);$('bReload').classList.add('on');
