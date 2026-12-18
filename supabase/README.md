@@ -26,7 +26,7 @@ Nada recebe dinheiro de verdade enquanto `settings.real_money = false` (padrão)
 | Meio | Conta de teste | Secrets |
 |---|---|---|
 | Cartão (Stripe) | dashboard.stripe.com, modo teste, chave `sk_test_...` | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` |
-| Pix (PeachPag) | peachpag.com, Integrações > API Peach, chave `peach_test_...` | `PEACH_API_KEY` |
+| Pix (PeachPag) | peachpag.com, Integrações > API Peach, chave `peach_test_...` | `PEACH_API_KEY` (opcional: `PIX_MAX_BRL`, padrão 5000) |
 | USDT TRC20 (NOWPayments) | account-sandbox.nowpayments.io | `NOWPAYMENTS_API_KEY`, `NOWPAYMENTS_IPN_SECRET`, `NOWPAYMENTS_SANDBOX=true` |
 
 Endereços de aviso (webhooks) para cadastrar em cada provedor:

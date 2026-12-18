@@ -10,6 +10,10 @@ serve(async (req) => {
   if (!test && !s.real_money) return json({ error: "pagamentos com dinheiro real estão desligados" }, 403);
   const rate = await usdBrl();
   const brl = Math.ceil(coins * rate * 100) / 100;
+  const maxBrl = Number(Deno.env.get("PIX_MAX_BRL") ?? "5000");
+  if (brl > maxBrl) {
+    return json({ error: `limite por Pix: R$ ${maxBrl.toFixed(2)} (até ${Math.floor(maxBrl / rate)} NeewCoins)` }, 400);
+  }
   const db = admin();
   const { data: dep, error } = await db.from("deposits")
     .insert({ user_id: user.id, provider: "pix", coins, local_amount: brl, currency: "BRL", fx_rate: rate, test })
