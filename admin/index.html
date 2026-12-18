@@ -36,7 +36,7 @@ header{position:sticky;top:0;z-index:5;background:#090f19ee;backdrop-filter:blur
 header .wrap{display:flex;align-items:center;gap:12px;padding-top:10px;padding-bottom:0;flex-wrap:wrap}
 header .who{margin-left:auto;display:flex;gap:10px;align-items:center;font-size:14px}
 nav{display:flex;gap:4px;overflow-x:auto;width:100%;padding:8px 0 0;scrollbar-width:none}
-nav button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;color:var(--dim);white-space:nowrap;min-height:42px}
+nav button{flex:none;border:0;border-bottom:3px solid transparent;border-radius:0;background:none;color:var(--dim);white-space:nowrap;min-height:42px}
 nav button[aria-current=page]{color:var(--ink);border-bottom-color:var(--acc)}
 .pill{display:inline-block;min-width:20px;padding:0 6px;border-radius:10px;background:var(--red);color:#fff;font-size:12px;line-height:20px;text-align:center;margin-left:4px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-bottom:16px}
@@ -253,7 +253,7 @@ const TABS = {};
 let cur = null;
 function go(t) {
   if (!TABS[t]) t = 'resumo';
-  cur = t; if (location.hash.slice(1) !== t) history.replaceState(null, '', '#' + t);
+  closeModal(); cur = t; if (location.hash.slice(1) !== t) history.replaceState(null, '', '#' + t);
   document.querySelectorAll('#tabs button').forEach(b => b.dataset.t === t ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
   render();
 }
@@ -288,7 +288,7 @@ TABS.resumo = async () => {
     <div class="tile link ${o.wd_pending.count ? 'alert' : ''}" data-go="saques"><div class="k">Saques para pagar</div><div class="v">${o.wd_pending.count}</div><div class="s">${brl(o.wd_pending.brl)} · ${nc(o.wd_pending.coins)}</div></div>
     ${tile('Saldo dos jogadores', nc(owed), `Carteiras ${nc(o.wallets)} · em partidas ${nc(o.escrow)} · saques ${nc(a['hold:withdraw'])}`)}
     <div class="tile link ${o.kyc_pending ? 'alert' : ''}" data-go="kyc"><div class="k">Verificações aguardando</div><div class="v">${o.kyc_pending}</div><div class="s">Contas pedindo para sacar</div></div>
-    <div class="tile link ${o.matches.disputed ? 'alert' : ''}" data-go="partidas"><div class="k">Partidas em disputa</div><div class="v">${o.matches.disputed || 0}</div><div class="s">${o.matches_24h} partidas com aposta nas últimas 24 h</div></div>
+    <div class="tile link ${o.matches.disputed ? 'alert' : ''}" data-go="partidas"><div class="k">Partidas em disputa</div><div class="v">${o.matches.disputed || 0}</div><div class="s">${o.matches_24h} partida${o.matches_24h == 1 ? '' : 's'} com aposta nas últimas 24 h</div></div>
     ${tile('Jogadores', num(o.users, 0), `${o.users_7d} novos em 7 dias · ${o.active_24h} entraram hoje`)}
     ${tile('Cotação do dólar', rate ? 'R$ ' + num(rate, 4) : '–', o.rate ? 'PTAX de ' + dOnly(o.rate.day) + ' · 1 NC = 1 US$' : '')}
   </div>
@@ -496,7 +496,7 @@ function reportText(m, r) {
   if (!r) return '<span class="dim">não informou</span>';
   if (r.kills) return r.kills.length ? r.kills.map(k => `${esc(nickOf(m, k.killer))} eliminou ${esc(nickOf(m, k.victim))}`).join('; ') : 'ninguém eliminado';
   if (r.winner == null) return 'empate / anular';
-  return 'venceu a equipe ' + teamName(m, r.winner);
+  return (m.kind === 'duel' ? 'venceu ' : 'venceu a equipe ') + teamName(m, r.winner);
 }
 const teamName = (m, t) => m.kind === 'duel' ? esc(m.players.filter(p => p.team == t).map(p => p.nick || p.email).join(', ') || String(t)) : (+t === 0 ? 'A' : +t === 1 ? 'B' : esc(t)) + ' (' + esc(m.players.filter(p => p.team == t).map(p => p.nick || p.email).join(', ')) + ')';
 function mCard(m) {
@@ -510,8 +510,8 @@ function mCard(m) {
   }
   return `<div class="card">
     <div class="top"><h3 style="margin:0">Sala ${esc(m.code)}</h3><span class="dim">${MKIND[m.kind] || esc(m.kind)} · ${nc(m.stake)} por jogador · pote ${nc(pot)} · taxa ${Math.round(m.rake * 100)}%</span>${badge('m', m.status)}<span class="dim" style="margin-left:auto">${dt(m.created_at)}</span></div>
-    <div class="scroll"><table><tr><th>Jogador</th>${m.kind !== 'ffa' ? '<th>Equipe</th>' : ''}<th class="n">Pagou</th><th class="n">Recebeu</th><th>O que informou</th></tr>
-      ${m.players.map(p => `<tr><td><a href="#" data-user="${p.uid}" style="color:var(--acc)">${esc(p.nick || '–')}</a> <span class="dim">${esc(p.email)}</span></td>${m.kind !== 'ffa' ? `<td>${p.team == null ? '–' : m.kind === 'duel' ? '' : +p.team === 0 ? 'A' : 'B'}</td>` : ''}<td class="n">${num(p.paid)}</td><td class="n">${p.payout == null ? '–' : num(p.payout)}</td><td>${reportText(m, p.report)}</td></tr>`).join('')}
+    <div class="scroll"><table><tr><th>Jogador</th>${m.kind === 'team' ? '<th>Equipe</th>' : ''}<th class="n">Pagou</th><th class="n">Recebeu</th><th>O que informou</th></tr>
+      ${m.players.map(p => `<tr><td><a href="#" data-user="${p.uid}" style="color:var(--acc)">${esc(p.nick || '–')}</a> <span class="dim">${esc(p.email)}</span></td>${m.kind === 'team' ? `<td>${p.team == null ? '–' : +p.team === 0 ? 'A' : 'B'}</td>` : ''}<td class="n">${num(p.paid)}</td><td class="n">${p.payout == null ? '–' : num(p.payout)}</td><td>${reportText(m, p.report)}</td></tr>`).join('')}
     </table></div>
     ${can ? `<div class="acts">${opts}</div>` : ''}
   </div>`;
