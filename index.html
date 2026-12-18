@@ -346,6 +346,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 .nh #wRow svg{color:var(--gold);width:26px;height:26px}
 .nh #wRow .id strong{font-size:20px}
 .nh #bWallet{font-size:13px;padding:0 13px;min-height:44px}
+.nh #wRow{flex-wrap:wrap}.nh #bWallet.gold{flex:1 0 100%;margin-top:10px;white-space:nowrap}
 .nh #bets{display:grid;grid-template-columns:1fr 1fr}
 .nh #betSize{margin-top:10px}.nh #betSize[hidden]{display:none}
 .nh .betcfg{display:grid;grid-template-columns:1.2fr 1fr;gap:10px;margin-top:10px}
@@ -392,6 +393,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 <div class="wal">
 <p id="wOff" hidden>A carteira ainda está sendo ligada no servidor. Enquanto isso, o jogo continua funcionando sem apostas.</p>
 <form id="wLogin" hidden novalidate>
+<div><h2>Criar conta ou entrar</h2><p>Primeira vez? Digite seu e-mail: a conta é criada na hora, sem senha.</p></div>
 <div><label for="wEmail">E-mail</label><div class="field"><input id="wEmail" type="email" autocomplete="email" inputmode="email" placeholder="voce@email.com"></div></div>
 <div id="wCodeBox" hidden><p id="wSent">Enviamos um link de acesso para o seu e-mail. Abra o e-mail neste celular e toque no link para entrar.</p><label for="wCode">Se o e-mail trouxer um código, digite aqui</label><div class="field"><input id="wCode" inputmode="numeric" maxlength="10" autocomplete="one-time-code" placeholder="123456"></div></div>
 <button class="gold" type="submit" id="wSend">Receber link de acesso</button>
@@ -1113,7 +1115,7 @@ async function notify(title,body){try{
 const NW=()=>window.NHW&&window.NHW.configured?window.NHW:null;
 const nc=v=>Number(v||0).toLocaleString(window.NHI18N?NHI18N.locale:'pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
 let prices={mag_pistol:.25,mag_rifle:.5,mag_sniper:.75,nade:1},pricesLoaded=false,walletFrom='menu',wEmailSent='',betPick='',betSize=4,myPaidWager=null;
-function drawWalletRow(){const W=NW();$('wBal').textContent=!W?'Em breve':!W.user?'Entrar':nc(W.balance())+' NC'}
+function drawWalletRow(){const W=NW(),out=!!W&&!W.user,b=$('bWallet');$('wBal').textContent=!W?'Em breve':out?'Sem conta':nc(W.balance())+' NC';b.textContent=out?'Criar conta / Entrar':'Abrir';b.classList.toggle('gold',out)}
 addEventListener('nhw',()=>{const W=NW();drawWalletRow();if($('wallet').classList.contains('on'))drawWallet();if($('lobby').classList.contains('on'))drawBet();drawShop();
   if(W&&W.ready&&!pricesLoaded){pricesLoaded=true;W.prices().then(p=>{Object.assign(prices,p);drawShop()}).catch(()=>{})}});
 drawWalletRow();
