@@ -649,7 +649,7 @@ let wp='pistol',inv={},nades=NADES,nadeLive=null,reloading=false,lastShot=0,aimi
 try{wp=localStorage.getItem('mr_wp')||'pistol';if(!WEAPONS[wp])wp='pistol'}catch(e){}
 const zoom=()=>aiming?WEAPONS[wp].zoom:1;
 let nadeSeq=0,boxes={};
-function resetInv(){inv={};for(const k in WEAPONS)inv[k]={ammo:WEAPONS[k].mag,mags:WEAPONS[k].mags};nades=NADES;nadeLive=null;nadeSeq=0;boxes={};window.VM3?.ready&&VM3.clearLoot()}
+function resetInv(){inv={};for(const k in WEAPONS)inv[k]={ammo:WEAPONS[k].mag,mags:WEAPONS[k].mags};nades=NADES;nadeLive=null;nadeSeq=0;boxes={};window.VM3?.ready&&(VM3.clearLoot(),VM3.clearHoles&&VM3.clearHoles())}
 resetInv();
 const video=$('cam'),fx=$('fx'),g=fx.getContext('2d'),samp=document.createElement('canvas'),sg=samp.getContext('2d',{willReadFrequently:true});
 const crop=document.createElement('canvas'),cg=crop.getContext('2d');
@@ -743,7 +743,7 @@ function tryFire(){
     pops.push({txt:String(dmg),x:innerWidth/2+(Math.random()*30-15),y:t.y+20,t:now,big:head});
     for(let i=0;i<14;i++){const a=Math.random()*6.28,s=120+Math.random()*260;sparks.push({x:innerWidth/2,y:innerHeight/2,vx:Math.cos(a)*s,vy:Math.sin(a)*s-60,t:now,life:180+Math.random()*220})}
     if(solo){soloStats.hits++}else{prof.stats.hits++;sendHost({t:'shot',w:wp,head,rgb:sampleShirt(t.d),...aimInfo(t.h)})}}
-  else tryGrab();
+  else if(!tryGrab())window.VM3?.impact&&VM3.impact(wp);
   if(I.ammo===0&&I.mags>0)setTimeout(reload,250);
 }
 function reload(){const W=WEAPONS[wp],I=inv[wp],w0=wp;if(reloading||I.ammo===W.mag||I.mags<=0||!myAlive())return;reloading=true;status('Recarregando…',W.reload);reloadSnd(wp,W.reload);$('vm').style.setProperty('--rl',W.reload+'ms');vmAnim('reload',W.reload);$('bReload').classList.add('on');
@@ -789,9 +789,9 @@ function flushBoxes(){if(!window.VM3?.ready)return;for(const b of Object.values(
 function onBox(m){if(boxes[m.id])return;boxes[m.id]=m;window.VM3?.ready&&VM3.addLoot(m.id,m.dx,m.dz,m.ds);
   const p=room.players.find(x=>x.id===m.who);if(m.who===me.id){const mg={};for(const k in inv)mg[k]=inv[k].mags+(inv[k].ammo>=WEAPONS[k].mag/2?1:0);sendHost({t:'inv',mags:mg,nades})}
   else feed('📦 Caixa de munição'+(p?' de '+esc(p.name):'')+' no chão — atire nela!')}
-function tryGrab(){if(!window.VM3?.ready)return;const id=VM3.lootAtCenter();if(!id)return;
+function tryGrab(){if(!window.VM3?.ready)return false;const id=VM3.lootAtCenter();if(!id)return false;
   for(let i=0;i<10;i++){const a=Math.random()*6.28,s=90+Math.random()*160;sparks.push({x:innerWidth/2,y:innerHeight/2,vx:Math.cos(a)*s,vy:Math.sin(a)*s-60,t:performance.now(),life:160+Math.random()*180})}
-  if(solo||id.startsWith('solo'))onGrabbed({id,by:me.id,loot:{mags:{pistol:1,rifle:1,sniper:1},nades:1}});else sendHost({t:'grab',id})}
+  if(solo||id.startsWith('solo'))onGrabbed({id,by:me.id,loot:{mags:{pistol:1,rifle:1,sniper:1},nades:1}});else sendHost({t:'grab',id});return true}
 function onGrabbed(m){delete boxes[m.id];window.VM3?.ready&&VM3.removeLoot(m.id,true);const p=room.players.find(x=>x.id===m.by);
   if(m.by===me.id){let c=0;for(const k in inv){const n=(m.loot.mags&&m.loot.mags[k])|0;inv[k].mags+=n;c+=n}const g=Math.min(5-nades,(m.loot.nades|0));nades+=Math.max(0,g);
     drawAmmo();drawWbar();status('+'+c+' carregadores'+(g>0?', +'+g+(g>1?' granadas':' granada'):''),1600);lootSnd();navigator.vibrate&&navigator.vibrate([30,30,60])}

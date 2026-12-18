@@ -1,5 +1,5 @@
 // Service worker do Neewhonor: abre rápido, guarda modelos e bibliotecas, e mostra notificações.
-const V = 'nh-v1';
+const V = 'nh-v2';
 const CORE = ['./', 'index.html', 'vm3d.js', 'showcase.js', 'manifest.webmanifest', 'favicon.ico',
   'assets/logo.png', 'assets/herois.webp', 'assets/sala.webp', 'assets/dm-400.ttf', 'assets/dm-700.ttf', 'assets/bc-700.ttf', 'assets/bc-700i.ttf',
   'icons/icon-192.png', 'icons/icon-96.png', 'icons/badge-96.png'];
@@ -15,6 +15,10 @@ self.addEventListener('fetch', e => {
     return;
   }
   if (!same && !CACHEABLE.test(r.url)) return;
+  if (same && /\.(js|webmanifest)$/.test(u.pathname)) { // código do jogo: rede primeiro, para nunca misturar versões
+    e.respondWith(fetch(r).then(res => { if (res.ok) { const cp = res.clone(); caches.open(V).then(c => c.put(r, cp)); } return res; }).catch(() => caches.match(r, { ignoreSearch: true })));
+    return;
+  }
   // arquivos: usa o que está guardado e atualiza por trás
   e.respondWith(caches.open(V).then(async c => {
     const hit = await c.match(r, { ignoreSearch: same });

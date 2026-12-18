@@ -149,7 +149,7 @@ function loop(now) {
 
   anim.flashT -= dt; flash.visible = anim.flashT > 0; flashLight.intensity = anim.flashT > 0 ? 6 : 0;
   if (flash.visible) { flash.material.rotation = Math.random() * 6.28; const k = 0.12 + Math.random() * 0.08; flash.scale.set(k, k, 1); }
-  fxStep(dt); tracerStep(dt); laserStep(); lootStep(dt);
+  fxStep(dt); tracerStep(dt); laserStep(); lootStep(dt); holesStep(dt);
   renderer.autoClear = false; renderer.clear();
   if (lootRender()) renderer.clearDepth();
   renderer.render(scene, camera);
@@ -437,7 +437,7 @@ function lootStep(dt) {
 function worldFov() { const land = innerWidth > innerHeight, LONG = 68, t = Math.tan(THREE.MathUtils.degToRad(LONG / 2));
   const v = land ? 2 * Math.atan(t * innerHeight / innerWidth) : THREE.MathUtils.degToRad(LONG); return 2 * Math.atan(Math.tan(v / 2) / (W3.zoom || 1)); }
 function lootRender() {
-  if (!W3.scene || !W3.items.size) return false;
+  if (!W3.scene || (!W3.items.size && !HOLES.list.length && !HOLES.puffs.length)) return false;
   W3.cam.aspect = innerWidth / innerHeight; W3.cam.fov = THREE.MathUtils.radToDeg(worldFov()); W3.cam.updateProjectionMatrix();
   W3.cam.quaternion.copy(W3.q); renderer.render(W3.scene, W3.cam); return true;
 }
@@ -456,6 +456,40 @@ function lootHint() { // seta na borda da tela para a caixa mais próxima fora d
   return { on, x: (x + 1) / 2 * innerWidth, y: (1 - y) / 2 * innerHeight, dist: Math.round(near.userData.dist), ang: Math.atan2(-y, x) };
 }
 
+
+// ================= Marcas de tiro: furo + poeira onde o tiro errou, preso no lugar pela bússola/giroscópio =================
+const HOLES = { list: [], puffs: [], tex: null, dust: null, max: 40, dist: 7 };
+function holeTex() {
+  return glowTex((g, n) => { const h = n / 2; g.translate(h, h);
+    const r = g.createRadialGradient(0, 0, 0, 0, 0, h); r.addColorStop(0, 'rgba(0,0,0,1)'); r.addColorStop(.16, 'rgba(8,6,5,1)'); r.addColorStop(.22, 'rgba(60,52,44,.95)');
+    r.addColorStop(.36, 'rgba(40,34,28,.55)'); r.addColorStop(.6, 'rgba(30,26,22,.18)'); r.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = r; g.fillRect(-h, -h, n, n);
+    g.strokeStyle = 'rgba(20,16,12,.75)'; g.lineCap = 'round';
+    for (let i = 0; i < 9; i++) { const a = Math.random() * 6.28, L = h * (.35 + Math.random() * .5); g.lineWidth = 1 + Math.random() * 2; g.beginPath(); g.moveTo(Math.cos(a) * h * .18, Math.sin(a) * h * .18);
+      const m = .5 + Math.random() * .2, b = a + (Math.random() - .5) * .5; g.lineTo(Math.cos(b) * L * m, Math.sin(b) * L * m); g.lineTo(Math.cos(a) * L, Math.sin(a) * L); g.stroke(); }
+    g.fillStyle = 'rgba(200,190,175,.35)'; for (let i = 0; i < 14; i++) { const a = Math.random() * 6.28, d = h * (.2 + Math.random() * .2); g.beginPath(); g.arc(Math.cos(a) * d, Math.sin(a) * d, 1 + Math.random() * 2, 0, 7); g.fill(); }
+  }, 128);
+}
+function addHole(wp) {
+  if (!W3.scene) return;
+  if (!HOLES.tex) { HOLES.tex = [holeTex(), holeTex(), holeTex()]; HOLES.dust = W3.tex.glow ? glowTex((g, n) => { const r = g.createRadialGradient(n / 2, n / 2, 0, n / 2, n / 2, n / 2); r.addColorStop(0, 'rgba(190,178,160,.8)'); r.addColorStop(1, 'rgba(160,150,135,0)'); g.fillStyle = r; g.fillRect(0, 0, n, n); }, 64) : null; }
+  const dir = new THREE.Vector3((Math.random() - .5) * (wp === 'rifle' ? .05 : .02), (Math.random() - .5) * (wp === 'rifle' ? .05 : .02), -1).normalize().applyQuaternion(W3.q);
+  const d = HOLES.dist * (0.9 + Math.random() * .2), pos = dir.clone().multiplyScalar(d);
+  const s = (wp === 'sniper' ? .4 : wp === 'rifle' ? .3 : .28) * (0.85 + Math.random() * .3);
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(s, s), new THREE.MeshBasicMaterial({ map: HOLES.tex[Math.random() * 3 | 0], transparent: true, depthWrite: false, opacity: 0 }));
+  m.position.copy(pos); m.lookAt(0, 0, 0); m.rotateZ(Math.random() * 6.28); m.userData = { t: 0 }; W3.scene.add(m); HOLES.list.push(m);
+  while (HOLES.list.length > HOLES.max) { const o = HOLES.list.shift(); W3.scene.remove(o); o.geometry.dispose(); o.material.dispose(); }
+  if (HOLES.dust) for (let i = 0; i < 7; i++) { const p = new THREE.Sprite(new THREE.SpriteMaterial({ map: HOLES.dust, transparent: true, depthWrite: false }));
+    p.position.copy(pos).addScaledVector(dir, -.05); const v = new THREE.Vector3((Math.random() - .5), Math.random() * .6 + .2, (Math.random() - .5)).multiplyScalar(.9).addScaledVector(dir, -.8);
+    p.userData = { v, t: 0, life: .5 + Math.random() * .5, s: .08 + Math.random() * .1 }; W3.scene.add(p); HOLES.puffs.push(p); }
+}
+function holesStep(dt) {
+  for (const h of HOLES.list) { if (h.userData.t < 1) { h.userData.t += dt * 8; h.material.opacity = Math.min(1, h.userData.t); } }
+  for (let i = HOLES.puffs.length - 1; i >= 0; i--) { const p = HOLES.puffs[i], u = p.userData; u.t += dt; const k = u.t / u.life;
+    if (k >= 1) { W3.scene.remove(p); p.material.dispose(); HOLES.puffs.splice(i, 1); continue; }
+    p.position.addScaledVector(u.v, dt); u.v.multiplyScalar(1 - dt * 2.5); u.v.y -= dt * .6; const sc = u.s * (1 + k * 2.5); p.scale.set(sc, sc, 1); p.material.opacity = (1 - k) * .7; }
+}
+function clearHoles() { for (const o of HOLES.list.concat(HOLES.puffs)) W3.scene && W3.scene.remove(o); HOLES.list = []; HOLES.puffs = []; }
+
 window.VM3 = {
   ready: false,
   async start(canvas, onProgress) { await init(canvas, onProgress); this.ready = true; },
@@ -467,6 +501,7 @@ window.VM3 = {
   setArms(c) { Object.assign(armCfg, c); buildArms(); },
   debug() { return { THREE, scene, camera, renderer, gunHolder, get cur() { return cur; }, get arms() { return armsGroup; } }; },
   reload(ms) { anim.reloadDur = ms / 1000; anim.reload = 1; },
+  impact(wp) { addHole(wp); }, clearHoles,
   addLoot, removeLoot, clearLoot, lootAtCenter, lootHint, aimDir,
   fovV() { return worldFov(); }, hasOrient() { return W3.has; }, setZoom(z) { W3.zoom = z || 1; },
 };
