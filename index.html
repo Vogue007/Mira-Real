@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0d1424">
-<title>Mira Real — tiro em realidade aumentada</title>
+<title>Neewhonor — tiro em realidade aumentada</title>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
@@ -148,7 +148,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
         <path d="M300 160 q16-46 32-46 q16 0 32 46z" fill="#22406c"/><circle cx="332" cy="104" r="11" fill="#22406c"/>
       </svg>
     </div>
-    <h1>MIRA <b>REAL</b></h1>
+    <h1>NEEW<b>HONOR</b></h1>
     <p class="sub">Tiro em realidade aumentada. Aponte a câmera para o adversário e atire. De 1 contra 1 até 4 jogadores.</p>
     <div class="prof"><span class="av" id="pAv"></span><div><b id="pName"></b><small id="pTag"></small></div><button id="bEdit">Editar perfil</button></div>
     <div class="stats" id="pStats"></div>
@@ -382,7 +382,7 @@ function enterLobby(){show('lobby');$('roomCode').textContent=room.code;$('hostC
   $('lobbyHint').textContent=isHost?'Mande o código ou o link para os outros (até 4). Depois volte para esta tela e deixe o jogo aberto: a sala só existe enquanto ele estiver na tela.':'Aguardando o dono da sala iniciar…';
   $('bInvite').style.display=isHost?'':'none';onRoom()}
 $('bInvite').onclick=async()=>{const url=location.origin+location.pathname+'#'+room.code;
-  try{await navigator.clipboard.writeText('Bora jogar Mira Real! Entre na sala '+room.code+': '+url);$('bInvite').textContent='Link copiado!'}catch(e){$('bInvite').textContent=url}
+  try{await navigator.clipboard.writeText('Bora jogar Neewhonor! Entre na sala '+room.code+': '+url);$('bInvite').textContent='Link copiado!'}catch(e){$('bInvite').textContent=url}
   setTimeout(()=>$('bInvite').textContent='Copiar link de convite',2500)};
 function onRoom(){
   if(room.state==='lobby'&&$('lobby').classList.contains('on')){
