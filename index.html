@@ -144,7 +144,8 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 .nh input{border:none;padding:0;background:transparent;border-radius:0}
 .nh h1 b{color:inherit}
 .nh .foto-arma canvas{width:100%;height:100%;display:block;pointer-events:none}
-.nh #fmts svg{width:17px}.nh .fmtinfo{font-size:13px;text-align:center;margin-top:8px}.nh .fmtinfo:empty{display:none}
+.nh #fmts svg{width:17px}.nh .hbtns{display:flex;gap:8px;align-items:center}.nh .langbtn{width:44px;min-height:44px;border-radius:50%;background:#08101db0;border:1px solid #ffffff45;font:700 13px DM;letter-spacing:.5px;padding:0}
+.nh .langs{display:grid;gap:10px}.nh .langs button{justify-content:flex-start;padding:0 16px;font-size:16px;gap:12px}.nh .langs b{color:var(--gold);width:28px}.nh .langs button[aria-pressed=true]{border-color:var(--gold);background:linear-gradient(112deg,#3f321f,#211f21)}.nh .fmtinfo{font-size:13px;text-align:center;margin-top:8px}.nh .fmtinfo:empty{display:none}
 .nh #bStart.gold{background:linear-gradient(105deg,#ffda79,#ffb636);color:#161308;border:none;cursor:pointer}
 @font-face{font-family:DM;src:url(assets/dm-400.ttf)}
 @font-face{font-family:DM;src:url(assets/dm-700.ttf);font-weight:700}
@@ -410,7 +411,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 <section class="screen nh on" id="menu"><main><header><div class="marca"><img src="assets/logo.png" alt=""><b>NEEW<span>HONOR</span></b></div><button aria-label="Como jogar" class="ajuda"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button></header><div class="pg"><div class="art" role="img" aria-label="Raven, Kaio, Atlas, Maya e Luna"></div>
 <div class="intro">
 <small><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/></svg> Realidade aumentada</small>
-<h1>Mira <em>Real</em></h1>
+<h1 class="notr">Mira <em>Real</em></h1>
 <p><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 21a8 8 0 0 0-16 0"/><circle cx="10" cy="8" r="5"/><path d="M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3"/></svg> 2 a 10 jogadores</p>
 </div>
 <div class="menu">
@@ -484,6 +485,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
   </div>
 </section>
 
+<script src="i18n.js"></script>
 <script src="config.js"></script>
 <script type="module" src="wallet.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.4/dist/mqtt.min.js"></script>
@@ -642,7 +644,7 @@ function clientRecv(d){
 function enterLobby(){show('lobby');$('lobby').scrollTop=0;$('codeTxt').textContent=room.code;$('roomCode').setAttribute('aria-label','Copiar código '+room.code);
   $('lobbyHint').textContent=isHost?'Depois de enviar o convite, volte ao jogo e mantenha esta tela aberta para a sala continuar ativa.':'Aguardando o dono da sala iniciar a partida.';
   $('bInvite').style.visibility=isHost?'':'hidden';drawPick();onRoom()}
-$('bInvite').onclick=async()=>{const url=location.origin+location.pathname+'#'+room.code,msg='Bora jogar Neewhonor! Entre na sala '+room.code+': '+url;
+$('bInvite').onclick=async()=>{const url=location.origin+location.pathname+'#'+room.code,msg=(window.NHI18N?NHI18N.tr:x=>x)('Bora jogar Neewhonor! Entre na sala')+' '+room.code+': '+url;
   try{await navigator.clipboard.writeText(msg);nhToast('Convite copiado')}catch(e){nhModal('Copie manualmente',msg)}};
 $('roomCode').onclick=async()=>{try{await navigator.clipboard.writeText(room.code);nhToast('Código copiado')}catch(e){nhModal('Código da sala',room.code)}};
 function onRoom(){
@@ -1102,13 +1104,14 @@ async function notify(title,body){try{
   if(!window.Notification||Notification.permission!=='granted'||!document.hidden)return;
   const opt={body,icon:'icons/icon-192.png',badge:'icons/badge-96.png',tag:'nh-'+title,renotify:true,vibrate:[120,60,120],lang:'pt-BR'};
   const reg=swReg||(navigator.serviceWorker&&await navigator.serviceWorker.getRegistration());
+  const T=window.NHI18N?NHI18N.tr:x=>x;title=T(title);opt.body=T(body);opt.lang=window.NHI18N?NHI18N.locale:'pt-BR';
   if(reg&&reg.showNotification)reg.showNotification(title,opt);else new Notification(title,opt)}catch(e){console.warn('notificação',e)}}
 
 /* ================= Carteira NeewCoin e apostas =================
    Saldo, compras e apostas são decididos no servidor (wallet.js -> Supabase).
    Aqui só fica a interface e a troca de avisos pela sala. */
 const NW=()=>window.NHW&&window.NHW.configured?window.NHW:null;
-const nc=v=>Number(v||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const nc=v=>Number(v||0).toLocaleString(window.NHI18N?NHI18N.locale:'pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
 let prices={mag_pistol:.25,mag_rifle:.5,mag_sniper:.75,nade:1},pricesLoaded=false,walletFrom='menu',wEmailSent='',betPick='',betSize=4,myPaidWager=null;
 function drawWalletRow(){const W=NW();$('wBal').textContent=!W?'Em breve':!W.user?'Entrar':nc(W.balance())+' NC'}
 addEventListener('nhw',()=>{const W=NW();drawWalletRow();if($('wallet').classList.contains('on'))drawWallet();if($('lobby').classList.contains('on'))drawBet();drawShop();
@@ -1138,7 +1141,7 @@ async function drawHist(){const W=NW();if(!W||!W.user)return;let h;try{h=await W
   if(!h||!h.length){const p=document.createElement('p');p.textContent='Sem movimentações ainda.';$('wHist').replaceChildren(p);return}
   $('wHist').replaceChildren(...h.map(r=>{const d=document.createElement('div'),v=Number(r.amount),mt=r.meta||{};
     const what=(KIND[r.kind]||r.kind)+(mt.name?': '+mt.name:mt.code?' · sala '+mt.code:'')+(mt.provider?' · '+(PROV[mt.provider]||mt.provider):'');
-    d.innerHTML='<span></span><b></b>';d.querySelector('span').textContent=new Date(r.created_at).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+' · '+what;
+    d.innerHTML='<span></span><b></b>';d.querySelector('span').textContent=new Date(r.created_at).toLocaleDateString(window.NHI18N?NHI18N.locale:'pt-BR',{day:'2-digit',month:'2-digit'})+' · '+what;
     const b=d.querySelector('b');b.textContent=(v>0?'+':'')+nc(v);b.className=v>0?'in':'out';return d}))}
 async function copyTxt(t,ok){try{await navigator.clipboard.writeText(t);nhToast(ok)}catch(e){nhModal('Copie manualmente',t)}}
 $('wDep').onclick=async e=>{const b=e.target.closest('[data-p]');const W=NW();if(!b||!W)return;
@@ -1148,7 +1151,7 @@ $('wDep').onclick=async e=>{const b=e.target.closest('[data-p]');const W=NW();if
   try{const r=await W.deposit(b.dataset.p,coins);if(b.dataset.p==='stripe'){location.href=r.url;return}
     const box=document.createElement('div');box.className='pay';
     if(b.dataset.p==='pix'){box.innerHTML='<p></p><img alt="QR Code Pix"><code></code><button type="button">Copiar código Pix</button>';
-      box.querySelector('p').textContent='Pague R$ '+nc(r.brl)+' (dólar do dia a R$ '+Number(r.rate).toLocaleString('pt-BR',{minimumFractionDigits:4})+')'+(r.test?' · modo de teste':'');
+      box.querySelector('p').textContent='Pague R$ '+nc(r.brl)+' (dólar do dia a R$ '+Number(r.rate).toLocaleString(window.NHI18N?NHI18N.locale:'pt-BR',{minimumFractionDigits:4})+')'+(r.test?' · modo de teste':'');
       if(r.qr_base64)box.querySelector('img').src='data:image/png;base64,'+r.qr_base64;else box.querySelector('img').remove();
       box.querySelector('code').textContent=r.qr||'';box.querySelector('button').onclick=()=>copyTxt(r.qr||'','Código Pix copiado')}
     else{box.innerHTML='<p></p><code></code><button type="button">Copiar endereço</button><p></p>';const ps=box.querySelectorAll('p');

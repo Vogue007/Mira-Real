@@ -1,0 +1,165 @@
+// Idiomas do Neewhonor: português (original), inglês e espanhol.
+// O jogo continua escrevendo em português; este módulo troca os textos na tela pelo idioma escolhido.
+// Cada linha: [português, inglês, espanhol]. Começando com '=' só troca quando é o texto inteiro do elemento.
+(function () {
+const D = [
+// ---- telas: perfil, início, sala
+['Criar perfil','Create profile','Crear perfil'],['Editar perfil','Edit profile','Editar perfil'],['=Criar','Create','Crear'],['=Editar','Edit','Editar'],['=perfil','profile','perfil'],['=Cartei','Wal','Carte'],['=ra','let','ra'],
+['Salvar alterações','Save changes','Guardar cambios'],['Perfil salvo neste celular','Profile saved on this phone','Perfil guardado en este celular'],
+['Apelido','Nickname','Apodo'],['Ex.: Lobo','e.g. Wolf','Ej.: Lobo'],['Cor da camiseta','Shirt color','Color de la camiseta'],
+['Escolha a cor que você está vestindo. A câmera usa essa cor para identificar quem foi atingido.','Pick the color you are wearing. The camera uses it to tell who was hit.','Elige el color que llevas puesto. La cámara usa ese color para saber a quién le dieron.'],
+['Braços do personagem','Character arms','Brazos del personaje'],['Masculino','Male','Masculino'],['Feminino','Female','Femenino'],['Tom de pele','Skin tone','Tono de piel'],
+['Vermelho','Red','Rojo'],['Azul','Blue','Azul'],['Verde','Green','Verde'],['Amarelo','Yellow','Amarillo'],['Laranja','Orange','Naranja'],['Roxo','Purple','Morado'],['Branco','White','Blanco'],['Preto','Black','Negro'],['=Cor','Color','Color'],
+['O apelido precisa ter pelo menos 2 letras.','Your nickname needs at least 2 letters.','El apodo necesita al menos 2 letras.'],['Digite seu apelido.','Type your nickname.','Escribe tu apodo.'],
+['Realidade aumentada','Augmented reality','Realidad aumentada'],['2 a 10 jogadores','2 to 10 players','2 a 10 jugadores'],['2 a 4 jogadores','2 to 4 players','2 a 4 jugadores'],
+['Partidas','Matches','Partidas'],['Vitórias','Wins','Victorias'],['Abates','Kills','Bajas'],['Precisão','Accuracy','Precisión'],
+['Criar sala','Create room','Crear sala'],['ou entre com código','or join with a code','o entra con un código'],['=Código','Code','Código'],['Código da sala','Room code','Código de la sala'],
+['Entrar com o código','Join with the code','Entrar con el código'],['=Entrar','Join','Entrar'],['Treino solo','Solo training','Entrenamiento solo'],['Sem internet','No internet','Sin internet'],
+['Instalar o app no celular','Install the app on your phone','Instalar la app en el celular'],['Instalar o app','Install the app','Instalar la app'],['Instalar no iPhone','Install on iPhone','Instalar en iPhone'],
+['Como jogar','How to play','Cómo jugar'],['Entendi','Got it','Entendido'],['Cancelar','Cancel','Cancelar'],['=Voltar','Back','Volver'],['Carregando…','Loading…','Cargando…'],
+['Aponte a câmera para o adversário e atire. Cada pessoa deve selecionar a cor da camiseta que está vestindo: é assim que o jogo sabe quem foi atingido.','Point the camera at your opponent and shoot. Everyone must select the shirt color they are wearing: that is how the game knows who was hit.','Apunta la cámara al rival y dispara. Cada persona debe elegir el color de la camiseta que lleva: así el juego sabe a quién le dieron.'],
+['Crie uma sala e mande o código, ou entre com o código de um amigo. De 2 a 10 jogadores.','Create a room and send the code, or join with a friend\'s code. 2 to 10 players.','Crea una sala y envía el código, o entra con el código de un amigo. De 2 a 10 jugadores.'],
+['Crie uma sala e mande o código, ou entre com o código de um amigo. De 2 a 4 jogadores.','Create a room and send the code, or join with a friend\'s code. 2 to 4 players.','Crea una sala y envía el código, o entra con el código de un amigo. De 2 a 4 jugadores.'],
+['Copiar convite','Copy invite','Copiar invitación'],['Copiar código','Copy code','Copiar código'],['Convite copiado','Invite copied','Invitación copiada'],['Código copiado','Code copied','Código copiado'],['Copie manualmente','Copy it manually','Cópialo manualmente'],
+['Depois de enviar o convite, volte ao jogo e mantenha esta tela aberta para a sala continuar ativa.','After sending the invite, come back to the game and keep this screen open so the room stays active.','Después de enviar la invitación, vuelve al juego y deja esta pantalla abierta para que la sala siga activa.'],
+['Aguardando o dono da sala iniciar a partida.','Waiting for the room owner to start the match.','Esperando a que el dueño de la sala inicie la partida.'],
+['Jogadores','Players','Jugadores'],['Dono (você)','Owner (you)','Dueño (tú)'],['=Dono','Owner','Dueño'],['=Você','You','Tú'],
+['Arma inicial','Starting weapon','Arma inicial'],['Sobre a troca de armas','About switching weapons','Sobre el cambio de armas'],
+['Escolha a arma com que você quer começar. Você pode trocar de arma durante a partida.','Choose the weapon you want to start with. You can switch weapons during the match.','Elige el arma con la que quieres empezar. Puedes cambiar de arma durante la partida.'],
+['Pistola','Pistol','Pistola'],['PISTOLA','PISTOL','PISTOLA'],['Fuzil','Assault rifle','Fusil'],['FUZIL','ASSAULT RIFLE','FUSIL'],
+['Equilibrada','Balanced','Equilibrada'],['Automático','Automatic','Automático'],['Mira óptica, longo alcance','Optical scope, long range','Mira óptica, largo alcance'],['Dano','Damage','Daño'],['Pente','Magazine','Cargador'],
+['=Modo','Mode','Modo'],['Todos contra todos','Free for all','Todos contra todos'],['Equipes 2×2','Teams 2×2','Equipos 2×2'],['Equipes 2x2','Teams 2x2','Equipos 2x2'],['Equipes','Teams','Equipos'],['Tamanho das equipes','Team size','Tamaño de los equipos'],
+['Modalidade','Format','Modalidad'],['Por tempo','Timed','Por tiempo'],['Melhor de 3','Best of 3','Mejor de 3'],['melhor de 3','best of 3','mejor de 3'],['3 partidas: quem vencer 2 leva a rodada.','3 matches: whoever wins 2 takes the round.','3 partidas: quien gane 2 se lleva la ronda.'],
+['Tempo de cada partida','Time per match','Tiempo de cada partida'],['Duração','Duration','Duración'],
+['Aguardando jogadores','Waiting for players','Esperando jugadores'],['Aguardando o dono iniciar','Waiting for the owner to start','Esperando a que el dueño inicie'],['Aguardando 4 jogadores','Waiting for 4 players','Esperando 4 jugadores'],['Aguardando 2 jogadores','Waiting for 2 players','Esperando 2 jugadores'],['=Aguardando','Waiting','Esperando'],
+['Equipes precisam de 4, 6, 8 ou 10 jogadores','Teams need 4, 6, 8 or 10 players','Los equipos necesitan 4, 6, 8 o 10 jugadores'],['Iniciar partida','Start match','Iniciar partida'],
+['Sair da sala?','Leave the room?','¿Salir de la sala?'],['Sair da sala','Leave room','Salir de la sala'],['Ao sair, você encerra a sala.','If you leave, the room closes.','Si sales, la sala se cierra.'],['Você vai voltar ao início.','You will go back to the start.','Volverás al inicio.'],
+['Criando sala…','Creating room…','Creando sala…'],['Procurando a sala','Looking for room','Buscando la sala'],['Digite o código de 4 letras.','Type the 4-letter code.','Escribe el código de 4 letras.'],
+['não encontrada. Confira o código e peça para quem criou a sala deixar o jogo aberto na tela.','not found. Check the code and ask whoever created the room to keep the game open on screen.','no encontrada. Revisa el código y pide a quien creó la sala que deje el juego abierto en pantalla.'],
+['Não foi possível carregar a rede. Verifique a internet.','Could not load the network. Check your internet.','No se pudo cargar la red. Revisa tu internet.'],['A conexão com o dono da sala caiu.','The connection to the room owner dropped.','Se perdió la conexión con el dueño de la sala.'],
+['A partida já começou.','The match has already started.','La partida ya empezó.'],['Sala cheia (máx. 10).','Room full (max. 10).','Sala llena (máx. 10).'],['Sala cheia (máx. 4).','Room full (max. 4).','Sala llena (máx. 4).'],['Reconectando…','Reconnecting…','Reconectando…'],
+['Bora jogar Neewhonor! Entre na sala','Let\'s play Neewhonor! Join room','¡Vamos a jugar Neewhonor! Entra en la sala'],
+// ---- partida
+['Abrindo a câmera…','Opening the camera…','Abriendo la cámara…'],['Carregando detector de pessoas…','Loading person detector…','Cargando detector de personas…'],['Na primeira vez pode levar alguns segundos.','The first time it may take a few seconds.','La primera vez puede tardar unos segundos.'],
+['Sem acesso à câmera.','No camera access.','Sin acceso a la cámara.'],['Permita a câmera e abra o jogo por um link https.','Allow the camera and open the game from an https link.','Permite la cámara y abre el juego con un enlace https.'],['Falha ao carregar o detector.','Failed to load the detector.','No se pudo cargar el detector.'],
+['Treino: aponte para uma pessoa e atire','Training: aim at a person and shoot','Entrenamiento: apunta a una persona y dispara'],['=Treino','Training','Entrenamiento'],
+['FOGO','FIRE','FUEGO'],['MIRA','AIM','APUNTAR'],['GRANADA','GRENADE','GRANADA'],['FALAR','TALK','HABLAR'],['LOJA','SHOP','TIENDA'],['=Loja','Shop','Tienda'],['Segure para falar','Hold to talk','Mantén para hablar'],
+['=Mira','Aim','Apuntar'],['=Granada','Grenade','Granada'],['=Recarregar','Reload','Recargar'],['=Pausar','Pause','Pausar'],['=Pausado','Paused','En pausa'],['=Menu','Menu','Menú'],
+['Sair da partida','Leave match','Salir de la partida'],['A partida continua para os outros.','The match goes on for the others.','La partida sigue para los demás.'],
+['Sem munição — recarregue','Out of ammo — reload','Sin munición — recarga'],['Recarregando…','Reloading…','Recargando…'],['Sem granadas','No grenades','Sin granadas'],['Granada lançada!','Grenade thrown!','¡Granada lanzada!'],
+['VOCÊ CAIU','YOU\'RE DOWN','CAÍSTE'],['Você está fora desta rodada','You are out of this round','Estás fuera de esta ronda'],['derrubou','took down','derribó'],['explodiu','blew up','hizo explotar a'],['=saiu','left','salió'],['saiu','left','salió'],
+['carregadores','magazines','cargadores'],['carregador','magazine','cargador'],['granadas','grenades','granadas'],['=granada','grenade','granada'],['+1 granada','+1 grenade','+1 granada'],
+['Caixa de munição','Ammo box','Caja de munición'],['no chão — atire nela!','on the ground — shoot it!','en el suelo — ¡dispárale!'],['Atire na caixa para pegar munição','Shoot the box to grab ammo','Dispara a la caja para tomar munición'],['pegou a caixa','grabbed the box','tomó la caja'],['Caixa de munição de','Ammo box from','Caja de munición de'],
+['O rádio funciona nas partidas online','Radio works in online matches','La radio funciona en las partidas en línea'],['Permita o microfone para falar','Allow the microphone to talk','Permite el micrófono para hablar'],['falando','talking','hablando'],
+['VITÓRIA','VICTORY','VICTORIA'],['DERROTA','DEFEAT','DERROTA'],['EMPATE','DRAW','EMPATE'],['PARTIDA','MATCH','PARTIDA'],['Partida','Match','Partida'],['começou!','started!','¡empezó!'],
+['Voltar à sala','Back to room','Volver a la sala'],['Placar final','Final score','Marcador final'],['Placar','Score','Marcador'],['próxima partida em','next match in','próxima partida en'],
+['jogadores','players','jugadores'],['=caiu','down','caído'],['abates','kills','bajas'],
+['A partida começou!','The match started!','¡La partida empezó!'],['entrou na sala','joined room','entró en la sala'],['Volte ao jogo para iniciar a partida.','Come back to the game to start the match.','Vuelve al juego para iniciar la partida.'],['Volte ao jogo: o dono da sala iniciou.','Come back to the game: the room owner started.','Vuelve al juego: el dueño de la sala inició.'],['=Alguém','Someone','Alguien'],
+['App instalado!','App installed!','¡App instalada!'],
+['1. Toque no botão Compartilhar (o quadrado com a seta para cima) na barra do Safari.','1. Tap the Share button (the square with the up arrow) in the Safari bar.','1. Toca el botón Compartir (el cuadrado con la flecha hacia arriba) en la barra de Safari.'],
+['2. Escolha "Adicionar à Tela de Início".','2. Choose "Add to Home Screen".','2. Elige "Agregar a inicio".'],['3. Abra o Neewhonor pelo ícone. Assim ele também pode mandar notificações.','3. Open Neewhonor from the icon. That way it can also send notifications.','3. Abre Neewhonor desde el ícono. Así también puede enviar notificaciones.'],
+['Abra o menu do navegador (⋮) e toque em "Instalar app" ou "Adicionar à tela inicial".','Open the browser menu (⋮) and tap "Install app" or "Add to Home screen".','Abre el menú del navegador (⋮) y toca "Instalar app" o "Agregar a la pantalla principal".'],
+// ---- carteira, loja e apostas
+['Carteira NeewCoin','NeewCoin wallet','Cartera NeewCoin'],['1 NeewCoin = 1 dólar','1 NeewCoin = 1 dollar','1 NeewCoin = 1 dólar'],['Saldo em dólares (1 NC = US$ 1)','Balance in dollars (1 NC = US$ 1)','Saldo en dólares (1 NC = US$ 1)'],
+['A carteira ainda está sendo ligada no servidor. Enquanto isso, o jogo continua funcionando sem apostas.','The wallet is still being set up on the server. Meanwhile the game keeps working without bets.','La cartera aún se está activando en el servidor. Mientras tanto, el juego sigue funcionando sin apuestas.'],
+['Sua conta guarda a carteira e funciona em qualquer celular.','Your account keeps the wallet and works on any phone.','Tu cuenta guarda la cartera y funciona en cualquier celular.'],
+['E-mail','Email','Correo'],['voce@email.com','you@email.com','tu@email.com'],['Receber link de acesso','Get sign-in link','Recibir enlace de acceso'],
+['Enviamos um link de acesso para o seu e-mail. Abra o e-mail neste celular e toque no link para entrar.','We sent a sign-in link to your email. Open the email on this phone and tap the link to sign in.','Enviamos un enlace de acceso a tu correo. Abre el correo en este celular y toca el enlace para entrar.'],
+['Se o e-mail trouxer um código, digite aqui','If the email has a code, type it here','Si el correo trae un código, escríbelo aquí'],['Digite o código que chegou no e-mail.','Type the code from the email.','Escribe el código que llegó al correo.'],['Digite um e-mail válido.','Type a valid email.','Escribe un correo válido.'],['Link enviado para','Link sent to','Enlace enviado a'],
+['Sair da conta?','Sign out?','¿Cerrar sesión?'],['Sair da conta','Sign out','Cerrar sesión'],['Seu saldo continua guardado na conta.','Your balance stays saved in your account.','Tu saldo sigue guardado en la cuenta.'],['=Sair','Leave','Salir'],
+['Bônus diário','Daily bonus','Bono diario'],['Bônus recebido!','Bonus received!','¡Bono recibido!'],['=Bônus','Bonus','Bono'],['Bônus +','Bonus +','Bono +'],['Recompensa','Reward','Recompensa'],
+['Depositar','Deposit','Depositar'],['Depósito','Deposit','Depósito'],['Quantas NeewCoins','How many NeewCoins','Cuántas NeewCoins'],['Digite quantas NeewCoins você quer.','Type how many NeewCoins you want.','Escribe cuántas NeewCoins quieres.'],
+['Forma de pagamento','Payment method','Forma de pago'],['Cartão','Card','Tarjeta'],['cartão','card','tarjeta'],['=Abrir','Open','Abrir'],['Pague R$','Pay R$','Paga R$'],['dólar do dia a R$','today\'s dollar at R$','dólar del día a R$'],
+['Copiar código Pix','Copy Pix code','Copiar código Pix'],['Código Pix copiado','Pix code copied','Código Pix copiado'],['Copiar endereço','Copy address','Copiar dirección'],['Endereço copiado','Address copied','Dirección copiada'],
+['Envie exatamente','Send exactly','Envía exactamente'],['pela rede TRON (TRC20)','on the TRON network (TRC20)','por la red TRON (TRC20)'],['modo de teste','test mode','modo de prueba'],
+['Use só a rede TRC20: outra rede ou outra moeda faz o depósito se perder. O saldo entra depois da confirmação.','Use only the TRC20 network: another network or coin will lose the deposit. The balance arrives after confirmation.','Usa solo la red TRC20: otra red u otra moneda hace que el depósito se pierda. El saldo entra después de la confirmación.'],
+['Pagamento cancelado.','Payment canceled.','Pago cancelado.'],['Pagamento recebido. O saldo aparece em instantes.','Payment received. The balance shows up in a moment.','Pago recibido. El saldo aparece en unos instantes.'],['pagamento','payment','pago'],
+['Moedas de teste, sem valor em dinheiro','Test coins, no cash value','Monedas de prueba, sin valor en dinero'],['=Em breve','Coming soon','Próximamente'],
+['Extrato','Statement','Movimientos'],['Sem movimentações ainda.','No transactions yet.','Sin movimientos todavía.'],['=Compra','Purchase','Compra'],['Devolução','Refund','Devolución'],['=Prêmio','Prize','Premio'],['=Aposta','Bet','Apuesta'],
+['Comprado · saldo','Bought · balance','Comprado · saldo'],['Carteira indisponível.','Wallet unavailable.','Cartera no disponible.'],['Erro no servidor.','Server error.','Error del servidor.'],
+['Aposta em NeewCoin','NeewCoin bet','Apuesta en NeewCoin'],['Sem aposta','No bet','Sin apuesta'],['Valor da aposta','Bet amount','Monto de la apuesta'],['Digite o valor da aposta.','Type the bet amount.','Escribe el monto de la apuesta.'],
+['Valor total do pote','Total pot','Valor total del bote'],['Entrada por jogador','Entry per player','Entrada por jugador'],['Cada jogador vale a entrada. Quem elimina leva.','Each player is worth the entry. Whoever eliminates takes it.','Cada jugador vale la entrada. Quien elimina se la lleva.'],['=Valor','Amount','Valor'],
+['Abrir aposta?','Open bet?','¿Abrir apuesta?'],['Abrir aposta','Open bet','Abrir apuesta'],['Pagar e abrir','Pay and open','Pagar y abrir'],['Aposta aberta','Bet open','Apuesta abierta'],['Aposta completa.','Bet complete.','Apuesta completa.'],
+['Participar da aposta?','Join the bet?','¿Participar en la apuesta?'],['Pagar e participar','Pay and join','Pagar y participar'],['NC e participar','NC and join','NC y participar'],['=Pagar','Pay','Pagar'],['Pago! Aguarde o dono iniciar.','Paid! Wait for the owner to start.','¡Pagado! Espera a que el dueño inicie.'],
+['Pago. Aguardando o dono iniciar','Paid. Waiting for the owner to start','Pagado. Esperando a que el dueño inicie'],['Pague para participar','Pay to join','Paga para participar'],['falta pagar','still to pay','falta pagar'],
+['Entre na carteira','Open your wallet','Entra en la cartera'],['Abrir carteira','Open wallet','Abrir cartera'],['Para abrir uma aposta, entre na sua conta NeewCoin.','To open a bet, sign in to your NeewCoin account.','Para abrir una apuesta, entra en tu cuenta NeewCoin.'],['Para participar da aposta, entre na sua conta NeewCoin.','To join the bet, sign in to your NeewCoin account.','Para participar en la apuesta, entra en tu cuenta NeewCoin.'],
+['Saldo insuficiente','Insufficient balance','Saldo insuficiente'],['Sua parte é','Your share is','Tu parte es'],['NC e seu saldo é','NC and your balance is','NC y tu saldo es'],['Você precisa de','You need','Necesitas'],['NC e tem','NC and you have','NC y tienes'],
+['Sua parte (','Your share (','Tu parte ('],['NC) sai da carteira agora e fica guardada até o fim. Se a partida não começar, volta para você.','NC) leaves your wallet now and is held until the end. If the match does not start, it comes back to you.','NC) sale de la cartera ahora y queda guardada hasta el final. Si la partida no empieza, vuelve a ti.'],
+['NC saem da sua carteira agora e ficam guardados até o fim. Se a partida não começar, você recebe de volta.','NC leave your wallet now and are held until the end. If the match does not start, you get them back.','NC salen de tu cartera ahora y quedan guardados hasta el final. Si la partida no empieza, te los devuelven.'],
+['Entrada de','Entry of','Entrada de'],['NC por jogador. Quem eliminar alguém leva','NC per player. Whoever eliminates someone takes','NC por jugador. Quien elimine a alguien se lleva'],['fica com a NEEWHONOR). Quem não cair recupera os seus','goes to NEEWHONOR). Whoever is not taken down gets back their','se queda NEEWHONOR). Quien no caiga recupera sus'],
+['fica com a NEEWHONOR','goes to NEEWHONOR','se queda NEEWHONOR'],['=Pote','Pot','Bote'],['Pote','Pot','Bote'],['cada um paga','each pays','cada uno paga'],['prêmio','prize','premio'],['PRÊMIO','PRIZE','PREMIO'],['POTE','POT','BOTE'],['=Prêmio','Prize','Premio'],
+['para cada um dos','for each of the','para cada uno de los'],['vencedores)','winners)','ganadores)'],['para o vencedor','for the winner','para el ganador'],['NC por eliminação','NC per elimination','NC por eliminación'],
+['X1 é para 2 jogadores, e já tem','1v1 is for 2 players, and there are already','X1 es para 2 jugadores, y ya hay'],['e já tem','and there are already','y ya hay'],['na sala.','in the room.','en la sala.'],['=são','are','son'],['são','are','son'],
+['NC na sua carteira','NC in your wallet','NC en tu cartera'],['Sem prêmio desta vez','No prize this time','Sin premio esta vez'],['Aposta anulada:','Bet voided:','Apuesta anulada:'],['NC devolvidos','NC refunded','NC devueltos'],
+['O prêmio cai na carteira assim que o resultado for confirmado.','The prize goes to your wallet as soon as the result is confirmed.','El premio llega a la cartera en cuanto se confirme el resultado.'],
+['Conferindo o resultado da aposta…','Checking the bet result…','Verificando el resultado de la apuesta…'],['Aguardando os outros confirmarem o resultado (','Waiting for the others to confirm the result (','Esperando a que los demás confirmen el resultado ('],
+['Os jogadores informaram resultados diferentes. O pote ficou guardado para análise.','Players reported different results. The pot is held for review.','Los jugadores informaron resultados distintos. El bote quedó guardado para revisión.'],
+['Não consegui enviar o resultado:','Could not send the result:','No pude enviar el resultado:'],['travada','locked','bloqueada'],['aberta','open','abierta'],['=contra','vs','contra'],['=sala','room','sala'],['Sala','Room','Sala'],
+];
+const LANGS = { pt: 'Português', en: 'English', es: 'Español' };
+const LOCALE = { pt: 'pt-BR', en: 'en-US', es: 'es-ES' };
+let lang = 'pt';
+try { lang = localStorage.getItem('nh_lang') || ''; } catch (e) {}
+if (!LANGS[lang]) { const n = (navigator.language || 'pt').slice(0, 2).toLowerCase(); lang = LANGS[n] ? n : (n === 'pt' ? 'pt' : 'en'); }
+
+const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const whole = {}, frag = [];
+for (const [pt, en, es] of D) { const tr = { en, es }; if (pt[0] === '=') whole[pt.slice(1)] = tr; else frag.push([pt, tr]); }
+frag.sort((a, b) => b[0].length - a[0].length);
+const fmap = Object.fromEntries(frag);
+const RX = new RegExp('(?<![\\p{L}\\p{N}])(' + frag.map(f => esc(f[0])).join('|') + ')(?![\\p{L}\\p{N}])', 'gu');
+function tr(s) {
+  if (lang === 'pt' || !s || !/\p{L}/u.test(s)) return s;
+  const k = s.trim(); if (whole[k]) return s.replace(k, whole[k][lang]); if (fmap[k]) return s.replace(k, fmap[k][lang]);
+  return s.replace(RX, m => fmap[m] ? fmap[m][lang] : m);
+}
+// texto na tela
+const SRC = new WeakMap(), OUT = new WeakMap(), ATTRS = ['placeholder', 'aria-label', 'title', 'alt'];
+const skip = el => el && (el.closest && el.closest('script,style,code,.notr,#feed .nm'));
+function doText(n) {
+  if (skip(n.parentElement)) return;
+  if (OUT.get(n) !== n.data) SRC.set(n, n.data); // o jogo escreveu um texto novo
+  const src = SRC.get(n); if (src == null) return; const o = tr(src); OUT.set(n, o); if (n.data !== o) n.data = o;
+}
+function doAttrs(el) {
+  if (skip(el)) return;
+  for (const a of ATTRS) { const v = el.getAttribute(a); if (v == null) continue; const key = '_i18n_' + a;
+    if (el[key + 'o'] !== v) el[key] = v; const o = tr(el[key]); el[key + 'o'] = o; if (v !== o) el.setAttribute(a, o); }
+}
+function walk(root) {
+  if (root.nodeType === 3) return doText(root);
+  if (root.nodeType !== 1) return;
+  doAttrs(root); const it = document.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
+  let n; while ((n = it.nextNode())) n.nodeType === 3 ? doText(n) : doAttrs(n);
+}
+const mo = new MutationObserver(list => { for (const m of list) {
+  if (m.type === 'characterData') doText(m.target);
+  else if (m.type === 'attributes') doAttrs(m.target);
+  else m.addedNodes.forEach(walk);
+} });
+function start() { walk(document.body); mo.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTRS }); paint(); }
+// seletor de idioma
+function paint() {
+  document.documentElement.lang = LOCALE[lang]; document.title = { pt: 'Neewhonor — tiro em realidade aumentada', en: 'Neewhonor — augmented reality shooter', es: 'Neewhonor — disparos en realidad aumentada' }[lang];
+  document.querySelectorAll('.langbtn').forEach(b => { b.textContent = lang.toUpperCase(); b.setAttribute('aria-label', { pt: 'Idioma', en: 'Language', es: 'Idioma' }[lang]); });
+  document.querySelectorAll('#langDlg [data-l]').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === lang));
+  const h = document.querySelector('#langDlg h2'); if (h) h.textContent = { pt: 'Idioma', en: 'Language', es: 'Idioma' }[lang];
+}
+function setLang(l) {
+  if (!LANGS[l]) return; lang = l; try { localStorage.setItem('nh_lang', l); } catch (e) {}
+  walk(document.body); paint(); window.dispatchEvent(new CustomEvent('nhlang', { detail: l }));
+}
+function addButtons() {
+  if (!document.getElementById('langDlg')) {
+    const d = document.createElement('dialog'); d.id = 'langDlg'; d.className = 'notr';
+    d.innerHTML = '<h2></h2><div class="langs">' + Object.entries(LANGS).map(([k, v]) => `<button type="button" data-l="${k}"><b>${k.toUpperCase()}</b> ${v}</button>`).join('') + '</div>';
+    d.addEventListener('click', e => { const b = e.target.closest('[data-l]'); if (b) { setLang(b.dataset.l); d.close(); } else if (e.target === d) d.close(); });
+    (document.getElementById('nhLayer') || document.body).appendChild(d);
+  }
+  document.querySelectorAll('.nh header .ajuda').forEach(a => { if (a.previousElementSibling && a.previousElementSibling.classList.contains('langbtn')) return;
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'langbtn notr'; b.onclick = () => { paint(); document.getElementById('langDlg').showModal(); };
+    const wrap = document.createElement('div'); wrap.className = 'hbtns'; a.replaceWith(wrap); wrap.append(b, a); });
+}
+window.NHI18N = { tr, setLang, get lang() { return lang; }, get locale() { return LOCALE[lang]; } };
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => { addButtons(); start(); }); else { addButtons(); start(); }
+})();
