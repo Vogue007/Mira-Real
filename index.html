@@ -136,6 +136,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 .nh input{border:none;padding:0;background:transparent;border-radius:0}
 .nh h1 b{color:inherit}
 .nh .foto-arma canvas{width:100%;height:100%;display:block;pointer-events:none}
+.nh #fmts svg{width:17px}.nh .fmtinfo{font-size:13px;text-align:center;margin-top:8px}.nh .fmtinfo:empty{display:none}
 .nh #bStart.gold{background:linear-gradient(105deg,#ffda79,#ffb636);color:#161308;border:none;cursor:pointer}
 @font-face{font-family:DM;src:url(assets/dm-400.ttf)}
 @font-face{font-family:DM;src:url(assets/dm-700.ttf);font-weight:700}
@@ -366,7 +367,8 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 <div><h2>Arma inicial <button id="trocar" aria-label="Sobre a troca de armas"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button></h2>
 <div id="wpick" class="options" role="group" aria-label="Arma inicial"></div><p id="fatos" aria-live="polite"></p></div>
 <div><h2>Modo</h2><div id="modes" class="options" role="group" aria-label="Modo"><button data-m="ffa"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><line x1="13" x2="19" y1="19" y2="13"/><line x1="16" x2="20" y1="16" y2="20"/><line x1="19" x2="21" y1="21" y2="19"/><polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5"/><line x1="5" x2="9" y1="14" y2="18"/><line x1="7" x2="4" y1="17" y2="20"/><line x1="3" x2="5" y1="19" y2="21"/></svg> Todos contra todos</button><button data-m="team"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M16 3.128a4 4 0 0 1 0 7.744"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/></svg> Equipes 2×2</button></div></div>
-<div><h2>Duração</h2><div id="times" class="options" role="group" aria-label="Duração"><button data-t="180">3 min</button><button data-t="300">5 min</button><button data-t="600">10 min</button></div></div>
+<div><h2>Modalidade</h2><div id="fmts" class="options" role="group" aria-label="Modalidade"><button data-f="time"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6h4"/></svg> Por tempo</button><button data-f="bo3"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg> Melhor de 3</button></div><p id="fmtInfo" class="fmtinfo"></p></div>
+<div><h2 id="durT">Duração</h2><div id="times" class="options" role="group" aria-label="Duração"><button data-t="180">3 min</button><button data-t="300">5 min</button><button data-t="600">10 min</button></div></div>
 <div><button id="bStart" disabled><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6h4"/></svg><span id="startTxt"> Aguardando jogadores</span></button><p id="lobbyErr" role="alert"></p><button class="link" id="bLeave"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/></svg> Sair da sala</button></div>
 </div></div></main></section>
 <div class="nh" id="nhLayer"><dialog id="nhDlg"><h2></h2><p></p><button class="gold" id="nhOk">Entendi</button><button id="nhClose" class="link">Cancelar</button></dialog><div id="nhToast" role="status"></div></div>
@@ -569,6 +571,8 @@ function onRoom(){
       d.querySelector('span').textContent=i===0?(p.id===me.id?'Dono (você)':'Dono'):(p.id===me.id?'Você':'');return d}));
     [...$('modes').children].forEach(b=>{b.setAttribute('aria-pressed',b.dataset.m===room.mode);b.disabled=!isHost});
     [...$('times').children].forEach(b=>{b.setAttribute('aria-pressed',+b.dataset.t===room.time);b.disabled=!isHost});
+    const bo3=room.fmt==='bo3';[...$('fmts').children].forEach(b=>{b.setAttribute('aria-pressed',b.dataset.f===(room.fmt||'time'));b.disabled=!isHost});
+    $('durT').textContent=bo3?'Tempo de cada partida':'Duração';$('fmtInfo').textContent=bo3?'3 partidas: quem vencer 2 leva a rodada.':'';
     const n=room.players.length,ready=isHost&&n>=2&&!(room.mode==='team'&&n!==4);
     $('bStart').disabled=!ready;$('bStart').classList.toggle('gold',ready);
     $('startTxt').textContent=!isHost?' Aguardando o dono iniciar':n<2?' Aguardando jogadores':room.mode==='team'&&n!==4?' Aguardando 4 jogadores':' Iniciar partida';
@@ -576,9 +580,11 @@ function onRoom(){
   if(room.state==='playing')drawAlive();
 }
 $('modes').onclick=e=>{const b=e.target.closest('[data-m]');if(!b||!isHost)return;room.mode=b.dataset.m;onRoom();broadcast({t:'room',room})};
+$('fmts').onclick=e=>{const b=e.target.closest('[data-f]');if(!b||!isHost)return;room.fmt=b.dataset.f;onRoom();broadcast({t:'room',room})};
 $('times').onclick=e=>{const b=e.target.closest('[data-t]');if(!b||!isHost)return;room.time=+b.dataset.t;onRoom();broadcast({t:'room',room})};
-$('bStart').onclick=()=>{
-  room.state='playing';room.startAt=Date.now();room.endAt=Date.now()+room.time*1000;
+$('bStart').onclick=()=>{room.series=room.fmt==='bo3'?{wins:{},round:1,done:false}:null;beginRound()};
+function beginRound(){
+  room.state='playing';room.counted=0;room.startAt=Date.now();room.endAt=Date.now()+room.time*1000;
   room.players.forEach((p,i)=>{p.hp=MAX_HP;p.alive=true;p.kills=0;p.nades={};p.team=room.mode==='team'?(i%2):i});hostBoxes={};
   broadcast({t:'start',room});startGame();
 };
@@ -614,7 +620,12 @@ function checkEnd(force){
       const sum={};room.players.forEach(p=>sum[p.team]=(sum[p.team]||0)+(p.alive?p.hp:0));
       const ranked=Object.entries(sum).sort((a,b)=>b[1]-a[1]);win=ranked.length>1&&ranked[0][1]===ranked[1][1]?null:+ranked[0][0];
     }
-    room.state='ended';const m={t:'end',win,room};broadcast(m);endGame(m);
+    room.state='ended';const S=room.series;
+    if(S){if(win!==null)S.wins[win]=(S.wins[win]||0)+1;const top=Object.entries(S.wins).sort((a,b)=>b[1]-a[1]);
+      S.last=win;S.done=(top[0]&&top[0][1]>=2)||S.round>=5;
+      if(S.done){S.champ=top.length&&!(top[1]&&top[1][1]===top[0][1])?+top[0][0]:null}
+      else{S.nextAt=Date.now()+7000;setTimeout(()=>{if(isHost&&room.state==='ended'&&room.series===S){S.round++;beginRound()}},7000)}}
+    const m={t:'end',win:S&&S.done?S.champ:win,room};broadcast(m);endGame(m);
   }
 }
 setInterval(()=>{if(isHost&&room.state==='playing'){if(Date.now()>=room.endAt)checkEnd(true);
@@ -899,7 +910,7 @@ async function talk(on){
 function drawAmmo(){const W=WEAPONS[wp],I=inv[wp];$('wname').textContent=W.name.toUpperCase();$('ammotxt').textContent=I.ammo;$('reserve').textContent='x'+I.mags;$('mag').innerHTML=Array.from({length:W.mag},(_,i)=>`<i class="${i<I.ammo?'':'e'}"></i>`).join('')}
 function drawHp(){$('hptxt').textContent=myHp;$('hpfill').style.height=myHp+'%';$('hpfill').style.background=myHp>50?'#fff':myHp>25?'#ffd34d':'#ff4d5e'}
 function drawAlive(){if(solo){$('alive').textContent='Treino';return}
-  $('alive').innerHTML=room.players.map(p=>`<span class="dot" style="background:${esc(p.color)};opacity:${p.alive?1:.25}" title="${esc(p.name)}"></span>`).join('')}
+  $('alive').innerHTML=(room.series?`<b style="margin-right:6px">P${room.series.round}</b>`:'')+room.players.map(p=>`<span class="dot" style="background:${esc(p.color)};opacity:${p.alive?1:.25}" title="${esc(p.name)}"></span>`).join('')}
 let stT=0;function status(t,ms){const s=$('status');s.textContent=t;s.style.display='block';clearTimeout(stT);stT=setTimeout(()=>s.style.display='none',ms)}
 function feed(html){const d=document.createElement('div');d.innerHTML=html;$('feed').appendChild(d);setTimeout(()=>d.remove(),3600)}
 function hurt(){const v=$('vign');v.style.transition='none';v.style.opacity=1;requestAnimationFrame(()=>{v.style.transition='opacity .9s';v.style.opacity=myHp<30?.55:0});navigator.vibrate&&navigator.vibrate(120)}
@@ -973,11 +984,19 @@ function endGame(m){
   const mine=room.players.find(p=>p.id===me.id);const won=m.win!==null&&mine&&mine.team===m.win;
   $('endT').textContent=m.win===null?'EMPATE':won?'VITÓRIA':'DERROTA';$('endT').className=m.win===null?'':won?'win':'lose';
   $('endSub').textContent=(room.mode==='team'?'Equipes 2x2':'Todos contra todos')+' · '+room.players.length+' jogadores';
+  const S=room.series;clearInterval(nextT);$('bAgain').disabled=false;
+  if(S){const teams=[...new Set(room.players.map(p=>p.team))],nm=t=>room.players.filter(p=>p.team===t).map(p=>p.id===me.id?'Você':p.name).join(' + ');
+    const placar=teams.map(t=>nm(t)+' '+(S.wins[t]||0)).join('  ·  ');
+    if(!S.done){const last=S.last,w=last!==null&&mine&&mine.team===last;$('endT').textContent='PARTIDA '+S.round+': '+(last===null?'EMPATE':w?'VITÓRIA':'DERROTA');$('endT').className=last===null?'':w?'win':'lose';
+      const tick=()=>{const s=Math.max(0,Math.ceil((S.nextAt-Date.now())/1000));$('endSub').textContent='Melhor de 3 · Placar: '+placar+' · próxima partida em '+s+'s'};tick();nextT=setInterval(tick,500);
+      $('bAgain').style.display='none';}
+    else $('endSub').textContent='Melhor de 3 · Placar final: '+placar}
   $('score').innerHTML=[...room.players].sort((a,b)=>b.kills-a.kills||b.hp-a.hp).map(p=>`<div class="pl"><span class="dot" style="background:${esc(p.color)}"></span>${esc(p.name)}<span class="tag">${p.kills} abates · ${p.alive?p.hp+' HP':'caiu'}</span></div>`).join('');
-  $('bAgain').style.display=solo?'none':'';
-  if(!solo&&!room.counted){room.counted=1;prof.stats.games++;if(won)prof.stats.wins++;saveProf();drawProf()}
+  $('bAgain').style.display=solo||(S&&!S.done)?'none':'';
+  if(!solo&&!room.counted&&(!S||S.done)){room.counted=1;prof.stats.games++;if(won)prof.stats.wins++;saveProf();drawProf()}
 }
-$('bAgain').onclick=()=>{if(isHost){room.state='lobby';room.players.forEach(p=>{p.hp=MAX_HP;p.alive=true});broadcast({t:'room',room})}else room.state='lobby';enterLobby()};
+let nextT=0;
+$('bAgain').onclick=()=>{clearInterval(nextT);if(isHost){room.state='lobby';room.series=null;room.players.forEach(p=>{p.hp=MAX_HP;p.alive=true});broadcast({t:'room',room})}else room.state='lobby';enterLobby()};
 $('bMenu').onclick=leave;
 }
 </script>
