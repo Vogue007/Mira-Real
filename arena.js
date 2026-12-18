@@ -150,6 +150,8 @@ function loadChars() {
     try { const g = await L.loadAsync(new URL('./models/chars/' + f, import.meta.url).href); const m = g.scene;
       const bb = new THREE.Box3().setFromObject(m), sc = 1.78 / (bb.max.y - bb.min.y);
       let hand = null; m.traverse(o => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; if (o.material) o.material.envMapIntensity = .6; } if (o.isBone && !hand && /right.?hand$/i.test(o.name)) hand = o.name; });
+      for (const c of g.animations) for (const t of c.tracks) if (/hips\.position$/i.test(t.name)) { // tira o deslocamento do quadril (a animação fica no lugar)
+        const v = t.values, x0 = v[0], z0 = v[2]; for (let i = 0; i < v.length; i += 3) { v[i] = x0; v[i + 2] = z0; } }
       CHAR_MODELS[k] = { scene: m, anims: g.animations, scale: sc, y0: -bb.min.y * sc, hand, rigged: g.animations.length > 0 };
     } catch (e) { console.warn('personagem', k, e); }
   }));
@@ -162,7 +164,7 @@ function makeCharAvatar(p, ally) {
   m.scale.setScalar(C.scale); m.position.y = C.y0; m.rotation.y = Math.PI; body.add(m); // os modelos olham para +Z; o jogo usa -Z
   const A = { root, up: new THREE.Group(), legs: null, body, model: m, gunAt: new THREE.Group(), gun: null, wp: null, phase: 0, char: p.char, st: 0 };
   if (C.rigged) { A.mixer = new THREE.AnimationMixer(m); A.acts = {};
-    for (const c of C.anims) { const a = A.mixer.clipAction(c); a.play(); a.setEffectiveWeight(0); A.acts[c.name.toLowerCase()] = a; } }
+    for (const c of C.anims) { const a = A.mixer.clipAction(c); a.play(); a.setEffectiveWeight(0); A.acts[c.name.toLowerCase().replace(/_inplace$/, '')] = a; } }
   // arma: na frente do peito, apontando para onde o jogador olha
   A.gunAt.position.set(.16, 1.25, -.36); root.add(A.gunAt);
   const blob = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: TEX.blob, transparent: true, depthWrite: false })); blob.rotation.x = -Math.PI / 2; blob.position.y = .015; root.add(blob);
@@ -171,12 +173,22 @@ function makeCharAvatar(p, ally) {
   const tag = tagSprite(p.name, ally ? '#5cf2a0' : '#ff8a8a'); tag.position.y = 2.05; if (ally) { tag.material.depthTest = false; tag.renderOrder = 5; } root.add(tag); A.tag = tag;
   return A;
 }
-function charAnim(A, k, dt) { // k = velocidade / velocidade máxima
+// animações por postura: [parado, andando] (em pé usa andar/correr)
+const STANCE_CLIPS = [null, ['squat_stance', 'cautious_crouch_walk_forward'], ['prone_idle', 'prone_crawl']];
+function charAnim(A, k, dt) { // k = velocidade / velocidade máxima da postura
   if (!A.mixer) { A.phase += dt * 9 * k; A.body.position.y = Math.abs(Math.sin(A.phase)) * .04 * Math.min(1, k); return; }
-  const w = A.acts.walking, r = A.acts.running;
-  const run = THREE.MathUtils.clamp((k - .55) / .3, 0, 1), mv = THREE.MathUtils.clamp(k / .12, 0, 1);
-  if (w) { w.setEffectiveWeight(1 - run); w.timeScale = mv < .05 ? 0 : (.5 + k) * mv; if (mv < .05) w.time = .02; }
-  if (r) { r.setEffectiveWeight(run); r.timeScale = .7 + k * .5; }
+  const st = A.st | 0, pair = STANCE_CLIPS[st], has = pair && A.acts[pair[0]] && A.acts[pair[1]];
+  const mv = THREE.MathUtils.clamp(k / .12, 0, 1);
+  for (const key in A.acts) A.acts[key]._w = 0;
+  if (has) { const idle = A.acts[pair[0]], go = A.acts[pair[1]]; idle._w = 1 - mv; go._w = mv; go.timeScale = .6 + k * .6; }
+  else {
+    const w = A.acts.walking, r = A.acts.running, run = st ? 0 : THREE.MathUtils.clamp((k - .55) / .3, 0, 1);
+    if (w) { w._w = 1 - run; w.timeScale = mv < .05 ? 0 : (.5 + k) * mv; if (mv < .05) w.time = .02; }
+    if (r) { r._w = run; r.timeScale = .7 + k * .5; }
+  }
+  // troca suave entre animações
+  const f = Math.min(1, dt * 8);
+  for (const key in A.acts) { const a = A.acts[key], cur = a.getEffectiveWeight(); a.setEffectiveWeight(cur + (a._w - cur) * f); }
   A.mixer.update(dt);
 }
 function makeAvatar(p, ally) {
@@ -209,7 +221,9 @@ const GUN_AT = [[.16, 1.25, -.36], [.16, .86, -.36], [.16, .3, -.62]];
 function poseAvatar(A, st) { // agachado: corpo encolhido; deitado: corpo no chão para trás
   if (A.st === st) return; A.st = st; const B = A.body;
   B.scale.set(1, 1, 1); B.rotation.set(0, 0, 0); B.position.set(0, 0, 0);
-  if (st === 1) { B.scale.set(1.05, .68, 1.05); }
+  const anim = A.mixer && A.acts.squat_stance && A.acts.prone_idle; // personagem com animações de agachar/deitar
+  if (anim) { if (st === 2) B.position.z = .75; } // deitado: o corpo fica atrás da cabeça (onde está a câmera)
+  else if (st === 1) { B.scale.set(1.05, .68, 1.05); }
   else if (st === 2) { B.rotation.x = -Math.PI / 2; B.position.set(0, .2, 1.62); }
   if (!A.legs) A.gunAt.position.set(...GUN_AT[st] || GUN_AT[0]);
   A.tag.position.y = [2.05, 1.55, .85][st] || 2.05;
@@ -425,7 +439,7 @@ function stepPeers(dt) {
     const A = P.A; A.root.position.set(S.x, S.h || 0, S.z); A.root.rotation.y = S.y; poseAvatar(A, ctx.isAlive(id) ? S.st | 0 : 0); A.up.rotation.x = S.q * .7; if (!A.legs) A.gunAt.rotation.x = S.q; setAvatarGun(A, WKEYS[S.w] || 'pistol');
     const alive = ctx.isAlive(id);
     if (!alive) { P.fall = Math.min(1, P.fall + dt * 2.5); A.root.rotation.x = -P.fall * Math.PI / 2; A.tag.visible = false; }
-    else { P.fall = 0; A.root.rotation.x = 0; A.tag.visible = true; walkAnim(A, (S.st === 2 ? 0 : P.speed / SPEED), dt); }
+    else { P.fall = 0; A.root.rotation.x = 0; A.tag.visible = true; walkAnim(A, P.speed / (SPEED * STANCE[S.st | 0].sp), dt); }
   }
 }
 function onRemoteFire(d) {
