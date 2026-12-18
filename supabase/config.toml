@@ -1,0 +1,11 @@
+# Configuração mínima para o Supabase CLI (supabase link / db push / functions deploy).
+project_id = "neewhonor"
+
+[functions.stripe-webhook]
+verify_jwt = false
+
+[functions.pix-webhook]
+verify_jwt = false
+
+[functions.usdt-webhook]
+verify_jwt = false

@@ -324,6 +324,42 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 }
 
 
+
+/* ===== carteira NeewCoin ===== */
+.nh .wal{display:flex;flex-direction:column;gap:var(--gap);flex:1}
+.nh .wal form{display:flex;flex-direction:column;gap:14px}
+.nh .saldo .id strong{font-size:40px;color:var(--gold)}
+.nh .saldo .id strong small{font-size:16px;color:var(--muted);letter-spacing:0;margin-left:6px;display:inline}
+.nh #wDaily{font-size:13px;padding:0 12px;min-height:44px}
+.nh #wDep{margin-top:10px}
+.nh .pay{margin-top:12px;background:#0a121f;border:1px solid #33415a;border-radius:12px;padding:14px;display:grid;gap:10px;justify-items:center;text-align:center}
+.nh .pay img{width:200px;height:200px;background:#fff;border-radius:8px;padding:6px}
+.nh .pay code{font-size:12px;word-break:break-all;color:#cfe0ff;user-select:all;-webkit-user-select:all}
+.nh .pay button{width:100%}
+.nh .hist{display:grid;gap:6px;max-height:260px;overflow:auto}
+.nh .hist div{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:8px 2px;border-bottom:1px solid #243149}
+.nh .hist span{color:var(--muted)}
+.nh .hist b.in{color:#7fe0a0}.nh .hist b.out{color:#ff988c}
+.nh .test{display:inline-block;font-size:11px;font-weight:700;color:#161308;background:var(--gold);border-radius:4px;padding:1px 6px;margin-left:6px;vertical-align:2px}
+.nh #wRow{border-top:1px solid #344053}
+.nh #wRow svg{color:var(--gold);width:26px;height:26px}
+.nh #wRow .id strong{font-size:20px}
+.nh #bWallet{font-size:13px;padding:0 13px;min-height:44px}
+.nh #bets{display:grid;grid-template-columns:1fr 1fr}
+.nh .betcfg{display:grid;grid-template-columns:1.2fr 1fr;gap:10px;margin-top:10px}
+.nh .betcfg[hidden]{display:none}
+.nh #betInfo{color:var(--gold)}
+.nh #bBetPay{margin-top:10px}
+#pot{top:calc(max(10px,env(safe-area-inset-top)) + 100px);left:50%;transform:translateX(-50%);background:#0009;border:1px solid #ffc95a88;color:#ffd77a;border-radius:20px;padding:3px 14px;font-weight:700;font-size:15px;white-space:nowrap;display:none}
+#pot.on{display:block}
+#bShop{right:max(14px,env(safe-area-inset-right));top:calc(50% + 150px);width:60px;height:40px;font-size:12px;padding:0;display:none;border-color:#ffc95a88;color:#ffd77a}
+#bShop.on{display:block}
+#shop{position:absolute;right:84px;top:calc(50% + 110px);display:none;flex-direction:column;gap:8px;z-index:5}
+#shop.on{display:flex}
+#shop button{min-height:44px;font-size:14px;background:#0a1020e6;border-color:#ffc95a88}
+#shop button b{color:#ffd77a;margin-left:6px}
+#endPrize{color:#ffd77a;font-weight:700;font-size:20px;min-height:0}
+#endPrize:empty{display:none}
 </style>
 </head>
 <body>
@@ -347,6 +383,28 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 <button id="bCancelAcc" type="button" class="link" hidden>Cancelar</button>
 <p class="priv"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg> Perfil salvo neste celular</p></div>
 </form></div></main></section>
+<!-- CARTEIRA -->
+<section class="screen nh" id="wallet"><main><header><div class="marca"><img src="assets/logo.png" alt=""><b>NEEW<span>HONOR</span></b></div><button aria-label="Voltar" class="ajuda" id="wBack"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg></button></header><div class="pg">
+<div class="art" role="img" aria-label="Raven, Kaio, Atlas, Maya e Luna"></div>
+<div class="intro"><small><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4"/><path d="m16.71 13.88.7.71-2.82 2.82"/></svg> 1 NeewCoin = 1 dólar</small><h1>Cartei<em>ra</em></h1></div>
+<div class="wal">
+<p id="wOff" hidden>A carteira ainda está sendo ligada no servidor. Enquanto isso, o jogo continua funcionando sem apostas.</p>
+<form id="wLogin" hidden novalidate>
+<div><label for="wEmail">E-mail</label><div class="field"><input id="wEmail" type="email" autocomplete="email" inputmode="email" placeholder="voce@email.com"></div></div>
+<div id="wCodeBox" hidden><label for="wCode">Código que chegou no e-mail</label><div class="field"><input id="wCode" inputmode="numeric" maxlength="10" autocomplete="one-time-code" placeholder="123456"></div><p>Você também pode tocar no link do e-mail.</p></div>
+<button class="gold" type="submit" id="wSend">Receber código</button>
+<div role="alert" id="wErr"></div>
+<p>Sua conta guarda a carteira e funciona em qualquer celular.</p>
+</form>
+<div id="wMain" hidden class="wal">
+<div class="ficha saldo"><div class="line"><div class="id"><p id="wWho"></p><strong><span id="wBig">0,00</span><small>NC</small></strong><p id="wMode"></p></div><button id="wDaily" type="button">Bônus diário</button></div></div>
+<div><h2>Depositar</h2><div class="field"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4"/><path d="m16.71 13.88.7.71-2.82 2.82"/></svg><input id="wAmt" inputmode="decimal" placeholder="Quantas NeewCoins" value="10" aria-label="Quantas NeewCoins"></div>
+<div id="wDep" class="options" role="group" aria-label="Forma de pagamento"><button type="button" data-p="pix">Pix</button><button type="button" data-p="stripe">Cartão</button><button type="button" data-p="usdt">USDT TRC20</button></div>
+<div id="wPay"></div><div role="alert" id="wErr2"></div></div>
+<div><h2>Extrato</h2><div id="wHist" class="hist"><p>Sem movimentações ainda.</p></div></div>
+<button class="link" id="wOut" type="button">Sair da conta</button>
+</div>
+</div></div></main></section>
 <!-- MENU -->
 <section class="screen nh on" id="menu"><main><header><div class="marca"><img src="assets/logo.png" alt=""><b>NEEW<span>HONOR</span></b></div><button aria-label="Como jogar" class="ajuda"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button></header><div class="pg"><div class="art" role="img" aria-label="Raven, Kaio, Atlas, Maya e Luna"></div>
 <div class="intro">
@@ -358,7 +416,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 <div class="ficha">
 <div class="line" id="pLine"><div class="avatar" id="pAv"></div><div class="id"><strong id="pName"></strong><p id="pTag"></p></div><button id="bEdit" aria-label="Editar perfil"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg> Editar</button></div>
 <div class="stats" id="pStats"><div><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" x2="10" y1="11" y2="11"/><line x1="8" x2="8" y1="9" y2="13"/><line x1="15" x2="15.01" y1="12" y2="12"/><line x1="18" x2="18.01" y1="10" y2="10"/><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"/></svg><b>0</b><span>Partidas</span></div><div><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14.66v1.626a2 2 0 0 1-.976 1.696A5 5 0 0 0 7 21.978"/><path d="M14 14.66v1.626a2 2 0 0 0 .976 1.696A5 5 0 0 1 17 21.978"/><path d="M18 9h1.5a1 1 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z"/><path d="M6 9H4.5a1 1 0 0 1 0-5H6"/></svg><b>0</b><span>Vitórias</span></div><div><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="22" x2="18" y1="12" y2="12"/><line x1="6" x2="2" y1="12" y2="12"/><line x1="12" x2="12" y1="6" y2="2"/><line x1="12" x2="12" y1="22" y2="18"/></svg><b>0</b><span>Abates</span></div><div><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/></svg><b>–</b><span>Precisão</span></div></div>
-</div>
+<div class="line" id="wRow"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4"/><path d="m16.71 13.88.7.71-2.82 2.82"/></svg><div class="id"><p>Carteira NeewCoin</p><strong id="wBal">Entrar</strong></div><button id="bWallet" type="button">Abrir</button></div></div>
 <button id="bCreate" class="gold"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg> Criar sala</button>
 <div class="or">ou entre com código</div>
 <form id="joinForm" novalidate><div class="field"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="9" y2="9"/><line x1="4" x2="20" y1="15" y2="15"/><line x1="10" x2="8" y1="3" y2="21"/><line x1="16" x2="14" y1="3" y2="21"/></svg><input id="joinCode" maxlength="4" aria-label="Código da sala" placeholder="Código" autocapitalize="characters" spellcheck="false" autocomplete="off"></div><button id="bJoin">Entrar <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button></form><div id="menuErr" role="alert"></div>
@@ -378,6 +436,12 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 <div><h2>Modo</h2><div id="modes" class="options" role="group" aria-label="Modo"><button data-m="ffa"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><line x1="13" x2="19" y1="19" y2="13"/><line x1="16" x2="20" y1="16" y2="20"/><line x1="19" x2="21" y1="21" y2="19"/><polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5"/><line x1="5" x2="9" y1="14" y2="18"/><line x1="7" x2="4" y1="17" y2="20"/><line x1="3" x2="5" y1="19" y2="21"/></svg> Todos contra todos</button><button data-m="team"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M16 3.128a4 4 0 0 1 0 7.744"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/></svg> Equipes 2×2</button></div></div>
 <div><h2>Modalidade</h2><div id="fmts" class="options" role="group" aria-label="Modalidade"><button data-f="time"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6h4"/></svg> Por tempo</button><button data-f="bo3"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg> Melhor de 3</button></div><p id="fmtInfo" class="fmtinfo"></p></div>
 <div><h2 id="durT">Duração</h2><div id="times" class="options" role="group" aria-label="Duração"><button data-t="180">3 min</button><button data-t="300">5 min</button><button data-t="600">10 min</button></div></div>
+<div id="betBox" hidden><h2>Aposta em NeewCoin <span id="betTag"></span></h2>
+<div id="bets" class="options" role="group" aria-label="Aposta"><button data-b="">Sem aposta</button><button data-b="duel">X1</button><button data-b="team">2x2</button><button data-b="ffa">Recompensa</button></div>
+<div id="betCfg" class="betcfg" hidden><div class="field"><input id="betAmt" inputmode="decimal" placeholder="Valor" aria-label="Valor da aposta"></div><button id="bBetOpen" type="button">Abrir aposta</button></div>
+<p id="betInfo" class="fmtinfo"></p>
+<button id="bBetPay" class="gold" type="button" hidden>Pagar e participar</button>
+</div>
 <div><button id="bStart" disabled><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6h4"/></svg><span id="startTxt"> Aguardando jogadores</span></button><p id="lobbyErr" role="alert"></p><button class="link" id="bLeave"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/></svg> Sair da sala</button></div>
 </div></div></main></section>
 <div class="nh" id="nhLayer"><dialog id="nhDlg"><h2></h2><p></p><button class="gold" id="nhOk">Entendi</button><button id="nhClose" class="link">Cancelar</button></dialog><div id="nhToast" role="status"></div></div>
@@ -390,6 +454,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
   <svg id="cross" viewBox="0 0 46 46"><g stroke="#fff" stroke-width="2" fill="none"><circle cx="23" cy="23" r="12"/><line x1="23" y1="0" x2="23" y2="8"/><line x1="23" y1="38" x2="23" y2="46"/><line x1="0" y1="23" x2="8" y2="23"/><line x1="38" y1="23" x2="46" y2="23"/></g><circle cx="23" cy="23" r="2" fill="#fff"/></svg>
   <div class="hud" id="top"><button id="bPause" class="ctl" style="pointer-events:auto" aria-label="Pausar">II</button><span id="timer">05:00</span><span id="alive"></span></div>
   <div class="hud" id="feed"></div>
+  <div class="hud" id="pot"></div>
   <div class="hud" id="hpw"><span id="hptxt">100</span><div id="hpbar"><div id="hpfill" style="height:100%"></div></div></div>
   <div class="hud" id="ammow"><span id="wname" style="font-size:13px">PISTOLA</span><span id="ammotxt">17</span><div id="mag"></div><span id="reserve" style="font-size:13px;color:#ccd">x3</span></div>
   <div id="status"></div><div id="wbar"></div>
@@ -399,6 +464,8 @@ label{font-weight:600;color:var(--dim);font-size:14px}
   <button class="ctl" id="bReload" aria-label="Recarregar">⟳</button>
   <button class="ctl" id="bNade" aria-label="Granada">GRANADA<br><b id="nadeN">2</b></button>
   <button class="ctl" id="bFire">FOGO</button>
+  <button class="ctl" id="bShop" aria-label="Loja">LOJA</button>
+  <div id="shop"><button id="buyMag">+1 carregador <b id="buyMagP"></b></button><button id="buyNade">+1 granada <b id="buyNadeP"></b></button></div>
   <div id="pausem"><div class="card"><h2>Pausado</h2><p class="sub">A partida continua para os outros.</p><button class="main" id="bResume">Voltar</button><button id="bQuit">Sair da partida</button></div></div>
   <div id="loading"><span id="loadTxt">Carregando…</span><span class="sub" id="loadSub"></span></div>
 </section>
@@ -408,12 +475,15 @@ label{font-weight:600;color:var(--dim);font-size:14px}
   <div class="card">
     <p id="endT">VITÓRIA</p>
     <p class="sub" id="endSub"></p>
+    <p id="endPrize" aria-live="polite"></p>
     <div class="score" id="score"></div>
     <button class="main" id="bAgain">Voltar à sala</button>
     <button id="bMenu">Menu</button>
   </div>
 </section>
 
+<script src="config.js"></script>
+<script type="module" src="wallet.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.4/dist/mqtt.min.js"></script>
 <script>
 {
@@ -523,8 +593,10 @@ function hostRecv(d){
     if(known){broadcast({t:'room',room});return}
     if(room.state!=='lobby'){broadcast({t:'deny',to:id,why:'A partida já começou.'});return}
     if(room.players.length>=MAX_PLAYERS){broadcast({t:'deny',to:id,why:'Sala cheia (máx. 4).'});return}
+    if(room.wager&&room.players.length>=wagerSlots()){broadcast({t:'deny',to:id,why:'Aposta completa.'});return}
     room.players.push(mkPlayer(id,d.name,d.color));broadcast({t:'room',room});onRoom();notify(String(d.name||'Alguém').slice(0,12)+' entrou na sala '+room.code,'Volte ao jogo para iniciar a partida.');return}
   if(d.t==='bye'){dropPlayer(id);return}
+  if(d.t==='paid'){wagerPaidMsg(id,d);return}
   if(d.t==='shot')applyShot(id,d);
   if(d.t==='inv'){const b=hostBoxes[id];if(b&&!b.taken){const m={};for(const k in WEAPONS)m[k]=Math.max(0,Math.min(9,(d.mags&&d.mags[k])|0));b.loot={mags:m,nades:Math.max(0,Math.min(5,d.nades|0))}}}
   if(d.t==='grab'){const b=Object.values(hostBoxes).find(x=>x.id===d.id),p=room.players.find(x=>x.id===id);if(!b||b.taken||!p||!p.alive||room.state!=='playing')return;b.taken=id;
@@ -578,27 +650,28 @@ function onRoom(){
       d.innerHTML='<div class="avatar"></div><div class="id"><strong></strong></div><span></span>';tintEl(d,p.color);
       d.querySelector('.avatar').textContent=Array.from(p.name||'?')[0].toUpperCase();d.querySelector('strong').textContent=p.name;
       d.querySelector('span').textContent=i===0?(p.id===me.id?'Dono (você)':'Dono'):(p.id===me.id?'Você':'');return d}));
-    [...$('modes').children].forEach(b=>{b.setAttribute('aria-pressed',b.dataset.m===room.mode);b.disabled=!isHost});
+    [...$('modes').children].forEach(b=>{b.setAttribute('aria-pressed',b.dataset.m===room.mode);b.disabled=!isHost||!!room.wager});
     [...$('times').children].forEach(b=>{b.setAttribute('aria-pressed',+b.dataset.t===room.time);b.disabled=!isHost});
-    const bo3=room.fmt==='bo3';[...$('fmts').children].forEach(b=>{b.setAttribute('aria-pressed',b.dataset.f===(room.fmt||'time'));b.disabled=!isHost});
+    const bo3=room.fmt==='bo3';[...$('fmts').children].forEach(b=>{b.setAttribute('aria-pressed',b.dataset.f===(room.fmt||'time'));b.disabled=!isHost||!!room.wager});
     $('durT').textContent=bo3?'Tempo de cada partida':'Duração';$('fmtInfo').textContent=bo3?'3 partidas: quem vencer 2 leva a rodada.':'';
     const n=room.players.length,ready=isHost&&n>=2&&!(room.mode==='team'&&n!==4);
     $('bStart').disabled=!ready;$('bStart').classList.toggle('gold',ready);
     $('startTxt').textContent=!isHost?' Aguardando o dono iniciar':n<2?' Aguardando jogadores':room.mode==='team'&&n!==4?' Aguardando 4 jogadores':' Iniciar partida';
+    drawBet();
   }
   if(room.state==='playing')drawAlive();
 }
-$('modes').onclick=e=>{const b=e.target.closest('[data-m]');if(!b||!isHost)return;room.mode=b.dataset.m;onRoom();broadcast({t:'room',room})};
-$('fmts').onclick=e=>{const b=e.target.closest('[data-f]');if(!b||!isHost)return;room.fmt=b.dataset.f;onRoom();broadcast({t:'room',room})};
+$('modes').onclick=e=>{const b=e.target.closest('[data-m]');if(!b||!isHost||room.wager)return;room.mode=b.dataset.m;onRoom();broadcast({t:'room',room})};
+$('fmts').onclick=e=>{const b=e.target.closest('[data-f]');if(!b||!isHost||room.wager)return;room.fmt=b.dataset.f;onRoom();broadcast({t:'room',room})};
 $('times').onclick=e=>{const b=e.target.closest('[data-t]');if(!b||!isHost)return;room.time=+b.dataset.t;onRoom();broadcast({t:'room',room})};
-$('bStart').onclick=()=>{room.series=room.fmt==='bo3'?{wins:{},round:1,done:false}:null;beginRound()};
+$('bStart').onclick=async()=>{if(room.wager&&!await lockWager())return;room.kills=[];room.series=room.fmt==='bo3'?{wins:{},round:1,done:false}:null;beginRound()};
 function beginRound(){
   room.state='playing';room.counted=0;room.startAt=Date.now();room.endAt=Date.now()+room.time*1000;
   room.players.forEach((p,i)=>{p.hp=MAX_HP;p.alive=true;p.kills=0;p.nades={};p.team=room.mode==='team'?(i%2):i});hostBoxes={};
   broadcast({t:'start',room});startGame();
 };
 $('bLeave').onclick=()=>nhModal('Sair da sala?',isHost?'Ao sair, você encerra a sala.':'Você vai voltar ao início.','Sair da sala',leave);
-function leave(){stopGame();if(net){if(!isHost&&room.code)sendHost({t:'bye'});const n=net;setTimeout(()=>n.end(),300)}net=null;clearInterval(joinTimer);clearInterval(beatTimer);$('bJoin').disabled=false;isHost=false;solo=false;room={code:'',players:[],mode:'ffa',time:300,state:'lobby'};show('menu')}
+function leave(){wagerLeaveIfOpen();stopGame();if(net){if(!isHost&&room.code)sendHost({t:'bye'});const n=net;setTimeout(()=>n.end(),300)}net=null;clearInterval(joinTimer);clearInterval(beatTimer);$('bJoin').disabled=false;isHost=false;solo=false;room={code:'',players:[],mode:'ffa',time:300,state:'lobby'};show('menu')}
 
 /* ================= Regras (host) ================= */
 function applyShot(shooterId,d){
@@ -613,7 +686,7 @@ function applyShot(shooterId,d){
     dmg=Math.round(NADE_DMG*Math.min(1,Math.max(.25,+d.k||0)))}
   else{const W=WEAPONS[d.w]||WEAPONS.pistol;dmg=d.head?W.head:W.body}
   target.hp=Math.max(0,target.hp-dmg);
-  let kill=false;if(target.hp<=0&&target.alive){target.alive=false;s.kills++;kill=true}
+  let kill=false;if(target.hp<=0&&target.alive){target.alive=false;s.kills++;kill=true;wagerKill(s,target)}
   if(kill){const dx=+d.dx||0,dz=+d.dz||-1,ds=Math.max(1.5,Math.min(40,+d.ds||6)),bid='b'+target.id+'_'+Date.now().toString(36);
     hostBoxes[target.id]={id:bid,loot:null,taken:null};setTimeout(()=>{const bm={t:'box',id:bid,dx,dz,ds,who:target.id};broadcast(bm);onBox(bm)},400)}
   const m={t:'hit',by:s.id,to:target.id,dmg,hp:target.hp,kill,head:!!d.head,w:d.w,room};
@@ -658,7 +731,7 @@ const pops=[],sparks=[]; // números de dano
 $('bSolo').onclick=()=>{readName();solo=true;isHost=false;me.id='solo';room={code:'',players:[mkPlayer('solo',me.name,me.color)],mode:'ffa',time:300,state:'playing',endAt:Date.now()+300000};startGame()};
 
 async function startGame(){
-  show('game');$('bTalk').style.display=solo?'none':'';video.style.filter='';running=true;resetInv();reloading=false;drawWbar();drawVM();myHp=MAX_HP;soloStats={hits:0,shots:0};drawAmmo();drawHp();drawAlive();
+  show('game');$('bTalk').style.display=solo?'none':'';video.style.filter='';running=true;resetInv();reloading=false;drawWbar();drawVM();myHp=MAX_HP;soloStats={hits:0,shots:0};drawAmmo();drawHp();drawAlive();drawPot();drawShop();
   $('loading').style.display='flex';$('loadTxt').textContent='Abrindo a câmera…';$('loadSub').textContent='';
   try{
     if(!stream){stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false})}
@@ -1002,10 +1075,11 @@ function endGame(m){
     else $('endSub').textContent='Melhor de 3 · Placar final: '+placar}
   $('score').innerHTML=[...room.players].sort((a,b)=>b.kills-a.kills||b.hp-a.hp).map(p=>`<div class="pl"><span class="dot" style="background:${esc(p.color)}"></span>${esc(p.name)}<span class="tag">${p.kills} abates · ${p.alive?p.hp+' HP':'caiu'}</span></div>`).join('');
   $('bAgain').style.display=solo||(S&&!S.done)?'none':'';
+  wagerEnd(m);
   if(!solo&&!room.counted&&(!S||S.done)){room.counted=1;prof.stats.games++;if(won)prof.stats.wins++;saveProf();drawProf()}
 }
 let nextT=0;
-$('bAgain').onclick=()=>{clearInterval(nextT);if(isHost){room.state='lobby';room.series=null;room.players.forEach(p=>{p.hp=MAX_HP;p.alive=true});broadcast({t:'room',room})}else room.state='lobby';enterLobby()};
+$('bAgain').onclick=()=>{clearInterval(nextT);if(isHost){room.state='lobby';room.series=null;if(room.wager&&room.wager.locked)room.wager=null;room.players.forEach(p=>{p.hp=MAX_HP;p.alive=true});broadcast({t:'room',room})}else room.state='lobby';enterLobby()};
 $('bMenu').onclick=leave;
 
 /* ================= App instalável (PWA) e notificações ================= */
@@ -1027,6 +1101,144 @@ async function notify(title,body){try{
   const opt={body,icon:'icons/icon-192.png',badge:'icons/badge-96.png',tag:'nh-'+title,renotify:true,vibrate:[120,60,120],lang:'pt-BR'};
   const reg=swReg||(navigator.serviceWorker&&await navigator.serviceWorker.getRegistration());
   if(reg&&reg.showNotification)reg.showNotification(title,opt);else new Notification(title,opt)}catch(e){console.warn('notificação',e)}}
+
+/* ================= Carteira NeewCoin e apostas =================
+   Saldo, compras e apostas são decididos no servidor (wallet.js -> Supabase).
+   Aqui só fica a interface e a troca de avisos pela sala. */
+const NW=()=>window.NHW&&window.NHW.configured?window.NHW:null;
+const nc=v=>Number(v||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+let prices={mag_pistol:.25,mag_rifle:.5,mag_sniper:.75,nade:1},pricesLoaded=false,walletFrom='menu',wEmailSent='',betPick='',myPaidWager=null;
+function drawWalletRow(){const W=NW();$('wBal').textContent=!W?'Em breve':!W.user?'Entrar':nc(W.balance())+' NC'}
+addEventListener('nhw',()=>{const W=NW();drawWalletRow();if($('wallet').classList.contains('on'))drawWallet();if($('lobby').classList.contains('on'))drawBet();drawShop();
+  if(W&&W.ready&&!pricesLoaded){pricesLoaded=true;W.prices().then(p=>{Object.assign(prices,p);drawShop()}).catch(()=>{})}});
+drawWalletRow();
+
+/* ---- tela da carteira ---- */
+function openWallet(){const cur=document.querySelector('.screen.on');walletFrom=cur&&cur.id!=='wallet'?cur.id:'menu';show('wallet');$('wallet').scrollTop=0;
+  $('wPay').innerHTML='';$('wErr2').textContent='';drawWallet();const W=NW();if(W&&W.user){W.refresh();drawHist()}}
+function drawWallet(){const W=NW();$('wOff').hidden=!!W;$('wLogin').hidden=!W||!!W.user;$('wMain').hidden=!W||!W.user;
+  if(!W||!W.user){$('wCodeBox').hidden=!wEmailSent;$('wSend').textContent=wEmailSent?'Entrar':'Receber código';return}
+  const i=W.info||{};$('wWho').textContent=W.user.email||'';$('wBig').textContent=nc(i.balance);
+  $('wMode').textContent=i.real_money?'Saldo em dólares (1 NC = US$ 1)':'Moedas de teste, sem valor em dinheiro';
+  if(!i.real_money){const t=document.createElement('span');t.className='test';t.textContent='TESTE';$('wMode').appendChild(t)}
+  $('wDaily').hidden=!i.daily_ready;$('wDaily').textContent='Bônus +'+nc(i.daily_bonus)}
+$('bWallet').onclick=openWallet;
+$('wBack').onclick=()=>{if(walletFrom==='lobby'&&room.code){enterLobby()}else show(walletFrom==='lobby'?'menu':walletFrom)};
+$('wLogin').onsubmit=async e=>{e.preventDefault();const W=NW();if(!W)return;$('wErr').textContent='';const b=$('wSend');b.disabled=true;
+  try{if(!wEmailSent){const em=$('wEmail').value.trim();if(!/^\S+@\S+\.\S+$/.test(em))throw new Error('Digite um e-mail válido.');await W.sendCode(em);wEmailSent=em;nhToast('Código enviado para '+em)}
+    else{const c=$('wCode').value.trim();if(c.length<6)throw new Error('Digite o código que chegou no e-mail.');await W.verify(wEmailSent,c);wEmailSent='';$('wCode').value=''}}
+  catch(err){$('wErr').textContent=err.message}finally{b.disabled=false;drawWallet()}};
+$('wEmail').oninput=()=>{if(wEmailSent){wEmailSent='';drawWallet()}};
+$('wOut').onclick=()=>nhModal('Sair da conta?','Seu saldo continua guardado na conta.','Sair',async()=>{await NW()?.logout();drawWallet()});
+$('wDaily').onclick=async()=>{try{await NW().daily();nhToast('Bônus recebido!');drawHist()}catch(e){nhToast(e.message)}};
+const KIND={bonus:'Bônus',buy:'Compra',stake:'Aposta',refund:'Devolução',prize:'Prêmio',deposit:'Depósito'},PROV={stripe:'cartão',pix:'Pix',usdt:'USDT'};
+async function drawHist(){const W=NW();if(!W||!W.user)return;let h;try{h=await W.history()}catch(e){return}
+  if(!h||!h.length){const p=document.createElement('p');p.textContent='Sem movimentações ainda.';$('wHist').replaceChildren(p);return}
+  $('wHist').replaceChildren(...h.map(r=>{const d=document.createElement('div'),v=Number(r.amount),mt=r.meta||{};
+    const what=(KIND[r.kind]||r.kind)+(mt.name?': '+mt.name:mt.code?' · sala '+mt.code:'')+(mt.provider?' · '+(PROV[mt.provider]||mt.provider):'');
+    d.innerHTML='<span></span><b></b>';d.querySelector('span').textContent=new Date(r.created_at).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+' · '+what;
+    const b=d.querySelector('b');b.textContent=(v>0?'+':'')+nc(v);b.className=v>0?'in':'out';return d}))}
+async function copyTxt(t,ok){try{await navigator.clipboard.writeText(t);nhToast(ok)}catch(e){nhModal('Copie manualmente',t)}}
+$('wDep').onclick=async e=>{const b=e.target.closest('[data-p]');const W=NW();if(!b||!W)return;
+  const coins=Math.round(parseFloat($('wAmt').value.replace(',','.'))*100)/100;$('wErr2').textContent='';$('wPay').innerHTML='';
+  if(!(coins>0)){$('wErr2').textContent='Digite quantas NeewCoins você quer.';return}
+  const btns=[...$('wDep').children];btns.forEach(x=>x.disabled=true);
+  try{const r=await W.deposit(b.dataset.p,coins);if(b.dataset.p==='stripe'){location.href=r.url;return}
+    const box=document.createElement('div');box.className='pay';
+    if(b.dataset.p==='pix'){box.innerHTML='<p></p><img alt="QR Code Pix"><code></code><button type="button">Copiar código Pix</button>';
+      box.querySelector('p').textContent='Pague R$ '+nc(r.brl)+' (dólar do dia a R$ '+Number(r.rate).toLocaleString('pt-BR',{minimumFractionDigits:4})+')'+(r.test?' · modo de teste':'');
+      if(r.qr_base64)box.querySelector('img').src='data:image/png;base64,'+r.qr_base64;else box.querySelector('img').remove();
+      box.querySelector('code').textContent=r.qr||'';box.querySelector('button').onclick=()=>copyTxt(r.qr||'','Código Pix copiado')}
+    else{box.innerHTML='<p></p><code></code><button type="button">Copiar endereço</button><p></p>';const ps=box.querySelectorAll('p');
+      ps[0].textContent='Envie exatamente '+r.amount+' USDT pela rede TRON (TRC20)'+(r.test?' · modo de teste':'');
+      box.querySelector('code').textContent=r.address||'';box.querySelector('button').onclick=()=>copyTxt(r.address||'','Endereço copiado');
+      ps[1].textContent='Use só a rede TRC20: outra rede ou outra moeda faz o depósito se perder. O saldo entra depois da confirmação.'}
+    $('wPay').appendChild(box)}
+  catch(err){$('wErr2').textContent=err.message}finally{btns.forEach(x=>x.disabled=false)}};
+{const q=new URLSearchParams(location.search).get('carteira');if(q){history.replaceState(null,'',location.pathname+location.hash);
+  setTimeout(()=>{if(prof){openWallet();nhToast(q==='ok'?'Pagamento recebido. O saldo aparece em instantes.':'Pagamento cancelado.')}},400)}}
+
+/* ---- aposta na sala ---- */
+function betMath(kind,amount,rake){const r=rake==null?.2:Number(rake);
+  if(kind==='ffa')return{stake:amount,net:Math.floor(amount*(1-r)*100)/100};
+  const slots=kind==='duel'?2:4,cut=Math.round(amount*r*100)/100,prize=Math.round((amount-cut)*100)/100;
+  return{stake:Math.round(amount/slots*100)/100,pot:amount,prize,each:Math.floor(prize/(slots/2)*100)/100,slots}}
+function betText(w){const m=betMath(w.kind,w.amount,w.rake),pc=Math.round((w.rake==null?.2:w.rake)*100)+'%';
+  if(w.kind==='ffa')return'Entrada de '+nc(m.stake)+' NC por jogador. Quem eliminar alguém leva '+nc(m.net)+' NC ('+pc+' fica com a NEEWHONOR). Quem não cair recupera os seus '+nc(m.net)+'.';
+  return'Pote '+nc(m.pot)+' NC · cada um paga '+nc(m.stake)+' · prêmio '+nc(m.prize)+' NC '+(w.kind==='team'?'('+nc(m.each)+' para cada vencedor)':'para o vencedor')+' · '+pc+' fica com a NEEWHONOR · melhor de 3.'}
+function wagerSlots(){const w=room.wager;return!w?MAX_PLAYERS:w.kind==='duel'?2:4}
+function wagerReady(){const w=room.wager;if(!w)return true;const n=room.players.length;
+  return room.players.every(p=>w.paid&&w.paid[p.id])&&(w.kind==='duel'?n===2:w.kind==='team'?n===4:n>=2)}
+function drawBet(){const W=NW(),w=room.wager,box=$('betBox');box.hidden=!W||solo||room.state!=='lobby';if(box.hidden)return;
+  [...$('bets').children].forEach(b=>{b.setAttribute('aria-pressed',(w?w.kind:betPick)===b.dataset.b);b.disabled=!isHost||!!w});
+  $('betCfg').hidden=!isHost||!!w||!betPick;
+  $('betAmt').placeholder=betPick==='ffa'?'Entrada por jogador':'Valor total do pote';
+  $('betTag').textContent=w?(w.locked?'travada':'aberta'):'';
+  $('betInfo').textContent=w?betText(w):betPick==='ffa'?'Cada jogador vale a entrada. Quem elimina leva.':betPick==='team'?'4 jogadores, 2 contra 2, melhor de 3.':betPick==='duel'?'2 jogadores, melhor de 3.':'';
+  const paid=w&&w.paid&&w.paid[me.id];$('bBetPay').hidden=!w||isHost||!!paid||!!w.locked;
+  if(w)$('bBetPay').textContent='Pagar '+nc(betMath(w.kind,w.amount,w.rake).stake)+' NC e participar';
+  if(w&&room.state==='lobby'){const n=room.players.length,ok=isHost&&n>=2&&wagerReady();$('bStart').disabled=!ok;$('bStart').classList.toggle('gold',ok);
+    const falta=room.players.filter(p=>!(w.paid&&w.paid[p.id])).length;
+    $('startTxt').textContent=!isHost?(paid?' Pago. Aguardando o dono iniciar':' Pague para participar'):w.kind==='duel'&&n!==2?' Aguardando 2 jogadores':w.kind==='team'&&n!==4?' Aguardando 4 jogadores':falta?' Aguardando '+falta+' pagamento'+(falta>1?'s':''):' Iniciar partida'}
+  // marca quem já pagou na lista
+  if(w)[...$('plist').children].forEach((d,i)=>{const p=room.players[i];if(!p)return;const s=d.querySelector('span');if(s&&!s.dataset.bet){s.dataset.bet=1;s.textContent=(s.textContent?s.textContent+' · ':'')+(w.paid&&w.paid[p.id]?'pago ✓':'falta pagar')}})}
+$('bets').onclick=e=>{const b=e.target.closest('[data-b]');if(!b||!isHost||room.wager)return;betPick=b.dataset.b;lobbyErr('');drawBet()};
+function needLogin(txt){nhModal('Entre na carteira',txt,'Abrir carteira',openWallet)}
+$('bBetOpen').onclick=()=>{const W=NW();if(!W)return;if(!W.user){needLogin('Para abrir uma aposta, entre na sua conta NeewCoin.');return}
+  const amount=Math.round(parseFloat($('betAmt').value.replace(',','.'))*100)/100,kind=betPick;
+  if(!(amount>0)){lobbyErr('Digite o valor da aposta.');return}
+  if(kind==='duel'&&room.players.length>2){lobbyErr('X1 é para 2 jogadores, e já tem '+room.players.length+' na sala.');return}
+  const w0={kind,amount,rake:W.info&&W.info.rake},m=betMath(kind,amount,w0.rake);
+  if(W.balance()<m.stake){nhModal('Saldo insuficiente','Sua parte é '+nc(m.stake)+' NC e seu saldo é '+nc(W.balance())+' NC.','Abrir carteira',openWallet);return}
+  nhModal('Abrir aposta?',betText(w0)+' Sua parte ('+nc(m.stake)+' NC) sai da carteira agora e fica guardada até o fim. Se a partida não começar, volta para você.','Pagar e abrir',async()=>{
+    $('bBetOpen').disabled=true;lobbyErr('');
+    try{const r=await W.wagerCreate(room.code,kind,amount,me.name);const p0=room.players.find(p=>p.id===me.id);if(p0)p0.uid=W.user.id;
+      room.wager={id:r.id,kind,amount,rake:Number(r.rake),locked:false,paid:{[me.id]:true}};
+      room.mode=kind==='team'?'team':'ffa';room.fmt=kind==='ffa'?'time':'bo3';onRoom();broadcast({t:'room',room});nhToast('Aposta aberta')}
+    catch(err){lobbyErr(err.message)}finally{$('bBetOpen').disabled=false}})};
+$('bBetPay').onclick=()=>{const W=NW(),w=room.wager;if(!W||!w)return;if(!W.user){needLogin('Para participar da aposta, entre na sua conta NeewCoin.');return}
+  const st=betMath(w.kind,w.amount,w.rake).stake;
+  if(W.balance()<st){nhModal('Saldo insuficiente','Você precisa de '+nc(st)+' NC e tem '+nc(W.balance())+' NC.','Abrir carteira',openWallet);return}
+  nhModal('Participar da aposta?',betText(w)+' '+nc(st)+' NC saem da sua carteira agora e ficam guardados até o fim. Se a partida não começar, você recebe de volta.','Pagar '+nc(st)+' NC',async()=>{
+    $('bBetPay').disabled=true;lobbyErr('');
+    try{await W.wagerJoin(w.id,me.name);myPaidWager=w.id;sendHost({t:'paid',uid:W.user.id});nhToast('Pago! Aguarde o dono iniciar.')}
+    catch(err){lobbyErr(err.message)}finally{$('bBetPay').disabled=false}})};
+// dono confere no servidor quem realmente pagou
+async function wagerPaidMsg(id,d){const w=room.wager,W=NW();if(!w||!W||w.locked)return;const p=room.players.find(x=>x.id===id);if(!p)return;
+  const uid=String(d.uid||'').slice(0,40);if(!uid||room.players.some(x=>x.id!==id&&x.uid===uid))return;
+  try{const info=await W.wagerInfo(w.id);if(info&&info.players.some(x=>x.uid===uid)){p.uid=uid;w.paid[id]=true;onRoom();broadcast({t:'room',room})}}catch(e){}}
+async function lockWager(){const w=room.wager,W=NW();if(!w||w.locked)return true;if(!W)return false;
+  const teams={};room.players.forEach((p,i)=>{teams[p.uid]=room.mode==='team'?i%2:i});
+  $('bStart').disabled=true;try{await W.wagerLock(w.id,teams);w.locked=true;return true}catch(err){lobbyErr(err.message);return false}finally{onRoom()}}
+function wagerLeaveIfOpen(){const w=room.wager,W=NW();if(!w||!W||!W.user||w.locked)return;if(isHost||(w.paid&&w.paid[me.id])||myPaidWager===w.id)W.wagerLeave(w.id).catch(()=>{});myPaidWager=null}
+function wagerKill(s,t){if(room.wager&&room.wager.locked&&s.uid&&t.uid)(room.kills=room.kills||[]).push({k:s.uid,v:t.uid})}
+
+/* ---- durante e depois da partida ---- */
+function drawPot(){const w=room.wager,el=$('pot'),on=!!(w&&w.locked&&running&&!solo);el.classList.toggle('on',on);if(!on)return;
+  const m=betMath(w.kind,w.amount,w.rake);el.textContent=w.kind==='ffa'?'🎯 '+nc(m.net)+' NC por eliminação':'🏆 POTE '+nc(m.pot)+' NC · PRÊMIO '+nc(m.prize)}
+function drawShop(){const W=NW(),on=!!(W&&W.user)&&running&&!solo;$('bShop').classList.toggle('on',on);if(!on)$('shop').classList.remove('on');
+  $('buyMagP').textContent=nc(prices['mag_'+wp]);$('buyNadeP').textContent=nc(prices.nade)}
+$('bShop').addEventListener('pointerdown',e=>{e.preventDefault();$('shop').classList.toggle('on');drawShop()});
+let buying=false;
+async function buyItem(item,give){const W=NW();if(!W||!W.user||buying)return;if(!myAlive()){feed('Você está fora desta rodada');return}
+  buying=true;const key=me.id+'-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  try{const r=await W.buy(item,key,room.code);give();feed('Comprado · saldo '+nc(r.balance)+' NC');lootSnd()}catch(e){feed(esc(e.message))}finally{buying=false}}
+$('buyMag').addEventListener('pointerdown',e=>{e.preventDefault();const k=wp;buyItem('mag_'+k,()=>{inv[k].mags++;drawAmmo()})});
+$('buyNade').addEventListener('pointerdown',e=>{e.preventDefault();buyItem('nade',()=>{nades++;$('nadeN').textContent=nades})});
+async function wagerEnd(m){$('endPrize').textContent='';const w=room.wager,W=NW(),S=room.series;
+  if(!w||!w.locked||!W||!W.user||(S&&!S.done)||!(w.paid&&w.paid[me.id]))return;
+  const id=w.id,result=w.kind==='ffa'?{kills:(room.kills||[]).map(k=>({killer:k.k,victim:k.v}))}:{winner:m.win};
+  if(isHost){room.wager=null;room.kills=[]}myPaidWager=null;
+  $('endPrize').textContent='Conferindo o resultado da aposta…';
+  try{await W.wagerReport(id,result)}catch(e){$('endPrize').textContent='Não consegui enviar o resultado: '+e.message;return}
+  for(let t=0;t<40;t++){let info=null;try{info=await W.wagerInfo(id)}catch(e){}
+    if(info){const mine=info.players.find(p=>p.uid===W.user.id),v=Number(mine&&mine.payout||0);
+      if(info.status==='settled'){$('endPrize').textContent=v>0?'+'+nc(v)+' NC na sua carteira':'Sem prêmio desta vez';W.refresh();return}
+      if(info.status==='void'){$('endPrize').textContent='Aposta anulada: '+nc(v)+' NC devolvidos';W.refresh();return}
+      if(info.status==='disputed'){$('endPrize').textContent='Os jogadores informaram resultados diferentes. O pote ficou guardado para análise.';return}
+      $('endPrize').textContent='Aguardando os outros confirmarem o resultado ('+info.players.filter(p=>p.reported).length+'/'+info.players.length+')'}
+    await new Promise(r=>setTimeout(r,3000))}
+  $('endPrize').textContent='O prêmio cai na carteira assim que o resultado for confirmado.'}
 }
 </script>
 </body>
