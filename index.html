@@ -392,8 +392,8 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 <p id="wOff" hidden>A carteira ainda está sendo ligada no servidor. Enquanto isso, o jogo continua funcionando sem apostas.</p>
 <form id="wLogin" hidden novalidate>
 <div><label for="wEmail">E-mail</label><div class="field"><input id="wEmail" type="email" autocomplete="email" inputmode="email" placeholder="voce@email.com"></div></div>
-<div id="wCodeBox" hidden><label for="wCode">Código que chegou no e-mail</label><div class="field"><input id="wCode" inputmode="numeric" maxlength="10" autocomplete="one-time-code" placeholder="123456"></div><p>Você também pode tocar no link do e-mail.</p></div>
-<button class="gold" type="submit" id="wSend">Receber código</button>
+<div id="wCodeBox" hidden><p id="wSent">Enviamos um link de acesso para o seu e-mail. Abra o e-mail neste celular e toque no link para entrar.</p><label for="wCode">Se o e-mail trouxer um código, digite aqui</label><div class="field"><input id="wCode" inputmode="numeric" maxlength="10" autocomplete="one-time-code" placeholder="123456"></div></div>
+<button class="gold" type="submit" id="wSend">Receber link de acesso</button>
 <div role="alert" id="wErr"></div>
 <p>Sua conta guarda a carteira e funciona em qualquer celular.</p>
 </form>
@@ -1119,7 +1119,7 @@ drawWalletRow();
 function openWallet(){const cur=document.querySelector('.screen.on');walletFrom=cur&&cur.id!=='wallet'?cur.id:'menu';show('wallet');$('wallet').scrollTop=0;
   $('wPay').innerHTML='';$('wErr2').textContent='';drawWallet();const W=NW();if(W&&W.user){W.refresh();drawHist()}}
 function drawWallet(){const W=NW();$('wOff').hidden=!!W;$('wLogin').hidden=!W||!!W.user;$('wMain').hidden=!W||!W.user;
-  if(!W||!W.user){$('wCodeBox').hidden=!wEmailSent;$('wSend').textContent=wEmailSent?'Entrar':'Receber código';return}
+  if(!W||!W.user){$('wCodeBox').hidden=!wEmailSent;$('wSend').textContent=wEmailSent?'Entrar com o código':'Receber link de acesso';return}
   const i=W.info||{};$('wWho').textContent=W.user.email||'';$('wBig').textContent=nc(i.balance);
   $('wMode').textContent=i.real_money?'Saldo em dólares (1 NC = US$ 1)':'Moedas de teste, sem valor em dinheiro';
   if(!i.real_money){const t=document.createElement('span');t.className='test';t.textContent='TESTE';$('wMode').appendChild(t)}
@@ -1127,7 +1127,7 @@ function drawWallet(){const W=NW();$('wOff').hidden=!!W;$('wLogin').hidden=!W||!
 $('bWallet').onclick=openWallet;
 $('wBack').onclick=()=>{if(walletFrom==='lobby'&&room.code){enterLobby()}else show(walletFrom==='lobby'?'menu':walletFrom)};
 $('wLogin').onsubmit=async e=>{e.preventDefault();const W=NW();if(!W)return;$('wErr').textContent='';const b=$('wSend');b.disabled=true;
-  try{if(!wEmailSent){const em=$('wEmail').value.trim();if(!/^\S+@\S+\.\S+$/.test(em))throw new Error('Digite um e-mail válido.');await W.sendCode(em);wEmailSent=em;nhToast('Código enviado para '+em)}
+  try{if(!wEmailSent){const em=$('wEmail').value.trim();if(!/^\S+@\S+\.\S+$/.test(em))throw new Error('Digite um e-mail válido.');await W.sendCode(em);wEmailSent=em;nhToast('Link enviado para '+em)}
     else{const c=$('wCode').value.trim();if(c.length<6)throw new Error('Digite o código que chegou no e-mail.');await W.verify(wEmailSent,c);wEmailSent='';$('wCode').value=''}}
   catch(err){$('wErr').textContent=err.message}finally{b.disabled=false;drawWallet()}};
 $('wEmail').oninput=()=>{if(wEmailSent){wEmailSent='';drawWallet()}};
