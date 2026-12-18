@@ -5,44 +5,29 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/meshopt_decoder.module.js';
+import { MAPS, MAP_KEYS, boxGeo } from './maps.js';
 import * as SkeletonUtils from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/utils/SkeletonUtils.js';
 
 const V = window.VM3;
 const EYE = 1.6, RAD = 0.34, SPEED = 4.6, ADS_SPEED = 2.4, G = 9.8;
 const NADE_R = 6, NADE_FUSE = 2000;
 const BODY_H = 1.45, BODY_W = 0.3, HEAD_Y = 1.67, HEAD_R = 0.17;
+// Posturas: em pé, agachado e deitado (altura do corpo, da cabeça e do olho; fator de velocidade)
+const STANCE = [{ h: 1.45, head: 1.67, eye: 1.6, sp: 1 }, { h: 1.0, head: 1.2, eye: 1.15, sp: .5 }, { h: .42, head: .3, eye: .42, sp: .25 }];
+const JUMP_V = 5.2, STEP = .35;
 const WKEYS = ['pistol', 'rifle', 'sniper'];
 const SPREAD = { pistol: [.012, .002], rifle: [.026, .006], sniper: [.06, 0] }; // [quadril, mirando] em radianos
 const KICK = { pistol: .018, rifle: .011, sniper: .045 };
 
-// ================= Mapa =================
-// [x, z, largura em x, profundidade em z, altura, tipo, cor, altura da base]
-const MIRROR = [
-  // galpão central: paredes com portas
-  [-6, -2.9, .3, 3.2, 4.2, 'wall'], [-6, 2.9, .3, 3.2, 4.2, 'wall'], [-6, 0, .3, 2.6, 1.6, 'wall', 0, 2.6],
-  [-5.15, -4.5, 1.7, .3, 4.2, 'wall'], [2.15, -4.5, 7.7, .3, 4.2, 'wall'], [-3, -4.5, 2.6, .3, 1.6, 'wall', 0, 2.6],
-  [-2.2, 1.6, 1.2, 1.2, 1.2, 'crate'], [-3.4, 1.6, 1.2, 1.2, 1.2, 'crate'], [-2.8, 1.6, 1.2, 1.2, 1.2, 'crate', 0, 1.2],
-  // contêineres
-  [-16, -12, 6.1, 2.44, 2.6, 'cont', 0xb5462f], [-18, -6, 2.44, 6.1, 2.6, 'cont', 0x2f6db5], [-12, 8, 6.1, 2.44, 2.6, 'cont', 0x3b8a4a],
-  [-12, 8, 6.1, 2.44, 2.6, 'cont', 0xc9a227, 2.6], [-22, 12, 2.44, 6.1, 2.6, 'cont', 0x7a7f86], [-8, -14, 6.1, 2.44, 2.6, 'cont', 0x8e3b2d],
-  // barreiras de concreto (cobertura baixa: a cabeça fica de fora)
-  [-24, -3.5, .6, 3, 1.05, 'barrier'], [-24, 3.5, .6, 3, 1.05, 'barrier'], [-10, 0, .6, 3, 1.05, 'barrier'], [-14, 16, 3, .6, 1.05, 'barrier'],
-  [-3, -9, 3, .6, 1.05, 'barrier'],
-  // muro baixo e caixas
-  [-15, 1, .4, 5, 2.2, 'wall'], [-20, -16, 1.2, 1.2, 1.2, 'crate'], [-18.8, -16, 1.2, 1.2, 1.2, 'crate'], [-20, -16, 1.2, 1.2, 1.2, 'crate', 0, 1.2],
-  [-6, 12, 1.2, 1.2, 2.4, 'crate'], [-26, -12, 1.2, 1.2, 1.2, 'crate'], [-26, 9, 1.2, 1.2, 1.2, 'crate'],
-];
-const SINGLE = [
-  [0, -20.25, 61, .5, 4, 'wall'], [0, 20.25, 61, .5, 4, 'wall'], [-30.25, 0, .5, 41, 4, 'wall'], [30.25, 0, .5, 41, 4, 'wall'],
-  [0, 0, 12.6, 9.6, .3, 'roof', 0, 4.2],
-];
-const BLOCKS = [...SINGLE, ...MIRROR, ...MIRROR.map(b => { const c = b.slice(); c[0] = -b[0]; c[1] = -b[1]; return c; })];
-const BOXES = BLOCKS.map(([x, z, w, d, h, kind, color, y0 = 0]) => ({ min: [x - w / 2, y0, z - d / 2], max: [x + w / 2, y0 + h, z + d / 2], kind, color, w, d, h, x, z, y0 }));
-const SOLID = BOXES.filter(b => b.min[1] < 1.8); // os que bloqueiam o andar
-// pontos de nascimento: equipe A do lado oeste, equipe B do leste, todos contra todos espalhados (os dois primeiros bem longe)
-const SPAWN_A = [[-27, 0], [-27, -2], [-27, 2], [-27, -5.5], [-27, 5.5]];
-const SPAWN_B = SPAWN_A.map(([x, z]) => [-x, -z]);
-const SPAWN_F = [[-27, 0], [27, 0], [0, -17], [0, 17], [-27, -17], [27, 17], [-27, 17], [27, -17], [-12, -2.5], [12, 2.5]];
+// ================= Mapa (os mapas ficam em maps.js) =================
+let MAP = null, MAPKEY = '', BOXES = [], RAYBOXES = [], SOLID = [], SPAWN_A = [], SPAWN_B = [], SPAWN_F = [], PATROL = [];
+function toBoxes(blocks) { return blocks.map(([x, z, w, d, h, kind, color, y0 = 0]) => ({ min: [x - w / 2, y0, z - d / 2], max: [x + w / 2, y0 + h, z + d / 2], kind, color, w, d, h, x, z, y0 })); }
+function useMap(k) {
+  MAPKEY = MAPS[k] ? k : 'patio'; MAP = MAPS[MAPKEY];
+  if (!MAP.boxes) MAP.boxes = toBoxes(MAP.blocks);
+  BOXES = MAP.boxes; RAYBOXES = BOXES.filter(b => b.kind !== 'invis'); SOLID = BOXES.filter(b => b.min[1] < 1.8); // os que bloqueiam o andar
+  SPAWN_A = MAP.spawnA; SPAWN_B = SPAWN_A.map(([x, z]) => [-x, -z]); SPAWN_F = MAP.spawnF; PATROL = MAP.patrol;
+}
 const yawTo = (x, z) => Math.atan2(x, z); // olhar para o centro
 
 // ================= Utilidades de raio =================
@@ -62,12 +47,16 @@ function raySphere(o, d, c, r) {
 function rayMap(o, d, max = 300) { // distância até a primeira parede/chão
   let t = max; if (d[1] < -1e-6) t = Math.min(t, -o[1] / d[1]);
   let n = null;
-  for (const b of BOXES) { const k = rayBox(o, d, b); if (k < t) { t = k; n = b; } }
+  for (const b of RAYBOXES) { const k = rayBox(o, d, b); if (k < t) { t = k; n = b; } }
   return { t, box: n };
 }
-function rayPlayer(o, d, x, z, tol = 0) {
-  const body = rayBox(o, d, { min: [x - BODY_W - tol, 0, z - BODY_W - tol], max: [x + BODY_W + tol, BODY_H, z + BODY_W + tol] });
-  const head = raySphere(o, d, [x, HEAD_Y, z], HEAD_R + tol);
+function rayPlayer(o, d, x, z, tol = 0, y = 0, st = 0, yaw = 0) {
+  const S = STANCE[st] || STANCE[0]; let body;
+  if (st === 2) { // deitado: o corpo se estende para trás da cabeça
+    const bx = Math.sin(yaw), bz = Math.cos(yaw); body = Infinity;
+    for (const k of [.35, .75, 1.15, 1.5]) body = Math.min(body, raySphere(o, d, [x + bx * k, y + .2, z + bz * k], .24 + tol));
+  } else body = rayBox(o, d, { min: [x - BODY_W - tol, y, z - BODY_W - tol], max: [x + BODY_W + tol, y + S.h, z + BODY_W + tol] });
+  const head = raySphere(o, d, [x, y + S.head, z], HEAD_R + tol);
   if (head === Infinity && body === Infinity) return null;
   return head <= body + .05 ? { t: head, head: true } : { t: body, head: false };
 }
@@ -77,8 +66,9 @@ function boxNormal(b, p) { // normal da face atingida
   if (Math.abs(p[2] - b.min[2]) < e) return [0, 0, -1]; if (Math.abs(p[2] - b.max[2]) < e) return [0, 0, 1];
   if (Math.abs(p[1] - b.min[1]) < e) return [0, -1, 0]; return [0, 1, 0];
 }
-function collide(p, r = RAD) { // empurra um círculo para fora das caixas (só no plano do chão)
+function collide(p, r = RAD, y = 0, h = 1.7) { // empurra um círculo para fora das caixas (só no plano do chão)
   for (let it = 0; it < 3; it++) for (const b of SOLID) {
+    if (b.max[1] <= y + STEP || b.min[1] >= y + h) continue; // dá para subir (degrau) ou passar por baixo
     const cx = Math.max(b.min[0], Math.min(p.x, b.max[0])), cz = Math.max(b.min[2], Math.min(p.z, b.max[2]));
     let dx = p.x - cx, dz = p.z - cz; const L = Math.hypot(dx, dz);
     if (L >= r) continue;
@@ -87,6 +77,13 @@ function collide(p, r = RAD) { // empurra um círculo para fora das caixas (só 
       if (i === 0) p.x = b.min[0] - r; else if (i === 1) p.x = b.max[0] + r; else if (i === 2) p.z = b.min[2] - r; else p.z = b.max[2] + r;
     } else { p.x = cx + dx / L * r; p.z = cz + dz / L * r; }
   }
+}
+
+function groundAt(x, z, y, r = RAD * .7) { // altura do chão sob o jogador (chão ou topo de caixa baixa)
+  let g = 0;
+  for (const b of SOLID) { const t = b.max[1]; if (t <= g || t > y + STEP) continue;
+    if (x > b.min[0] - r && x < b.max[0] + r && z > b.min[2] - r && z < b.max[2] + r) g = t; }
+  return g;
 }
 
 // ================= Texturas desenhadas no código =================
@@ -124,63 +121,13 @@ function makeTextures() {
   TEX.line = canvasTex(64, (g, n) => { g.fillStyle = 'rgba(240,230,200,.75)'; g.fillRect(0, 0, n, n); for (let i = 0; i < 300; i++) { g.clearRect(Math.random() * n, Math.random() * n, 2, 2); } });
 }
 
-// caixa com UV em metros (textura repete pelo tamanho real)
-function boxGeo(w, h, d, tile) {
-  const geo = new THREE.BoxGeometry(w, h, d); if (!tile) return geo;
-  const uv = geo.attributes.uv, S = [[d, h], [d, h], [w, d], [w, d], [w, h], [w, h]];
-  for (let f = 0; f < 6; f++) for (let i = 0; i < 4; i++) { const k = f * 4 + i; uv.setXY(k, uv.getX(k) * S[f][0] / tile, uv.getY(k) * S[f][1] / tile); }
-  return geo;
-}
-
 // ================= Cena =================
 let scene = null, cam = null, sun = null, built = false, fxRoot = null, decals = [];
-const MATS = {};
-function build() {
-  makeTextures();
-  scene = new THREE.Scene();
-  scene.fog = new THREE.Fog(0xc6d0dc, 45, 150);
-  if (V.envMap) scene.environment = V.envMap;
-  cam = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.05, 500); cam.rotation.order = 'YXZ';
-  // céu
-  const sky = new THREE.Mesh(new THREE.SphereGeometry(400, 32, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false,
-    uniforms: { sunDir: { value: new THREE.Vector3(-.5, .7, .35).normalize() } },
-    vertexShader: 'varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
-    fragmentShader: `varying vec3 vP; uniform vec3 sunDir; void main(){ float h = max(vP.y, 0.);
-      vec3 c = mix(vec3(.80,.84,.88), vec3(.30,.52,.80), pow(h, .55));
-      c = mix(c, vec3(.55,.52,.48), smoothstep(0., -.08, vP.y));
-      float s = max(dot(vP, sunDir), 0.); c += vec3(1.,.9,.7) * (pow(s, 600.) * 3. + pow(s, 12.) * .25);
-      gl_FragColor = vec4(c, 1.); }` }));
-  sky.renderOrder = -1; sky.frustumCulled = false; scene.add(sky); scene.userData.sky = sky;
-  // luz
-  scene.add(new THREE.HemisphereLight(0xe2ecff, 0x5b5243, 1.0));
-  sun = new THREE.DirectionalLight(0xfff0dc, 2.4); sun.position.set(-26, 38, 18); sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048); const sc = sun.shadow.camera; sc.left = -36; sc.right = 36; sc.top = 30; sc.bottom = -30; sc.near = 1; sc.far = 120;
-  sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03; scene.add(sun); scene.add(sun.target);
-  // chão
-  const gw = 64, gd = 44, gg = new THREE.PlaneGeometry(gw, gd); const uv = gg.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * gw / 6, uv.getY(i) * gd / 6);
-  const ground = new THREE.Mesh(gg, new THREE.MeshStandardMaterial({ map: TEX.ground, roughness: .95, envMapIntensity: .3 })); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
-  const outside = new THREE.Mesh(new THREE.PlaneGeometry(600, 600), new THREE.MeshStandardMaterial({ color: 0x6f6a5e, roughness: 1 })); outside.rotation.x = -Math.PI / 2; outside.position.y = -.02; scene.add(outside);
-  // faixas pintadas no chão
-  const lineM = new THREE.MeshBasicMaterial({ map: TEX.line, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
-  for (const [x, z, w, d] of [[-20, 0, .15, 30], [20, 0, .15, 30], [0, -10.5, 40, .15], [0, 10.5, 40, .15]]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), lineM); m.rotation.x = -Math.PI / 2; m.position.set(x, .01, z); scene.add(m); }
-  // blocos
-  MATS.wall = new THREE.MeshStandardMaterial({ map: TEX.concrete, roughness: .9, envMapIntensity: .3 });
-  MATS.crate = new THREE.MeshStandardMaterial({ map: TEX.crate, roughness: .85, envMapIntensity: .3 });
-  MATS.barrier = new THREE.MeshStandardMaterial({ map: TEX.barrier, roughness: .9, envMapIntensity: .3 });
-  MATS.roof = new THREE.MeshStandardMaterial({ map: TEX.roof, roughness: .7, metalness: .3, envMapIntensity: .4 });
-  for (const b of BOXES) {
-    let mat, geo;
-    if (b.kind === 'cont') { mat = new THREE.MeshStandardMaterial({ map: TEX.cont, color: b.color, roughness: .6, metalness: .35, envMapIntensity: .5 }); geo = boxGeo(b.w, b.h, b.d, 0); }
-    else if (b.kind === 'wall') { mat = MATS.wall; geo = boxGeo(b.w, b.h, b.d, 3); }
-    else if (b.kind === 'roof') { mat = MATS.roof; geo = boxGeo(b.w, b.h, b.d, 4); }
-    else if (b.kind === 'barrier') { mat = MATS.barrier; geo = boxGeo(b.w, b.h, b.d, 0); }
-    else { mat = MATS.crate; geo = boxGeo(b.w, b.h, b.d, 0); }
-    const m = new THREE.Mesh(geo, mat); m.position.set(b.x, b.y0 + b.h / 2, b.z); m.castShadow = true; m.receiveShadow = true; scene.add(m);
-  }
-  // iluminação fraca dentro do galpão (para não ficar um breu)
-  const inner = new THREE.PointLight(0xffe2b0, 14, 14, 1.6); inner.position.set(0, 3.6, 0); scene.add(inner);
-  fxRoot = new THREE.Group(); scene.add(fxRoot);
-  built = true;
+const SCENES = {};
+function build() { makeTextures(); cam = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.05, 600); cam.rotation.order = 'YXZ'; built = true; }
+function sceneFor(k) {
+  if (!SCENES[k]) { const r = MAPS[k].build({ TEX }, MAPS[k].boxes); if (V.envMap) r.scene.environment = V.envMap; r.fx = new THREE.Group(); r.scene.add(r.fx); SCENES[k] = r; }
+  const r = SCENES[k]; scene = r.scene; sun = r.sun; fxRoot = r.fx;
 }
 
 // ================= Personagens dos outros jogadores =================
@@ -193,7 +140,7 @@ function tagSprite(text, color) {
 }
 // ================= Personagens (modelos 3D do Meshy) =================
 // Luna e Raven têm esqueleto com animação de andar/correr; Atlas e Maya ainda vieram sem esqueleto (ficam parados na pose).
-const CHARS = { luna: 'lunar.glb', raven: 'shadow.glb', atlas: 'obsidian.glb', maya: 'ember.glb' };
+const CHARS = { luna: 'lunar.glb', raven: 'shadow.glb', atlas: 'obsidian.glb', maya: 'ember.glb', kaio: 'neon.glb' };
 const CHAR_MODELS = {};
 let charsLoading = null;
 function loadChars() {
@@ -203,6 +150,8 @@ function loadChars() {
     try { const g = await L.loadAsync(new URL('./models/chars/' + f, import.meta.url).href); const m = g.scene;
       const bb = new THREE.Box3().setFromObject(m), sc = 1.78 / (bb.max.y - bb.min.y);
       let hand = null; m.traverse(o => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; if (o.material) o.material.envMapIntensity = .6; } if (o.isBone && !hand && /right.?hand$/i.test(o.name)) hand = o.name; });
+      for (const c of g.animations) for (const t of c.tracks) if (/hips\.position$/i.test(t.name)) { // tira o deslocamento do quadril (a animação fica no lugar)
+        const v = t.values, x0 = v[0], z0 = v[2]; for (let i = 0; i < v.length; i += 3) { v[i] = x0; v[i + 2] = z0; } }
       CHAR_MODELS[k] = { scene: m, anims: g.animations, scale: sc, y0: -bb.min.y * sc, hand, rigged: g.animations.length > 0 };
     } catch (e) { console.warn('personagem', k, e); }
   }));
@@ -213,9 +162,9 @@ function makeCharAvatar(p, ally) {
   const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
   const m = C.rigged ? SkeletonUtils.clone(C.scene) : C.scene.clone();
   m.scale.setScalar(C.scale); m.position.y = C.y0; m.rotation.y = Math.PI; body.add(m); // os modelos olham para +Z; o jogo usa -Z
-  const A = { root, up: new THREE.Group(), legs: null, body, model: m, gunAt: new THREE.Group(), gun: null, wp: null, phase: 0, char: p.char };
+  const A = { root, up: new THREE.Group(), legs: null, body, model: m, gunAt: new THREE.Group(), gun: null, wp: null, phase: 0, char: p.char, st: 0 };
   if (C.rigged) { A.mixer = new THREE.AnimationMixer(m); A.acts = {};
-    for (const c of C.anims) { const a = A.mixer.clipAction(c); a.play(); a.setEffectiveWeight(0); A.acts[c.name.toLowerCase()] = a; } }
+    for (const c of C.anims) { const a = A.mixer.clipAction(c); a.play(); a.setEffectiveWeight(0); A.acts[c.name.toLowerCase().replace(/_inplace$/, '')] = a; } }
   // arma: na frente do peito, apontando para onde o jogador olha
   A.gunAt.position.set(.16, 1.25, -.36); root.add(A.gunAt);
   const blob = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: TEX.blob, transparent: true, depthWrite: false })); blob.rotation.x = -Math.PI / 2; blob.position.y = .015; root.add(blob);
@@ -224,12 +173,22 @@ function makeCharAvatar(p, ally) {
   const tag = tagSprite(p.name, ally ? '#5cf2a0' : '#ff8a8a'); tag.position.y = 2.05; if (ally) { tag.material.depthTest = false; tag.renderOrder = 5; } root.add(tag); A.tag = tag;
   return A;
 }
-function charAnim(A, k, dt) { // k = velocidade / velocidade máxima
+// animações por postura: [parado, andando] (em pé usa andar/correr)
+const STANCE_CLIPS = [null, ['squat_stance', 'cautious_crouch_walk_forward'], ['prone_idle', 'prone_crawl']];
+function charAnim(A, k, dt) { // k = velocidade / velocidade máxima da postura
   if (!A.mixer) { A.phase += dt * 9 * k; A.body.position.y = Math.abs(Math.sin(A.phase)) * .04 * Math.min(1, k); return; }
-  const w = A.acts.walking, r = A.acts.running;
-  const run = THREE.MathUtils.clamp((k - .55) / .3, 0, 1), mv = THREE.MathUtils.clamp(k / .12, 0, 1);
-  if (w) { w.setEffectiveWeight(1 - run); w.timeScale = mv < .05 ? 0 : (.5 + k) * mv; if (mv < .05) w.time = .02; }
-  if (r) { r.setEffectiveWeight(run); r.timeScale = .7 + k * .5; }
+  const st = A.st | 0, pair = STANCE_CLIPS[st], has = pair && A.acts[pair[0]] && A.acts[pair[1]];
+  const mv = THREE.MathUtils.clamp(k / .12, 0, 1);
+  for (const key in A.acts) A.acts[key]._w = 0;
+  if (has) { const idle = A.acts[pair[0]], go = A.acts[pair[1]]; idle._w = 1 - mv; go._w = mv; go.timeScale = .6 + k * .6; }
+  else {
+    const w = A.acts.walking, r = A.acts.running, run = st ? 0 : THREE.MathUtils.clamp((k - .55) / .3, 0, 1);
+    if (w) { w._w = 1 - run; w.timeScale = mv < .05 ? 0 : (.5 + k) * mv; if (mv < .05) w.time = .02; }
+    if (r) { r._w = run; r.timeScale = .7 + k * .5; }
+  }
+  // troca suave entre animações
+  const f = Math.min(1, dt * 8);
+  for (const key in A.acts) { const a = A.acts[key], cur = a.getEffectiveWeight(); a.setEffectiveWeight(cur + (a._w - cur) * f); }
   A.mixer.update(dt);
 }
 function makeAvatar(p, ally) {
@@ -238,11 +197,11 @@ function makeAvatar(p, ally) {
   const cloth = new THREE.MeshStandardMaterial({ color: 0x3a3f33, roughness: .9 }), boot = new THREE.MeshStandardMaterial({ color: 0x1c1b19, roughness: .8 });
   const vest = new THREE.MeshStandardMaterial({ color: new THREE.Color(p.color), roughness: .55 }), skin = new THREE.MeshStandardMaterial({ color: SKIN[p.skin ?? 1], roughness: .7 });
   const dark = new THREE.MeshStandardMaterial({ color: 0x23262a, roughness: .45, metalness: .3 });
-  const legs = [];
+  const legs = [], body = new THREE.Group(); root.add(body);
   for (const sx of [-1, 1]) { const L = new THREE.Group(); L.position.set(sx * .11, .9, 0);
     const th = new THREE.Mesh(new THREE.CapsuleGeometry(.085, .62, 4, 8), cloth); th.position.y = -.42; L.add(th);
-    const bt = new THREE.Mesh(new THREE.BoxGeometry(.13, .1, .26), boot); bt.position.set(0, -.85, -.04); L.add(bt); root.add(L); legs.push(L); }
-  const up = new THREE.Group(); up.position.y = .92; root.add(up);
+    const bt = new THREE.Mesh(new THREE.BoxGeometry(.13, .1, .26), boot); bt.position.set(0, -.85, -.04); L.add(bt); body.add(L); legs.push(L); }
+  const up = new THREE.Group(); up.position.y = .92; body.add(up);
   const torso = new THREE.Mesh(new THREE.BoxGeometry(.44, .56, .26), cloth); torso.position.y = .28; up.add(torso);
   const v = new THREE.Mesh(new THREE.BoxGeometry(.48, .42, .32), vest); v.position.y = .32; up.add(v);
   const neck = new THREE.Mesh(new THREE.CylinderGeometry(.05, .06, .1, 8), skin); neck.position.y = .62; up.add(neck);
@@ -256,7 +215,18 @@ function makeAvatar(p, ally) {
   const blob = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: TEX.blob, transparent: true, depthWrite: false })); blob.rotation.x = -Math.PI / 2; blob.position.y = .015; root.add(blob);
   const tag = tagSprite(p.name, ally ? '#5cf2a0' : '#ff8a8a'); tag.position.y = 2.05; if (ally) { tag.material.depthTest = false; tag.renderOrder = 5; } root.add(tag);
   root.traverse(o => { if (o.isMesh && o !== blob) o.castShadow = true; });
-  return { root, up, legs, gunAt, tag, gun: null, wp: null, phase: 0 };
+  return { root, up, legs, body, gunAt, tag, gun: null, wp: null, phase: 0, st: 0 };
+}
+const GUN_AT = [[.16, 1.25, -.36], [.16, .86, -.36], [.16, .3, -.62]];
+function poseAvatar(A, st) { // agachado: corpo encolhido; deitado: corpo no chão para trás
+  if (A.st === st) return; A.st = st; const B = A.body;
+  B.scale.set(1, 1, 1); B.rotation.set(0, 0, 0); B.position.set(0, 0, 0);
+  const anim = A.mixer && A.acts.squat_stance && A.acts.prone_idle; // personagem com animações de agachar/deitar
+  if (anim) { if (st === 2) B.position.z = .75; } // deitado: o corpo fica atrás da cabeça (onde está a câmera)
+  else if (st === 1) { B.scale.set(1.05, .68, 1.05); }
+  else if (st === 2) { B.rotation.x = -Math.PI / 2; B.position.set(0, .2, 1.62); }
+  if (!A.legs) A.gunAt.position.set(...GUN_AT[st] || GUN_AT[0]);
+  A.tag.position.y = [2.05, 1.55, .85][st] || 2.05;
 }
 function setAvatarGun(A, k) {
   if (A.wp === k) return; A.wp = k; if (A.gun) A.gunAt.remove(A.gun);
@@ -267,16 +237,16 @@ function setAvatarGun(A, k) {
 
 // ================= Estado =================
 let ctx = null, on = false;
-const me = { x: 0, z: 0, yaw: 0, pitch: 0, vx: 0, vz: 0, eye: EYE, kick: 0, kickYaw: 0, bob: 0, shake: 0, deadT: 0 };
+const me = { x: 0, z: 0, y: 0, vy: 0, st: 0, eyeH: EYE, air: false, yaw: 0, pitch: 0, vx: 0, vz: 0, eye: EYE, kick: 0, kickYaw: 0, bob: 0, shake: 0, deadT: 0 };
 const peers = new Map();   // id -> { A, s:[amostras], ... }
-const hist = new Map();    // id -> [{t,x,z}] (validação no dono da sala)
+const hist = new Map();    // id -> [{t,x,z,y,s,a}] (validação no dono da sala)
 const loots = new Map(), nadesLive = [], parts = [], tracers = [];
 const dummies = [];
 let sendT = 0, lastSent = null, histT = 0, hurtArc = [], lootAsk = {};
 
 function myId() { return ctx.me.id; }
 function roomPlayers() { return (ctx.room().players) || []; }
-function pushHist(id, x, z) { let h = hist.get(id); if (!h) hist.set(id, h = []); const t = performance.now(); h.push({ t, x, z }); while (h.length && t - h[0].t > 2500) h.shift(); }
+function pushHist(id, x, z, y = 0, s = 0, a = 0) { let h = hist.get(id); if (!h) hist.set(id, h = []); const t = performance.now(); h.push({ t, x, z, y, s, a }); while (h.length && t - h[0].t > 2500) h.shift(); }
 function spawnFor(p, players) {
   const room = ctx.room(), i = Math.max(0, players.indexOf(p));
   let s;
@@ -312,13 +282,30 @@ function onMouseMove(e) { if (input.locked) { input.dx += e.movementX; input.dy 
 function onMouseDown(e) { if (!input.locked) return; if (e.button === 0) { ctx.setFiring(true); input.mouseFire = true; } if (e.button === 2) ctx.setAim(true); }
 function onMouseUp(e) { if (e.button === 0 && input.mouseFire) { ctx.setFiring(false); input.mouseFire = false; } if (e.button === 2 && input.locked) ctx.setAim(false); }
 function onLock() { input.locked = document.pointerLockElement === pad; }
-function onKey(e) { const d = e.type === 'keydown'; const k = e.code; if (/^(Key[WASD]|Arrow(Up|Down|Left|Right)|ShiftLeft)$/.test(k)) { input.keys[k] = d; e.preventDefault(); } }
+function onKey(e) { const d = e.type === 'keydown'; const k = e.code; if (/^(Key[WASD]|Arrow(Up|Down|Left|Right)|ShiftLeft)$/.test(k)) { input.keys[k] = d; e.preventDefault(); }
+  if (on && d && !e.repeat) { if (k === 'Space') { jump(); e.preventDefault(); } if (k === 'KeyC') stance(); } }
+// Botões: PULAR e postura (abaixar -> deitar -> levantar)
+const STANCE_LABEL = ['ABAIXAR', 'DEITAR', 'LEVANTAR'];
+function stanceUI() { const b = document.getElementById('bStance'); if (b) { b.textContent = STANCE_LABEL[me.st]; b.classList.toggle('on', me.st > 0); } }
+function canStand(h) { // há espaço acima da cabeça para mudar de postura?
+  for (const b of RAYBOXES) if (b.min[1] > me.y + .1 && b.min[1] < me.y + h && me.x > b.min[0] - .2 && me.x < b.max[0] + .2 && me.z > b.min[2] - .2 && me.z < b.max[2] + .2) return false;
+  return true;
+}
+function setStance(st) { if (st === me.st) return; if (st < me.st && !canStand(STANCE[st].h)) return; me.st = st; stanceUI(); }
+function stance() { if (!on || !ctx.isAlive(myId())) return; setStance((me.st + 1) % 3); }
+function jump() {
+  if (!on || !ctx.isAlive(myId())) return;
+  if (me.st) { setStance(0); return; } // agachado/deitado: o pulo primeiro levanta
+  if (me.air) return; me.vy = JUMP_V; me.air = true;
+}
 function bindInput() {
   pad = document.getElementById('arenaPad'); const fire = document.getElementById('bFire');
   pad.addEventListener('pointerdown', onPadDown); addEventListener('pointermove', onPadMove); addEventListener('pointerup', onPadUp); addEventListener('pointercancel', onPadUp);
   fire.addEventListener('pointerdown', onFireDown); fire.addEventListener('pointermove', onFireMove); fire.addEventListener('pointerup', onFireUp); fire.addEventListener('pointercancel', onFireUp);
   addEventListener('mousemove', onMouseMove); addEventListener('mousedown', onMouseDown); addEventListener('mouseup', onMouseUp);
   document.addEventListener('pointerlockchange', onLock); addEventListener('keydown', onKey); addEventListener('keyup', onKey);
+  const tap = (id, f) => { const b = document.getElementById(id); if (b) b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); f(); }); };
+  tap('bJump', jump); tap('bStance', stance);
 }
 let bound = false;
 
@@ -397,7 +384,6 @@ function stepNades(dt) {
 }
 
 // ================= Bonecos de treino (modo solo) =================
-const PATROL = [[[-14, -3], [-14, 5]], [[-4, -7], [4, -7]], [[14, -6], [14, 4]], [[-4, 14], [4, 16]], [[22, -12], [22, 0]]];
 let dummySeed = 0;
 function makeDummies() {
   clearDummies(); dummySeed = Math.floor(Math.random() * 4);
@@ -425,7 +411,7 @@ function peer(id) {
   const ally = ctx.room().mode === 'team' && !ctx.isFoe(id);
   const A = makeAvatar(p, ally); setAvatarGun(A, 'pistol'); scene.add(A.root);
   const sp = spawnFor(p, roomPlayers());
-  P = { A, s: [{ t: performance.now() - 200, x: sp.x, z: sp.z, y: sp.yaw, q: 0, w: 0 }], cur: { x: sp.x, z: sp.z }, fall: 0, speed: 0 };
+  P = { A, s: [{ t: performance.now() - 200, x: sp.x, z: sp.z, y: sp.yaw, q: 0, w: 0, h: 0, st: 0 }], cur: { x: sp.x, z: sp.z }, fall: 0, speed: 0 };
   peers.set(id, P); return P;
 }
 function onState(d) {
@@ -433,13 +419,14 @@ function onState(d) {
   if (!roomPlayers().some(p => p.id === id)) return;
   const P = peer(id); if (!P) return;
   const x = +d.p[0], z = +d.p[1]; if (!isFinite(x) || !isFinite(z)) return;
-  const t = performance.now(); P.s.push({ t, x, z, y: +d.y || 0, q: +d.q || 0, w: d.w | 0 }); while (P.s.length > 30) P.s.shift();
-  pushHist(id, x, z);
+  const h = Math.max(0, Math.min(8, +d.v || 0)), st = Math.max(0, Math.min(2, d.s | 0)), yaw = +d.y || 0;
+  const t = performance.now(); P.s.push({ t, x, z, y: yaw, q: +d.q || 0, w: d.w | 0, h, st }); while (P.s.length > 30) P.s.shift();
+  pushHist(id, x, z, h, st, yaw);
 }
 function samplePeer(P, t) {
   const s = P.s; if (!s.length) return null; if (t <= s[0].t) return s[0];
   for (let i = s.length - 1; i >= 0; i--) if (s[i].t <= t) { const a = s[i], b = s[i + 1]; if (!b) return a; const k = (t - a.t) / Math.max(1, b.t - a.t);
-    return { x: a.x + (b.x - a.x) * k, z: a.z + (b.z - a.z) * k, y: a.y + angDiff(b.y, a.y) * k, q: a.q + (b.q - a.q) * k, w: b.w }; }
+    return { x: a.x + (b.x - a.x) * k, z: a.z + (b.z - a.z) * k, y: a.y + angDiff(b.y, a.y) * k, q: a.q + (b.q - a.q) * k, w: b.w, h: (a.h || 0) + ((b.h || 0) - (a.h || 0)) * k, st: b.st | 0 }; }
   return s[s.length - 1];
 }
 function stepPeers(dt) {
@@ -447,12 +434,12 @@ function stepPeers(dt) {
   for (const [id, P] of peers) {
     if (!roomPlayers().some(p => p.id === id)) { scene.remove(P.A.root); peers.delete(id); continue; }
     const S = samplePeer(P, t); if (!S) continue;
-    const px = P.cur.x, pz = P.cur.z; P.cur = { x: S.x, z: S.z };
+    const px = P.cur.x, pz = P.cur.z; P.cur = { x: S.x, z: S.z, y: S.h || 0, st: S.st | 0, yaw: S.y };
     const sp = Math.hypot(S.x - px, S.z - pz) / Math.max(dt, 1e-3); P.speed += (sp - P.speed) * Math.min(1, dt * 8);
-    const A = P.A; A.root.position.set(S.x, 0, S.z); A.root.rotation.y = S.y; A.up.rotation.x = S.q * .7; if (!A.legs) A.gunAt.rotation.x = S.q; setAvatarGun(A, WKEYS[S.w] || 'pistol');
+    const A = P.A; A.root.position.set(S.x, S.h || 0, S.z); A.root.rotation.y = S.y; poseAvatar(A, ctx.isAlive(id) ? S.st | 0 : 0); A.up.rotation.x = S.q * .7; if (!A.legs) A.gunAt.rotation.x = S.q; setAvatarGun(A, WKEYS[S.w] || 'pistol');
     const alive = ctx.isAlive(id);
     if (!alive) { P.fall = Math.min(1, P.fall + dt * 2.5); A.root.rotation.x = -P.fall * Math.PI / 2; A.tag.visible = false; }
-    else { P.fall = 0; A.root.rotation.x = 0; A.tag.visible = true; walkAnim(A, P.speed / SPEED, dt); }
+    else { P.fall = 0; A.root.rotation.x = 0; A.tag.visible = true; walkAnim(A, P.speed / (SPEED * STANCE[S.st | 0].sp), dt); }
   }
 }
 function onRemoteFire(d) {
@@ -495,27 +482,33 @@ function update(dt) {
   const K = input.keys; if (K.KeyW || K.ArrowUp) my += 1; if (K.KeyS || K.ArrowDown) my -= 1; if (K.KeyD || K.ArrowRight) mx += 1; if (K.KeyA || K.ArrowLeft) mx -= 1;
   const ml = Math.hypot(mx, my); if (ml > 1) { mx /= ml; my /= ml; }
   if (!alive) { mx = my = 0; }
-  const sp = ctx.aiming() ? ADS_SPEED : SPEED, fx = -Math.sin(me.yaw), fz = -Math.cos(me.yaw), rx = Math.cos(me.yaw), rz = -Math.sin(me.yaw);
+  const sp = (ctx.aiming() ? ADS_SPEED : SPEED) * STANCE[me.st].sp, fx = -Math.sin(me.yaw), fz = -Math.cos(me.yaw), rx = Math.cos(me.yaw), rz = -Math.sin(me.yaw);
   const tvx = (rx * mx + fx * my) * sp, tvz = (rz * mx + fz * my) * sp, a = Math.min(1, dt * 12);
   me.vx += (tvx - me.vx) * a; me.vz += (tvz - me.vz) * a;
-  const p = { x: me.x + me.vx * dt, z: me.z + me.vz * dt }; collide(p); me.x = p.x; me.z = p.z;
+  const p = { x: me.x + me.vx * dt, z: me.z + me.vz * dt }; collide(p, RAD, me.y, STANCE[me.st].h + .2); me.x = p.x; me.z = p.z;
+  // pulo e gravidade (dá para subir em caixotes e muretas baixas)
+  const gnd = groundAt(me.x, me.z, me.y);
+  if (me.vy > 0 || me.y > gnd + .01) { me.vy -= G * 1.25 * dt; me.y += me.vy * dt; if (me.y <= gnd) { if (me.air && me.vy < -3) me.shake = Math.max(me.shake, .25); me.y = gnd; me.vy = 0; me.air = false; } else me.air = true; }
+  else { me.y = gnd; me.vy = 0; me.air = false; }
+  if (!alive && me.st) me.st = 0;
+  me.eyeH += (STANCE[me.st].eye - me.eyeH) * Math.min(1, dt * 10);
   const speed = Math.hypot(me.vx, me.vz); V.walk(Math.min(1, speed / SPEED));
   me.bob += dt * speed * 2.1;
   // morto: câmera cai no chão
   if (!alive) me.deadT = Math.min(1, me.deadT + dt * 1.6); else me.deadT = 0;
-  me.eye = EYE - me.deadT * 1.3;
+  me.eye = me.y + me.eyeH - me.deadT * (me.eyeH - .3);
   // coice volta aos poucos
   me.kick *= Math.pow(.002, dt); me.kickYaw *= Math.pow(.002, dt); me.shake = Math.max(0, me.shake - dt * 1.6);
   const sh = me.shake * me.shake * .06;
-  cam.position.set(me.x, me.eye + Math.abs(Math.sin(me.bob)) * .035 * Math.min(1, speed / SPEED) + (Math.random() - .5) * sh, me.z);
+  cam.position.set(me.x, me.eye + (me.air ? 0 : Math.abs(Math.sin(me.bob)) * .035 * Math.min(1, speed / SPEED)) + (Math.random() - .5) * sh, me.z);
   cam.rotation.set(me.pitch + me.kick + (Math.random() - .5) * sh, me.yaw + me.kickYaw + (Math.random() - .5) * sh, me.deadT * .5);
   const z = ctx.zoom() || 1; cam.aspect = innerWidth / innerHeight; cam.fov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(baseFov()) / 2) / z)); cam.updateProjectionMatrix();
   // rede: meu estado
   const now = performance.now(); sendT -= dt;
-  const st = { t: 's', i: myId(), p: [+me.x.toFixed(2), +me.z.toFixed(2)], y: +me.yaw.toFixed(2), q: +me.pitch.toFixed(2), w: Math.max(0, WKEYS.indexOf(ctx.wp())) };
-  const moved = !lastSent || Math.abs(st.p[0] - lastSent.p[0]) + Math.abs(st.p[1] - lastSent.p[1]) > .02 || Math.abs(st.y - lastSent.y) > .02 || Math.abs(st.q - lastSent.q) > .03 || st.w !== lastSent.w;
-  if (!ctx.solo && sendT <= 0 && (moved || sendT < -.45)) { ctx.pub(st); lastSent = st; sendT = .1; }
-  if (now - histT > 60) { histT = now; pushHist(myId(), me.x, me.z); }
+  const st = { t: 's', i: myId(), p: [+me.x.toFixed(2), +me.z.toFixed(2)], y: +me.yaw.toFixed(2), q: +me.pitch.toFixed(2), w: Math.max(0, WKEYS.indexOf(ctx.wp())), v: +me.y.toFixed(2), s: me.st };
+  const moved = !lastSent || Math.abs(st.p[0] - lastSent.p[0]) + Math.abs(st.p[1] - lastSent.p[1]) > .02 || Math.abs(st.y - lastSent.y) > .02 || Math.abs(st.q - lastSent.q) > .03 || st.w !== lastSent.w || Math.abs(st.v - lastSent.v) > .05 || st.s !== lastSent.s;
+  if (!ctx.solo && sendT <= 0 && (moved || sendT < -.45)) { ctx.pub(st); lastSent = st; sendT = me.air ? .06 : .1; }
+  if (now - histT > 60) { histT = now; pushHist(myId(), me.x, me.z, me.y, me.st, me.yaw); }
   stepPeers(dt); stepDummies(dt); stepNades(dt); stepParts(dt); stepLoot(dt);
 }
 function render(dt) {
@@ -526,14 +519,14 @@ function render(dt) {
 // ================= Tiro =================
 function aimRay(w, aiming) {
   const sp = SPREAD[w] || SPREAD.pistol, moving = Math.min(1, Math.hypot(me.vx, me.vz) / SPEED);
-  const s = (aiming ? sp[1] : sp[0]) + moving * (aiming ? .004 : .012);
+  const s = ((aiming ? sp[1] : sp[0]) + moving * (aiming ? .004 : .012)) * [1, .75, .55][me.st] + (me.air ? .03 : 0);
   const yaw = me.yaw + me.kickYaw + (Math.random() - .5) * 2 * s, pitch = me.pitch + me.kick + (Math.random() - .5) * 2 * s;
   const d = [-Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), -Math.cos(yaw) * Math.cos(pitch)];
   return { o: [me.x, me.eye, me.z], d };
 }
 function castHit(o, d) {
   const wall = rayMap(o, d); let best = null;
-  for (const [id, P] of peers) { if (!ctx.isFoe(id) || !ctx.isAlive(id) || !P.cur) continue; const h = rayPlayer(o, d, P.cur.x, P.cur.z); if (h && h.t < wall.t && (!best || h.t < best.t)) best = { ...h, id, x: P.cur.x, z: P.cur.z }; }
+  for (const [id, P] of peers) { if (!ctx.isFoe(id) || !ctx.isAlive(id) || !P.cur) continue; const h = rayPlayer(o, d, P.cur.x, P.cur.z, 0, P.cur.y, P.cur.st, P.cur.yaw); if (h && h.t < wall.t && (!best || h.t < best.t)) best = { ...h, id, x: P.cur.x, z: P.cur.z }; }
   for (const D of dummies) { if (!D.alive) continue; const h = rayPlayer(o, d, D.x, D.z); if (h && h.t < wall.t && (!best || h.t < best.t)) best = { ...h, id: D.id, dummy: D, x: D.x, z: D.z }; }
   return { wall, best };
 }
@@ -577,22 +570,23 @@ function aimLock() { // a mira está sobre um inimigo?
 // O dono guarda as posições recentes de todos e confere cada acerto: de onde saiu o tiro,
 // se o alvo estava mesmo na linha do tiro e se não havia parede no meio.
 const lastHit = {};
-function nearHist(id, x, z, maxD, win = 1200) {
+function nearHist(id, x, z, maxD, win = 1200, y = null) {
   const h = hist.get(id); if (!h || !h.length) return false; const now = performance.now();
-  for (let i = h.length - 1; i >= 0; i--) { const s = h[i]; if (now - s.t > win && i < h.length - 1) break; if (Math.hypot(s.x - x, s.z - z) <= maxD) return true; }
+  for (let i = h.length - 1; i >= 0; i--) { const s = h[i]; if (now - s.t > win && i < h.length - 1) break;
+    if (Math.hypot(s.x - x, s.z - z) <= maxD && (y === null || (y > (s.y || 0) + .2 && y < (s.y || 0) + 1.75 + 1.2))) return true; }
   return false;
 }
 function checkShot(sid, tid, d, W) {
   const o = Array.isArray(d.o) ? d.o.map(Number) : null, dr = Array.isArray(d.d) ? d.d.map(Number) : null;
   if (!o || !dr || o.length !== 3 || dr.length !== 3 || ![...o, ...dr].every(isFinite)) return null;
   const L = Math.hypot(...dr); if (L < .5 || L > 1.5) return null; const u = dr.map(v => v / L);
-  if (o[1] < .1 || o[1] > 2) return null;
-  if (!nearHist(sid, o[0], o[2], 1.6)) return null; // o tiro saiu de onde o atirador estava
+  if (o[1] < .1 || o[1] > 9) return null;
+  if (!nearHist(sid, o[0], o[2], 1.6, 1200, o[1])) return null; // o tiro saiu de onde o atirador estava
   const now = performance.now(), k = sid + ':' + (d.w || ''); if (W && lastHit[k] && now - lastHit[k] < W.rate * .55) return null; // mais rápido que a arma permite
   const h = hist.get(tid); if (!h || !h.length) return null;
   const wall = rayMap(o, u).t; let ok = null;
   for (let i = h.length - 1; i >= 0; i--) { const s = h[i]; if (now - s.t > 1200 && i < h.length - 1) break;
-    const r = rayPlayer(o, u, s.x, s.z, .3); if (r && r.t < wall + .3) { const hd = !!d.head && !!rayPlayer(o, u, s.x, s.z, .22)?.head; if (!ok || hd) ok = { head: hd }; if (hd) break; } }
+    const r = rayPlayer(o, u, s.x, s.z, .3, s.y, s.s, s.a); if (r && r.t < wall + .3) { const hd = !!d.head && !!rayPlayer(o, u, s.x, s.z, .22, s.y, s.s, s.a)?.head; if (!ok || hd) ok = { head: hd }; if (hd) break; } }
   if (ok) lastHit[k] = now;
   return ok;
 }
@@ -606,7 +600,7 @@ function checkNade(sid, tid, d) {
   return Math.max(.25, Math.min(maxK, +d.k || 0));
 }
 function near(id, x, z, r) { return nearHist(id, x, z, r, 1500); }
-function posOf(id) { if (id === myId()) return { x: me.x, z: me.z }; const P = peers.get(id); if (P && P.cur) return { ...P.cur }; const h = hist.get(id); return h && h.length ? h[h.length - 1] : null; }
+function posOf(id) { if (id === myId()) return { x: me.x, z: me.z, y: me.y }; const P = peers.get(id); if (P && P.cur) return { ...P.cur }; const h = hist.get(id); return h && h.length ? h[h.length - 1] : null; }
 
 // ================= Desenho 2D por cima (joystick, indicador de dano) =================
 function hurtFrom(id) { const p = posOf(id); if (!p) return; hurtArc.push({ x: p.x, z: p.z, t: performance.now() }); }
@@ -643,9 +637,10 @@ async function start(c) {
   for (const N of nadesLive) N.m && fxRoot.remove(N.m); nadesLive.length = 0;
   for (const o of decals) fxRoot.remove(o); decals = []; hurtArc = [];
   input.joy = input.look = input.fireLook = null; input.keys = {}; input.dx = input.dy = 0;
+  useMap(ctx.room().map || 'patio'); sceneFor(MAPKEY);
   const players = roomPlayers(), mine = players.find(p => p.id === myId());
-  const sp = ctx.solo ? { x: -27, z: 0, yaw: yawTo(-27, 0) } : spawnFor(mine || players[0], players);
-  Object.assign(me, { x: sp.x, z: sp.z, yaw: sp.yaw, pitch: 0, vx: 0, vz: 0, kick: 0, kickYaw: 0, shake: 0, deadT: 0, eye: EYE });
+  const sp = ctx.solo ? { x: SPAWN_A[0][0], z: SPAWN_A[0][1], yaw: yawTo(SPAWN_A[0][0], SPAWN_A[0][1]) } : spawnFor(mine || players[0], players);
+  Object.assign(me, { x: sp.x, z: sp.z, y: 0, vy: 0, st: 0, eyeH: EYE, air: false, yaw: sp.yaw, pitch: 0, vx: 0, vz: 0, kick: 0, kickYaw: 0, shake: 0, deadT: 0, eye: EYE }); stanceUI();
   for (const p of players) if (p.id !== myId()) peer(p.id);
   if (ctx.solo) makeDummies();
   lastSent = null; sendT = 0; pushHist(myId(), me.x, me.z);
@@ -663,7 +658,7 @@ function onNet(d) { if (!on || !d) return; if (d.t === 's') onState(d); else if 
 
 window.ARENA = {
   start, stop, onNet, fire, throwNade, aimLock, draw2d, hurtFrom,
-  checkShot, checkNade, near, posOf, addLoot, removeLoot, clearLoot,
-  get on() { return on; }, CHARS: Object.keys(CHARS), loadChars,
-  _debug: { me, peers, hist, BOXES, rayMap, rayPlayer, collide, dummies },
+  checkShot, checkNade, near, posOf, jump, stance, get stanceNow() { return me.st; }, addLoot, removeLoot, clearLoot,
+  get on() { return on; }, MAPS: MAP_KEYS, get map() { return MAPKEY; }, CHARS: Object.keys(CHARS), loadChars,
+  _debug: { me, peers, hist, get BOXES() { return BOXES; }, get SOLID() { return SOLID; }, get SPAWN_F() { return SPAWN_F; }, get SPAWN_A() { return SPAWN_A; }, get PATROL() { return PATROL; }, rayMap, rayPlayer, collide, dummies },
 };
