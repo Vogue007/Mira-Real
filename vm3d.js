@@ -67,6 +67,7 @@ async function init(canvas, onProgress) {
     const g = await loader.loadAsync(BASE + 'grenade.glb'); const m = g.scene; const box = new THREE.Box3().setFromObject(m), size = box.getSize(new THREE.Vector3()), ctr = box.getCenter(new THREE.Vector3());
     m.position.sub(ctr); nadeModel = new THREE.Group(); nadeModel.add(m); nadeModel.scale.setScalar(0.11 / Math.max(size.x, size.y, size.z));
   } catch (e) { console.warn('granada 3D', e); }
+  try { await lootInit(loader); } catch (e) { console.warn('loot', e); }
   resize(); addEventListener('resize', resize);
   setWeapon(st.wp, true);
   enableSensors();
@@ -148,7 +149,9 @@ function loop(now) {
 
   anim.flashT -= dt; flash.visible = anim.flashT > 0; flashLight.intensity = anim.flashT > 0 ? 6 : 0;
   if (flash.visible) { flash.material.rotation = Math.random() * 6.28; const k = 0.12 + Math.random() * 0.08; flash.scale.set(k, k, 1); }
-  fxStep(dt); tracerStep(dt); laserStep();
+  fxStep(dt); tracerStep(dt); laserStep(); lootStep(dt);
+  renderer.autoClear = false; renderer.clear();
+  if (lootRender()) renderer.clearDepth();
   renderer.render(scene, camera);
 }
 
@@ -363,6 +366,96 @@ function laserStep() {
   laser.beam.quaternion.setFromUnitVectors(Y, d.normalize());
   laser.dot.position.copy(_b); const k = 0.32 + Math.random() * .06; laser.dot.scale.set(k, k, 1);
 }
+
+// ================= Mundo AR: caixa de munição no chão onde o oponente caiu =================
+// Sem rastreamento do chão no navegador, ancoramos pela bússola/giroscópio: a caixa fica numa
+// direção absoluta (norte, sul...) e a uma distância estimada, no nível do chão (~1,35 m abaixo do celular).
+const W3 = { scene: null, cam: null, box: null, items: new Map(), q: new THREE.Quaternion(), has: false, off: null, zoom: 1, tex: {} };
+const EYE = 1.35, _e = new THREE.Euler(), _q0 = new THREE.Quaternion(), _qx = new THREE.Quaternion(-Math.sqrt(.5), 0, 0, Math.sqrt(.5)), _z = new THREE.Vector3(0, 0, 1);
+function worldOrient(e) {
+  if (e.alpha == null) return;
+  let a = e.alpha;
+  if (typeof e.webkitCompassHeading === 'number' && e.webkitCompassHeading >= 0) { // iPhone: corrige para o norte
+    const o = (360 - e.webkitCompassHeading) - e.alpha; let d = o - (W3.off ?? o); if (d > 180) d -= 360; if (d < -180) d += 360; W3.off = (W3.off ?? o) + d * 0.05; a = e.alpha + W3.off;
+  } else if (e.type !== 'deviceorientationabsolute' && W3.absOK) return; // no Android usamos o evento absoluto
+  if (e.type === 'deviceorientationabsolute') W3.absOK = true;
+  const or = THREE.MathUtils.degToRad((screen.orientation && screen.orientation.angle) || window.orientation || 0);
+  _e.set(THREE.MathUtils.degToRad(e.beta), THREE.MathUtils.degToRad(a), -THREE.MathUtils.degToRad(e.gamma), 'YXZ');
+  W3.q.setFromEuler(_e).multiply(_qx).multiply(_q0.setFromAxisAngle(_z, -or)); W3.has = true;
+}
+function glowTex(draw, n = 256) { const c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d'); draw(g, n); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
+function makeLootTex() {
+  W3.tex.ring = glowTex((g, n) => { const h = n / 2; g.translate(h, h); g.shadowColor = '#5ff2ff'; g.shadowBlur = 14; g.strokeStyle = '#bffaff';
+    const R = h - 16; g.lineWidth = 5; g.beginPath(); g.arc(0, 0, R, 0, 7); g.stroke(); g.lineWidth = 2; g.beginPath(); g.arc(0, 0, R - 16, 0, 7); g.stroke();
+    for (let i = 0; i < 36; i++) { g.save(); g.rotate(i / 36 * Math.PI * 2); g.lineWidth = i % 3 ? 2 : 4; g.beginPath(); g.moveTo(R - 12, 0); g.lineTo(R - (i % 3 ? 4 : 0), 0); g.stroke(); g.restore(); }
+    g.lineWidth = 3; g.beginPath(); for (let i = 0; i <= 6; i++) { const a = i / 6 * Math.PI * 2; g[i ? 'lineTo' : 'moveTo'](Math.cos(a) * (R - 34), Math.sin(a) * (R - 34)); } g.stroke();
+    g.lineWidth = 2; g.beginPath(); for (let i = 0; i <= 6; i++) { const a = i / 6 * Math.PI * 2 + Math.PI / 6; g[i ? 'lineTo' : 'moveTo'](Math.cos(a) * (R - 34), Math.sin(a) * (R - 34)); } g.stroke();
+    for (let i = 0; i < 3; i++) { g.save(); g.rotate(i / 3 * Math.PI * 2); g.lineWidth = 6; g.beginPath(); g.arc(0, 0, R + 8, -.35, .35); g.stroke(); g.restore(); } });
+  W3.tex.glow = glowTex((g, n) => { const r = g.createRadialGradient(n / 2, n / 2, 0, n / 2, n / 2, n / 2); r.addColorStop(0, 'rgba(255,240,170,.9)'); r.addColorStop(.35, 'rgba(90,230,255,.45)'); r.addColorStop(1, 'rgba(0,120,255,0)'); g.fillStyle = r; g.fillRect(0, 0, n, n); }, 128);
+  W3.tex.beam = glowTex((g, n) => { const r = g.createLinearGradient(0, n, 0, 0); r.addColorStop(0, 'rgba(140,245,255,.85)'); r.addColorStop(.25, 'rgba(90,220,255,.35)'); r.addColorStop(1, 'rgba(60,180,255,0)'); g.fillStyle = r; g.fillRect(0, 0, n, n);
+    g.globalCompositeOperation = 'destination-in'; const s = g.createLinearGradient(0, 0, n, 0); for (let i = 0; i <= 8; i++) s.addColorStop(i / 8, i % 2 ? 'rgba(0,0,0,.55)' : 'rgba(0,0,0,1)'); g.fillStyle = s; g.fillRect(0, 0, n, n); }, 64);
+  W3.tex.dot = glowTex((g, n) => { const r = g.createRadialGradient(n / 2, n / 2, 0, n / 2, n / 2, n / 2); r.addColorStop(0, 'rgba(255,255,230,1)'); r.addColorStop(.3, 'rgba(255,214,110,.8)'); r.addColorStop(1, 'rgba(255,160,40,0)'); g.fillStyle = r; g.fillRect(0, 0, n, n); }, 64);
+}
+async function lootInit(loader) {
+  W3.scene = new THREE.Scene(); W3.scene.environment = scene.environment;
+  W3.scene.add(new THREE.HemisphereLight(0xeaf2ff, 0x40362a, 1.1)); const k = new THREE.DirectionalLight(0xffffff, 1.4); k.position.set(2, 5, 3); W3.scene.add(k);
+  W3.cam = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 200);
+  makeLootTex();
+  try { const g = await loader.loadAsync(BASE + 'ammobox.glb'); const m = g.scene; const b = new THREE.Box3().setFromObject(m), s = b.getSize(new THREE.Vector3()), c = b.getCenter(new THREE.Vector3());
+    m.position.set(-c.x, -b.min.y, -c.z); W3.box = new THREE.Group(); W3.box.add(m); W3.box.scale.setScalar(0.5 / Math.max(s.x, s.y, s.z)); W3.box.userData.h = s.y * 0.5 / Math.max(s.x, s.y, s.z);
+  } catch (e) { console.warn('caixa 3D', e); W3.box = new THREE.Mesh(new THREE.BoxGeometry(.5, .3, .32), new THREE.MeshStandardMaterial({ color: 0x4b5a32, roughness: .7 })); W3.box.geometry.translate(0, .15, 0); W3.box.userData.h = .3; }
+  addEventListener('deviceorientationabsolute', worldOrient); addEventListener('deviceorientation', worldOrient);
+}
+const addMat = (map, o = 1) => new THREE.MeshBasicMaterial({ map, transparent: true, opacity: o, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+function addLoot(id, dx, dz, dist) {
+  if (!W3.scene || W3.items.has(id)) return;
+  const L = Math.hypot(dx, dz) || 1, d = THREE.MathUtils.clamp(+dist || 6, 1.5, 40);
+  const root = new THREE.Group(); root.position.set(dx / L * d, -EYE, dz / L * d); root.userData = { t: 0, dist: d, grab: -1, id };
+  const box = W3.box.clone(); box.rotation.y = Math.random() * 6.28; root.add(box);
+  const ring = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.5), addMat(W3.tex.ring, .95)); ring.rotation.x = -Math.PI / 2; ring.position.y = .015; root.add(ring);
+  const ring2 = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 1.0), addMat(W3.tex.ring, .6)); ring2.rotation.x = -Math.PI / 2; ring2.position.y = .02; root.add(ring2);
+  const glow = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 2.2), addMat(W3.tex.glow, .8)); glow.rotation.x = -Math.PI / 2; glow.position.y = .01; root.add(glow);
+  const beam = new THREE.Mesh(new THREE.CylinderGeometry(.45, .6, 1.2, 32, 1, true), addMat(W3.tex.beam, .4)); beam.position.y = .6; root.add(beam);
+  const parts = []; for (let i = 0; i < 26; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: W3.tex.dot, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
+    s.userData = { a: Math.random() * 6.28, r: .25 + Math.random() * .45, p: Math.random(), v: .25 + Math.random() * .35, w: (Math.random() - .5) * 1.5 }; root.add(s); parts.push(s); }
+  root.userData.fx = { box, ring, ring2, glow, beam, parts };
+  W3.scene.add(root); W3.items.set(id, root);
+}
+function removeLoot(id, grabbed) { const r = W3.items.get(id); if (!r) return; if (grabbed) r.userData.grab = 0; else { W3.scene.remove(r); W3.items.delete(id); } }
+function clearLoot() { for (const r of W3.items.values()) W3.scene.remove(r); W3.items.clear(); }
+function lootStep(dt) {
+  for (const r of W3.items.values()) { const u = r.userData, f = u.fx; u.t += dt;
+    f.ring.rotation.z += dt * .6; f.ring2.rotation.z -= dt * 1.1; const pul = .85 + Math.sin(u.t * 4) * .15;
+    f.glow.material.opacity = .7 * pul; f.beam.material.opacity = .3 * pul; f.beam.rotation.y += dt * .8; f.box.position.y = Math.max(0, Math.sin(u.t * 2.2)) * .012;
+    for (const s of f.parts) { const q = s.userData; q.p += dt * q.v; if (q.p > 1) { q.p = 0; q.a = Math.random() * 6.28; } q.a += dt * q.w;
+      const rr = q.r * (1 - q.p * .5); s.position.set(Math.cos(q.a) * rr, .05 + q.p * 1.3, Math.sin(q.a) * rr); s.material.opacity = Math.sin(q.p * Math.PI); const k = .05 + (1 - q.p) * .05; s.scale.set(k, k, 1); }
+    if (u.grab >= 0) { u.grab += dt; const g = u.grab / .7; f.box.scale.setScalar(Math.max(0, 1 - g) * 1 + g * .2); f.box.position.y = g * 1.2;
+      [f.ring, f.ring2, f.glow, f.beam].forEach(m => m.material.opacity *= Math.max(0, 1 - g)); f.beam.scale.set(1 + g * 2, 1 + g, 1 + g * 2);
+      if (g >= 1) { W3.scene.remove(r); W3.items.delete(u.id); } }
+  }
+}
+function worldFov() { const land = innerWidth > innerHeight, LONG = 68, t = Math.tan(THREE.MathUtils.degToRad(LONG / 2));
+  const v = land ? 2 * Math.atan(t * innerHeight / innerWidth) : THREE.MathUtils.degToRad(LONG); return 2 * Math.atan(Math.tan(v / 2) / (W3.zoom || 1)); }
+function lootRender() {
+  if (!W3.scene || !W3.items.size) return false;
+  W3.cam.aspect = innerWidth / innerHeight; W3.cam.fov = THREE.MathUtils.radToDeg(worldFov()); W3.cam.updateProjectionMatrix();
+  W3.cam.quaternion.copy(W3.q); renderer.render(W3.scene, W3.cam); return true;
+}
+const _lv = new THREE.Vector3(), _f = new THREE.Vector3();
+function aimDir() { _f.set(0, 0, -1).applyQuaternion(W3.q); return { x: +_f.x.toFixed(3), z: +_f.z.toFixed(3) }; }
+function lootAtCenter() { // a mira está sobre alguma caixa?
+  _f.set(0, 0, -1).applyQuaternion(W3.q); let best = null, bd = 1e9;
+  for (const r of W3.items.values()) { if (r.userData.grab >= 0) continue; _lv.copy(r.position); _lv.y += .2; const d = _lv.length(); const ang = _f.angleTo(_lv.normalize());
+    if (ang < Math.atan(.55 / d) + .03 && d < bd) { bd = d; best = r.userData.id; } }
+  return best;
+}
+function lootHint() { // seta na borda da tela para a caixa mais próxima fora de vista
+  let near = null; for (const r of W3.items.values()) if (r.userData.grab < 0 && (!near || r.userData.dist < near.userData.dist)) near = r;
+  if (!near) return null; _lv.copy(near.position); _lv.y += .25; _lv.project(W3.cam); const behind = _lv.z > 1;
+  const on = !behind && Math.abs(_lv.x) < .92 && Math.abs(_lv.y) < .92; let x = _lv.x, y = _lv.y; if (behind) { x = -x; y = -y; }
+  return { on, x: (x + 1) / 2 * innerWidth, y: (1 - y) / 2 * innerHeight, dist: Math.round(near.userData.dist), ang: Math.atan2(-y, x) };
+}
+
 window.VM3 = {
   ready: false,
   async start(canvas, onProgress) { await init(canvas, onProgress); this.ready = true; },
@@ -374,4 +467,6 @@ window.VM3 = {
   setArms(c) { Object.assign(armCfg, c); buildArms(); },
   debug() { return { THREE, scene, camera, renderer, gunHolder, get cur() { return cur; }, get arms() { return armsGroup; } }; },
   reload(ms) { anim.reloadDur = ms / 1000; anim.reload = 1; },
+  addLoot, removeLoot, clearLoot, lootAtCenter, lootHint, aimDir,
+  fovV() { return worldFov(); }, hasOrient() { return W3.has; }, setZoom(z) { W3.zoom = z || 1; },
 };
