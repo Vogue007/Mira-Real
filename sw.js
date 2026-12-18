@@ -9,6 +9,7 @@ const CACHEABLE = /^https:\/\/(cdn\.jsdelivr\.net|storage\.googleapis\.com|tfhub
 self.addEventListener('fetch', e => {
   const r = e.request; if (r.method !== 'GET') return;
   const u = new URL(r.url), same = u.origin === location.origin;
+  if (same && u.pathname.startsWith('/admin')) return; // painel admin: sempre da rede, nunca no cache do jogo
   if (r.mode === 'navigate') { // página: rede primeiro (pega atualizações), cache se estiver sem internet
     e.respondWith(fetch(r).then(res => { const cp = res.clone(); caches.open(V).then(c => c.put('index.html', cp)); return res; })
       .catch(() => caches.match('index.html')));
