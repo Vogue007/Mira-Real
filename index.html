@@ -1144,6 +1144,14 @@ async function drawHist(){const W=NW();if(!W||!W.user)return;let h;try{h=await W
     d.innerHTML='<span></span><b></b>';d.querySelector('span').textContent=new Date(r.created_at).toLocaleDateString(window.NHI18N?NHI18N.locale:'pt-BR',{day:'2-digit',month:'2-digit'})+' · '+what;
     const b=d.querySelector('b');b.textContent=(v>0?'+':'')+nc(v);b.className=v>0?'in':'out';return d}))}
 async function copyTxt(t,ok){try{await navigator.clipboard.writeText(t);nhToast(ok)}catch(e){nhModal('Copie manualmente',t)}}
+let pixTimer=0;
+function pixPoll(id,el,now){clearTimeout(pixTimer);if(!id)return;const W=NW(),t0=Date.now();
+  const tick=async()=>{if(!$('wallet').classList.contains('on')||Date.now()-t0>30*60e3)return;
+    try{const r=await W.pixCheck(id);if(r.status==='pago'){el.textContent='Pix recebido! +'+nc(r.coins)+' NC';nhToast('Pix recebido!');drawHist();return}
+      if(r.status==='expirado'){el.textContent='Este Pix expirou. Gere outro.';return}
+      if(r.status==='em_analise')el.textContent='Pagamento em conferência…'}catch(e){}
+    pixTimer=setTimeout(tick,5000)};
+  pixTimer=setTimeout(tick,now?300:5000)}
 $('wDep').onclick=async e=>{const b=e.target.closest('[data-p]');const W=NW();if(!b||!W)return;
   const coins=Math.round(parseFloat($('wAmt').value.replace(',','.'))*100)/100;$('wErr2').textContent='';$('wPay').innerHTML='';
   if(!(coins>0)){$('wErr2').textContent='Digite quantas NeewCoins você quer.';return}
@@ -1152,8 +1160,12 @@ $('wDep').onclick=async e=>{const b=e.target.closest('[data-p]');const W=NW();if
     const box=document.createElement('div');box.className='pay';
     if(b.dataset.p==='pix'){box.innerHTML='<p></p><img alt="QR Code Pix"><code></code><button type="button">Copiar código Pix</button>';
       box.querySelector('p').textContent='Pague R$ '+nc(r.brl)+' (dólar do dia a R$ '+Number(r.rate).toLocaleString(window.NHI18N?NHI18N.locale:'pt-BR',{minimumFractionDigits:4})+')'+(r.test?' · modo de teste':'');
-      if(r.qr_base64)box.querySelector('img').src='data:image/png;base64,'+r.qr_base64;else box.querySelector('img').remove();
-      box.querySelector('code').textContent=r.qr||'';box.querySelector('button').onclick=()=>copyTxt(r.qr||'','Código Pix copiado')}
+      if(r.qr_base64)box.querySelector('img').src=/^data:/.test(r.qr_base64)?r.qr_base64:'data:image/png;base64,'+r.qr_base64;else box.querySelector('img').remove();
+      box.querySelector('code').textContent=r.qr||'';box.querySelector('button').onclick=()=>copyTxt(r.qr||'','Código Pix copiado');
+      const st=document.createElement('p');st.textContent='Aguardando o pagamento…';box.appendChild(st);
+      if(r.test){const sim=document.createElement('button');sim.type='button';sim.textContent='Simular pagamento (teste)';box.appendChild(sim);
+        sim.onclick=async()=>{sim.disabled=true;try{await W.pixCheck(r.deposit_id,true);pixPoll(r.deposit_id,st,true)}catch(e){st.textContent=e.message}finally{sim.disabled=false}}}
+      pixPoll(r.deposit_id,st)}
     else{box.innerHTML='<p></p><code></code><button type="button">Copiar endereço</button><p></p>';const ps=box.querySelectorAll('p');
       ps[0].textContent='Envie exatamente '+r.amount+' USDT pela rede TRON (TRC20)'+(r.test?' · modo de teste':'');
       box.querySelector('code').textContent=r.address||'';box.querySelector('button').onclick=()=>copyTxt(r.address||'','Endereço copiado');

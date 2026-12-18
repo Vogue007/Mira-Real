@@ -47,6 +47,12 @@ W.wagerLeave = id => after(rpc('wager_leave', { p_match: id }));
 W.wagerLock = (id, teams) => rpc('wager_lock', { p_match: id, p_teams: teams });
 W.wagerReport = (id, result) => after(rpc('wager_report', { p_match: id, p_result: result }));
 W.wagerInfo = id => rpc('wager_info', { p_match: id });
+W.pixCheck = async (depositId, simulate) => {
+  const { data, error } = await sb.functions.invoke('pix-check', { body: { deposit_id: depositId, simulate: !!simulate } });
+  if (error) { let msg = error.message; try { msg = (await error.context.json()).error || msg } catch (e) {} throw new Error(msg); }
+  if (data?.status === 'pago') W.refresh();
+  return data;
+};
 W.deposit = async (provider, coins) => {
   const fn = { stripe: 'stripe-checkout', pix: 'pix-create', usdt: 'usdt-create' }[provider];
   const { data, error } = await sb.functions.invoke(fn, { body: { coins } });
