@@ -64,6 +64,7 @@ const D = [
 ['Mapa 3D, sem câmera: ande com o dedo esquerdo e mire com o direito. Apostas na Arena chegam em breve.','3D map, no camera: move with your left thumb and aim with your right. Wagers in the Arena are coming soon.','Mapa 3D, sin cámara: muévete con el pulgar izquierdo y apunta con el derecho. Las apuestas en la Arena llegan pronto.'],
 ['Partidas com aposta usam a câmera.','Wagered matches use the camera.','Las partidas con apuesta usan la cámara.'],
 ['Carregando a arena…','Loading the arena…','Cargando la arena…'],['Não consegui abrir a arena 3D.','Could not open the 3D arena.','No pude abrir la arena 3D.'],['Verifique a internet e tente de novo.','Check your internet and try again.','Revisa tu internet e inténtalo de nuevo.'],
+['Cuidado: os alvos atiram de volta. Esconda-se atrás das coberturas!','Careful: the targets shoot back. Hide behind cover!','Cuidado: los objetivos disparan. ¡Escóndete detrás de las coberturas!'],['te acertou. Use as coberturas!','got you. Use cover!','te alcanzó. ¡Usa las coberturas!'],
 ['Treino na Arena: ande com o dedo esquerdo, mire com o direito','Arena training: move with your left thumb, aim with your right','Entrenamiento en la Arena: muévete con el pulgar izquierdo, apunta con el derecho'],
 ['Dica: deite o celular para ver mais','Tip: turn your phone sideways to see more','Consejo: gira el celular de lado para ver más'],['Alvo derrubado!','Target down!','¡Objetivo derribado!'],
 ['no chão — vá até ela!','on the ground — walk over to it!','en el suelo — ¡ve hasta ella!'],['ANDAR','MOVE','MOVER'],

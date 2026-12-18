@@ -163,6 +163,9 @@ function makeCharAvatar(p, ally) {
   const m = C.rigged ? SkeletonUtils.clone(C.scene) : C.scene.clone();
   m.scale.setScalar(C.scale); m.position.y = C.y0; m.rotation.y = Math.PI; body.add(m); // os modelos olham para +Z; o jogo usa -Z
   const A = { root, up: new THREE.Group(), legs: null, body, model: m, gunAt: new THREE.Group(), gun: null, wp: null, phase: 0, char: p.char, st: 0 };
+  if (C.rigged) { const bn = {}, want = { rA: /RightArm$/, rF: /RightForeArm$/, rH: /RightHand$/, lA: /LeftArm$/, lF: /LeftForeArm$/, lH: /LeftHand$/, chest: /Spine2$/ };
+    m.traverse(o => { if (o.isBone) for (const k in want) if (!bn[k] && want[k].test(o.name)) bn[k] = o; });
+    if (Object.keys(want).every(k => bn[k])) A.bones = bn; }
   if (C.rigged) { A.mixer = new THREE.AnimationMixer(m); A.acts = {};
     for (const c of C.anims) { const a = A.mixer.clipAction(c); a.play(); a.setEffectiveWeight(0); A.acts[c.name.toLowerCase().replace(/_inplace$/, '')] = a; } }
   // arma: na frente do peito, apontando para onde o jogador olha
@@ -190,6 +193,46 @@ function charAnim(A, k, dt) { // k = velocidade / velocidade máxima da postura
   const f = Math.min(1, dt * 8);
   for (const key in A.acts) { const a = A.acts[key], cur = a.getEffectiveWeight(); a.setEffectiveWeight(cur + (a._w - cur) * f); }
   A.mixer.update(dt);
+  holdGun(A);
+}
+// ================= Mãos na arma (IK de dois ossos: ombro-cotovelo-pulso) =================
+// Ponto do cabo (mão direita) e do apoio (mão esquerda) em cada arma, e onde fica o pulso em relação a eles.
+const GRIP = {
+  pistol: { R: [0, -.042, .058], L: [0, -.05, .062], wR: [.01, -.05, .07], wL: [-.035, -.05, .07] },
+  rifle: { R: [0, -.022, .15], L: [0, .02, -.13], wR: [.01, -.05, .2], wL: [-.03, -.06, -.09] },
+  sniper: { R: [0, -.03, .15], L: [0, -.02, -.081], wR: [.01, -.05, .2], wL: [-.03, -.07, -.05] },
+};
+// onde a arma fica em relação ao peito: [frente, direita, cima] por postura
+const HOLD = [[.4, .12, -.02], [.4, .12, -.02], [.42, .08, .02]];
+const _ik = { a: new THREE.Vector3(), b: new THREE.Vector3(), c: new THREE.Vector3(), d: new THREE.Vector3(), e: new THREE.Vector3(), n: new THREE.Vector3(), t: new THREE.Vector3(), q: new THREE.Quaternion(), w: new THREE.Quaternion(), p: new THREE.Quaternion() };
+function aimBone(bone, pivot, from, to) { // gira o osso para que "from" vá até "to" (em volta de "pivot")
+  const v1 = _ik.d.subVectors(from, pivot).normalize(), v2 = _ik.e.subVectors(to, pivot).normalize();
+  _ik.q.setFromUnitVectors(v1, v2); bone.getWorldQuaternion(_ik.w); bone.parent.getWorldQuaternion(_ik.p);
+  bone.quaternion.copy(_ik.p.invert().multiply(_ik.q.multiply(_ik.w))); bone.updateMatrixWorld(true);
+}
+function ik2(up, lo, end, target, pole) {
+  const a = up.getWorldPosition(_ik.a), b = lo.getWorldPosition(_ik.b), c = end.getWorldPosition(_ik.c);
+  const l1 = a.distanceTo(b), l2 = b.distanceTo(c), dir = _ik.t.subVectors(target, a); let d = dir.length(); if (d < 1e-4) return;
+  d = Math.max(Math.abs(l1 - l2) + 1e-3, Math.min(l1 + l2 - 1e-3, d)); dir.normalize();
+  const cosA = (l1 * l1 + d * d - l2 * l2) / (2 * l1 * d), sinA = Math.sqrt(Math.max(0, 1 - cosA * cosA));
+  const n = _ik.n.subVectors(pole, a); n.addScaledVector(dir, -n.dot(dir)).normalize();
+  const elbow = new THREE.Vector3().copy(a).addScaledVector(dir, l1 * cosA).addScaledVector(n, l1 * sinA), hand = new THREE.Vector3().copy(a).addScaledVector(dir, d);
+  aimBone(up, a.clone(), b.clone(), elbow);
+  const b2 = lo.getWorldPosition(new THREE.Vector3()), c2 = end.getWorldPosition(new THREE.Vector3());
+  aimBone(lo, b2, c2, hand);
+}
+function holdGun(A) {
+  const B = A.bones; if (!B || !A.gun) return;
+  A.root.updateMatrixWorld(true);
+  const yaw = A.root.rotation.y, q = A.aimQ || 0, st = A.st | 0, H = HOLD[st] || HOLD[0];
+  const fwd = new THREE.Vector3(-Math.sin(yaw) * Math.cos(q), Math.sin(q), -Math.cos(yaw) * Math.cos(q)), right = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw)), upv = new THREE.Vector3(0, 1, 0);
+  const T = B.chest.getWorldPosition(new THREE.Vector3()).addScaledVector(fwd, H[0]).addScaledVector(right, H[1]).addScaledVector(upv, H[2]);
+  A.gunAt.position.copy(A.root.worldToLocal(T)); A.gunAt.rotation.set(q, 0, 0); A.gunAt.updateMatrixWorld(true);
+  const G = GRIP[A.wp] || GRIP.pistol, s = A.gunS || 1, at = v => A.gunAt.localToWorld(new THREE.Vector3((v[0] - G.R[0]) * s, (v[1] - G.R[1]) * s, (v[2] - G.R[2]) * s));
+  const down = upv.clone().multiplyScalar(-.7);
+  const sR = B.rA.getWorldPosition(new THREE.Vector3()), sL = B.lA.getWorldPosition(new THREE.Vector3());
+  ik2(B.rA, B.rF, B.rH, at(G.wR), sR.clone().add(down).addScaledVector(right, .45).addScaledVector(fwd, -.15));
+  ik2(B.lA, B.lF, B.lH, at(G.wL), sL.clone().add(down).addScaledVector(right, -.45).addScaledVector(fwd, -.05));
 }
 function makeAvatar(p, ally) {
   const CA = p.char && makeCharAvatar(p, ally); if (CA) return CA;
@@ -225,13 +268,14 @@ function poseAvatar(A, st) { // agachado: corpo encolhido; deitado: corpo no ch�
   if (anim) { if (st === 2) B.position.z = .75; } // deitado: o corpo fica atrás da cabeça (onde está a câmera)
   else if (st === 1) { B.scale.set(1.05, .68, 1.05); }
   else if (st === 2) { B.rotation.x = -Math.PI / 2; B.position.set(0, .2, 1.62); }
-  if (!A.legs) A.gunAt.position.set(...GUN_AT[st] || GUN_AT[0]);
+  if (!A.legs && !A.bones) A.gunAt.position.set(...GUN_AT[st] || GUN_AT[0]);
   A.tag.position.y = [2.05, 1.55, .85][st] || 2.05;
 }
 function setAvatarGun(A, k) {
   if (A.wp === k) return; A.wp = k; if (A.gun) A.gunAt.remove(A.gun);
-  const g = V.gunClone(k); if (!g) return; const s = k === 'pistol' ? 1.1 : 1.15; g.scale.setScalar(s);
-  if (k !== 'pistol') g.position.z = .12;
+  const g = V.gunClone(k); if (!g) return; const s = k === 'pistol' ? 1.1 : 1.15; g.scale.setScalar(s); A.gunS = s;
+  if (A.bones) { const R = (GRIP[k] || GRIP.pistol).R; g.position.set(-R[0] * s, -R[1] * s, -R[2] * s); } // o cabo fica na origem (na mão)
+  else if (k !== 'pistol') g.position.z = .12;
   A.gun = g; A.gunAt.add(g);
 }
 
@@ -388,18 +432,73 @@ let dummySeed = 0;
 function makeDummies() {
   clearDummies(); dummySeed = Math.floor(Math.random() * 4);
   for (let i = 0; i < 3; i++) { const ks = Object.keys(CHAR_MODELS), A = makeAvatar({ name: 'Alvo ' + (i + 1), color: ['#ff7a00', '#e53935', '#8e3bd1'][i], skin: i, char: ks.length ? ks[(i + dummySeed) % ks.length] : null }, false); setAvatarGun(A, WKEYS[i]); scene.add(A.root);
-    const path = PATROL[i]; dummies.push({ id: 'dummy' + i, A, path, k: Math.random(), dir: 1, x: path[0][0], z: path[0][1], hp: 100, alive: true, fall: 0, back: 0, yaw: 0 }); }
+    const path = PATROL[i]; dummies.push({ id: 'dummy' + i, name: 'Alvo ' + (i + 1), A, path, k: Math.random(), dir: 1, x: path[0][0], z: path[0][1], hp: 100, alive: true, fall: 0, back: 0, yaw: 0, wp: WKEYS[i], st: 0, see: 0, lost: 9, cd: 1, shots: 0, alert: 0, react: .7 + Math.random() * .5 }); }
+  graceT = 3;
 }
 function clearDummies() { for (const D of dummies) scene && scene.remove(D.A.root); dummies.length = 0; }
+// Os bonecos também atiram: quando veem você, param, viram, esperam um tempo de reação e disparam.
+// A mira deles é imperfeita e piora com a distância, se você se mexe, agacha ou deita. Atrás de cobertura eles não acertam.
+const BOT = { pistol: { cd: .65, dmg: 6, burst: 1, rest: .65, range: 24, acc: .6 }, rifle: { cd: .13, dmg: 4, burst: 4, rest: 1.2, range: 28, acc: .45 }, sniper: { cd: 2.4, dmg: 20, burst: 1, rest: 2.4, range: 45, acc: .7 } };
+let graceT = 0;
+function botSees(D) { // devolve o ponto de você que o boneco enxerga (cabeça ou peito) ou null
+  const S = STANCE[me.st], o = [D.x, (D.st ? 1.05 : 1.5), D.z];
+  for (const y of [me.y + S.head - .08, me.y + S.h * .6]) { const v = [me.x - o[0], y - o[1], me.z - o[2]], L = Math.hypot(...v); if (L < .3) continue;
+    const d = v.map(q => q / L); if (rayMap(o, d, L).t >= L - .2) return { p: [me.x, y, me.z], o, d, L }; }
+  return null;
+}
+function botFire(D, seen) {
+  const B = BOT[D.wp] || BOT.pistol, dist = seen.L, moving = Math.min(1, Math.hypot(me.vx, me.vz) / SPEED);
+  const warm = Math.min(1, .35 + (D.see - D.react) / 2); // os primeiros tiros erram mais
+  const pHit = B.acc * warm * Math.max(.15, 1 - dist / B.range) * [1, .7, .45][me.st] * (1 - moving * .45) * (me.air ? .6 : 1);
+  const hit = Math.random() < pHit && graceT <= 0;
+  // ponto final: em você se acertou; perto de você se errou (o tiro continua até bater em algo)
+  const o = seen.o, sp = hit ? 0 : .6 + Math.random() * .8, aim = [seen.p[0] + (Math.random() - .5) * sp, seen.p[1] + (Math.random() - .5) * sp * .7, seen.p[2] + (Math.random() - .5) * sp];
+  let d = [aim[0] - o[0], aim[1] - o[1], aim[2] - o[2]]; const L = Math.hypot(...d); d = d.map(q => q / L);
+  let e; if (hit) e = aim; else { const w = rayMap(o, d, 80); e = o.map((v, i) => v + d[i] * Math.min(w.t, 80)); if (w.box) impact(e, boxNormal(w.box, e), false); else if (w.t < 80) impact(e, [0, 1, 0], false); }
+  // risco da bala saindo da arma do boneco
+  const mz = D.A.gun ? D.A.gun.localToWorld(new THREE.Vector3(0, 0, D.wp === 'pistol' ? -.2 : -.6)) : new THREE.Vector3(o[0] + d[0] * .5, o[1] - .25, o[2] + d[2] * .5);
+  tracer(mz, new THREE.Vector3(...e)); sprite('spark', mz, new THREE.Vector3(0, .3, 0), .06, .3, .08, 0xffd27a);
+  ctx.sound(D.wp, Math.max(.05, Math.min(.7, 5 / Math.max(1, dist))));
+  if (!hit) return;
+  hurtArc.push({ x: D.x, z: D.z, t: performance.now() });
+  ctx.botHit && ctx.botHit(B.dmg + (Math.random() < .12 ? Math.round(B.dmg * .8) : 0), D.name);
+}
 function stepDummies(dt) {
+  graceT = Math.max(0, graceT - dt);
+  const meAlive = ctx.isAlive(myId());
   for (const D of dummies) {
     if (!D.alive) { D.fall = Math.min(1, D.fall + dt * 2.5); D.A.root.rotation.x = -D.fall * Math.PI / 2; D.back -= dt;
-      if (D.back <= 0) { D.alive = true; D.hp = 100; D.fall = 0; D.A.root.rotation.x = 0; D.A.tag.visible = true; D.path = PATROL[Math.floor(Math.random() * PATROL.length)]; D.k = 0; } continue; }
+      if (D.back <= 0) { D.alive = true; D.hp = 100; D.fall = 0; D.A.root.rotation.x = 0; D.A.tag.visible = true; D.path = PATROL[Math.floor(Math.random() * PATROL.length)]; D.k = 0; D.see = 0; D.lost = 9; D.st = 0; poseAvatar(D.A, 0); } continue; }
+    // enxerga você? (dentro do alcance, na frente dele ou se ouviu tiro, e sem parede no meio)
+    const B = BOT[D.wp] || BOT.pistol, dx = me.x - D.x, dz = me.z - D.z, dist = Math.hypot(dx, dz), toMe = Math.atan2(-dx, -dz);
+    D.alert = Math.max(0, D.alert - dt);
+    const facing = Math.abs(angDiff(toMe, D.yaw)) < 1.1 || D.alert > 0 || dist < 7 || D.see > 0;
+    const seen = meAlive && dist < B.range + 6 && facing ? botSees(D) : null;
+    if (seen) { D.see += dt; D.lost = 0; } else { D.see = Math.max(0, D.see - dt * 1.5); D.lost += dt; }
+    const engaged = D.lost < 1.6 && meAlive;
+    if (engaged) { // para, vira para você e atira
+      D.yaw += angDiff(toMe, D.yaw) * Math.min(1, dt * 7);
+      const want = D.wp === 'rifle' ? 1 : 0; if (D.st !== want) { D.st = want; poseAvatar(D.A, want); }
+      D.A.aimQ = seen ? Math.atan2(seen.p[1] - seen.o[1], dist) : 0;
+      D.cd -= dt;
+      if (seen && D.see > D.react && Math.abs(angDiff(toMe, D.yaw)) < .2 && D.cd <= 0) {
+        botFire(D, seen); D.shots++;
+        if (D.shots >= B.burst) { D.shots = 0; D.cd = B.rest * (.8 + Math.random() * .5); } else D.cd = B.cd;
+      }
+      D.A.root.position.set(D.x, 0, D.z); D.A.root.rotation.y = D.yaw; walkAnim(D.A, 0, dt); continue;
+    }
+    if (D.st) { D.st = 0; poseAvatar(D.A, 0); } D.A.aimQ = 0; D.cd = Math.max(D.cd, .3);
     const [a, b] = D.path, L = Math.hypot(b[0] - a[0], b[1] - a[1]); D.k += D.dir * dt * 1.8 / L; if (D.k > 1 || D.k < 0) { D.dir *= -1; D.k = Math.max(0, Math.min(1, D.k)); }
     D.x = a[0] + (b[0] - a[0]) * D.k; D.z = a[1] + (b[1] - a[1]) * D.k;
     const tx = (b[0] - a[0]) * D.dir, tz = (b[1] - a[1]) * D.dir, wantYaw = Math.atan2(-tx, -tz); D.yaw += angDiff(wantYaw, D.yaw) * Math.min(1, dt * 6);
     D.A.root.position.set(D.x, 0, D.z); D.A.root.rotation.y = D.yaw; walkAnim(D.A, .4, dt);
   }
+}
+function alertDummies(r) { for (const D of dummies) if (D.alive && Math.hypot(D.x - me.x, D.z - me.z) < r) D.alert = 2.5; }
+function respawn() { // treino: volta para um ponto de início depois de cair
+  const s = SPAWN_A[Math.floor(Math.random() * SPAWN_A.length)];
+  Object.assign(me, { x: s[0], z: s[1], y: 0, vy: 0, st: 0, air: false, yaw: yawTo(s[0], s[1]), pitch: 0, vx: 0, vz: 0, kick: 0, kickYaw: 0, deadT: 0 }); stanceUI();
+  for (const D of dummies) { D.see = 0; D.lost = 9; } graceT = 3;
 }
 const angDiff = (a, b) => { let d = a - b; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; return d; };
 function walkAnim(A, k, dt) { if (!A.legs) return charAnim(A, k, dt); A.phase += dt * 9 * k; const s = Math.sin(A.phase) * .55 * Math.min(1, k); A.legs[0].rotation.x = s; A.legs[1].rotation.x = -s; }
@@ -436,7 +535,7 @@ function stepPeers(dt) {
     const S = samplePeer(P, t); if (!S) continue;
     const px = P.cur.x, pz = P.cur.z; P.cur = { x: S.x, z: S.z, y: S.h || 0, st: S.st | 0, yaw: S.y };
     const sp = Math.hypot(S.x - px, S.z - pz) / Math.max(dt, 1e-3); P.speed += (sp - P.speed) * Math.min(1, dt * 8);
-    const A = P.A; A.root.position.set(S.x, S.h || 0, S.z); A.root.rotation.y = S.y; poseAvatar(A, ctx.isAlive(id) ? S.st | 0 : 0); A.up.rotation.x = S.q * .7; if (!A.legs) A.gunAt.rotation.x = S.q; setAvatarGun(A, WKEYS[S.w] || 'pistol');
+    const A = P.A; A.root.position.set(S.x, S.h || 0, S.z); A.root.rotation.y = S.y; poseAvatar(A, ctx.isAlive(id) ? S.st | 0 : 0); A.up.rotation.x = S.q * .7; A.aimQ = S.q; if (!A.legs && !A.bones) A.gunAt.rotation.x = S.q; setAvatarGun(A, WKEYS[S.w] || 'pistol');
     const alive = ctx.isAlive(id);
     if (!alive) { P.fall = Math.min(1, P.fall + dt * 2.5); A.root.rotation.x = -P.fall * Math.PI / 2; A.tag.visible = false; }
     else { P.fall = 0; A.root.rotation.x = 0; A.tag.visible = true; walkAnim(A, P.speed / (SPEED * STANCE[S.st | 0].sp), dt); }
@@ -527,7 +626,7 @@ function aimRay(w, aiming) {
 function castHit(o, d) {
   const wall = rayMap(o, d); let best = null;
   for (const [id, P] of peers) { if (!ctx.isFoe(id) || !ctx.isAlive(id) || !P.cur) continue; const h = rayPlayer(o, d, P.cur.x, P.cur.z, 0, P.cur.y, P.cur.st, P.cur.yaw); if (h && h.t < wall.t && (!best || h.t < best.t)) best = { ...h, id, x: P.cur.x, z: P.cur.z }; }
-  for (const D of dummies) { if (!D.alive) continue; const h = rayPlayer(o, d, D.x, D.z); if (h && h.t < wall.t && (!best || h.t < best.t)) best = { ...h, id: D.id, dummy: D, x: D.x, z: D.z }; }
+  for (const D of dummies) { if (!D.alive) continue; const h = rayPlayer(o, d, D.x, D.z, 0, 0, D.st | 0, D.yaw); if (h && h.t < wall.t && (!best || h.t < best.t)) best = { ...h, id: D.id, dummy: D, x: D.x, z: D.z }; }
   return { wall, best };
 }
 function fire(w, aiming, W) {
@@ -543,6 +642,7 @@ function fire(w, aiming, W) {
   else if (wall.box) { n = boxNormal(wall.box, e); impact(e, n, false); }
   else if (wall.t < 200) { n = [0, 1, 0]; impact(e, n, false); }
   if (!ctx.solo) ctx.pub({ t: 'f', i: myId(), w, o: o.map(v => +v.toFixed(2)), e: e.map(v => +v.toFixed(2)), n });
+  else alertDummies(22);
   if (!best) return null;
   _v.set(...e).project(cam); const sx = (_v.x + 1) / 2 * innerWidth, sy = (1 - _v.y) / 2 * innerHeight;
   const r = { id: best.id, head: best.head, o: o.map(v => +v.toFixed(3)), d: d.map(v => +v.toFixed(4)), sx, sy, x: +best.x.toFixed(2), z: +best.z.toFixed(2) };
@@ -657,7 +757,7 @@ function stop() {
 function onNet(d) { if (!on || !d) return; if (d.t === 's') onState(d); else if (d.t === 'f') onRemoteFire(d); else if (d.t === 'n') onRemoteNade(d); }
 
 window.ARENA = {
-  start, stop, onNet, fire, throwNade, aimLock, draw2d, hurtFrom,
+  start, stop, onNet, fire, throwNade, aimLock, draw2d, hurtFrom, respawn,
   checkShot, checkNade, near, posOf, jump, stance, get stanceNow() { return me.st; }, addLoot, removeLoot, clearLoot,
   get on() { return on; }, MAPS: MAP_KEYS, get map() { return MAPKEY; }, CHARS: Object.keys(CHARS), loadChars,
   _debug: { me, peers, hist, get BOXES() { return BOXES; }, get SOLID() { return SOLID; }, get SPAWN_F() { return SPAWN_F; }, get SPAWN_A() { return SPAWN_A; }, get PATROL() { return PATROL; }, rayMap, rayPlayer, collide, dummies },
