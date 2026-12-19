@@ -13,7 +13,7 @@ const BASE = new URL('./models/', import.meta.url).href;
 const GUNS = {
   pistol: { file: 'pistol.glb', len: 0.21, my: 0.033, port: 0.0, hip: [0.085, -0.088, -0.28], ads: [0, -0.052, -0.3], yaw: 0.06, kick: 0.05, rise: 0.11 },
   rifle:  { file: 'fuzil.glb',  len: 0.68, my: 0.062, port: 0.06, hip: [0.12, -0.132, -0.38],  ads: [0, -0.065, -0.3], yaw: 0.05, kick: 0.025, rise: 0.035 },
-  sniper: { file: 'rifle.glb',  len: 0.68, my: 0.05, port: 0.07, hip: [0.12, -0.13, -0.38], ads: [0, -0.06, -0.24], yaw: 0.05, kick: 0.07, rise: 0.12 },
+  sniper: { file: 'rifle.glb',  len: 0.72, my: 0.008, port: 0.07, hip: [0.12, -0.11, -0.4], ads: [0, -0.04, -0.26], yaw: 0.05, kick: 0.07, rise: 0.12 },
   // metralhadoras (tiro rápido): coice menor por disparo
   mpistol: { file: 'mpistol.glb', len: 0.21, my: 0.037, port: 0.0, hip: [0.085, -0.088, -0.28], ads: [0, -0.052, -0.3], yaw: 0.06, kick: 0.028, rise: 0.05 },
   smg:     { file: 'smg.glb',     len: 0.58, my: 0.058, port: 0.05, hip: [0.115, -0.128, -0.36], ads: [0, -0.06, -0.28], yaw: 0.05, kick: 0.016, rise: 0.022 },
@@ -173,7 +173,7 @@ const armCfg = { female: false, skin: 1 };
 const GRIPS = {
   pistol: { R: { p: [0, -0.042, 0.058], t: -0.42, r: 0.016 }, L: { p: [0, -0.05, 0.062], t: -0.42, r: 0.027, kind: 'support' }, elbowR: [0.16, -0.3, 0.32], elbowL: [-0.2, -0.3, 0.3] },
   rifle:  { R: { p: [0, -0.022, 0.15], t: -0.33, r: 0.017 }, L: { p: [0, 0.062, -0.13], r: 0.022, kind: 'rail' }, elbowR: [0.2, -0.3, 0.36], elbowL: [-0.16, -0.34, 0.05] },
-  sniper: { R: { p: [0, -0.03, 0.15], t: -0.3, r: 0.017 }, L: { p: [0, -0.02, -0.081], t: 0, r: 0.016, kind: 'grip' }, elbowR: [0.2, -0.3, 0.36], elbowL: [-0.16, -0.34, 0.08] },
+  sniper: { R: { p: [0, -0.073, 0.153], t: -0.33, r: 0.017 }, L: { p: [0, 0.008, -0.13], r: 0.021, kind: 'rail' }, elbowR: [0.2, -0.3, 0.36], elbowL: [-0.16, -0.34, 0.08] },
   mpistol: { R: { p: [0, -0.038, 0.06], t: -0.42, r: 0.016 }, L: { p: [0, -0.046, 0.064], t: -0.42, r: 0.027, kind: 'support' }, elbowR: [0.16, -0.3, 0.32], elbowL: [-0.2, -0.3, 0.3] },
   smg:     { R: { p: [0, -0.025, 0.088], t: -0.33, r: 0.017 }, L: { p: [0, 0.053, -0.124], r: 0.022, kind: 'rail' }, elbowR: [0.2, -0.3, 0.3], elbowL: [-0.16, -0.34, 0.05] },
   carbine: { R: { p: [0, -0.04, 0.053], t: -0.33, r: 0.017 }, L: { p: [0, 0.043, -0.2], r: 0.022, kind: 'rail' }, elbowR: [0.2, -0.3, 0.27], elbowL: [-0.16, -0.34, -0.02] },
