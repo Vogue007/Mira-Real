@@ -165,7 +165,10 @@ function makeCharAvatar(p, ally) {
   const A = { root, up: new THREE.Group(), legs: null, body, model: m, gunAt: new THREE.Group(), gun: null, wp: null, phase: 0, char: p.char, st: 0 };
   if (C.rigged) { const bn = {}, want = { rA: /RightArm$/, rF: /RightForeArm$/, rH: /RightHand$/, lA: /LeftArm$/, lF: /LeftForeArm$/, lH: /LeftHand$/, chest: /Spine2$/ };
     m.traverse(o => { if (o.isBone) for (const k in want) if (!bn[k] && want[k].test(o.name)) bn[k] = o; });
-    if (Object.keys(want).every(k => bn[k])) A.bones = bn; }
+    if (Object.keys(want).every(k => bn[k])) A.bones = bn;
+    // pose de descanso (pernas retas): usada quando o personagem está parado em pé, no lugar do quadro congelado da caminhada
+    A.rest = []; m.traverse(o => { if (o.isBone && /(Hips|Spine\d?|(Left|Right)(UpLeg|Leg|Foot|ToeBase))$/.test(o.name)) A.rest.push([o, o.quaternion.clone(), /Hips$/.test(o.name) ? o.position.clone() : null]); });
+    A.idle = 1; }
   if (C.rigged) { A.mixer = new THREE.AnimationMixer(m); A.acts = {};
     for (const c of C.anims) { const a = A.mixer.clipAction(c); a.play(); a.setEffectiveWeight(0); A.acts[c.name.toLowerCase().replace(/_inplace$/, '')] = a; } }
   // arma: na frente do peito, apontando para onde o jogador olha
@@ -193,6 +196,9 @@ function charAnim(A, k, dt) { // k = velocidade / velocidade máxima da postura
   const f = Math.min(1, dt * 8);
   for (const key in A.acts) { const a = A.acts[key], cur = a.getEffectiveWeight(); a.setEffectiveWeight(cur + (a._w - cur) * f); }
   A.mixer.update(dt);
+  if (A.rest) { // parado em pé: pernas e tronco voltam para a pose reta (sem perna torta)
+    const want = st === 0 ? 1 - mv : 0; A.idle += (want - A.idle) * f;
+    if (A.idle > .01) for (const [b, q, pos] of A.rest) { b.quaternion.slerp(q, A.idle); if (pos) b.position.lerp(pos, A.idle); } }
   holdGun(A);
 }
 // ================= Mãos na arma (IK de dois ossos: ombro-cotovelo-pulso) =================
@@ -439,7 +445,7 @@ function clearDummies() { for (const D of dummies) scene && scene.remove(D.A.roo
 // Os bonecos também atiram: quando veem você, param, viram, esperam um tempo de reação e disparam.
 // A mira deles é imperfeita e piora com a distância, se você se mexe, agacha ou deita. Atrás de cobertura eles não acertam.
 const BOT = { pistol: { cd: .65, dmg: 6, burst: 1, rest: .65, range: 24, acc: .6 }, rifle: { cd: .13, dmg: 4, burst: 4, rest: 1.2, range: 28, acc: .45 }, sniper: { cd: 2.4, dmg: 20, burst: 1, rest: 2.4, range: 45, acc: .7 } };
-let graceT = 0;
+let graceT = 0, botsOff = false;
 function botSees(D) { // devolve o ponto de você que o boneco enxerga (cabeça ou peito) ou null
   const S = STANCE[me.st], o = [D.x, (D.st ? 1.05 : 1.5), D.z];
   for (const y of [me.y + S.head - .08, me.y + S.h * .6]) { const v = [me.x - o[0], y - o[1], me.z - o[2]], L = Math.hypot(...v); if (L < .3) continue;
@@ -473,7 +479,7 @@ function stepDummies(dt) {
     const B = BOT[D.wp] || BOT.pistol, dx = me.x - D.x, dz = me.z - D.z, dist = Math.hypot(dx, dz), toMe = Math.atan2(-dx, -dz);
     D.alert = Math.max(0, D.alert - dt);
     const facing = Math.abs(angDiff(toMe, D.yaw)) < 1.1 || D.alert > 0 || dist < 7 || D.see > 0;
-    const seen = meAlive && dist < B.range + 6 && facing ? botSees(D) : null;
+    const seen = meAlive && !botsOff && dist < B.range + 6 && facing ? botSees(D) : null;
     if (seen) { D.see += dt; D.lost = 0; } else { D.see = Math.max(0, D.see - dt * 1.5); D.lost += dt; }
     const engaged = D.lost < 1.6 && meAlive;
     if (engaged) { // para, vira para você e atira
@@ -760,5 +766,5 @@ window.ARENA = {
   start, stop, onNet, fire, throwNade, aimLock, draw2d, hurtFrom, respawn,
   checkShot, checkNade, near, posOf, jump, stance, get stanceNow() { return me.st; }, addLoot, removeLoot, clearLoot,
   get on() { return on; }, MAPS: MAP_KEYS, get map() { return MAPKEY; }, CHARS: Object.keys(CHARS), loadChars,
-  _debug: { me, peers, hist, get BOXES() { return BOXES; }, get SOLID() { return SOLID; }, get SPAWN_F() { return SPAWN_F; }, get SPAWN_A() { return SPAWN_A; }, get PATROL() { return PATROL; }, rayMap, rayPlayer, collide, dummies },
+  _debug: { me, peers, hist, get BOXES() { return BOXES; }, get SOLID() { return SOLID; }, get SPAWN_F() { return SPAWN_F; }, get SPAWN_A() { return SPAWN_A; }, get PATROL() { return PATROL; }, rayMap, rayPlayer, collide, dummies, set botsOff(v) { botsOff = !!v; } },
 };
