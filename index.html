@@ -1273,9 +1273,10 @@ function alertMsg(t){menuErr(t)}
 
 /* som sintetizado */
 /* ================= Som (sintetizado em camadas: estalo + corpo + grave + eco) ================= */
-let ac=null,master=null,verb=null,noiseBuf=null;
+let ac=null,master=null,verb=null,noiseBuf=null,acOut=null;
+window.nhAudio=()=>audio()&&acOut?{ac,out:acOut}:null; // o clipe grava o som do jogo daqui
 function audio(){try{if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();
-  const comp=ac.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=6;comp.attack.value=.002;comp.release.value=.15;comp.connect(ac.destination);
+  const comp=ac.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=6;comp.attack.value=.002;comp.release.value=.15;comp.connect(ac.destination);acOut=comp;
   master=ac.createGain();master.gain.value=.9;
   const sat=ac.createWaveShaper(),cv=new Float32Array(1024);for(let i=0;i<1024;i++){const x=i/511.5-1;cv[i]=Math.tanh(2.2*x)/Math.tanh(2.2)}sat.curve=cv;sat.oversample='2x';
   master.connect(sat).connect(comp);

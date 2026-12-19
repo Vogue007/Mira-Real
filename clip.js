@@ -5,19 +5,25 @@
 const KEY = 'nh_clip', PERIOD = 20000, FPS = 24, MAXSIDE = 854;
 const $ = id => document.getElementById(id);
 const logo = new Image(); logo.src = 'assets/logo.png';
-let cv = null, g = null, stream = null, recs = [], timers = [], on = false, lastPaint = 0, mime = '';
+let cv = null, g = null, stream = null, recs = [], timers = [], on = false, lastPaint = 0, mime = '', aud = null;
 
 function enabled() { try { return localStorage.getItem(KEY) !== 'off'; } catch (e) { return true; } }
 function setEnabled(v) { try { localStorage.setItem(KEY, v ? 'on' : 'off'); } catch (e) {} }
-function pickMime() {
+function pickMime(withAudio) {
   if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) return '';
   // MP4 primeiro: é o que TikTok, Instagram e WhatsApp aceitam sem converter
-  for (const m of ['video/mp4;codecs=avc1.42E01E', 'video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'])
+  const a = withAudio ? ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4;codecs=avc1.42E01E,opus', 'video/mp4;codecs=avc1,opus', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus'] : [];
+  for (const m of [...a, 'video/mp4;codecs=avc1.42E01E', 'video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'])
     try { if (MediaRecorder.isTypeSupported(m)) return m; } catch (e) {}
   return '';
 }
 function supported() { return !!pickMime(); }
 
+// som do jogo (tiros, granadas, rádio): uma saída extra do mesmo AudioContext, só para o clipe
+function audioTrack() {
+  const A = window.nhAudio && window.nhAudio(); if (!A || !A.ac.createMediaStreamDestination) return null;
+  try { const d = A.ac.createMediaStreamDestination(); A.out.connect(d); aud = { d, out: A.out }; return d.stream.getAudioTracks()[0] || null; } catch (e) { return null; }
+}
 function newRec() {
   const r = { chunks: [], t0: performance.now(), mr: null };
   try { r.mr = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 2500000 }); } catch (e) { return null; }
@@ -49,6 +55,7 @@ function start() {
   cv = document.createElement('canvas'); cv.width = Math.round(innerWidth * k / 2) * 2; cv.height = Math.round(innerHeight * k / 2) * 2;
   g = cv.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, cv.width, cv.height);
   try { stream = cv.captureStream(FPS); } catch (e) { return false; }
+  const at = audioTrack(); if (at) { stream.addTrack(at); mime = pickMime(true); }
   on = true; recs = [newRec(), null];
   if (!recs[0]) { stop(true); return false; }
   timers.push(setInterval(() => cycle(0), PERIOD));
@@ -114,8 +121,10 @@ function stop(discard) {
     try { r.mr.stop(); } catch (e) { ok(); }
   })));
   const st = stream; stream = null; cv = null; g = null;
+  const au = aud; aud = null;
   return done.then(() => {
     st && st.getTracks().forEach(t => t.stop());
+    if (au) try { au.out.disconnect(au.d); } catch (e) {}
     if (discard || !best || !best.chunks.length) return null;
     const type = (mime || 'video/webm').split(';')[0];
     const blob = new Blob(best.chunks, { type });
