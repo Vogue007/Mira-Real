@@ -43,6 +43,20 @@ W.skins = () => rpc('skins_info');
 W.skinBuy = code => after(rpc('skin_buy', { p_code: code }));
 W.skinEquip = code => rpc('skin_equip', { p_code: code });
 W.tournList = () => rpc('tourn_list');
+W.rgInfo = () => rpc('rg_info');
+W.rgLimit = v => rpc('rg_set_limit', { p_limit: v });
+W.rgPause = d => rpc('rg_pause', { p_days: d });
+W.paidWeek = () => rpc('paid_week');
+W.contest = async (match, note, clip) => {
+  let path = null;
+  if (clip && W.user) {
+    const ext = clip.type.includes('mp4') ? 'mp4' : 'webm';
+    path = `${W.user.id}/${match}-${Date.now()}.${ext}`;
+    const { error } = await sb.storage.from('contests').upload(path, clip.blob, { contentType: clip.type.split(';')[0], upsert: false });
+    if (error) path = null; // envia a contestação mesmo sem o vídeo
+  }
+  return rpc('wager_contest', { p_match: match, p_note: note, p_clip: path });
+};
 W.tournJoin = id => rpc('tourn_join', { p_tid: id });
 W.tournLeave = id => rpc('tourn_leave', { p_tid: id });
 W.refProgress = async () => { const r = await rpc('ref_progress'); if (r && r.rewarded) W.refresh(); return r; };
