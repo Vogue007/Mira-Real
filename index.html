@@ -812,17 +812,17 @@ $('mpickSolo').addEventListener('click',e=>{const b=e.target.closest('[data-map]
 const isArena=()=>room.world==='arena';
 async function startGame(){
   const arena=isArena();$('game').classList.toggle('arena',arena);$('game').classList.remove('dead');
-  show('game');$('bTalk').style.display=solo?'none':'';video.style.filter='';running=true;resetInv();reloading=false;drawWbar();drawVM();myHp=MAX_HP;soloStats={hits:0,shots:0};drawAmmo();drawHp();drawAlive();drawPot();drawShop();
+  soloDead=false;clearTimeout(soloDeadT);show('game');$('bTalk').style.display=solo?'none':'';video.style.filter='';running=true;resetInv();reloading=false;drawWbar();drawVM();myHp=MAX_HP;soloStats={hits:0,shots:0};drawAmmo();drawHp();drawAlive();drawPot();drawShop();
   $('loading').style.display='flex';
   if(arena){ // Arena 3D: sem câmera e sem detector de pessoas
     $('loadTxt').textContent='Carregando a arena…';$('loadSub').textContent='Na primeira vez pode levar alguns segundos.';
     try{await load3D();await import('./arena.js');if(!running)return;
       await ARENA.start({me,room:()=>room,solo,pub:m=>net&&net.pub('s',m),isFoe:id=>{const a=room.players.find(p=>p.id===me.id),b=room.players.find(p=>p.id===id);return solo||!a||!b||a.team!==b.team},
         isAlive:id=>id===me.id?myAlive():!!(room.players.find(p=>p.id===id)||{}).alive,zoom,aiming:()=>aiming,wp:()=>wp,
-        setFiring:on=>{firing=on;fireHeld=false;if(on)tryFire()},setAim:on=>{if(on!==aiming)setAim(on)},sound:sndAt,touchLoot})}
+        setFiring:on=>{firing=on;fireHeld=false;if(on)tryFire()},setAim:on=>{if(on!==aiming)setAim(on)},sound:sndAt,touchLoot,botHit})}
     catch(e){console.warn(e);$('loadTxt').textContent='Não consegui abrir a arena 3D.';$('loadSub').textContent='Verifique a internet e tente de novo.';return}
     $('loading').style.display='none';
-    if(solo)feed('Treino na Arena: ande com o dedo esquerdo, mire com o direito');else if(innerHeight>innerWidth)feed('Dica: deite o celular para ver mais');
+    if(solo){feed('Treino na Arena: ande com o dedo esquerdo, mire com o direito');setTimeout(()=>running&&solo&&feed('Cuidado: os alvos atiram de volta. Esconda-se atrás das coberturas!'),2500)}else if(innerHeight>innerWidth)feed('Dica: deite o celular para ver mais');
     cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);return}
   $('loadTxt').textContent='Abrindo a câmera…';$('loadSub').textContent='';
   try{
@@ -946,7 +946,12 @@ function drawPick(){const box=$('wpick');
 drawPick();
 $('wpick').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setWeapon(b.dataset.w)});
 $('wbar').addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(b){e.preventDefault();setWeapon(b.dataset.w)}});
-function myAlive(){const p=room.players.find(p=>p.id===me.id);return solo||(p&&p.alive)}
+function myAlive(){const p=room.players.find(p=>p.id===me.id);return solo?!soloDead:!!(p&&p.alive)}
+/* treino na Arena: os bonecos atiram em você; se cair, volta em 3 s */
+let soloDead=false,soloDeadT=0;
+function botHit(dmg,name){if(!solo||soloDead||!running)return;myHp=Math.max(0,myHp-dmg);drawHp();hurt();
+  if(myHp>0)return;soloDead=true;status('VOCÊ CAIU · '+name+' te acertou. Use as coberturas!',3000);$('vm').classList.add('hide');$('game').classList.add('dead');firing=false;
+  clearTimeout(soloDeadT);soloDeadT=setTimeout(()=>{if(!running||!solo)return;soloDead=false;myHp=MAX_HP;drawHp();$('game').classList.remove('dead');$('vm').classList.remove('hide');resetInv();drawAmmo();$('nadeN').textContent=nades;window.ARENA&&ARENA.on&&ARENA.respawn()},3000)}
 
 /* eventos de rede no cliente */
 function onHit(m){
