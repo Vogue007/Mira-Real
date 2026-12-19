@@ -14,6 +14,10 @@ const GUNS = {
   pistol: { file: 'pistol.glb', len: 0.21, my: 0.033, port: 0.0, hip: [0.085, -0.088, -0.28], ads: [0, -0.052, -0.3], yaw: 0.06, kick: 0.05, rise: 0.11 },
   rifle:  { file: 'fuzil.glb',  len: 0.68, my: 0.062, port: 0.06, hip: [0.12, -0.132, -0.38],  ads: [0, -0.065, -0.3], yaw: 0.05, kick: 0.025, rise: 0.035 },
   sniper: { file: 'rifle.glb',  len: 0.68, my: 0.05, port: 0.07, hip: [0.12, -0.13, -0.38], ads: [0, -0.06, -0.24], yaw: 0.05, kick: 0.07, rise: 0.12 },
+  // metralhadoras (tiro rápido): coice menor por disparo
+  mpistol: { file: 'mpistol.glb', len: 0.21, my: 0.037, port: 0.0, hip: [0.085, -0.088, -0.28], ads: [0, -0.052, -0.3], yaw: 0.06, kick: 0.028, rise: 0.05 },
+  smg:     { file: 'smg.glb',     len: 0.58, my: 0.058, port: 0.05, hip: [0.115, -0.128, -0.36], ads: [0, -0.06, -0.28], yaw: 0.05, kick: 0.016, rise: 0.022 },
+  carbine: { file: 'carbine.glb', len: 0.66, sight: 0.158, my: 0.049, port: 0.06, hip: [0.12, -0.135, -0.38], ads: [0, -0.06, -0.3], yaw: 0.05, kick: 0.018, rise: 0.025 },
 };
 
 let world = null, renderer, scene, camera, rig, gunHolder, flash, flashLight, cur = null, models = {}, last = performance.now();
@@ -61,7 +65,7 @@ async function init(canvas, onProgress) {
     const turn = new THREE.Group(); turn.rotation.y = -Math.PI / 2; turn.add(wrap);
     // ponto do cano (frente) e altura do topo da arma, já em unidades da cena
     turn.userData.muzzleZ = -(size.x * s) / 2; turn.userData.topY = (box.max.y - ctr.y) * s;
-    models[k] = turn; done++; onProgress && onProgress(done / 3);
+    models[k] = turn; done++; onProgress && onProgress(done / Object.keys(GUNS).length);
   }));
   try { // granada 3D
     const g = await loader.loadAsync(BASE + 'grenade.glb'); const m = g.scene; const box = new THREE.Box3().setFromObject(m), size = box.getSize(new THREE.Vector3()), ctr = box.getCenter(new THREE.Vector3());
@@ -132,7 +136,7 @@ function loop(now) {
   if (anim.reload > 0) anim.reload = Math.max(0, anim.reload - dt / anim.reloadDur);
 
   const a = anim.adsK, sw = 1 - a * 0.8;
-  const hip = G.hip, ads = [0, -cur.userData.topY + 0.008, G.ads[2]]; // topo da arma alinhado com a mira
+  const hip = G.hip, ads = [0, G.sight != null ? -G.sight : -cur.userData.topY + 0.008, G.ads[2]]; // sight: altura da mira holográfica // topo da arma alinhado com a mira
   let x = lerp(hip[0], ads[0], a), y = lerp(hip[1], ads[1], a), z = lerp(hip[2], ads[2], a);
   let rx = 0, ry = lerp(G.yaw, 0, a), rz = 0;
   // balanço parado/andando
@@ -169,6 +173,9 @@ const GRIPS = {
   pistol: { R: { p: [0, -0.042, 0.058], t: -0.42, r: 0.016 }, L: { p: [0, -0.05, 0.062], t: -0.42, r: 0.027, kind: 'support' }, elbowR: [0.16, -0.3, 0.32], elbowL: [-0.2, -0.3, 0.3] },
   rifle:  { R: { p: [0, -0.022, 0.15], t: -0.33, r: 0.017 }, L: { p: [0, 0.062, -0.13], r: 0.022, kind: 'rail' }, elbowR: [0.2, -0.3, 0.36], elbowL: [-0.16, -0.34, 0.05] },
   sniper: { R: { p: [0, -0.03, 0.15], t: -0.3, r: 0.017 }, L: { p: [0, -0.02, -0.081], t: 0, r: 0.016, kind: 'grip' }, elbowR: [0.2, -0.3, 0.36], elbowL: [-0.16, -0.34, 0.08] },
+  mpistol: { R: { p: [0, -0.038, 0.06], t: -0.42, r: 0.016 }, L: { p: [0, -0.046, 0.064], t: -0.42, r: 0.027, kind: 'support' }, elbowR: [0.16, -0.3, 0.32], elbowL: [-0.2, -0.3, 0.3] },
+  smg:     { R: { p: [0, -0.025, 0.088], t: -0.33, r: 0.017 }, L: { p: [0, 0.053, -0.124], r: 0.022, kind: 'rail' }, elbowR: [0.2, -0.3, 0.3], elbowL: [-0.16, -0.34, 0.05] },
+  carbine: { R: { p: [0, -0.04, 0.053], t: -0.33, r: 0.017 }, L: { p: [0, 0.043, -0.2], r: 0.022, kind: 'rail' }, elbowR: [0.2, -0.3, 0.27], elbowL: [-0.16, -0.34, -0.02] },
 };
 const Y = new THREE.Vector3(0, 1, 0);
 function seg(a, b, r, mat) { // cápsula entre dois pontos
@@ -299,7 +306,7 @@ function muzzleFx() {
   const k = st.wp === 'sniper' ? 2 : 1;
   for (let i = 0; i < 2 + k; i++) spawn('smoke', pos.clone().addScaledVector(fwd, .02 * i), fwd.clone().multiplyScalar(.25 + Math.random() * .2).add(new THREE.Vector3((Math.random() - .5) * .1, .12, 0)), .7 + Math.random() * .6 * k, .03, .14 * k, 0xd8d8d8, .32);
   // cápsula ejetada para a direita
-  const sh = new THREE.Mesh(new THREE.CylinderGeometry(.0045, .0045, st.wp === 'pistol' ? .018 : .03, 8), shellMat || (shellMat = new THREE.MeshStandardMaterial({ color: '#c8a040', metalness: 1, roughness: .3 })));
+  const sh = new THREE.Mesh(new THREE.CylinderGeometry(.0045, .0045, (st.wp === 'pistol' || st.wp === 'mpistol') ? .018 : .03, 8), shellMat || (shellMat = new THREE.MeshStandardMaterial({ color: '#c8a040', metalness: 1, roughness: .3 })));
   const sp = cur.localToWorld(new THREE.Vector3(GUNS[st.wp].port, GUNS[st.wp].my - .01, -.02)); sh.position.copy(sp);
   fxRoot.add(sh); shells.push({ m: sh, v: new THREE.Vector3(.7 + Math.random() * .4, .9 + Math.random() * .4, .15), w: new THREE.Vector3(Math.random() * 20, Math.random() * 20, 0), life: .7 });
 }

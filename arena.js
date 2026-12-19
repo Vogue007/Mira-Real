@@ -15,9 +15,9 @@ const BODY_H = 1.45, BODY_W = 0.3, HEAD_Y = 1.67, HEAD_R = 0.17;
 // Posturas: em pé, agachado e deitado (altura do corpo, da cabeça e do olho; fator de velocidade)
 const STANCE = [{ h: 1.45, head: 1.67, eye: 1.6, sp: 1 }, { h: 1.0, head: 1.2, eye: 1.15, sp: .5 }, { h: .42, head: .3, eye: .42, sp: .25 }];
 const JUMP_V = 5.2, STEP = .35;
-const WKEYS = ['pistol', 'rifle', 'sniper'];
-const SPREAD = { pistol: [.012, .002], rifle: [.026, .006], sniper: [.06, 0] }; // [quadril, mirando] em radianos
-const KICK = { pistol: .018, rifle: .011, sniper: .045 };
+const WKEYS = ['pistol', 'rifle', 'sniper', 'mpistol', 'smg', 'carbine']; // a ordem é enviada pela rede: novas armas só no fim
+const SPREAD = { pistol: [.012, .002], rifle: [.026, .006], sniper: [.06, 0], mpistol: [.034, .014], smg: [.03, .01], carbine: [.024, .006] }; // [quadril, mirando] em radianos
+const KICK = { pistol: .018, rifle: .011, sniper: .045, mpistol: .01, smg: .007, carbine: .008 };
 
 // ================= Mapa (os mapas ficam em maps.js) =================
 let MAP = null, MAPKEY = '', BOXES = [], RAYBOXES = [], SOLID = [], SPAWN_A = [], SPAWN_B = [], SPAWN_F = [], PATROL = [];
@@ -207,6 +207,9 @@ const GRIP = {
   pistol: { R: [0, -.042, .058], L: [0, -.05, .062], wR: [.01, -.05, .07], wL: [-.035, -.05, .07] },
   rifle: { R: [0, -.022, .15], L: [0, .02, -.13], wR: [.01, -.05, .2], wL: [-.03, -.06, -.09] },
   sniper: { R: [0, -.03, .15], L: [0, -.02, -.081], wR: [.01, -.05, .2], wL: [-.03, -.07, -.05] },
+  mpistol: { R: [0, -.038, .06], L: [0, -.046, .064], wR: [.01, -.05, .072], wL: [-.035, -.05, .072] },
+  smg: { R: [0, -.025, .088], L: [0, .03, -.124], wR: [.01, -.05, .138], wL: [-.03, -.05, -.084] },
+  carbine: { R: [0, -.04, .053], L: [0, .02, -.2], wR: [.01, -.06, .103], wL: [-.03, -.06, -.16] },
 };
 // onde a arma fica em relação ao peito: [frente, direita, cima] por postura
 const HOLD = [[.4, .12, -.02], [.4, .12, -.02], [.42, .08, .02]];
@@ -279,9 +282,9 @@ function poseAvatar(A, st) { // agachado: corpo encolhido; deitado: corpo no ch�
 }
 function setAvatarGun(A, k) {
   if (A.wp === k) return; A.wp = k; if (A.gun) A.gunAt.remove(A.gun);
-  const g = V.gunClone(k); if (!g) return; const s = k === 'pistol' ? 1.1 : 1.15; g.scale.setScalar(s); A.gunS = s;
+  const pist = k === 'pistol' || k === 'mpistol'; const g = V.gunClone(k); if (!g) return; const s = pist ? 1.1 : 1.15; g.scale.setScalar(s); A.gunS = s;
   if (A.bones) { const R = (GRIP[k] || GRIP.pistol).R; g.position.set(-R[0] * s, -R[1] * s, -R[2] * s); } // o cabo fica na origem (na mão)
-  else if (k !== 'pistol') g.position.z = .12;
+  else if (!pist) g.position.z = .12;
   A.gun = g; A.gunAt.add(g);
 }
 

@@ -6,9 +6,10 @@ import { MeshoptDecoder } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examp
 import { RoomEnvironment } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/environments/RoomEnvironment.js';
 
 const BASE = new URL('./models/', import.meta.url).href;
-const FILES = { pistol: 'pistol.glb', rifle: 'fuzil.glb', sniper: 'rifle.glb' };
+const FILES = { pistol: 'pistol.glb', rifle: 'fuzil.glb', sniper: 'rifle.glb', mpistol: 'mpistol.glb', smg: 'smg.glb', carbine: 'carbine.glb' };
 // ajuste fino por arma: tamanho relativo e inclinação de apresentação
-const LOOK = { pistol: { s: 0.82, tilt: 0.12 }, rifle: { s: 1.0, tilt: 0.08 }, sniper: { s: 1.0, tilt: 0.08 } };
+const LOOK = { pistol: { s: 0.82, tilt: 0.12 }, rifle: { s: 1.0, tilt: 0.08 }, sniper: { s: 1.0, tilt: 0.08 }, mpistol: { s: 0.82, tilt: 0.12 }, smg: { s: 0.95, tilt: 0.08 }, carbine: { s: 0.98, tilt: 0.08 } };
+const KEYS = Object.keys(FILES);
 
 let renderer, scene, camera, cards = [], models = {}, playing = false, raf = 0, last = 0, sel = 'pistol', t0 = performance.now();
 
@@ -34,12 +35,15 @@ function init() {
   }
 }
 
+function inView(c) { const r = c.getBoundingClientRect(), p = c.closest('#wpick'), pr = p ? p.getBoundingClientRect() : { left: 0, right: innerWidth };
+  return r.width > 0 && r.right > pr.left && r.left < pr.right; }
 function frame(now) {
   raf = playing ? requestAnimationFrame(frame) : 0;
   if (now - last < 30) return; last = now; // ~30 quadros por segundo bastam
   const t = (now - t0) / 1000;
   for (const c of cards) {
     const k = c.dataset.g, m = models[k]; if (!m || !c.isConnected) continue;
+    if (!inView(c)) continue; // no carrossel, só desenha os cartões que aparecem
     const w = Math.max(2, Math.round(c.clientWidth * Math.min(2, devicePixelRatio))), h = Math.max(2, Math.round(c.clientHeight * Math.min(2, devicePixelRatio)));
     if (!w || !h) continue;
     if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
@@ -47,7 +51,7 @@ function frame(now) {
     for (const o of Object.values(models)) o.visible = false;
     m.visible = true;
     const big = k === sel ? 1.06 : 1; m.scale.setScalar(big);
-    m.rotation.y = t * 0.6 + (k === 'rifle' ? 2.1 : k === 'sniper' ? 4.2 : 0); // giro lento, cada uma num ângulo
+    m.rotation.y = Math.sin(t * 0.7 + KEYS.indexOf(k) * 1.3) * 0.6; // balança mostrando o lado (girando inteira ela ficava de frente e parecia minúscula) 
     m.position.y = Math.sin(t * 1.3 + k.length) * 0.012;
     renderer.render(scene, camera);
     const g = c.getContext('2d'); g.clearRect(0, 0, w, h); g.drawImage(renderer.domElement, 0, 0, w, h);
