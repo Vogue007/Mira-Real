@@ -122,6 +122,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:#1c2846}
       <button data-t="jogadores">Jogadores</button>
       <button data-t="depositos">Depósitos</button>
       <button data-t="partidas">Partidas<span class="pill" id="pPartidas" hidden></span></button>
+      <button data-t="contestacoes">Contestações<span class="pill" id="pCont" hidden></span></button>
       <button data-t="torneios">Torneios</button>
       <button data-t="regras">Regras e preços</button>
       <button data-t="registro">Registro</button>
@@ -525,6 +526,32 @@ async function mResolve(m, r) {
   if (ok) { toast('Partida resolvida'); render(); }
 }
 view.addEventListener('click', e => { const a = e.target.closest('a[data-user]'); if (a) { e.preventDefault(); openUser(a.dataset.user); } });
+
+// ---------------------------------------------------------------- Contestações
+let cStatus = 'open';
+TABS.contestacoes = async () => {
+  const list = await rpc('adm_contests', { p_status: cStatus });
+  $('pCont').hidden = cStatus !== 'open' || !list.length; $('pCont').textContent = list.length;
+  view.innerHTML = `<div class="bar">${seg('cst', [['open', 'Abertas'], ['kept', 'Mantidas'], ['changed', 'Corrigidas'], ['all', 'Todas']], cStatus)}</div>
+  <div class="panel dim" style="font-size:15px">O jogador tem 15 minutos depois da aposta para contestar. Enquanto a contestação está aberta, o prêmio dessa partida não pode ser sacado. Se o resultado estava errado, corrija em Partidas (se estiver em disputa) ou com Ajuste de saldo no jogador, e marque como Corrigida.</div>
+  <div class="cards">${list.map(c => `<div class="card"><div class="top"><h3 style="margin:0">Sala ${esc(c.code)}</h3><span class="dim">${MKIND[c.kind] || esc(c.kind)} · ${nc(c.stake)} por jogador · ${new Date(c.at).toLocaleString('pt-BR')}</span>${badge('m', c.match_status)}</div>
+    <p><b>${esc(c.nick || '–')}</b> <span class="dim">${esc(c.email)}</span>: ${esc(c.note)}</p>
+    <p class="dim">Jogadores: ${(c.players || []).map(p => `${esc(p.nick || '–')} (recebeu ${nc(p.payout || 0)})`).join(', ')}</p>
+    ${c.clip ? `<button data-clip="${esc(c.clip)}">Ver o clipe</button>` : '<p class="dim">Sem clipe.</p>'}
+    ${c.admin_note ? `<p class="dim">Decisão: ${esc(c.admin_note)}</p>` : ''}
+    ${c.status === 'open' ? `<div class="acts"><button class="ok" data-cd="${c.id}" data-s="kept">Manter o resultado</button><button class="bad" data-cd="${c.id}" data-s="changed">Marcar como corrigida</button></div>` : ''}</div>`).join('') || '<p class="empty">Nenhuma contestação aqui.</p>'}</div>`;
+  onSeg('cst', v => { cStatus = v; render(); });
+  view.querySelectorAll('[data-clip]').forEach(b => b.onclick = async () => {
+    const { data, error } = await sb.storage.from('contests').createSignedUrl(b.dataset.clip, 3600);
+    if (error) return toast(error.message, true);
+    ask({ title: 'Clipe', html: `<video src="${esc(data.signedUrl)}" controls autoplay playsinline style="width:100%;max-height:70vh;background:#000"></video>`, noButtons: true });
+  });
+  view.querySelectorAll('[data-cd]').forEach(b => b.onclick = async () => {
+    const ok = await act({ title: b.dataset.s === 'kept' ? 'Manter o resultado' : 'Marcar como corrigida', ok: 'Confirmar', fields: [{ name: 'note', label: 'Anotação (o que foi decidido)', type: 'textarea' }] },
+      v => rpc('adm_contest_decide', { p_id: b.dataset.cd, p_status: b.dataset.s, p_note: v.note }));
+    if (ok) { toast('Feito'); render(); }
+  });
+};
 
 // ---------------------------------------------------------------- Torneios
 const TST = { open: ['Inscrições abertas', 'b-acc'], running: ['Em andamento', 'b-warn'], done: ['Encerrado', 'b-ok'], cancelled: ['Cancelado', 'b-dim'] };

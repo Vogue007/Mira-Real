@@ -31,6 +31,17 @@ function cycle(i) { // reinicia o gravador i (descarta o que ele tinha: o outro 
   recs[i] = newRec();
 }
 
+// o clipe segue o formato da tela: se o celular girar (em pé <-> deitado), recomeça no novo formato
+let rot = 0;
+function shapeChanged() {
+  if (!cv) return false;
+  const r = innerWidth / innerHeight, c = cv.width / cv.height;
+  return (r > 1) !== (c > 1) || Math.abs(r - c) / c > .08;
+}
+addEventListener('resize', () => {
+  if (!on) return; clearTimeout(rot);
+  rot = setTimeout(() => { if (on && shapeChanged()) start(); }, 600);
+});
 function start() {
   stop(true);
   if (!enabled() || !(mime = pickMime())) return false;
@@ -58,9 +69,14 @@ function paint(gl) {
     if (vr > cr) { sw = sh * cr; sx = (v.videoWidth - sw) / 2; } else { sh = sw / cr; sy = (v.videoHeight - sh) / 2; }
     try { g.drawImage(v, sx, sy, sw, sh, 0, 0, W, H); } catch (e) {}
   }
-  if (gl && gl.width) try { g.drawImage(gl, 0, 0, W, H); } catch (e) {}
-  const fx = $('fx'); if (fx && fx.width) try { g.drawImage(fx, 0, 0, W, H); } catch (e) {}
+  fit(gl, W, H); fit($('fx'), W, H);
   hud(W, H, s, game);
+}
+// desenha sem esticar: se a proporção não bate (tela girando), centraliza com bordas
+function fit(c, W, H) {
+  if (!c || !c.width || !c.height) return;
+  const k = Math.min(W / c.width, H / c.height), w = c.width * k, h = c.height * k;
+  try { g.drawImage(c, (W - w) / 2, (H - h) / 2, w, h); } catch (e) {}
 }
 function txt(t, x, y, size, color, align, max) {
   g.font = `700 ${size}px Rajdhani, "DM", sans-serif`; g.textAlign = align || 'left'; g.lineWidth = Math.max(2, size / 7);
@@ -74,8 +90,8 @@ function hud(W, H, s, game) {
   g.moveTo(cx - r - 8 * s, cy); g.lineTo(cx - r + 4 * s, cy); g.moveTo(cx + r - 4 * s, cy); g.lineTo(cx + r + 8 * s, cy); g.stroke();
   const T = id => { const e = $(id); return e ? e.textContent.trim() : ''; };
   // vida, munição, tempo
-  txt('VIDA ' + T('hptxt'), u * .8, H - u * 1.1, u * 1.3, '#5cf2a0');
-  txt(T('wname') + '  ' + T('ammotxt'), W - u * .8, H - u * 1.1, u * 1.3, '#fff', 'right');
+  txt('VIDA ' + T('hptxt'), u * .8, H - u * 1.1, u * 1.3, '#5cf2a0', 'left', W * .38);
+  txt(T('wname') + '  ' + T('ammotxt'), W - u * .8, H - u * 1.1, u * 1.3, '#fff', 'right', W * .55);
   txt(T('timer'), W - u * .8, u * 1.7, u * 1.2, '#fff', 'right');
   // marca d'água (canto superior esquerdo)
   const lw = u * 2.2; if (logo.complete && logo.naturalWidth) try { g.globalAlpha = .9; g.drawImage(logo, u * .7, u * .6, lw, lw); g.globalAlpha = 1; } catch (e) {}
