@@ -51,7 +51,7 @@ function frame(now) {
     for (const o of Object.values(models)) o.visible = false;
     m.visible = true;
     const big = k === sel ? 1.06 : 1; m.scale.setScalar(big);
-    m.rotation.y = t * 0.6 + KEYS.indexOf(k) * 2.1; // giro lento, cada uma num ângulo
+    m.rotation.y = Math.sin(t * 0.7 + KEYS.indexOf(k) * 1.3) * 0.6; // balança mostrando o lado (girando inteira ela ficava de frente e parecia minúscula) 
     m.position.y = Math.sin(t * 1.3 + k.length) * 0.012;
     renderer.render(scene, camera);
     const g = c.getContext('2d'); g.clearRect(0, 0, w, h); g.drawImage(renderer.domElement, 0, 0, w, h);
