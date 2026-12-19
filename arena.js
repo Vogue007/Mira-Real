@@ -458,7 +458,7 @@ function botSees(D) { // devolve o ponto de você que o boneco enxerga (cabeça 
 function botFire(D, seen) {
   const B = BOT[D.wp] || BOT.pistol, dist = seen.L, moving = Math.min(1, Math.hypot(me.vx, me.vz) / SPEED);
   const warm = Math.min(1, .35 + (D.see - D.react) / 2); // os primeiros tiros erram mais
-  const pHit = B.acc * warm * Math.max(.15, 1 - dist / B.range) * [1, .7, .45][me.st] * (1 - moving * .45) * (me.air ? .6 : 1);
+  const pHit = B.acc * (ctx.botAcc || 1) * warm * Math.max(.15, 1 - dist / B.range) * [1, .7, .45][me.st] * (1 - moving * .45) * (me.air ? .6 : 1);
   const hit = Math.random() < pHit && graceT <= 0;
   // ponto final: em você se acertou; perto de você se errou (o tiro continua até bater em algo)
   const o = seen.o, sp = hit ? 0 : .6 + Math.random() * .8, aim = [seen.p[0] + (Math.random() - .5) * sp, seen.p[1] + (Math.random() - .5) * sp * .7, seen.p[2] + (Math.random() - .5) * sp];
