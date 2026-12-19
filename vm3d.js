@@ -161,6 +161,7 @@ function loop(now) {
   if (world) { try { world(dt, now); } catch (e) { console.warn('arena', e); } renderer.clearDepth(); }
   else if (lootRender()) renderer.clearDepth();
   renderer.render(scene, camera);
+  if (window.CLIP && CLIP.on) CLIP.paint(renderer.domElement); // clipe: copia o quadro logo depois do render
 }
 
 // ================= Braços e mãos (geometria procedural, masculino/feminino, tom de pele) =================
