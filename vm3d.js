@@ -12,12 +12,12 @@ const BASE = new URL('./models/', import.meta.url).href;
 // O cano dos modelos aponta para -X; giramos -90° em Y para ele apontar para a frente (-Z).
 const GUNS = {
   pistol: { file: 'pistol.glb', len: 0.21, my: 0.033, port: 0.0, hip: [0.085, -0.088, -0.28], ads: [0, -0.052, -0.3], yaw: 0.06, kick: 0.05, rise: 0.11 },
-  rifle:  { file: 'fuzil.glb',  len: 0.68, my: 0.062, port: 0.06, hip: [0.12, -0.132, -0.38],  ads: [0, -0.065, -0.3], yaw: 0.05, kick: 0.025, rise: 0.035 },
+  rifle:  { file: 'fuzil.glb',  len: 0.72, sight: 0.097, my: 0.042, port: 0.06, hip: [0.12, -0.132, -0.38],  ads: [0, -0.065, -0.3], yaw: 0.05, kick: 0.025, rise: 0.035 },
   sniper: { file: 'rifle.glb',  len: 0.72, my: 0.008, port: 0.07, hip: [0.12, -0.11, -0.4], ads: [0, -0.04, -0.26], yaw: 0.05, kick: 0.07, rise: 0.12 },
   // metralhadoras (tiro rápido): coice menor por disparo
   mpistol: { file: 'mpistol.glb', len: 0.21, my: 0.037, port: 0.0, hip: [0.085, -0.088, -0.28], ads: [0, -0.052, -0.3], yaw: 0.06, kick: 0.028, rise: 0.05 },
-  smg:     { file: 'smg.glb',     len: 0.58, my: 0.058, port: 0.05, hip: [0.115, -0.128, -0.36], ads: [0, -0.06, -0.28], yaw: 0.05, kick: 0.016, rise: 0.022 },
-  carbine: { file: 'carbine.glb', len: 0.66, sight: 0.158, my: 0.049, port: 0.06, hip: [0.12, -0.135, -0.38], ads: [0, -0.06, -0.3], yaw: 0.05, kick: 0.018, rise: 0.025 },
+  smg:     { file: 'smg.glb',     len: 0.58, sight: 0.117, my: 0.048, port: 0.05, hip: [0.115, -0.128, -0.36], ads: [0, -0.06, -0.28], yaw: 0.05, kick: 0.016, rise: 0.022 },
+  carbine: { file: 'carbine.glb', len: 0.6, sight: 0.14, my: 0.063, port: 0.06, hip: [0.12, -0.135, -0.38], ads: [0, -0.06, -0.3], yaw: 0.05, kick: 0.018, rise: 0.025 },
 };
 
 let world = null, renderer, scene, camera, rig, gunHolder, flash, flashLight, cur = null, models = {}, last = performance.now();
@@ -172,11 +172,11 @@ const armCfg = { female: false, skin: 1 };
 // g = cabo (mão direita); f = apoio (mão esquerda). t = inclinação do cabo (rad). kind: 'grip' (cabo vertical) | 'rail' (guarda-mão horizontal)
 const GRIPS = {
   pistol: { R: { p: [0, -0.042, 0.058], t: -0.42, r: 0.016 }, L: { p: [0, -0.05, 0.062], t: -0.42, r: 0.027, kind: 'support' }, elbowR: [0.16, -0.3, 0.32], elbowL: [-0.2, -0.3, 0.3] },
-  rifle:  { R: { p: [0, -0.022, 0.15], t: -0.33, r: 0.017 }, L: { p: [0, 0.062, -0.13], r: 0.022, kind: 'rail' }, elbowR: [0.2, -0.3, 0.36], elbowL: [-0.16, -0.34, 0.05] },
+  rifle:  { R: { p: [0, -0.02, 0.147], t: -0.38, r: 0.017 }, L: { p: [0, 0.043, -0.067], r: 0.02, kind: 'rail' }, elbowR: [0.2, -0.3, 0.36], elbowL: [-0.16, -0.34, 0.05] },
   sniper: { R: { p: [0, -0.073, 0.153], t: -0.33, r: 0.017 }, L: { p: [0, 0.008, -0.13], r: 0.021, kind: 'rail' }, elbowR: [0.2, -0.3, 0.36], elbowL: [-0.16, -0.34, 0.08] },
   mpistol: { R: { p: [0, -0.038, 0.06], t: -0.42, r: 0.016 }, L: { p: [0, -0.046, 0.064], t: -0.42, r: 0.027, kind: 'support' }, elbowR: [0.16, -0.3, 0.32], elbowL: [-0.2, -0.3, 0.3] },
-  smg:     { R: { p: [0, -0.025, 0.088], t: -0.33, r: 0.017 }, L: { p: [0, 0.053, -0.124], r: 0.022, kind: 'rail' }, elbowR: [0.2, -0.3, 0.3], elbowL: [-0.16, -0.34, 0.05] },
-  carbine: { R: { p: [0, -0.04, 0.053], t: -0.33, r: 0.017 }, L: { p: [0, 0.043, -0.2], r: 0.022, kind: 'rail' }, elbowR: [0.2, -0.3, 0.27], elbowL: [-0.16, -0.34, -0.02] },
+  smg:     { R: { p: [0, -0.033, 0.1], t: -0.35, r: 0.017 }, L: { p: [0, 0.048, -0.127], r: 0.022, kind: 'rail' }, elbowR: [0.2, -0.3, 0.3], elbowL: [-0.16, -0.34, 0.05] },
+  carbine: { R: { p: [0, -0.033, 0.113], t: -0.4, r: 0.017 }, L: { p: [0, 0.063, -0.15], r: 0.025, kind: 'rail' }, elbowR: [0.2, -0.3, 0.27], elbowL: [-0.16, -0.34, -0.02] },
 };
 const Y = new THREE.Vector3(0, 1, 0);
 function seg(a, b, r, mat) { // cápsula entre dois pontos
