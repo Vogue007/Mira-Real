@@ -149,8 +149,8 @@ function loadChars() {
   charsLoading = Promise.all(Object.entries(CHARS).map(async ([k, f]) => {
     try { const g = await L.loadAsync(new URL('./models/chars/' + f, import.meta.url).href); const m = g.scene;
       const bb = new THREE.Box3().setFromObject(m), sc = 1.78 / (bb.max.y - bb.min.y);
-      let hand = null; m.traverse(o => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; if (o.material) o.material.envMapIntensity = .6; } if (o.isBone && !hand && /right.?hand$/i.test(o.name)) hand = o.name; });
-      for (const c of g.animations) for (const t of c.tracks) if (/hips\.position$/i.test(t.name)) { // tira o deslocamento do quadril (a animação fica no lugar)
+      let hand = null; m.traverse(o => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; if (o.material) o.material.envMapIntensity = .6; } if (o.isBone && !hand && /(right.?hand|hand_r)$/i.test(o.name)) hand = o.name; });
+      for (const c of g.animations) for (const t of c.tracks) if (/(hips|pelvis)\.position$/i.test(t.name)) { // tira o deslocamento do quadril (a animação fica no lugar)
         const v = t.values, x0 = v[0], z0 = v[2]; for (let i = 0; i < v.length; i += 3) { v[i] = x0; v[i + 2] = z0; } }
       CHAR_MODELS[k] = { scene: m, anims: g.animations, scale: sc, y0: -bb.min.y * sc, hand, rigged: g.animations.length > 0 };
     } catch (e) { console.warn('personagem', k, e); }
@@ -163,11 +163,11 @@ function makeCharAvatar(p, ally) {
   const m = C.rigged ? SkeletonUtils.clone(C.scene) : C.scene.clone();
   m.scale.setScalar(C.scale); m.position.y = C.y0; m.rotation.y = Math.PI; body.add(m); // os modelos olham para +Z; o jogo usa -Z
   const A = { root, up: new THREE.Group(), legs: null, body, model: m, gunAt: new THREE.Group(), gun: null, wp: null, phase: 0, char: p.char, st: 0 };
-  if (C.rigged) { const bn = {}, want = { rA: /RightArm$/, rF: /RightForeArm$/, rH: /RightHand$/, lA: /LeftArm$/, lF: /LeftForeArm$/, lH: /LeftHand$/, chest: /Spine2$/ };
+  if (C.rigged) { const bn = {}, want = { rA: /(RightArm|upperarm_r)$/, rF: /(RightForeArm|lowerarm_r)$/, rH: /(RightHand|hand_r)$/, lA: /(LeftArm|upperarm_l)$/, lF: /(LeftForeArm|lowerarm_l)$/, lH: /(LeftHand|hand_l)$/, chest: /(Spine2|spine_03)$/ };
     m.traverse(o => { if (o.isBone) for (const k in want) if (!bn[k] && want[k].test(o.name)) bn[k] = o; });
     if (Object.keys(want).every(k => bn[k])) A.bones = bn;
     // pose de descanso (pernas retas): usada quando o personagem está parado em pé, no lugar do quadro congelado da caminhada
-    A.rest = []; m.traverse(o => { if (o.isBone && /(Hips|Spine\d?|(Left|Right)(UpLeg|Leg|Foot|ToeBase))$/.test(o.name)) A.rest.push([o, o.quaternion.clone(), /Hips$/.test(o.name) ? o.position.clone() : null]); });
+    A.rest = []; m.traverse(o => { if (o.isBone && /(Hips|Spine\d?|(Left|Right)(UpLeg|Leg|Foot|ToeBase)|pelvis|spine_0\d|(thigh|calf|foot|ball)_[lr])$/.test(o.name)) A.rest.push([o, o.quaternion.clone(), /(Hips|pelvis)$/.test(o.name) ? o.position.clone() : null]); });
     A.idle = 1; }
   if (C.rigged) { A.mixer = new THREE.AnimationMixer(m); A.acts = {};
     for (const c of C.anims) { const a = A.mixer.clipAction(c); a.play(); a.setEffectiveWeight(0); A.acts[c.name.toLowerCase().replace(/_inplace$/, '')] = a; } }
@@ -766,5 +766,5 @@ window.ARENA = {
   start, stop, onNet, fire, throwNade, aimLock, draw2d, hurtFrom, respawn,
   checkShot, checkNade, near, posOf, jump, stance, get stanceNow() { return me.st; }, addLoot, removeLoot, clearLoot,
   get on() { return on; }, MAPS: MAP_KEYS, get map() { return MAPKEY; }, CHARS: Object.keys(CHARS), loadChars,
-  _debug: { me, peers, hist, get BOXES() { return BOXES; }, get SOLID() { return SOLID; }, get SPAWN_F() { return SPAWN_F; }, get SPAWN_A() { return SPAWN_A; }, get PATROL() { return PATROL; }, rayMap, rayPlayer, collide, dummies, set botsOff(v) { botsOff = !!v; } },
+  _debug: { me, peers, hist, get BOXES() { return BOXES; }, get SOLID() { return SOLID; }, get SPAWN_F() { return SPAWN_F; }, get SPAWN_A() { return SPAWN_A; }, get PATROL() { return PATROL; }, rayMap, rayPlayer, collide, dummies, pose: poseAvatar, set botsOff(v) { botsOff = !!v; } },
 };
