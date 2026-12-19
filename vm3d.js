@@ -65,7 +65,7 @@ async function init(canvas, onProgress) {
     const turn = new THREE.Group(); turn.rotation.y = -Math.PI / 2; turn.add(wrap);
     // ponto do cano (frente) e altura do topo da arma, já em unidades da cena
     turn.userData.muzzleZ = -(size.x * s) / 2; turn.userData.topY = (box.max.y - ctr.y) * s;
-    models[k] = turn; done++; onProgress && onProgress(done / Object.keys(GUNS).length);
+    models[k] = turn; if (skinCode) applySkin(); done++; onProgress && onProgress(done / Object.keys(GUNS).length);
   }));
   try { // granada 3D
     const g = await loader.loadAsync(BASE + 'grenade.glb'); const m = g.scene; const box = new THREE.Box3().setFromObject(m), size = box.getSize(new THREE.Vector3()), ctr = box.getCenter(new THREE.Vector3());
@@ -509,6 +509,26 @@ function holesStep(dt) {
 }
 function clearHoles() { for (const o of HOLES.list.concat(HOLES.puffs)) W3.scene && W3.scene.remove(o); HOLES.list = []; HOLES.puffs = []; }
 
+// ================= Pinturas (skins) da arma em primeira pessoa =================
+// Só a arma do próprio jogador muda; cópias para outros bonecos usam o material original.
+const PAINTS = {
+  skin_camo: { color: 0x8a9460, rough: .85, metal: .1 },
+  skin_neon: { color: 0x5fe6ff, rough: .35, metal: .4, emissive: 0x0b5f7a, ei: .55 },
+  skin_gold: { color: 0xffc95a, rough: .22, metal: 1 },
+  skin_recruit: { color: 0xd8443c, rough: .4, metal: .6, emissive: 0x3a0a08, ei: .4 },
+};
+let skinCode = null;
+function applySkin() {
+  const S = PAINTS[skinCode];
+  for (const m of Object.values(models)) m.traverse(o => {
+    if (!o.isMesh || !o.material) return;
+    if (!o.userData.orig) o.userData.orig = o.material;
+    if (!S) { o.material = o.userData.orig; return; }
+    const mt = o.userData.orig.clone(); mt.color = new THREE.Color(S.color); mt.roughness = S.rough; mt.metalness = S.metal;
+    if (S.emissive) { mt.emissive = new THREE.Color(S.emissive); mt.emissiveIntensity = S.ei; }
+    o.material = mt;
+  });
+}
 window.VM3 = {
   ready: false,
   async start(canvas, onProgress) { await init(canvas, onProgress); this.ready = true; },
@@ -526,7 +546,8 @@ window.VM3 = {
   // ---- ganchos do modo Arena 3D (sem câmera) ----
   setWorld(fn) { world = fn || null; }, setGyro(on) { st.gyro = !!on; if (!on) mot.yawV = mot.pitchV = mot.rollV = 0; },
   look(dYawDeg, dPitchDeg) { mot.lx += dYawDeg; mot.ly += dPitchDeg; }, walk(k) { st.walk = k; },
-  gunClone(k) { const m = models[k]; if (!m) return null; const g = new THREE.Group(); g.rotation.y = m.rotation.y; g.add(m.children[0].clone()); return g; },
+  gunClone(k) { const m = models[k]; if (!m) return null; const g = new THREE.Group(); g.rotation.y = m.rotation.y; const c = m.children[0].clone(); c.traverse(o => { if (o.isMesh && o.userData.orig) o.material = o.userData.orig; }); g.add(c); return g; },
+  setSkin(code) { skinCode = PAINTS[code] ? code : null; if (Object.keys(models).length) applySkin(); },
   nadeClone() { return nadeModel ? nadeModel.clone() : null; }, makeLoot, animLoot, fxTex() { return TX; },
   get renderer() { return renderer; }, get envMap() { return scene && scene.environment; }, hasOrient() { return W3.has; }, setZoom(z) { W3.zoom = z || 1; },
 };

@@ -31,6 +31,20 @@ W.refresh = async () => {
 W.balance = () => W.info ? Number(W.info.balance) : 0;
 W.promo = () => W.info ? Number(W.info.promo || 0) : 0;
 W.refInfo = () => rpc('ref_info');
+W.report = r => rpc('report_result', { p: r });
+W.board = scope => rpc('leaderboard', { p_scope: scope, p_limit: 50 });
+W.missions = () => rpc('missions_today');
+W.missionClaim = id => after(rpc('mission_claim', { p_id: id }));
+W.clipShared = () => rpc('clip_shared');
+W.passInfo = () => rpc('pass_info');
+W.passBuy = () => after(rpc('pass_buy'));
+W.passClaim = (lvl, track) => after(rpc('pass_claim', { p_level: lvl, p_track: track }));
+W.skins = () => rpc('skins_info');
+W.skinBuy = code => after(rpc('skin_buy', { p_code: code }));
+W.skinEquip = code => rpc('skin_equip', { p_code: code });
+W.tournList = () => rpc('tourn_list');
+W.tournJoin = id => rpc('tourn_join', { p_tid: id });
+W.tournLeave = id => rpc('tourn_leave', { p_tid: id });
 W.refProgress = async () => { const r = await rpc('ref_progress'); if (r && r.rewarded) W.refresh(); return r; };
 W.sendCode = async email => {
   const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + location.pathname } });

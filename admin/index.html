@@ -122,6 +122,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:#1c2846}
       <button data-t="jogadores">Jogadores</button>
       <button data-t="depositos">Depósitos</button>
       <button data-t="partidas">Partidas<span class="pill" id="pPartidas" hidden></span></button>
+      <button data-t="torneios">Torneios</button>
       <button data-t="regras">Regras e preços</button>
       <button data-t="registro">Registro</button>
     </nav>
@@ -524,6 +525,53 @@ async function mResolve(m, r) {
   if (ok) { toast('Partida resolvida'); render(); }
 }
 view.addEventListener('click', e => { const a = e.target.closest('a[data-user]'); if (a) { e.preventDefault(); openUser(a.dataset.user); } });
+
+// ---------------------------------------------------------------- Torneios
+const TST = { open: ['Inscrições abertas', 'b-acc'], running: ['Em andamento', 'b-warn'], done: ['Encerrado', 'b-ok'], cancelled: ['Cancelado', 'b-dim'] };
+TABS.torneios = async () => {
+  const list = await rpc('adm_tourn_list');
+  view.innerHTML = `<div class="bar"><button class="main" id="tNew">Novo torneio</button></div>
+  <div class="panel dim" style="font-size:15px">O prêmio é pago pela casa: ninguém aposta. Depois de fechar as inscrições, marque quem venceu cada partida (peça o clipe aos jogadores). O campeão só recebe com a verificação 18+ aprovada.</div>
+  <div class="cards">${list.map(tCard).join('') || '<p class="empty">Nenhum torneio ainda.</p>'}</div>`;
+  $('tNew').onclick = tNew;
+  view.querySelectorAll('[data-tact]').forEach(b => b.onclick = () => tAct(list.find(t => t.id === b.dataset.id), b.dataset.tact, b.dataset));
+};
+function tCard(t) {
+  const x = TST[t.status] || [t.status, 'b-dim'], ids = t.match_ids || [], last = Math.max(0, ...ids.map(m => m.round));
+  const nick = uid => { const p = t.players.find(p => p.uid === uid); return p ? (p.nick || p.email) : '—'; };
+  const rounds = [...new Set(ids.map(m => m.round))].map(r => `<div><b class="dim">${r === last ? 'Final' : 'Rodada ' + r}</b>${ids.filter(m => m.round === r).map(m => {
+    const can = t.status === 'running' && m.a && m.b && !m.winner;
+    const nm = side => `${m.winner && m.winner === m[side] ? '🏆 ' : ''}${esc(nick(m[side]))}`;
+    return `<div style="margin:6px 0">${nm('a')} <span class="dim">x</span> ${nm('b')}${can ? ` <button class="ok" data-tact="res" data-id="${t.id}" data-r="${m.round}" data-s="${m.slot}" data-side="a">Venceu ${esc(nick(m.a))}</button> <button class="ok" data-tact="res" data-id="${t.id}" data-r="${m.round}" data-s="${m.slot}" data-side="b">Venceu ${esc(nick(m.b))}</button>` : ''}</div>`;
+  }).join('')}</div>`).join('');
+  return `<div class="card"><div class="top"><h3 style="margin:0">${esc(t.name)}</h3><span class="dim">${new Date(t.starts_at).toLocaleString('pt-BR')} · ${t.entries}/${t.slots} · prêmio ${nc(t.prize)}</span><span class="badge ${x[1]}">${x[0]}</span></div>
+    ${t.rules ? `<p class="dim">${esc(t.rules)}</p>` : ''}
+    <p class="dim">Inscritos: ${t.players.map(p => `${esc(p.nick || p.email)}${p.kyc === 'approved' ? ' ✓18+' : ''}`).join(', ') || 'ninguém ainda'}</p>
+    ${rounds ? `<div class="scroll" style="display:flex;gap:24px">${rounds}</div>` : ''}
+    <div class="acts">${t.status === 'open' ? `<button class="main" data-tact="start" data-id="${t.id}">Fechar inscrições e sortear</button>` : ''}
+      ${t.status === 'running' && t.winner ? `<button class="ok" data-tact="pay" data-id="${t.id}">Pagar ${nc(t.prize)} a ${esc(t.winner)}</button>` : ''}
+      ${t.status === 'open' || t.status === 'running' ? `<button class="bad" data-tact="cancel" data-id="${t.id}">Cancelar torneio</button>` : ''}</div></div>`;
+}
+async function tNew() {
+  const d = new Date(Date.now() + 2 * 864e5); d.setHours(20, 0, 0, 0);
+  const pad = n => String(n).padStart(2, '0'), loc = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T20:00`;
+  const ok = await act({ title: 'Novo torneio', ok: 'Criar', fields: [
+    { name: 'name', label: 'Nome', value: 'Torneio de sábado' }, { name: 'when', label: 'Começa em', type: 'datetime-local', value: loc },
+    { name: 'slots', label: 'Vagas (4, 8, 16 ou 32)', value: '16', inputmode: 'numeric' }, { name: 'prize', label: 'Prêmio para o campeão (NC)', value: '20', inputmode: 'decimal' },
+    { name: 'rules', label: 'Regras', type: 'textarea', value: 'Melhor de 3, modo Câmera, X1. Grave o clipe do resultado.' }] },
+    v => rpc('adm_tourn_create', { p_name: v.name, p_starts: new Date(v.when).toISOString(), p_slots: +v.slots, p_prize: +String(v.prize).replace(',', '.'), p_rules: v.rules }));
+  if (ok) { toast('Torneio criado'); render(); }
+}
+async function tAct(t, a, d) {
+  const cfg = {
+    start: ['Fechar inscrições', `Sorteia a chave com os ${t.entries} inscritos. Depois disso ninguém mais entra.`, () => rpc('adm_tourn_start', { p_tid: t.id })],
+    res: ['Confirmar resultado', 'Marca o vencedor desta partida e o leva para a próxima rodada.', () => rpc('adm_tourn_result', { p_tid: t.id, p_round: +d.r, p_slot: +d.s, p_side: d.side })],
+    pay: ['Pagar o prêmio', `Credita ${nc(t.prize)} na carteira de ${t.winner} e encerra o torneio. Isto não pode ser desfeito.`, () => rpc('adm_tourn_pay', { p_tid: t.id })],
+    cancel: ['Cancelar torneio', 'O torneio some da lista dos jogadores. Nenhum prêmio é pago.', () => rpc('adm_tourn_cancel', { p_tid: t.id })],
+  }[a];
+  const ok = await act({ title: cfg[0], ok: 'Confirmar', danger: a === 'cancel', html: `<p>${esc(cfg[1])}</p>` }, cfg[2]);
+  if (ok) { toast('Feito'); render(); }
+}
 
 // ---------------------------------------------------------------- Regras e preços
 const SET = [
