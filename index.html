@@ -279,6 +279,13 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 #mapSheet.on{display:flex}
 #mapSheet>div{width:min(560px,100%);background:#0b1422;border:1px solid #24344c;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px}
 #mapSheet h2{margin:0;font:700 20px BC;color:#fff}
+#startPop{position:fixed;inset:0;z-index:61;background:rgba(3,7,14,.78);display:none;align-items:center;justify-content:center;padding:18px}
+#startPop.on{display:flex}
+#startPop>div{width:min(420px,100%);background:#0b1422;border:1px solid #24344c;border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:12px;text-align:center;animation:spIn .25s ease-out}
+#startPop h2{margin:0;font:700 22px BC;color:#fff}#startPop p{margin:0;color:#bcc8d6}
+#startPop #spGo{min-height:54px;border:none;border-radius:10px;background:linear-gradient(105deg,#ffda79,#ffb636);color:#161308;font:700 18px BC;cursor:pointer}
+#startPop #spLater{background:none;border:none;color:#8fa0b5;min-height:40px;cursor:pointer}
+@keyframes spIn{from{transform:scale(.92);opacity:0}to{transform:none;opacity:1}}
 .nh #cpick{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
 .nh #cpick button{flex-direction:column;padding:0 0 6px;gap:2px;min-height:0;overflow:hidden;background:#111c2b;font:700 15px BC}
 .nh #cpick img{width:100%;aspect-ratio:4/5;object-fit:cover;object-position:top;display:block}
@@ -461,6 +468,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 <button class="link" id="wOut" type="button">Sair da conta</button>
 </div>
 </div></div></main></section>
+<div id="startPop" role="dialog" aria-modal="true" aria-labelledby="spT"><div><h2 id="spT">Jogador entrou</h2><p id="spTxt"></p><button id="spGo">Iniciar partida</button><button id="spLater">Agora não</button></div></div>
 <!-- MENU -->
 <section class="screen nh on" id="menu"><main><header><div class="marca"><img src="assets/logo.png" alt=""><b>NEEW<span>HONOR</span></b></div><button aria-label="Como jogar" class="ajuda"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button></header><div class="pg"><div class="art" role="img" aria-label="Raven, Kaio, Atlas, Maya e Luna"></div>
 <div class="intro">
@@ -740,10 +748,19 @@ function onRoom(){
     const n=room.players.length,ready=isHost&&n>=2&&!(room.mode==='team'&&(n<4||n%2));
     $('bStart').disabled=!ready;$('bStart').classList.toggle('gold',ready);
     $('startTxt').textContent=!isHost?' Aguardando o dono iniciar':n<2?' Aguardando jogadores':room.mode==='team'&&(n<4||n%2)?' Equipes precisam de 4, 6, 8 ou 10 jogadores':' Iniciar partida';
-    drawBet();
-  }
+    drawBet();startPopCheck();
+  }else if($('startPop').classList.contains('on'))$('startPop').classList.remove('on');
   if(room.state==='playing')drawAlive();
 }
+// popup para o dono quando alguém entra e a partida já pode começar
+let spSeen=0;
+function startPopCheck(){const pop=$('startPop'),n=room.players.length;
+  if(!isHost||$('bStart').disabled){pop.classList.remove('on');if(!isHost||n<spSeen)spSeen=n;return}
+  if(n>spSeen&&n>=2){const last=room.players[n-1];$('spTxt').textContent=(last&&last.name?last.name+' ':'Um jogador ')+'entrou na sala.'+' '+n+' / '+MAX_PLAYERS;
+    pop.classList.add('on');$('spGo').focus()}
+  spSeen=n}
+$('spGo').onclick=()=>{$('startPop').classList.remove('on');if(!$('bStart').disabled)$('bStart').click()};
+$('spLater').onclick=()=>$('startPop').classList.remove('on');
 const MAPLIST=[['patio','Pátio 7'],['morro','Morro do Sol'],['galpao','Galpão 07']],okMap=k=>MAPLIST.some(m=>m[0]===k)?k:'patio';
 function mapButtons(box){if(!box.children.length)box.innerHTML=MAPLIST.map(([k,n])=>`<button type="button" data-map="${k}"><img src="assets/maps/thumb_${k}.webp" alt="" loading="lazy"><span class="notr">${n}</span></button>`).join('')}
 function drawMaps(){const box=$('mpick');$('mapBox').hidden=room.world!=='arena';mapButtons(box);const k=okMap(room.map);
