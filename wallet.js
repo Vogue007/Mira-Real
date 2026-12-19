@@ -22,11 +22,16 @@ W.refresh = async () => {
       let p = null; try { p = JSON.parse(localStorage.getItem('mr_profile') || 'null') } catch (e) {}
       W.info = await rpc('ensure_profile', { p_nick: p?.name || null, p_color: p?.color || null });
       profiled = W.user.id;
+      // convite: quem chegou por neewhonor.com/?c=CODIGO registra quem chamou (uma vez por aparelho)
+      try { const c = localStorage.getItem('nh_ref'); if (c && !localStorage.getItem('nh_ref_done')) { await rpc('ref_claim', { p_code: c }); localStorage.setItem('nh_ref_done', '1'); } } catch (e) { console.warn('convite', e) }
     } else W.info = await rpc('wallet');
   } catch (e) { console.warn(e) }
   emit(); return W.info;
 };
 W.balance = () => W.info ? Number(W.info.balance) : 0;
+W.promo = () => W.info ? Number(W.info.promo || 0) : 0;
+W.refInfo = () => rpc('ref_info');
+W.refProgress = async () => { const r = await rpc('ref_progress'); if (r && r.rewarded) W.refresh(); return r; };
 W.sendCode = async email => {
   const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + location.pathname } });
   if (error) throw new Error(error.message);
@@ -38,7 +43,7 @@ W.verify = async (email, token) => {
 W.logout = async () => { await sb.auth.signOut(); };
 W.daily = async () => { W.info = await rpc('claim_daily'); emit(); return W.info; };
 W.history = () => rpc('history', { p_limit: 30 });
-W.buy = async (item, key, room) => { const r = await rpc('buy_item', { p_item: item, p_key: key, p_room: room || null }); if (W.info) W.info.balance = r.balance; emit(); return r; };
+W.buy = async (item, key, room) => { const r = await rpc('buy_item', { p_item: item, p_key: key, p_room: room || null }); if (W.info) { W.info.balance = r.balance; if (r.promo != null) W.info.promo = r.promo; } emit(); return r; };
 W.prices = async () => { const { data } = await sb.from('items').select('code,name,price').eq('active', true); return Object.fromEntries((data || []).map(i => [i.code, Number(i.price)])); };
 const after = async p => { const r = await p; W.refresh(); return r; };
 W.wagerCreate = (code, kind, amount, nick, slots) => after(rpc('wager_create', { p_code: code, p_kind: kind, p_amount: amount, p_nick: nick, p_slots: slots || null }));

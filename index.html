@@ -239,6 +239,17 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 .nh .priv svg{width:15px;height:15px}
 #menu .intro p{gap:7px;color:white;font-weight:700}
 .nh .menu{justify-content:space-evenly;gap:15px}
+.nh #bQuick{min-height:78px;justify-content:center;gap:12px;box-shadow:0 0 26px #ffca5c55}.nh #bQuick svg{width:30px;height:30px}
+.nh #bQuick span{display:flex;flex-direction:column;align-items:flex-start;line-height:1.1}.nh #bQuick b{font:italic 700 26px BC;letter-spacing:.5px}.nh #bQuick small{display:block;margin:3px 0 0;font:400 12px DM,sans-serif;color:#3a2a00;letter-spacing:0;text-transform:none}.nh #bQuick span{margin:0}
+.nh .guesttip{display:block;margin:0;padding:10px 12px;border:1px dashed #ffca5c88;border-radius:12px;font-size:14px;color:var(--white)}.nh .guesttip .link{display:inline;min-height:0;padding:0;color:var(--gold);text-decoration:underline}
+#menu.guest #pLine,#menu.guest #pStats{display:none}
+.nh .refcard{background:linear-gradient(125deg,#1a283c,#101928);border:1px solid #33415a;border-radius:15px;padding:14px;display:grid;gap:9px}
+.nh .refcard h2{margin:0;font:italic 700 22px BC;color:var(--gold)}.nh .refcard p{margin:0;font-size:13px;color:var(--muted)}
+.nh .reflink{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px dashed var(--edge);border-radius:10px;padding:4px 4px 4px 10px;font-size:13px;color:var(--gold)}
+.nh .reflink span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nh .reflink button{min-height:34px;padding:0 12px;font-size:13px}
+.nh .refbar{height:8px;border-radius:5px;background:#0d1626;overflow:hidden}.nh .refbar i{display:block;height:100%;width:0;background:var(--gold)}
+.nh #bRefWa{justify-content:center;background:#25d366;border-color:#25d366;color:#05210f;font-weight:700}
+#lvlPick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#lvlPick button{min-height:40px}#lvlPick button[aria-pressed=true]{border-color:#ffca5c;color:#ffca5c}
 .nh .ficha{background:linear-gradient(125deg,#1a283c,#101928);border:1px solid #33415a;border-radius:15px}
 .nh .line{padding:14px 16px;gap:12px}
 .nh .avatar{border-radius:50%;width:47px;aspect-ratio:1;flex:none;display:grid;place-items:center;color:var(--ink);background:var(--c);box-shadow:inset 0 0 0 1px #ffffff4a,inset 0 -10px 15px #0002;font:italic 700 27px BC}
@@ -493,6 +504,8 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 <p><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 21a8 8 0 0 0-16 0"/><circle cx="10" cy="8" r="5"/><path d="M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3"/></svg> 2 a 10 jogadores</p>
 </div>
 <div class="menu">
+<button id="bQuick" class="gold" type="button"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg><span><b>JOGAR AGORA</b><small>Desafio contra robôs · sem criar conta</small></span></button>
+<p id="guestTip" class="guesttip" hidden>Primeira vez aqui? Toque em <b>JOGAR AGORA</b> e derrube 5 robôs. O apelido você cria depois. <button id="bGuestAcc" type="button" class="link">Criar perfil</button></p>
 <div class="ficha">
 <div class="line" id="pLine"><div class="avatar" id="pAv"></div><div class="id"><strong id="pName"></strong><p id="pTag"></p></div><button id="bEdit" aria-label="Editar perfil"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg> Editar</button></div>
 <div class="stats" id="pStats"><div><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" x2="10" y1="11" y2="11"/><line x1="8" x2="8" y1="9" y2="13"/><line x1="15" x2="15.01" y1="12" y2="12"/><line x1="18" x2="18.01" y1="10" y2="10"/><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"/></svg><b>0</b><span>Partidas</span></div><div><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14.66v1.626a2 2 0 0 1-.976 1.696A5 5 0 0 0 7 21.978"/><path d="M14 14.66v1.626a2 2 0 0 0 .976 1.696A5 5 0 0 1 17 21.978"/><path d="M18 9h1.5a1 1 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z"/><path d="M6 9H4.5a1 1 0 0 1 0-5H6"/></svg><b>0</b><span>Vitórias</span></div><div><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="22" x2="18" y1="12" y2="12"/><line x1="6" x2="2" y1="12" y2="12"/><line x1="12" x2="12" y1="6" y2="2"/><line x1="12" x2="12" y1="22" y2="18"/></svg><b>0</b><span>Abates</span></div><div><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/></svg><b>–</b><span>Precisão</span></div></div>
@@ -501,8 +514,12 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 <div class="or">ou entre com código</div>
 <form id="joinForm" novalidate><div class="field"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="9" y2="9"/><line x1="4" x2="20" y1="15" y2="15"/><line x1="10" x2="8" y1="3" y2="21"/><line x1="16" x2="14" y1="3" y2="21"/></svg><input id="joinCode" maxlength="4" aria-label="Código da sala" placeholder="Código" autocapitalize="characters" spellcheck="false" autocomplete="off"></div><button id="bJoin">Entrar <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button></form><div id="menuErr" role="alert"></div>
 <button id="bSolo"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg> Treino solo <span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h.01"/><path d="M8.5 16.429a5 5 0 0 1 7 0"/><path d="M5 12.859a10 10 0 0 1 5.17-2.69"/><path d="M19 12.859a10 10 0 0 0-2.007-1.523"/><path d="M2 8.82a15 15 0 0 1 4.177-2.643"/><path d="M22 8.82a15 15 0 0 0-11.288-3.764"/><path d="m2 2 20 20"/></svg> Sem internet</span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button>
-<div id="mapSheet" role="dialog" aria-label="Escolha o mapa"><div><h2>Escolha o mapa</h2><div id="mpickSolo" class="options mpick" role="group" aria-label="Mapa"></div><button id="mapCancel">Voltar</button></div></div>
+<div id="mapSheet" role="dialog" aria-label="Escolha o mapa"><div><h2>Escolha o mapa</h2><div id="lvlPick" class="options" role="group" aria-label="Dificuldade dos robôs"><button type="button" data-l="0">Fácil</button><button type="button" data-l="1">Normal</button><button type="button" data-l="2">Difícil</button></div><div id="mpickSolo" class="options mpick" role="group" aria-label="Mapa"></div><button id="mapCancel">Voltar</button></div></div>
 <button id="bArena"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg> Treino na Arena 3D <span>Sem câmera</span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button>
+<div class="refcard" id="refCard"><h2>Convide e ganhe</h2><p id="refTxt">Você e seu amigo ganham moedas de jogo quando ele terminar a primeira partida online.</p>
+<div class="reflink"><span id="refLink" class="notr">neewhonor.com</span><button id="bRefCopy" type="button">Copiar</button></div>
+<p id="refCount" hidden></p><div class="refbar" id="refBarW" hidden><i id="refBar"></i></div>
+<button id="bRefWa" type="button">Enviar convite no WhatsApp</button></div>
 <button id="bInstall" class="link" type="button" hidden><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg> Instalar o app no celular</button>
 </div></div></main></section>
 <!-- SALA -->
@@ -570,6 +587,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
     <div id="clipBox" hidden><video id="clipV" muted loop playsinline autoplay></video><span id="clipMark">▶ seu clipe</span>
       <button class="main" id="bClipShare">Compartilhar clipe</button><button id="bClipSave">Salvar vídeo</button></div>
     <div class="score" id="score"></div>
+    <button class="main" id="bChallenge" hidden>Desafiar um amigo de verdade</button>
     <button class="main" id="bAgain">Voltar à sala</button>
     <button id="bMenu">Menu</button>
   </div>
@@ -609,6 +627,8 @@ let room={code:'',players:[],mode:'ffa',time:300,state:'lobby'}; // players:{id,
 let solo=false;
 
 /* ================= UI: menu ================= */
+/* convite pessoal: neewhonor.com/?c=CODIGO guarda quem chamou (a carteira registra no login) */
+{const c=new URLSearchParams(location.search).get('c');if(c&&/^[A-Za-z0-9]{6}$/.test(c))try{if(!localStorage.getItem('nh_ref'))localStorage.setItem('nh_ref',c.toUpperCase())}catch(e){}}
 /* perfil local (conta no aparelho) */
 const NEWSTATS=()=>({games:0,wins:0,kills:0,deaths:0,shots:0,hits:0});
 let prof=null;
@@ -616,7 +636,8 @@ try{prof=JSON.parse(localStorage.getItem('mr_profile')||'null')}catch(e){}
 if(!prof){let n='',c=null;try{n=localStorage.getItem('mr_name')||'';c=localStorage.getItem('mr_color')}catch(e){}
   if(n)prof={name:n,color:c||COLORS[0][1],tag:String(Math.floor(Math.random()*9000+1000)),created:Date.now(),stats:NEWSTATS()}} // migra quem já jogou
 function saveProf(){try{localStorage.setItem('mr_profile',JSON.stringify(prof))}catch(e){}}
-function useProf(){if(!prof)return;prof.stats=Object.assign(NEWSTATS(),prof.stats||{});me.name=prof.name;me.color=prof.color;drawProf()}
+function guestMenu(){me.name='Recruta';$('menu').classList.add('guest');$('guestTip').hidden=false;show('menu')}
+function useProf(){if(!prof)return;$('menu').classList.remove('guest');$('guestTip').hidden=true;prof.stats=Object.assign(NEWSTATS(),prof.stats||{});me.name=prof.name;me.color=prof.color;drawProf()}
 function tintEl(el,c){el.style.setProperty('--c',c);const n=parseInt(c.slice(1),16),l=(0.299*(n>>16&255)+0.587*(n>>8&255)+0.114*(n&255));el.style.setProperty('--ink',l>150?'#111622':'white')}
 function colorName(c){return(COLORS.find(x=>x[1]===c)||['Cor'])[0]}
 function drawProf(){if(!prof)return;const s=prof.stats;$('pAv').textContent=Array.from(prof.name)[0].toUpperCase();tintEl($('pLine'),prof.color);
@@ -624,7 +645,7 @@ function drawProf(){if(!prof)return;const s=prof.stats;$('pAv').textContent=Arra
   const acc=s.shots?Math.round(100*s.hits/s.shots)+'%':'–';const v=[s.games,s.wins,s.kills,acc];
   [...$('pStats').children].forEach((d,i)=>d.querySelector('b').textContent=v[i])}
 function openAcc(edit){$('acao').textContent=edit?'Editar':'Criar';$('salvar').textContent=edit?'Salvar alterações':'Criar perfil';
-  $('bCancelAcc').hidden=!edit;$('accErr').textContent='';
+  $('bCancelAcc').hidden=!edit&&!!prof;$('accErr').textContent='';
   $('name').value=prof?prof.name:'';me.color=prof?prof.color:COLORS[0][1];accSex=prof&&prof.sex||'m';accSkin=prof&&prof.skin!=null?prof.skin:1;drawColors();drawArmsPick();show('account');$('account').scrollTop=0}
 let accSex='m',accSkin=1;const SKINS=['#e3b48f','#c08156','#9a5f3b','#5e3922'];
 function drawArmsPick(){[...$('sexPick').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===accSex));
@@ -634,18 +655,21 @@ $('sexPick').addEventListener('click',e=>{const b=e.target.closest('[data-s]');i
 $('skinPick').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){accSkin=+b.dataset.k;drawArmsPick()}});
 function armsCfg(){return{female:prof&&prof.sex==='f',skin:prof&&prof.skin!=null?prof.skin:1}}
 $('bEdit').onclick=()=>openAcc(true);
-$('bCancelAcc').onclick=()=>show('menu');
+$('bCancelAcc').onclick=()=>{pendingAct='';show(running?'game':'menu')};
+$('bGuestAcc').onclick=()=>openAcc(false);
+let pendingAct='';function needProf(a){if(prof)return false;pendingAct=a;openAcc(false);$('inviteNote').textContent='Crie seu apelido para jogar com amigos.';$('inviteNote').hidden=false;return true}
 $('dados').onsubmit=e=>{e.preventDefault();const n=$('name').value.trim().replace(/\s+/g,' ').slice(0,12);
   if(n.length<2){$('accErr').textContent=n?'O apelido precisa ter pelo menos 2 letras.':'Digite seu apelido.';$('name').focus();return}
   if(!prof)prof={tag:String(Math.floor(Math.random()*9000+1000)),created:Date.now(),stats:NEWSTATS()};
-  prof.name=n;prof.color=me.color;prof.sex=accSex;prof.skin=accSkin;saveProf();window.VM3?.ready&&VM3.setArms(armsCfg());useProf();show('menu');$('inviteNote').hidden=true;autoJoin()};
+  prof.name=n;prof.color=me.color;prof.sex=accSex;prof.skin=accSkin;saveProf();window.VM3?.ready&&VM3.setArms(armsCfg());useProf();show('menu');$('inviteNote').hidden=true;autoJoin();
+  if(pendingAct){const a=pendingAct;pendingAct='';setTimeout(()=>$(a==='create'?'bCreate':a==='join'?'bJoin':'bChallenge').click(),120)}};
 $('name').oninput=()=>$('accErr').textContent='';
 function drawColors(){if(!$('colors').children.length)$('colors').innerHTML=COLORS.map(([n,c])=>`<button type="button" data-c="${c}" aria-label="${n}"></button>`).join('');
   [...$('colors').children].forEach(b=>{tintEl(b,b.dataset.c);b.setAttribute('aria-pressed',b.dataset.c===me.color)});$('cor').textContent=colorName(me.color)}
 drawColors();
 $('colors').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){me.color=b.dataset.c;drawColors()}});
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));if(window.SHOW)id==='lobby'?SHOW.play():SHOW.pause();if(id==='lobby'&&window.carTo){carUser=false;carIdle=performance.now();requestAnimationFrame(()=>carTo(wp,true))}}
-function readName(){if(prof){me.name=prof.name;me.color=prof.color}}
+function readName(){if(prof){me.name=prof.name;me.color=prof.color}else me.name=me.name||'Recruta'}
 function menuErr(t){$('menuErr').textContent=t}
 /* janela e aviso no estilo das telas */
 function nhModal(t,txt,cta='Entendi',yes=null){const d=$('nhDlg');d.querySelector('h2').textContent=t;d.querySelector('p').textContent=txt;$('nhOk').textContent=cta;$('nhClose').hidden=!yes;
@@ -655,7 +679,7 @@ document.querySelectorAll('.ajuda').forEach(b=>b.onclick=()=>nhModal('Como jogar
 $('trocar').onclick=()=>nhModal('Arma inicial','Escolha a arma com que você quer começar. Você pode trocar de arma durante a partida.');
 $('joinCode').addEventListener('input',()=>{$('joinCode').value=$('joinCode').value.toUpperCase();menuErr('')});
 $('joinForm').onsubmit=e=>e.preventDefault();
-if(prof){useProf()}else openAcc(false);
+if(prof){useProf()}else guestMenu();
 
 /* ================= Rede (MQTT por WebSocket, dono da sala é autoritativo) =================
    Mensagens passam por um servidor MQTT público (não depende de conexão direta entre celulares).
@@ -680,7 +704,7 @@ function netConnect(code,onMsg,onUp){
 function broadcast(m){net&&net.pub('a',m)}
 function sendHost(m){m.from=me.id;if(isHost)hostRecv(m);else net&&net.pub('h',m)}
 
-$('bCreate').onclick=()=>{readName();if(!needNet())return;menuErr('Criando sala…');
+$('bCreate').onclick=()=>{if(needProf('create'))return;readName();if(!needNet())return;menuErr('Criando sala…');
   isHost=true;me.id='p'+uid();const code=rnd();room={code,players:[mkPlayer(me.id,me.name,me.color,myChar())],mode:'ffa',time:300,state:'lobby',world:'ar'};
   netConnect(code,(ch,d)=>{if(ch==='h')hostRecv(d)},()=>{menuErr('');if(!$('lobby').classList.contains('on')&&room.state==='lobby')enterLobby();broadcast({t:'room',room})});
   clearInterval(beatTimer);beatTimer=setInterval(()=>{ // batimento: avisa que a sala existe e remove quem sumiu
@@ -712,7 +736,7 @@ function hostRecv(d){
 }
 let hostBoxes={};
 
-$('bJoin').onclick=()=>{readName();const code=$('joinCode').value.trim().toUpperCase().replace(/0/g,'O').replace(/1/g,'I');if(code.length!==4){menuErr('Digite o código de 4 letras.');return}
+$('bJoin').onclick=()=>{if(needProf('join'))return;readName();const code=$('joinCode').value.trim().toUpperCase().replace(/0/g,'O').replace(/1/g,'I');if(code.length!==4){menuErr('Digite o código de 4 letras.');return}
   if(!needNet())return;isHost=false;net&&net.end();me.id='p'+uid();room={code:'',players:[],mode:'ffa',time:300,state:'lobby'};
   let tries=0;menuErr('Procurando a sala '+code+'…');$('bJoin').disabled=true;
   const ask=()=>{if(room.code)return;tries++;
@@ -727,7 +751,7 @@ function lobbyErr(t){$('lobbyErr').textContent=t}
 let pendingJoin='';
 function autoJoin(){if(!pendingJoin||!prof)return;const c=pendingJoin;pendingJoin='';$('joinCode').value=c;setTimeout(()=>{if(!room.code&&!$('bJoin').disabled)$('bJoin').click()},150)}
 {const h=location.hash.slice(1).toUpperCase();if(/^[A-Z0-9]{4}$/.test(h)){$('joinCode').value=h;pendingJoin=h;
-  if(prof)autoJoin();else{const n=$('inviteNote');n.textContent='Você foi chamado para a sala '+h+'. Escolha um apelido para entrar.';n.hidden=false}}}
+  if(prof)autoJoin();else{openAcc(false);const n=$('inviteNote');n.textContent='Você foi chamado para a sala '+h+'. Escolha um apelido para entrar.';n.hidden=false}}}
 function inviteUrl(){return location.origin+location.pathname+'#'+room.code}
 function clientRecv(d){
   if(isHost)return;
@@ -875,7 +899,19 @@ $('bSolo').onclick=()=>{readName();solo=true;isHost=false;me.id='solo';room={cod
 $('bArena').onclick=()=>{mapButtons($('mpickSolo'));$('mapSheet').classList.add('on')};
 $('mapCancel').onclick=()=>$('mapSheet').classList.remove('on');
 $('mpickSolo').addEventListener('click',e=>{const b=e.target.closest('[data-map]');if(!b)return;$('mapSheet').classList.remove('on');
-  readName();solo=true;isHost=false;me.id='solo';room={code:'',players:[mkPlayer('solo',me.name,me.color,myChar())],mode:'ffa',time:300,state:'playing',endAt:Date.now()+300000,world:'arena',map:okMap(b.dataset.map)};startGame()});
+  readName();solo=true;isHost=false;me.id='solo';room={code:'',players:[mkPlayer('solo',me.name,me.color,myChar())],mode:'ffa',time:300,state:'playing',endAt:Date.now()+300000,world:'arena',map:okMap(b.dataset.map),botAcc:LVL[botLvl()]};startGame()});
+/* dificuldade dos robôs no treino da Arena */
+const LVL=[.5,1,1.35];
+function botLvl(){try{const v=+localStorage.getItem('nh_lvl');return v>=0&&v<=2?v:1}catch(e){return 1}}
+function drawLvl(){[...$('lvlPick').children].forEach(b=>b.setAttribute('aria-pressed',+b.dataset.l===botLvl()))}
+$('lvlPick').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;try{localStorage.setItem('nh_lvl',b.dataset.l)}catch(_){}drawLvl()});drawLvl();
+/* JOGAR AGORA: desafio rápido na Arena contra robôs fáceis, sem precisar de perfil */
+const QUICK_GOAL=5;
+$('bQuick').onclick=()=>{readName();solo=true;isHost=false;me.id='solo';const maps=MAPLIST.map(m=>m[0]);
+  room={code:'',players:[mkPlayer('solo',me.name,me.color,myChar())],mode:'ffa',time:300,state:'playing',endAt:Date.now()+300000,world:'arena',map:maps[Math.floor(Math.random()*maps.length)],botAcc:.45,quick:{goal:QUICK_GOAL,kills:0}};startGame()};
+function quickKill(){const q=room.quick;if(!q||!running||q.done)return;q.kills++;if(room.players[0])room.players[0].kills=q.kills;status('ALVOS '+q.kills+' / '+q.goal,1500);
+  if(q.kills>=q.goal){q.done=1;status('DESAFIO COMPLETO!',2000);setTimeout(()=>{if(running&&solo&&room.quick)endGame({win:0})},1600)}}
+$('bChallenge').onclick=()=>{if(needProf('challenge'))return;leave();setTimeout(()=>$('bCreate').click(),80)};
 
 const isArena=()=>room.world==='arena';
 async function startGame(){
@@ -888,10 +924,11 @@ async function startGame(){
     try{await load3D();await import('./arena.js');if(!running)return;
       await ARENA.start({me,room:()=>room,solo,pub:m=>net&&net.pub('s',m),isFoe:id=>{const a=room.players.find(p=>p.id===me.id),b=room.players.find(p=>p.id===id);return solo||!a||!b||a.team!==b.team},
         isAlive:id=>id===me.id?myAlive():!!(room.players.find(p=>p.id===id)||{}).alive,zoom,aiming:()=>aiming,wp:()=>wp,
-        setFiring:on=>{firing=on;fireHeld=false;if(on)tryFire()},setAim:on=>{if(on!==aiming)setAim(on)},sound:sndAt,touchLoot,botHit})}
+        botAcc:room.botAcc||1,setFiring:on=>{firing=on;fireHeld=false;if(on)tryFire()},setAim:on=>{if(on!==aiming)setAim(on)},sound:sndAt,touchLoot,botHit})}
     catch(e){console.warn(e);$('loadTxt').textContent='Não consegui abrir a arena 3D.';$('loadSub').textContent='Verifique a internet e tente de novo.';return}
     $('loading').style.display='none';
-    if(solo){feed('Treino na Arena: ande com o dedo esquerdo, mire com o direito');setTimeout(()=>running&&solo&&feed('Cuidado: os alvos atiram de volta. Esconda-se atrás das coberturas!'),2500)}else if(innerHeight>innerWidth)feed('Dica: deite o celular para ver mais');
+    if(solo&&room.quick){feed('Desafio: derrube '+room.quick.goal+' robôs');setTimeout(()=>running&&solo&&feed('Ande com o dedo esquerdo, mire com o direito'),2500)}
+    else if(solo){feed('Treino na Arena: ande com o dedo esquerdo, mire com o direito');setTimeout(()=>running&&solo&&feed('Cuidado: os alvos atiram de volta. Esconda-se atrás das coberturas!'),2500)}else if(innerHeight>innerWidth)feed('Dica: deite o celular para ver mais');
     window.CLIP&&CLIP.start();cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);return}
   $('loadTxt').textContent='Abrindo a câmera…';$('loadSub').textContent='';
   try{
@@ -976,7 +1013,7 @@ flash();vmAnim('fire',wp==='sniper'?450:W.auto?Math.min(90,W.rate):130);navigato
   soloStats.shots++;if(!solo)prof.stats.shots++;
   if(window.ARENA&&ARENA.on){const r=ARENA.fire(wp,aiming,W);
     if(r){const dmg=r.dmg||(r.head?W.head:W.body);pops.push({txt:String(dmg),x:r.sx+(Math.random()*24-12),y:r.sy-10,t:now,big:r.head});hitMark();
-      if(r.dummy){soloStats.hits++;if(r.kill){feed('Alvo derrubado!');const id='solo'+Date.now();onBox({id,ax:r.x,az:r.z})}}
+      if(r.dummy){soloStats.hits++;if(r.kill){feed('Alvo derrubado!');quickKill();const id='solo'+Date.now();onBox({id,ax:r.x,az:r.z})}}
       else{prof.stats.hits++;sendHost({t:'shot',w:wp,to:r.id,head:r.head,o:r.o,d:r.d})}}
     if(I.ammo===0&&I.mags>0)setTimeout(reload,250);return}
   const t=targetAtCenter();
@@ -1000,7 +1037,7 @@ function throwNade(){
   if(window.ARENA&&ARENA.on){const n=nadeSeq++;nades--;$('nadeN').textContent=nades;feed('Granada lançada!');pinSnd();$('vm').classList.add('hide');setTimeout(()=>$('vm').classList.toggle('hide',aiming&&wp==='sniper'),700);
     ARENA.throwNade(n,(hits,p)=>{const now=performance.now();navigator.vibrate&&navigator.vibrate([80,40,120]);
       for(const h of hits){const dmg=Math.round(NADE_DMG*h.k);if(h.vis)pops.push({txt:String(dmg),x:h.sx,y:h.sy,t:now,big:true});
-        if(h.dummy){soloStats.hits++;if(h.kill){feed('Alvo derrubado!');onBox({id:'solo'+Date.now()+h.id,ax:h.x,az:h.z})}}else if(!solo)sendHost({t:'shot',w:'nade',n,k:h.k,to:h.id,p})}});return}
+        if(h.dummy){soloStats.hits++;if(h.kill){feed('Alvo derrubado!');quickKill();onBox({id:'solo'+Date.now()+h.id,ax:h.x,az:h.z})}}else if(!solo)sendHost({t:'shot',w:'nade',n,k:h.k,to:h.id,p})}});return}
   const n=nadeSeq++;nades--;$('nadeN').textContent=nades;nadeLive={t:performance.now(),n};feed('Granada lançada!');pinSnd();window.VM3?.ready&&VM3.throwNade(NADE_FUSE);$('vm').classList.add('hide');setTimeout(()=>$('vm').classList.toggle('hide',aiming&&wp==='sniper'),900);
   setTimeout(()=>{const R=Math.min(innerWidth,innerHeight)*.42,cx=innerWidth/2,cy=innerHeight/2,now=performance.now();
     boom();flash();navigator.vibrate&&navigator.vibrate([80,40,120]);nadeLive={t:nadeLive.t,n,boomAt:now};
@@ -1276,6 +1313,9 @@ function endGame(m){
     else $('endSub').textContent='Melhor de 3 · Placar final: '+placar}
   $('score').innerHTML=[...room.players].sort((a,b)=>b.kills-a.kills||b.hp-a.hp).map(p=>`<div class="pl"><span class="dot" style="background:${esc(p.color)}"></span>${esc(p.name)}<span class="tag">${p.kills} abates · ${p.alive?p.hp+' HP':'caiu'}</span></div>`).join('');
   $('bAgain').style.display=solo||(S&&!S.done)?'none':'';
+  $('bChallenge').hidden=!solo;
+  if(solo&&room.quick)$('endSub').textContent=won?'Você derrubou '+room.quick.kills+' robôs. Agora chame um amigo para um duelo de verdade.':'Desafio contra robôs';
+  if(!solo&&(!S||S.done)){const Wr=NW();if(Wr&&Wr.user)Wr.refProgress().then(r=>{if(r&&r.rewarded)nhToast('Convite: você ganhou '+nc(r.amount)+' moedas de jogo!')}).catch(()=>{})}
   wagerEnd(m);
   showClip(clipP,won,m.win===null);
   if(!solo&&!room.counted&&(!S||S.done)){room.counted=1;prof.stats.games++;if(won)prof.stats.wins++;saveProf();drawProf()}
@@ -1323,8 +1363,22 @@ async function notify(title,body){try{
 const NW=()=>window.NHW&&window.NHW.configured?window.NHW:null;
 const nc=v=>Number(v||0).toLocaleString(window.NHI18N?NHI18N.locale:'pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
 let prices={mag_pistol:.25,mag_rifle:.5,mag_sniper:.75,mag_mpistol:.35,mag_smg:.5,mag_carbine:.5,nade:1},pricesLoaded=false,walletFrom='menu',wEmailSent='',betPick='',betSize=4,myPaidWager=null;
-function drawWalletRow(){const W=NW(),out=!!W&&!W.user,b=$('bWallet');$('wBal').textContent=!W?'Em breve':out?'Sem conta':nc(W.balance())+' NC';b.textContent=out?'Criar conta / Entrar':'Abrir';b.classList.toggle('gold',out)}
-addEventListener('nhw',()=>{const W=NW();drawWalletRow();if($('wallet').classList.contains('on'))drawWallet();if($('lobby').classList.contains('on'))drawBet();drawShop();
+function drawWalletRow(){const W=NW(),out=!!W&&!W.user,b=$('bWallet');$('wBal').textContent=!W?'Em breve':out?'Sem conta':nc(W.balance())+' NC'+(W.promo()>0?' + '+nc(W.promo())+' de jogo':'');b.textContent=out?'Criar conta / Entrar':'Abrir';b.classList.toggle('gold',out)}
+/* Convide e ganhe */
+let refData=null,refUser=null,refBusy=false;
+function refUrl(){return 'https://neewhonor.com/'+(refData?'?c='+refData.code:'')}
+async function drawRef(){const W=NW(),uid=W&&W.user&&W.user.id;
+  if(uid&&uid!==refUser&&!refBusy){refBusy=true;try{refData=await W.refInfo();refUser=uid}catch(e){console.warn('convite',e)}refBusy=false}
+  if(!uid){refData=null;refUser=null}
+  $('refLink').textContent=refUrl().replace('https://','');
+  if(refData){const r=+refData.reward||0;$('refTxt').textContent='Você e seu amigo ganham '+nc(r)+' moedas de jogo quando ele terminar a primeira partida online. Elas servem para munição e não podem ser sacadas nem apostadas.';
+    $('refCount').hidden=false;$('refBarW').hidden=false;const n=+refData.rewarded||0;
+    $('refCount').textContent=refData.joined+' amigos entraram · '+n+' já jogaram · '+Math.min(n,5)+' de 5 para a skin Recrutador';$('refBar').style.width=Math.min(100,n*20)+'%'}
+  else{$('refTxt').textContent=W?'Entre na carteira NeewCoin para ganhar moedas de jogo por cada amigo que entrar.':'Chame seus amigos para jogar com você.';$('refCount').hidden=true;$('refBarW').hidden=true}}
+$('bRefCopy').onclick=async()=>{try{await navigator.clipboard.writeText(refUrl());nhToast('Link copiado')}catch(e){nhModal('Seu link',refUrl())}};
+$('bRefWa').onclick=()=>{const tr=window.NHI18N?NHI18N.tr:x=>x;window.open('https://wa.me/?text='+encodeURIComponent(tr('Bora jogar NEEWHONOR comigo? Tiro de verdade pela câmera do celular:')+' '+refUrl()),'_blank','noopener')};
+drawRef();
+addEventListener('nhw',()=>{const W=NW();drawWalletRow();drawRef();if($('wallet').classList.contains('on'))drawWallet();if($('lobby').classList.contains('on'))drawBet();drawShop();
   if(W&&W.ready&&!pricesLoaded){pricesLoaded=true;W.prices().then(p=>{Object.assign(prices,p);drawShop()}).catch(()=>{})}});
 drawWalletRow();
 
@@ -1511,7 +1565,7 @@ $('bShop').addEventListener('pointerdown',e=>{e.preventDefault();$('shop').class
 let buying=false;
 async function buyItem(item,give){const W=NW();if(!W||!W.user||buying)return;if(!myAlive()){feed('Você está fora desta rodada');return}
   buying=true;const key=me.id+'-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-  try{const r=await W.buy(item,key,room.code);give();feed('Comprado · saldo '+nc(r.balance)+' NC');lootSnd()}catch(e){feed(esc(e.message))}finally{buying=false}}
+  try{const r=await W.buy(item,key,room.code);give();feed('Comprado · saldo '+nc(r.balance)+' NC'+(r.promo>0?' · '+nc(r.promo)+' de jogo':''));lootSnd()}catch(e){feed(esc(e.message))}finally{buying=false}}
 $('buyMag').addEventListener('pointerdown',e=>{e.preventDefault();const k=wp;buyItem('mag_'+k,()=>{inv[k].mags++;drawAmmo()})});
 $('buyNade').addEventListener('pointerdown',e=>{e.preventDefault();buyItem('nade',()=>{nades++;$('nadeN').textContent=nades})});
 async function wagerEnd(m){$('endPrize').textContent='';const w=room.wager,W=NW(),S=room.series;
