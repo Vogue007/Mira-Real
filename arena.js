@@ -343,8 +343,12 @@ function setAvatarGun(A, k) {
   if (A.gun) A.gunAt.remove(A.gun); A.wp = k; const s = pist ? 1.35 : 1.25; g.scale.setScalar(s); A.gunS = s;
   if (A.bones) { const R = (GRIP[k] || GRIP.pistol).R; g.position.set(-R[0] * s, -R[1] * s, -R[2] * s); } // o cabo fica na origem (na mão)
   else if (!pist) g.position.z = .12;
+  // material próprio dos personagens (não divide com a arma em primeira pessoa, que usa outra cena e outras luzes)
+  g.traverse(o => { if (o.isMesh) { o.frustumCulled = false; o.castShadow = true; o.visible = true; if (o.material) o.material = Array.isArray(o.material) ? o.material.map(gunMat) : gunMat(o.material); } });
   A.gun = g; A.gunAt.add(g);
 }
+const GUN_MATS = new WeakMap();
+function gunMat(m) { let c = GUN_MATS.get(m); if (!c) { c = m.clone(); c.transparent = false; c.opacity = 1; c.depthTest = true; c.depthWrite = true; c.side = THREE.DoubleSide; c.needsUpdate = true; GUN_MATS.set(m, c); } return c; }
 
 // ================= Estado =================
 let ctx = null, on = false;
