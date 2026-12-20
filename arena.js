@@ -150,7 +150,7 @@ function loadChars() {
     try { const g = await L.loadAsync(new URL('./models/chars/' + f, import.meta.url).href); const m = g.scene;
       const bb = new THREE.Box3().setFromObject(m), sc = 1.78 / (bb.max.y - bb.min.y);
       let hand = null; m.traverse(o => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; if (o.material) o.material.envMapIntensity = .6; } if (o.isBone && !hand && /(right.?hand|hand_r)$/i.test(o.name)) hand = o.name; });
-      for (const c of g.animations) for (const t of c.tracks) if (/(hips|pelvis)\.position$/i.test(t.name)) { // tira o deslocamento do quadril (a animação fica no lugar)
+      for (const c of g.animations) if (!/death/i.test(c.name)) for (const t of c.tracks) if (/(hips|pelvis)\.position$/i.test(t.name)) { // tira o deslocamento do quadril (a animação fica no lugar)
         const v = t.values, x0 = v[0], z0 = v[2]; for (let i = 0; i < v.length; i += 3) { v[i] = x0; v[i + 2] = z0; } }
       CHAR_MODELS[k] = { scene: m, anims: g.animations, scale: sc, y0: -bb.min.y * sc, hand, rigged: g.animations.length > 0 };
     } catch (e) { console.warn('personagem', k, e); }
@@ -200,6 +200,20 @@ function charAnim(A, k, dt) { // k = velocidade / velocidade máxima da postura
     const want = st === 0 ? 1 - mv : 0; A.idle += (want - A.idle) * f;
     if (A.idle > .01) for (const [b, q, pos] of A.rest) { b.quaternion.slerp(q, A.idle); if (pos) b.position.lerp(pos, A.idle); } }
   holdGun(A);
+}
+// morte: toca a animação de queda (uma vez, e fica no chão). Devolve false se o personagem não tem essa animação.
+function charDie(A, dt) {
+  const d = A.mixer && A.acts.death_shot; if (!d) return false;
+  if (!A.dying) { A.dying = true; d.reset(); d.setLoop(THREE.LoopOnce, 1); d.clampWhenFinished = true; d.timeScale = 1.15; d.play(); }
+  const f = Math.min(1, dt * 14); // troca rápida da pose atual para a queda
+  for (const key in A.acts) { const a = A.acts[key], cur = a.getEffectiveWeight(), w = a === d ? 1 : 0; a.setEffectiveWeight(cur + (w - cur) * f); }
+  if (A.gun) A.gun.visible = false; // a arma cai da mão
+  A.mixer.update(dt); return true;
+}
+function charRevive(A) {
+  if (!A.dying) return; A.dying = false; const d = A.acts.death_shot;
+  d.setEffectiveWeight(0); d.setLoop(THREE.LoopRepeat, Infinity); d.clampWhenFinished = false; d.paused = false; d.timeScale = 1;
+  if (A.gun) A.gun.visible = true;
 }
 // ================= Mãos na arma (IK de dois ossos: ombro-cotovelo-pulso) =================
 // Ponto do cabo (mão direita) e do apoio (mão esquerda) em cada arma, e onde fica o pulso em relação a eles.
@@ -476,8 +490,8 @@ function stepDummies(dt) {
   graceT = Math.max(0, graceT - dt);
   const meAlive = ctx.isAlive(myId());
   for (const D of dummies) {
-    if (!D.alive) { D.fall = Math.min(1, D.fall + dt * 2.5); D.A.root.rotation.x = -D.fall * Math.PI / 2; D.back -= dt;
-      if (D.back <= 0) { D.alive = true; D.hp = 100; D.fall = 0; D.A.root.rotation.x = 0; D.A.tag.visible = true; D.path = PATROL[Math.floor(Math.random() * PATROL.length)]; D.k = 0; D.see = 0; D.lost = 9; D.st = 0; poseAvatar(D.A, 0); } continue; }
+    if (!D.alive) { if (!charDie(D.A, dt)) { D.fall = Math.min(1, D.fall + dt * 2.5); D.A.root.rotation.x = -D.fall * Math.PI / 2; } D.back -= dt;
+      if (D.back <= 0) { D.alive = true; D.hp = 100; D.fall = 0; D.A.root.rotation.x = 0; charRevive(D.A); D.A.tag.visible = true; D.path = PATROL[Math.floor(Math.random() * PATROL.length)]; D.k = 0; D.see = 0; D.lost = 9; D.st = 0; poseAvatar(D.A, 0); } continue; }
     // enxerga você? (dentro do alcance, na frente dele ou se ouviu tiro, e sem parede no meio)
     const B = BOT[D.wp] || BOT.pistol, dx = me.x - D.x, dz = me.z - D.z, dist = Math.hypot(dx, dz), toMe = Math.atan2(-dx, -dz);
     D.alert = Math.max(0, D.alert - dt);
@@ -546,8 +560,8 @@ function stepPeers(dt) {
     const sp = Math.hypot(S.x - px, S.z - pz) / Math.max(dt, 1e-3); P.speed += (sp - P.speed) * Math.min(1, dt * 8);
     const A = P.A; A.root.position.set(S.x, S.h || 0, S.z); A.root.rotation.y = S.y; poseAvatar(A, ctx.isAlive(id) ? S.st | 0 : 0); A.up.rotation.x = S.q * .7; A.aimQ = S.q; if (!A.legs && !A.bones) A.gunAt.rotation.x = S.q; setAvatarGun(A, WKEYS[S.w] || 'pistol');
     const alive = ctx.isAlive(id);
-    if (!alive) { P.fall = Math.min(1, P.fall + dt * 2.5); A.root.rotation.x = -P.fall * Math.PI / 2; A.tag.visible = false; }
-    else { P.fall = 0; A.root.rotation.x = 0; A.tag.visible = true; walkAnim(A, P.speed / (SPEED * STANCE[S.st | 0].sp), dt); }
+    if (!alive) { if (!charDie(A, dt)) { P.fall = Math.min(1, P.fall + dt * 2.5); A.root.rotation.x = -P.fall * Math.PI / 2; } A.tag.visible = false; }
+    else { P.fall = 0; A.root.rotation.x = 0; A.tag.visible = true; charRevive(A); walkAnim(A, P.speed / (SPEED * STANCE[S.st | 0].sp), dt); }
   }
 }
 function onRemoteFire(d) {
