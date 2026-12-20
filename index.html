@@ -727,7 +727,8 @@ function drawColors(){if(!$('colors').children.length)$('colors').innerHTML=COLO
   [...$('colors').children].forEach(b=>{tintEl(b,b.dataset.c);b.setAttribute('aria-pressed',b.dataset.c===me.color)});$('cor').textContent=colorName(me.color)}
 drawColors();
 $('colors').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){me.color=b.dataset.c;drawColors()}});
-function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));if(window.SHOW)id==='lobby'?SHOW.play():SHOW.pause();if(id==='lobby'&&window.carTo){carUser=false;carIdle=performance.now();requestAnimationFrame(()=>carTo(wp,true))}}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));document.querySelectorAll('video.banner').forEach(v=>{if(v.closest('.screen.on'))v.play().catch(()=>{});else v.pause()}); // vídeo escondido não fica rodando durante a partida
+if(window.SHOW)id==='lobby'?SHOW.play():SHOW.pause();if(id==='lobby'&&window.carTo){carUser=false;carIdle=performance.now();requestAnimationFrame(()=>carTo(wp,true))}}
 function readName(){if(prof){me.name=prof.name;me.color=prof.color}else me.name=me.name||'Recruta'}
 function menuErr(t){$('menuErr').textContent=t}
 /* janela e aviso no estilo das telas */
