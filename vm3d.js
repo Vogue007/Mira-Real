@@ -11,11 +11,12 @@ const BASE = new URL('./models/', import.meta.url).href;
 // Cada arma: arquivo, comprimento na cena, pose no quadril e na mira.
 // O cano dos modelos aponta para -X; giramos -90° em Y para ele apontar para a frente (-Z).
 const GUNS = {
-  pistol: { file: 'pistol.glb', len: 0.21, my: 0.033, port: 0.0, hip: [0.085, -0.088, -0.28], ads: [0, -0.052, -0.3], yaw: 0.06, kick: 0.05, rise: 0.11 },
-  rifle:  { file: 'fuzil.glb',  len: 0.72, sight: 0.097, my: 0.042, port: 0.06, hip: [0.12, -0.132, -0.38],  ads: [0, -0.065, -0.3], yaw: 0.05, kick: 0.025, rise: 0.035 },
+  pistol: { file: 'pistol.glb', len: 0.21, my: 0.033, port: 0.0, hip: [0.09, -0.09, -0.38], ads: [0, -0.052, -0.3], yaw: 0.06, kick: 0.05, rise: 0.11 },
+  // fuzil: M4 com braços e animações próprias (tiro, recarga, sacar). Os braços dele também seguram as outras armas.
+  rifle:  { file: 'arms_m4.glb', rig: true, len: 0.72, sight: 0.088, my: 0.018, port: 0.05, hip: [0.115, -0.125, -0.42],  ads: [0, -0.065, -0.3], yaw: 0.04, kick: 0.012, rise: 0.015 },
   sniper: { file: 'rifle.glb',  len: 0.72, my: 0.008, port: 0.07, hip: [0.12, -0.11, -0.4], ads: [0, -0.04, -0.26], yaw: 0.05, kick: 0.07, rise: 0.12 },
   // metralhadoras (tiro rápido): coice menor por disparo
-  mpistol: { file: 'mpistol.glb', len: 0.21, my: 0.037, port: 0.0, hip: [0.085, -0.088, -0.28], ads: [0, -0.052, -0.3], yaw: 0.06, kick: 0.028, rise: 0.05 },
+  mpistol: { file: 'mpistol.glb', len: 0.21, my: 0.037, port: 0.0, hip: [0.09, -0.09, -0.38], ads: [0, -0.052, -0.3], yaw: 0.06, kick: 0.028, rise: 0.05 },
   smg:     { file: 'smg.glb',     len: 0.58, sight: 0.117, my: 0.048, port: 0.05, hip: [0.115, -0.128, -0.36], ads: [0, -0.06, -0.28], yaw: 0.05, kick: 0.016, rise: 0.022 },
   carbine: { file: 'carbine.glb', len: 0.6, sight: 0.14, my: 0.063, port: 0.06, hip: [0.12, -0.135, -0.38], ads: [0, -0.06, -0.3], yaw: 0.05, kick: 0.018, rise: 0.025 },
 };
@@ -57,6 +58,7 @@ async function init(canvas, onProgress) {
   let done = 0;
   await Promise.all(Object.entries(GUNS).map(async ([k, G]) => {
     const g = await loader.loadAsync(BASE + G.file);
+    if (G.rig) { models[k] = setupRig(g, G); if (skinCode) applySkin(); done++; onProgress && onProgress(done / Object.keys(GUNS).length); return; }
     const m = g.scene;
     m.traverse(o => { if (o.isMesh) { o.frustumCulled = false; if (o.material) { o.material.envMapIntensity = 0.8; } } });
     // centraliza e normaliza o tamanho
@@ -86,6 +88,7 @@ function setWeapon(k, instant) {
   if (cur) gunHolder.remove(cur);
   cur = models[k]; gunHolder.add(cur);
   buildArms();
+  const R = cur.userData.rig; if (R) rigPlay(R, instant ? null : 'Draw');
   const G = GUNS[k]; // no espaço local da arma o cano aponta para -X
   cur.add(flash); flash.position.set(cur.userData.muzzleZ - 0.025, G.my, 0);
   cur.add(flashLight); flashLight.position.set(cur.userData.muzzleZ - 0.02, G.my, 0);
@@ -146,7 +149,9 @@ function loop(now) {
   // coice
   const r = anim.recoil; z += r * G.kick; rx += r * G.rise; y += r * 0.01;
   // recarga: tomba de lado, abaixa e volta
-  if (anim.reload > 0) { const p = 1 - anim.reload, e = Math.sin(Math.min(1, p) * Math.PI); rz += e * 0.75; rx -= e * 0.35; y -= e * 0.07; x -= e * 0.02;
+  const R = cur.userData.rig; if (R) { rigStep(R, dt); // fuzil: a animação faz a recarga; aqui só inclinamos um pouco para mostrar o pente
+    if (anim.reload > 0) { const e = Math.sin(Math.min(1, 1 - anim.reload) * Math.PI); rz += e * 0.5; rx += e * 0.1; y += e * 0.05; x -= e * 0.03; } }
+  if (anim.reload > 0 && !R) { const p = 1 - anim.reload, e = Math.sin(Math.min(1, p) * Math.PI); rz += e * 0.75; rx -= e * 0.35; y -= e * 0.07; x -= e * 0.02;
     if (p > 0.82 && p < 0.92) z += 0.015; }
   // troca de arma: sobe de baixo
   const s = 1 - anim.swap; y -= s * s * 0.25; rx -= s * 0.6;
@@ -239,7 +244,8 @@ function sleeveMesh(a, b, r0, r1, mat) {
   const m = new THREE.Mesh(geo, mat); m.scale.set(0.9, len, 1); m.position.copy(a); m.quaternion.setFromUnitVectors(Y, d.normalize()); return m; }
 function buildArms() {
   if (!cur) return;
-  if (armsGroup) { armsGroup.parent && armsGroup.parent.remove(armsGroup); armsGroup.traverse(o => o.geometry && o.geometry.dispose()); }
+  if (armsGroup) { armsGroup.parent && armsGroup.parent.remove(armsGroup); if (!armsGroup.userData.rigArms) armsGroup.traverse(o => o.geometry && o.geometry.dispose()); armsGroup = null; }
+  if (rigTint()) { if (cur.userData.rig) return; armsGroup = rigArmsFor(st.wp); if (armsGroup) { gunHolder.add(armsGroup); return; } }
   const f = armCfg.female, skinC = new THREE.Color(SKINS[armCfg.skin] || SKINS[1]);
   const mats = {
     skin: new THREE.MeshPhysicalMaterial({ color: skinC.clone().multiplyScalar(0.6), roughness: 0.6, metalness: 0, envMapIntensity: 0.15, sheen: 0.15, sheenColor: new THREE.Color('#ff8a70'), sheenRoughness: .6, bumpMap: skinTex || (skinTex = noiseTex(128, 60)), bumpScale: 0.6, side: THREE.DoubleSide }),
@@ -275,6 +281,82 @@ function buildArms() {
   };
   gunHolder.add(armsGroup); armsGroup.updateMatrixWorld(true);
   mk('R', g.R, g.elbowR); mk('L', g.L, g.elbowL);
+}
+
+// ================= Braços com esqueleto (vêm junto com a M4 do fuzil) =================
+// O arquivo traz antebraços com luva e dedos articulados + as animações da M4.
+// No fuzil tocamos as animações; nas outras armas copiamos os braços na pose parada
+// e movemos cada antebraço até o cabo (mão direita) e o apoio (mão esquerda) daquela arma.
+import { clone as skelClone } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/utils/SkeletonUtils.js';
+let RIGSRC = null; // { scene, clips, wrapPos, wrapScale }
+const SKIN_TINT = ['#ffffff', '#e6c8b4', '#a07a64', '#5c4236'];
+// ajuste fino por arma (metros, espaço da arma: frente = -Z). R/L: deslocamento extra da mão; rL/rR: giro extra do antebraço (rad, x/y/z)
+const M4GRIP = { R: [0, -0.035, 0.13], L: [0, 0.034, -0.09] }; // cabo e guarda-mão da M4 no espaço da arma
+const RIGFIT = {
+  pistol:  { R: [0, 0, 0.02], L: [0, 0, 0.03], rL: [0, 0, 0], rR: [0, 0, 0] },
+  mpistol: { R: [0, 0, 0.02], L: [0, 0, 0.03], rL: [0, 0, 0], rR: [0, 0, 0] },
+  sniper:  { R: [0, 0, 0], L: [0, 0, 0], rL: [0, 0, 0], rR: [0, 0, 0] },
+  smg:     { R: [0, 0, 0], L: [0, 0, 0], rL: [0, 0, 0], rR: [0, 0, 0] },
+  carbine: { R: [0, 0, 0], L: [0, 0, 0], rL: [0, 0, 0], rR: [0, 0, 0] },
+};
+function shiftClips(list) { // as animações vêm numa linha do tempo só: cada uma passa a começar em 0
+  const out = {};
+  for (const c of list) { let t0 = Infinity; for (const t of c.tracks) t0 = Math.min(t0, t.times[0]);
+    for (const t of c.tracks) for (let i = 0; i < t.times.length; i++) t.times[i] -= t0; c.resetDuration(); out[c.name] = c; }
+  return out;
+}
+function rigWrap(m) { // mesma montagem para o fuzil e para as cópias dos braços: cano para -X dentro de "turn"
+  const wrap = new THREE.Group(); wrap.add(m); wrap.scale.setScalar(RIGSRC.wrapScale); m.position.copy(RIGSRC.wrapPos);
+  const inner = new THREE.Group(); inner.rotation.y = -Math.PI / 2; inner.add(wrap); // +Z (cano do arquivo) -> -X
+  const turn = new THREE.Group(); turn.rotation.y = -Math.PI / 2; turn.add(inner); return turn;
+}
+function setupRig(g, G) {
+  const m = g.scene, clips = shiftClips(g.animations);
+  m.traverse(o => { if (o.isMesh) { o.frustumCulled = false; if (o.material) o.material.envMapIntensity = 0.8; } });
+  const mixer = new THREE.AnimationMixer(m), idle = mixer.clipAction(clips.Fire); idle.play(); mixer.update(0); m.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(m.getObjectByName('Main_M4_D_0')), size = box.getSize(new THREE.Vector3()), ctr = box.getCenter(new THREE.Vector3());
+  const s = G.len / size.z;
+  RIGSRC = { scene: m, clips, wrapScale: s, wrapPos: ctr.clone().negate() };
+  const turn = rigWrap(m);
+  turn.userData.muzzleZ = -(size.z * s) / 2; turn.userData.topY = (box.max.y - ctr.y) * s;
+  const R = { mixer, clips, act: idle, mag2: m.getObjectByName('Mag2'), scene: m };
+  if (R.mag2) R.mag2.visible = false;
+  mixer.addEventListener('finished', e => { if (e.action === R.act && e.action.getClip().name !== 'Fire') rigPlay(R, null); });
+  turn.userData.rig = R; rigTint(); return turn;
+}
+// toca uma animação uma vez (dur = segundos desejados); null = pose parada
+function rigPlay(R, name, dur) {
+  const c = R.clips[name || 'Fire']; if (!c) return;
+  const a = R.mixer.clipAction(c); if (R.act && R.act !== a) R.act.stop();
+  a.reset(); a.setLoop(THREE.LoopOnce, 1); a.clampWhenFinished = true;
+  a.timeScale = name ? (dur ? c.duration / dur : 1) : 0; a.play(); R.act = a;
+  if (R.mag2) R.mag2.visible = !!name && name.startsWith('Reload');
+}
+function rigStep(R, dt) { R.mixer.update(dt); }
+function rigTint() { // tom de pele do perfil (a textura original é clara)
+  if (!RIGSRC) return false;
+  RIGSRC.scene.traverse(o => { if (o.isSkinnedMesh && o.material && /hand/i.test(o.material.name)) o.material.color.set(SKIN_TINT[armCfg.skin] ?? SKIN_TINT[1]); });
+  return true;
+}
+const _fv = new THREE.Vector3();
+function rigArmsFor(k) {
+  const fit = RIGFIT[k], grip = GRIPS[k]; if (!fit || !grip) return null;
+  const m = skelClone(RIGSRC.scene); m.position.set(0, 0, 0);
+  const mixer = new THREE.AnimationMixer(m); mixer.clipAction(RIGSRC.clips.Fire).play(); mixer.update(0);
+  const rm = []; m.traverse(o => { if (o.isMesh && !o.isSkinnedMesh) rm.push(o); }); rm.forEach(o => o.parent.remove(o));
+  const turn = rigWrap(m); turn.userData.rigArms = true;
+  gunHolder.add(turn); turn.updateMatrixWorld(true);
+  const local = o => gunHolder.worldToLocal(o.getWorldPosition(new THREE.Vector3())); // GRIPS está no espaço do gunHolder
+  const sides = { R: ['RightForeArm_04', 'RightHand_05', 'RightHandMiddle1_014'], L: ['LeftForeArm_027', 'LeftHand_028', 'LeftHandMiddle1_037'] };
+  for (const side of ['R', 'L']) {
+    const [fa, hd, kn] = sides[side].map(n => m.getObjectByName(n)); if (!fa) continue;
+    // ponto onde a mão da M4 segura (entre punho e dedos), em espaço da arma
+    // desloca o antebraço pela diferença entre o cabo/apoio desta arma e o da M4 (mesma convenção do GRIPS)
+    const d = new THREE.Vector3(...grip[side].p).sub(_fv.set(...M4GRIP[side])).add(_fv.set(...fit[side]));
+    const p = local(fa).add(d); gunHolder.localToWorld(p); fa.parent.worldToLocal(p); fa.position.copy(p);
+    const r = fit['r' + side]; if (r[0] || r[1] || r[2]) fa.quaternion.premultiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(...r)));
+  }
+  gunHolder.remove(turn); return turn;
 }
 
 // ================= Efeitos: faíscas, fumaça, cápsulas, granada e explosão =================
@@ -521,7 +603,7 @@ let skinCode = null;
 function applySkin() {
   const S = PAINTS[skinCode];
   for (const m of Object.values(models)) m.traverse(o => {
-    if (!o.isMesh || !o.material) return;
+    if (!o.isMesh || !o.material || o.isSkinnedMesh) return; // braços não recebem a pintura da arma
     if (!o.userData.orig) o.userData.orig = o.material;
     if (!S) { o.material = o.userData.orig; return; }
     const mt = o.userData.orig.clone(); mt.color = new THREE.Color(S.color); mt.roughness = S.rough; mt.metalness = S.metal;
@@ -535,18 +617,19 @@ window.VM3 = {
   enableSensors,
   setWeapon(k) { if (k !== st.wp) setWeapon(k); },
   sync(s) { st.aiming = !!s.aiming; st.hidden = !!s.hidden; if (s.wp && s.wp !== st.wp) setWeapon(s.wp); },
-  fire() { anim.recoil = 1; anim.flashT = 0.07; muzzleFx(); },
+  fire() { anim.recoil = 1; anim.flashT = 0.07; muzzleFx(); const R = cur && cur.userData.rig; if (R) rigPlay(R, 'Fire', 0.5); },
   throwNade(ms) { nadeThrow(ms); },
   setArms(c) { Object.assign(armCfg, c); buildArms(); },
-  debug() { return { THREE, scene, camera, renderer, gunHolder, get cur() { return cur; }, get arms() { return armsGroup; } }; },
-  reload(ms) { anim.reloadDur = ms / 1000; anim.reload = 1; },
+  debug() { return { THREE, scene, camera, renderer, gunHolder, get cur() { return cur; }, get arms() { return armsGroup; }, RIGFIT, GUNS }; },
+  reload(ms, empty) { anim.reloadDur = ms / 1000; anim.reload = 1; const R = cur && cur.userData.rig; if (R) rigPlay(R, 'Reload', ms / 1000); }, // Reload_Empty puxa a alavanca junto do rosto e a mão cobre a tela; usamos a recarga normal sempre
   impact(wp) { addHole(wp); }, clearHoles,
   addLoot, removeLoot, clearLoot, lootAtCenter, lootHint, aimDir,
   fovV() { return worldFov(); },
   // ---- ganchos do modo Arena 3D (sem câmera) ----
   setWorld(fn) { world = fn || null; }, setGyro(on) { st.gyro = !!on; if (!on) mot.yawV = mot.pitchV = mot.rollV = 0; },
   look(dYawDeg, dPitchDeg) { mot.lx += dYawDeg; mot.ly += dPitchDeg; }, walk(k) { st.walk = k; },
-  gunClone(k) { const m = models[k]; if (!m) return null; const g = new THREE.Group(); g.rotation.y = m.rotation.y; const c = m.children[0].clone(); c.traverse(o => { if (o.isMesh && o.userData.orig) o.material = o.userData.orig; }); g.add(c); return g; },
+  gunClone(k) { const m = models[k]; if (!m) return null; const g = new THREE.Group(); g.rotation.y = m.rotation.y; const c = m.children[0].clone(); const rm = [];
+    c.traverse(o => { if (o.isSkinnedMesh || o.name === 'Mag2') rm.push(o); else if (o.isMesh && o.userData.orig) o.material = o.userData.orig; }); rm.forEach(o => o.parent.remove(o)); g.add(c); return g; },
   setSkin(code) { skinCode = PAINTS[code] ? code : null; if (Object.keys(models).length) applySkin(); },
   nadeClone() { return nadeModel ? nadeModel.clone() : null; }, makeLoot, animLoot, fxTex() { return TX; },
   get renderer() { return renderer; }, get envMap() { return scene && scene.environment; }, hasOrient() { return W3.has; }, setZoom(z) { W3.zoom = z || 1; },

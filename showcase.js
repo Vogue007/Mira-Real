@@ -6,7 +6,7 @@ import { MeshoptDecoder } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examp
 import { RoomEnvironment } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/environments/RoomEnvironment.js';
 
 const BASE = new URL('./models/', import.meta.url).href;
-const FILES = { pistol: 'pistol.glb', rifle: 'fuzil.glb', sniper: 'rifle.glb', mpistol: 'mpistol.glb', smg: 'smg.glb', carbine: 'carbine.glb' };
+const FILES = { pistol: 'pistol.glb', rifle: 'arms_m4.glb', sniper: 'rifle.glb', mpistol: 'mpistol.glb', smg: 'smg.glb', carbine: 'carbine.glb' };
 // ajuste fino por arma: tamanho relativo e inclinação de apresentação
 const LOOK = { pistol: { s: 0.82, tilt: 0.12 }, rifle: { s: 1.0, tilt: 0.08 }, sniper: { s: 1.0, tilt: 0.08 }, mpistol: { s: 0.82, tilt: 0.12 }, smg: { s: 0.95, tilt: 0.08 }, carbine: { s: 0.98, tilt: 0.08 } };
 const KEYS = Object.keys(FILES);
@@ -27,7 +27,12 @@ function init() {
   const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
   for (const [k, f] of Object.entries(FILES)) {
     loader.loadAsync(BASE + f).then(g => {
-      const m = g.scene; const box = new THREE.Box3().setFromObject(m), size = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
+      const m = g.scene;
+      if (f === 'arms_m4.glb') { // fuzil: o arquivo traz braços e um pente reserva; na vitrine fica só a arma, cano para -X
+        const rm = []; m.traverse(o => { if (o.isSkinnedMesh || o.name === 'Mag2') rm.push(o); }); rm.forEach(o => o.parent.remove(o));
+        m.rotation.y = -Math.PI / 2; m.updateMatrixWorld(true);
+      }
+      const box = new THREE.Box3().setFromObject(m.getObjectByName('Main_M4_D_0') || m), size = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
       m.position.sub(c); const wrap = new THREE.Group(); wrap.add(m); wrap.scale.setScalar(LOOK[k].s / Math.max(size.x, size.y, size.z));
       const spin = new THREE.Group(); spin.add(wrap); spin.rotation.z = LOOK[k].tilt; spin.visible = false; scene.add(spin);
       models[k] = spin;

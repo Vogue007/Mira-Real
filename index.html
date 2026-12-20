@@ -1230,7 +1230,7 @@ function load3D(){if(window.VM3?.ready)return Promise.resolve();if(vm3Loading)re
   .catch(e=>{console.warn('3D indisponível, usando desenho 2D',e);vm3Loading=null;throw e});return vm3Loading}
 function askSensors(){try{const a=[window.DeviceOrientationEvent,window.DeviceMotionEvent];for(const E of a)if(E&&E.requestPermission)E.requestPermission().catch(()=>{})}catch(e){}}
 ['bCreate','bJoin','bSolo','bArena','bQuick'].forEach(id=>$(id).addEventListener('click',askSensors));
-function vmAnim(c,ms){if(window.VM3?.ready){if(c==='fire')VM3.fire();if(c==='reload')VM3.reload(ms)}const e=$('vm');e.classList.remove(c);void e.offsetWidth;e.classList.add(c);clearTimeout(e['t'+c]);e['t'+c]=setTimeout(()=>e.classList.remove(c),ms)}
+function vmAnim(c,ms){if(window.VM3?.ready){if(c==='fire')VM3.fire();if(c==='reload')VM3.reload(ms,!!(inv[wp]&&inv[wp].ammo===0))}const e=$('vm');e.classList.remove(c);void e.offsetWidth;e.classList.add(c);clearTimeout(e['t'+c]);e['t'+c]=setTimeout(()=>e.classList.remove(c),ms)}
 
 /* ================= Rádio da equipe (segure FALAR) =================
    Voz em 8 kHz codificada em µ-law (8 KB/s), enviada em pacotes de ~100 ms pelo mesmo servidor de mensagens.
