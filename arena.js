@@ -295,8 +295,9 @@ function poseAvatar(A, st) { // agachado: corpo encolhido; deitado: corpo no ch�
   A.tag.position.y = [2.05, 1.55, .85][st] || 2.05;
 }
 function setAvatarGun(A, k) {
-  if (A.wp === k) return; A.wp = k; if (A.gun) A.gunAt.remove(A.gun);
-  const pist = k === 'pistol' || k === 'mpistol'; const g = V.gunClone(k); if (!g) return; const s = pist ? 1.1 : 1.15; g.scale.setScalar(s); A.gunS = s;
+  if (A.wp === k && A.gun) return; // sem arma ainda (modelo não carregou): tenta de novo no próximo quadro
+  const pist = k === 'pistol' || k === 'mpistol'; const g = V.gunClone && V.gunClone(k); if (!g) return;
+  if (A.gun) A.gunAt.remove(A.gun); A.wp = k; const s = pist ? 1.1 : 1.15; g.scale.setScalar(s); A.gunS = s;
   if (A.bones) { const R = (GRIP[k] || GRIP.pistol).R; g.position.set(-R[0] * s, -R[1] * s, -R[2] * s); } // o cabo fica na origem (na mão)
   else if (!pist) g.position.z = .12;
   A.gun = g; A.gunAt.add(g);
@@ -492,6 +493,7 @@ function stepDummies(dt) {
   for (const D of dummies) {
     if (!D.alive) { if (!charDie(D.A, dt)) { D.fall = Math.min(1, D.fall + dt * 2.5); D.A.root.rotation.x = -D.fall * Math.PI / 2; } D.back -= dt;
       if (D.back <= 0) { D.alive = true; D.hp = 100; D.fall = 0; D.A.root.rotation.x = 0; charRevive(D.A); D.A.tag.visible = true; D.path = PATROL[Math.floor(Math.random() * PATROL.length)]; D.k = 0; D.see = 0; D.lost = 9; D.st = 0; poseAvatar(D.A, 0); } continue; }
+    setAvatarGun(D.A, D.wp); if (D.A.gun) D.A.gun.visible = true; // garante a arma na mão do robô
     // enxerga você? (dentro do alcance, na frente dele ou se ouviu tiro, e sem parede no meio)
     const B = BOT[D.wp] || BOT.pistol, dx = me.x - D.x, dz = me.z - D.z, dist = Math.hypot(dx, dz), toMe = Math.atan2(-dx, -dz);
     D.alert = Math.max(0, D.alert - dt);
