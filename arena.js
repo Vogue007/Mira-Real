@@ -297,7 +297,7 @@ function poseAvatar(A, st) { // agachado: corpo encolhido; deitado: corpo no ch�
 function setAvatarGun(A, k) {
   if (A.wp === k && A.gun) return; // sem arma ainda (modelo não carregou): tenta de novo no próximo quadro
   const pist = k === 'pistol' || k === 'mpistol'; const g = V.gunClone && V.gunClone(k); if (!g) return;
-  if (A.gun) A.gunAt.remove(A.gun); A.wp = k; const s = pist ? 1.1 : 1.15; g.scale.setScalar(s); A.gunS = s;
+  if (A.gun) A.gunAt.remove(A.gun); A.wp = k; const s = pist ? 1.6 : 1.35; g.scale.setScalar(s); A.gunS = s;
   if (A.bones) { const R = (GRIP[k] || GRIP.pistol).R; g.position.set(-R[0] * s, -R[1] * s, -R[2] * s); } // o cabo fica na origem (na mão)
   else if (!pist) g.position.z = .12;
   A.gun = g; A.gunAt.add(g);
