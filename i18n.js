@@ -4,7 +4,7 @@
 (function () {
 const D = [
 // ---- telas: perfil, início, sala
-['Criar perfil','Create profile','Crear perfil'],['Editar perfil','Edit profile','Editar perfil'],['=Criar','Create','Crear'],['=Editar','Edit','Editar'],['=perfil','profile','perfil'],['=Cartei','Wal','Carte'],['=ra','let','ra'],
+['=Pular ›','Skip ›','Saltar ›'],['Criar perfil','Create profile','Crear perfil'],['Editar perfil','Edit profile','Editar perfil'],['=Criar','Create','Crear'],['=Editar','Edit','Editar'],['=perfil','profile','perfil'],['=Cartei','Wal','Carte'],['=ra','let','ra'],
 ['Salvar alterações','Save changes','Guardar cambios'],['Perfil salvo neste celular','Profile saved on this phone','Perfil guardado en este celular'],
 ['Apelido','Nickname','Apodo'],['Ex.: Lobo','e.g. Wolf','Ej.: Lobo'],['Cor da camiseta','Shirt color','Color de la camiseta'],
 ['Escolha a cor que você está vestindo. A câmera usa essa cor para identificar quem foi atingido.','Pick the color you are wearing. The camera uses it to tell who was hit.','Elige el color que llevas puesto. La cámara usa ese color para saber a quién le dieron.'],

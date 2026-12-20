@@ -489,9 +489,28 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 #shop button b{color:#ffd77a;margin-left:6px}
 #endPrize{color:#ffd77a;font-weight:700;font-size:20px;min-height:0}
 #endPrize:empty{display:none}
+#intro{position:fixed;inset:0;z-index:9999;background:#070b14;display:flex;align-items:center;justify-content:center;transition:opacity .4s}
+#intro.sai{opacity:0;pointer-events:none}
+#intro video{width:100%;height:100%;object-fit:cover}
+@media (orientation:landscape){#intro video{object-fit:contain}}
+#intro button{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 22px);background:#0009;color:#fff;border:1px solid #fff5;border-radius:99px;font:600 15px system-ui,sans-serif;padding:10px 18px}
+#introPular{right:18px}#introSom{left:18px}
 </style>
 </head>
 <body>
+<!-- VINHETA: vídeo de abertura, uma vez por abertura do app -->
+<div id="intro" aria-hidden="true"><video playsinline preload="auto" poster="assets/intro.jpg" src="assets/intro.mp4"></video><button id="introSom" hidden aria-label="Ligar som">🔇</button><button id="introPular">Pular ›</button></div>
+<script>(function(){var d=document.getElementById('intro');
+  if(sessionStorage.getItem('nh_intro')||location.hash.length>1){d.remove();return}
+  sessionStorage.setItem('nh_intro','1');
+  var v=d.querySelector('video'),som=document.getElementById('introSom'),feito=0;
+  function fim(){if(feito)return;feito=1;d.classList.add('sai');setTimeout(function(){d.remove()},450)}
+  v.addEventListener('ended',fim);v.addEventListener('error',fim);
+  document.getElementById('introPular').onclick=fim;
+  som.onclick=function(e){e.stopPropagation();v.muted=!v.muted;som.textContent=v.muted?'🔇':'🔊'};
+  setTimeout(fim,9000); // nunca prende o jogador se o vídeo travar
+  var p=v.play();if(p&&p.catch)p.catch(function(){v.muted=true;som.hidden=false;v.play().catch(fim)});
+})();</script>
 
 <!-- CONTA -->
 <section class="screen nh" id="account"><main><header><div class="marca"><img src="assets/logo.png" alt=""><b>NEEW<span>HONOR</span></b></div><button aria-label="Como jogar" class="ajuda"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button></header><div class="pg">
@@ -731,7 +750,8 @@ function drawColors(){if(!$('colors').children.length)$('colors').innerHTML=COLO
   [...$('colors').children].forEach(b=>{tintEl(b,b.dataset.c);b.setAttribute('aria-pressed',b.dataset.c===me.color)});$('cor').textContent=colorName(me.color)}
 drawColors();
 $('colors').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){me.color=b.dataset.c;drawColors()}});
-function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));if(window.SHOW)id==='lobby'?SHOW.play():SHOW.pause();if(id==='lobby'&&window.carTo){carUser=false;carIdle=performance.now();requestAnimationFrame(()=>carTo(wp,true))}}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));document.querySelectorAll('video.banner').forEach(v=>{if(v.closest('.screen.on'))v.play().catch(()=>{});else v.pause()}); // vídeo escondido não fica rodando durante a partida
+if(window.SHOW)id==='lobby'?SHOW.play():SHOW.pause();if(id==='lobby'&&window.carTo){carUser=false;carIdle=performance.now();requestAnimationFrame(()=>carTo(wp,true))}}
 function readName(){if(prof){me.name=prof.name;me.color=prof.color}else me.name=me.name||'Recruta'}
 function menuErr(t){$('menuErr').textContent=t}
 /* janela e aviso no estilo das telas */

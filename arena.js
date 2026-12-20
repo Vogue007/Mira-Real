@@ -165,7 +165,10 @@ function makeCharAvatar(p, ally) {
   const A = { root, up: new THREE.Group(), legs: null, body, model: m, gunAt: new THREE.Group(), gun: null, wp: null, phase: 0, char: p.char, st: 0 };
   if (C.rigged) { const bn = {}, want = { rA: /(RightArm|upperarm_r)$/, rF: /(RightForeArm|lowerarm_r)$/, rH: /(RightHand|hand_r)$/, lA: /(LeftArm|upperarm_l)$/, lF: /(LeftForeArm|lowerarm_l)$/, lH: /(LeftHand|hand_l)$/, chest: /(Spine2|spine_03)$/ };
     m.traverse(o => { if (o.isBone) for (const k in want) if (!bn[k] && want[k].test(o.name)) bn[k] = o; });
-    if (Object.keys(want).every(k => bn[k])) A.bones = bn;
+    if (Object.keys(want).every(k => bn[k])) { A.bones = bn; bn.fing = { R: {}, L: {} };
+      m.traverse(o => { const r = o.isBone && /(Right|Left)Hand(Thumb|Index|Middle|Ring|Pinky)([123])$/.exec(o.name); if (r) (bn.fing[r[1][0]][r[2]] ||= [])[r[3] - 1] = o; });
+      for (const h of ['R', 'L']) for (const k of ['Index', 'Middle', 'Ring', 'Pinky', 'Thumb']) { const f = bn.fing && bn.fing[h][k]; if (!f || f.length < 3 || !f[0] || !f[1] || !f[2]) { bn.fing = null; break; } }
+      if (bn.fing) { bn.fingRest = new Map(); for (const h of ['R', 'L']) for (const k in bn.fing[h]) for (const b of bn.fing[h][k]) bn.fingRest.set(b, b.quaternion.clone()); } }
     // pose de descanso (pernas retas): usada quando o personagem está parado em pé, no lugar do quadro congelado da caminhada
     A.rest = []; m.traverse(o => { if (o.isBone && /(Hips|Spine\d?|(Left|Right)(UpLeg|Leg|Foot|ToeBase)|pelvis|spine_0\d|(thigh|calf|foot|ball)_[lr])$/.test(o.name)) A.rest.push([o, o.quaternion.clone(), /(Hips|pelvis)$/.test(o.name) ? o.position.clone() : null]); });
     A.idle = 1; }
@@ -218,7 +221,7 @@ function charRevive(A) {
 // ================= Mãos na arma (IK de dois ossos: ombro-cotovelo-pulso) =================
 // Ponto do cabo (mão direita) e do apoio (mão esquerda) em cada arma, e onde fica o pulso em relação a eles.
 const GRIP = {
-  pistol: { R: [0, -.042, .058], L: [0, -.05, .062], wR: [.01, -.05, .07], wL: [-.035, -.05, .07] },
+  pistol: { R: [0, -.042, .058], L: [0, -.05, .062], wR: [.01, -.05, .07], wL: [-.035, -.05, .07], },
   rifle: { R: [0, -.02, .147], L: [0, .02, -.067], wR: [.01, -.05, .197], wL: [-.03, -.06, -.027] },
   sniper: { R: [0, -.073, .153], L: [0, .008, -.13], wR: [.01, -.05, .2], wL: [-.03, -.07, -.05] },
   mpistol: { R: [0, -.038, .06], L: [0, -.046, .064], wR: [.01, -.05, .072], wL: [-.035, -.05, .072] },
@@ -226,7 +229,7 @@ const GRIP = {
   carbine: { R: [0, -.033, .113], L: [0, .038, -.15], wR: [.01, -.06, .163], wL: [-.03, -.06, -.11] },
 };
 // onde a arma fica em relação ao peito: [frente, direita, cima] por postura
-const HOLD = [[.4, .12, -.02], [.4, .12, -.02], [.42, .08, .02]];
+const HOLD = [[.24, .13, -.06], [.24, .13, -.06], [.3, .08, .0]], HOLD_P = [[.3, .04, .0], [.3, .04, .0], [.36, .04, .02]]; // armas longas (coronha no ombro) / pistolas (braços esticados)
 const _ik = { a: new THREE.Vector3(), b: new THREE.Vector3(), c: new THREE.Vector3(), d: new THREE.Vector3(), e: new THREE.Vector3(), n: new THREE.Vector3(), t: new THREE.Vector3(), q: new THREE.Quaternion(), w: new THREE.Quaternion(), p: new THREE.Quaternion() };
 function aimBone(bone, pivot, from, to) { // gira o osso para que "from" vá até "to" (em volta de "pivot")
   const v1 = _ik.d.subVectors(from, pivot).normalize(), v2 = _ik.e.subVectors(to, pivot).normalize();
@@ -247,15 +250,55 @@ function ik2(up, lo, end, target, pole) {
 function holdGun(A) {
   const B = A.bones; if (!B || !A.gun) return;
   A.root.updateMatrixWorld(true);
-  const yaw = A.root.rotation.y, q = A.aimQ || 0, st = A.st | 0, H = HOLD[st] || HOLD[0];
+  const yaw = A.root.rotation.y, q = A.aimQ || 0, st = A.st | 0, HT = A.wp === 'pistol' || A.wp === 'mpistol' ? HOLD_P : HOLD, H = HT[st] || HT[0];
   const fwd = new THREE.Vector3(-Math.sin(yaw) * Math.cos(q), Math.sin(q), -Math.cos(yaw) * Math.cos(q)), right = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw)), upv = new THREE.Vector3(0, 1, 0);
   const T = B.chest.getWorldPosition(new THREE.Vector3()).addScaledVector(fwd, H[0]).addScaledVector(right, H[1]).addScaledVector(upv, H[2]);
   A.gunAt.position.copy(A.root.worldToLocal(T)); A.gunAt.rotation.set(q, 0, 0); A.gunAt.updateMatrixWorld(true);
   const G = GRIP[A.wp] || GRIP.pistol, s = A.gunS || 1, at = v => A.gunAt.localToWorld(new THREE.Vector3((v[0] - G.R[0]) * s, (v[1] - G.R[1]) * s, (v[2] - G.R[2]) * s));
   const down = upv.clone().multiplyScalar(-.7);
   const sR = B.rA.getWorldPosition(new THREE.Vector3()), sL = B.lA.getWorldPosition(new THREE.Vector3());
-  ik2(B.rA, B.rF, B.rH, at(G.wR), sR.clone().add(down).addScaledVector(right, .45).addScaledVector(fwd, -.15));
-  ik2(B.lA, B.lF, B.lH, at(G.wL), sL.clone().add(down).addScaledVector(right, -.45).addScaledVector(fwd, -.05));
+  const poleR = sR.clone().add(down).addScaledVector(right, .45).addScaledVector(fwd, -.15), poleL = sL.clone().add(down).addScaledVector(right, -.45).addScaledVector(fwd, -.05);
+  ik2(B.rA, B.rF, B.rH, at(G.wR), poleR);
+  ik2(B.lA, B.lF, B.lH, at(G.wL), poleL);
+  if (B.fing && (!cam || cam.position.distanceToSquared(A.root.position) < 196)) { const gq = A.gunAt.getWorldQuaternion(new THREE.Quaternion()), pist = A.wp === 'pistol' || A.wp === 'mpistol';
+    gripHand(B, 'R', at(G.cR || G.R), gq, HANDS.R, s, poleR); gripHand(B, 'L', at(G.cL || G.L), gq, pist ? HANDS.Lp : HANDS.L, s, poleL); }
+}
+// ================= Mão fechada na arma (pulso girado + dedos dobrados) =================
+// Direções no espaço da arma (-Z = cano, +Y = cima, +X = direita): f = para onde apontam os dedos, n = para onde a palma olha, r = raio do cabo.
+// curl = dobra de cada falange [1,2,3] em graus; o indicador direito fica quase reto, no gatilho.
+const HANDS = {
+  R: { f: [0, -.25, -1], n: [-1, 0, 0], r: .016, fr: .35, u: .04, curl: { Index: [12, 28, 18], Middle: [80, 95, 60], Ring: [82, 95, 60], Pinky: [84, 95, 60], Thumb: [22, 22, 15] } }, // empunhadura (aperto de mão)
+  L: { f: [1, 0, -.15], n: [0, 1, 0], r: .022, fr: .45, curl: { Index: [60, 70, 45], Middle: [62, 72, 45], Ring: [64, 74, 45], Pinky: [66, 74, 45], Thumb: [18, 18, 10] } }, // por baixo do guarda-mão
+  Lp: { f: [0, -1, -.35], n: [1, 0, 0], r: .03, fr: 1.1, u: .02, curl: { Index: [55, 65, 40], Middle: [58, 68, 40], Ring: [60, 70, 40], Pinky: [62, 70, 40], Thumb: [15, 15, 10] } }, // pistola: mão de apoio por fora da outra
+};
+const _g = { m1: new THREE.Matrix4(), m2: new THREE.Matrix4(), q: new THREE.Quaternion(), w: new THREE.Quaternion(), p: new THREE.Quaternion(), a: new THREE.Vector3(), b: new THREE.Vector3(), c: new THREE.Vector3(), d: new THREE.Vector3() };
+function worldRot(bone, q) { // aplica a rotação q (no mundo) ao osso
+  bone.getWorldQuaternion(_g.w); bone.parent.getWorldQuaternion(_g.p);
+  bone.quaternion.copy(_g.p.invert().multiply(_g.q.copy(q).multiply(_g.w))); bone.updateMatrixWorld(true);
+}
+function handFrame(B, h) { // f (dedos), t (lado do polegar), n (palma) da mão no mundo
+  const H = h === 'R' ? B.rH : B.lH, F = B.fing[h], hp = H.getWorldPosition(new THREE.Vector3());
+  const f = F.Middle[0].getWorldPosition(new THREE.Vector3()).sub(hp), len = f.length(); f.normalize();
+  const t = F.Index[0].getWorldPosition(new THREE.Vector3()).sub(F.Pinky[0].getWorldPosition(new THREE.Vector3())).normalize();
+  const n = h === 'R' ? new THREE.Vector3().crossVectors(t, f).normalize() : new THREE.Vector3().crossVectors(f, t).normalize();
+  if (h === 'R') t.crossVectors(f, n); else t.crossVectors(n, f);
+  return { H, hp, f, t, n, len };
+}
+function gripHand(B, h, grip, gq, P, s, pole) {
+  const fd = new THREE.Vector3(...P.f).applyQuaternion(gq).normalize(), nd = new THREE.Vector3(...P.n).applyQuaternion(gq);
+  nd.addScaledVector(fd, -nd.dot(fd)).normalize();
+  const td = h === 'R' ? new THREE.Vector3().crossVectors(fd, nd) : new THREE.Vector3().crossVectors(nd, fd);
+  const orient = () => { const c = handFrame(B, h); _g.m1.makeBasis(fd, td, nd); _g.m2.makeBasis(c.f, c.t, c.n).transpose(); _g.q.setFromRotationMatrix(_g.m1.multiply(_g.m2)); worldRot(c.H, _g.q.clone()); return c; };
+  // 1) gira a mão; 2) leva o pulso até onde a palma encosta no cabo; 3) gira de novo (o braço mudou)
+  let c = orient();
+  const wrist = grip.clone().addScaledVector(nd, -(P.r * s + c.len * .14)).addScaledVector(fd, -c.len * P.fr).addScaledVector(td, P.u || 0);
+  if (h === 'R') ik2(B.rA, B.rF, B.rH, wrist, pole); else ik2(B.lA, B.lF, B.lH, wrist, pole);
+  c = orient();
+  // dedos: partem sempre da pose de descanso (não da animação, senão tremem) e dobram em volta do eixo do polegar, na direção da palma
+  const sg = h === 'R' ? 1 : -1, F = B.fing[h];
+  for (const k in F) for (const b of F[k]) b.quaternion.copy(B.fingRest.get(b)); F.Index[0].parent.updateMatrixWorld(true);
+  for (const k of ['Index', 'Middle', 'Ring', 'Pinky']) for (let i = 0; i < 3; i++) { _g.q.setFromAxisAngle(td, sg * P.curl[k][i] * Math.PI / 180); worldRot(F[k][i], _g.q.clone()); }
+  for (let i = 0; i < 3; i++) { _g.q.setFromAxisAngle(fd, -sg * P.curl.Thumb[i] * Math.PI / 180); worldRot(F.Thumb[i], _g.q.clone()); }
 }
 function makeAvatar(p, ally) {
   const CA = p.char && makeCharAvatar(p, ally); if (CA) return CA;
@@ -295,8 +338,9 @@ function poseAvatar(A, st) { // agachado: corpo encolhido; deitado: corpo no ch�
   A.tag.position.y = [2.05, 1.55, .85][st] || 2.05;
 }
 function setAvatarGun(A, k) {
-  if (A.wp === k) return; A.wp = k; if (A.gun) A.gunAt.remove(A.gun);
-  const pist = k === 'pistol' || k === 'mpistol'; const g = V.gunClone(k); if (!g) return; const s = pist ? 1.1 : 1.15; g.scale.setScalar(s); A.gunS = s;
+  if (A.wp === k && A.gun) return; // sem arma ainda (modelo não carregou): tenta de novo no próximo quadro
+  const pist = k === 'pistol' || k === 'mpistol'; const g = V.gunClone && V.gunClone(k); if (!g) return;
+  if (A.gun) A.gunAt.remove(A.gun); A.wp = k; const s = pist ? 1.35 : 1.25; g.scale.setScalar(s); A.gunS = s;
   if (A.bones) { const R = (GRIP[k] || GRIP.pistol).R; g.position.set(-R[0] * s, -R[1] * s, -R[2] * s); } // o cabo fica na origem (na mão)
   else if (!pist) g.position.z = .12;
   A.gun = g; A.gunAt.add(g);
@@ -492,6 +536,7 @@ function stepDummies(dt) {
   for (const D of dummies) {
     if (!D.alive) { if (!charDie(D.A, dt)) { D.fall = Math.min(1, D.fall + dt * 2.5); D.A.root.rotation.x = -D.fall * Math.PI / 2; } D.back -= dt;
       if (D.back <= 0) { D.alive = true; D.hp = 100; D.fall = 0; D.A.root.rotation.x = 0; charRevive(D.A); D.A.tag.visible = true; D.path = PATROL[Math.floor(Math.random() * PATROL.length)]; D.k = 0; D.see = 0; D.lost = 9; D.st = 0; poseAvatar(D.A, 0); } continue; }
+    setAvatarGun(D.A, D.wp); if (D.A.gun) D.A.gun.visible = true; // garante a arma na mão do robô
     // enxerga você? (dentro do alcance, na frente dele ou se ouviu tiro, e sem parede no meio)
     const B = BOT[D.wp] || BOT.pistol, dx = me.x - D.x, dz = me.z - D.z, dist = Math.hypot(dx, dz), toMe = Math.atan2(-dx, -dz);
     D.alert = Math.max(0, D.alert - dt);
