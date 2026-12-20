@@ -13,12 +13,12 @@ const BASE = new URL('./models/', import.meta.url).href;
 const GUNS = {
   pistol: { file: 'pistol.glb', len: 0.21, my: 0.033, port: 0.0, hip: [0.09, -0.09, -0.38], ads: [0, -0.052, -0.3], yaw: 0.06, kick: 0.05, rise: 0.11 },
   // fuzil: M4 com braços e animações próprias (tiro, recarga, sacar). Os braços dele também seguram as outras armas.
-  rifle:  { file: 'arms_m4.glb', rig: true, len: 0.72, sight: 0.088, my: 0.018, port: 0.05, hip: [0.115, -0.125, -0.42],  ads: [0, -0.065, -0.3], yaw: 0.04, kick: 0.012, rise: 0.015 },
-  sniper: { file: 'rifle.glb',  len: 0.72, my: 0.008, port: 0.07, hip: [0.12, -0.11, -0.4], ads: [0, -0.04, -0.26], yaw: 0.05, kick: 0.07, rise: 0.12 },
+  rifle:  { file: 'arms_m4.glb', rig: true, len: 0.72, sight: 0.088, my: 0.018, port: 0.05, hip: [0.12, -0.1, -0.42],  ads: [0, -0.065, -0.3], yaw: 0.04, kick: 0.012, rise: 0.015 },
+  sniper: { file: 'rifle.glb',  len: 0.72, my: 0.008, port: 0.07, hip: [0.125, -0.085, -0.42], ads: [0, -0.04, -0.26], yaw: 0.05, kick: 0.07, rise: 0.12 },
   // metralhadoras (tiro rápido): coice menor por disparo
   mpistol: { file: 'mpistol.glb', len: 0.21, my: 0.037, port: 0.0, hip: [0.09, -0.09, -0.38], ads: [0, -0.052, -0.3], yaw: 0.06, kick: 0.028, rise: 0.05 },
-  smg:     { file: 'smg.glb',     len: 0.58, sight: 0.117, my: 0.048, port: 0.05, hip: [0.115, -0.128, -0.36], ads: [0, -0.06, -0.28], yaw: 0.05, kick: 0.016, rise: 0.022 },
-  carbine: { file: 'carbine.glb', len: 0.6, sight: 0.14, my: 0.063, port: 0.06, hip: [0.12, -0.135, -0.38], ads: [0, -0.06, -0.3], yaw: 0.05, kick: 0.018, rise: 0.025 },
+  smg:     { file: 'smg.glb',     len: 0.58, sight: 0.117, my: 0.048, port: 0.05, hip: [0.12, -0.1, -0.38], ads: [0, -0.06, -0.28], yaw: 0.05, kick: 0.016, rise: 0.022 },
+  carbine: { file: 'carbine.glb', len: 0.6, sight: 0.14, my: 0.063, port: 0.06, hip: [0.125, -0.105, -0.4], ads: [0, -0.06, -0.3], yaw: 0.05, kick: 0.018, rise: 0.025 },
 };
 
 let world = null, renderer, scene, camera, rig, gunHolder, flash, flashLight, cur = null, models = {}, last = performance.now();
@@ -292,12 +292,12 @@ let RIGSRC = null; // { scene, clips, wrapPos, wrapScale }
 const SKIN_TINT = ['#ffffff', '#e6c8b4', '#a07a64', '#5c4236'];
 // ajuste fino por arma (metros, espaço da arma: frente = -Z). R/L: deslocamento extra da mão; rL/rR: giro extra do antebraço (rad, x/y/z)
 const M4GRIP = { R: [0, -0.035, 0.13], L: [0, 0.034, -0.09] }; // cabo e guarda-mão da M4 no espaço da arma
-const RIGFIT = {
-  pistol:  { R: [0, 0, 0.02], L: [0, 0, 0.03], rL: [0, 0, 0], rR: [0, 0, 0] },
-  mpistol: { R: [0, 0, 0.02], L: [0, 0, 0.03], rL: [0, 0, 0], rR: [0, 0, 0] },
-  sniper:  { R: [0, 0, 0], L: [0, 0, 0], rL: [0, 0, 0], rR: [0, 0, 0] },
-  smg:     { R: [0, 0, 0], L: [0, 0, 0], rL: [0, 0, 0], rR: [0, 0, 0] },
-  carbine: { R: [0, 0, 0], L: [0, 0, 0], rL: [0, 0, 0], rR: [0, 0, 0] },
+const RIGFIT = { // medido em vistas laterais: mão direita fechada no cabo com o indicador no guarda-mato
+  pistol:  { R: [0, 0.045, 0.012], L: [0, 0.04, 0.01], rL: [0, 0, 0], rR: [0, 0, 0] },
+  mpistol: { R: [0, 0.045, 0.012], L: [0, 0.04, 0.01], rL: [0, 0, 0], rR: [0, 0, 0] },
+  sniper:  { R: [0, 0.03, -0.07], L: [0, 0, 0], rL: [0, 0, 0], rR: [0, 0, 0] },
+  smg:     { R: [0, 0.03, -0.02], L: [0, 0, 0], rL: [0, 0, 0], rR: [0, 0, 0] },
+  carbine: { R: [0, 0.02, -0.01], L: [0, 0, 0], rL: [0, 0, 0], rR: [0, 0, 0] },
 };
 function shiftClips(list) { // as animações vêm numa linha do tempo só: cada uma passa a começar em 0
   const out = {};
