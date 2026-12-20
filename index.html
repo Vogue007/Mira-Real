@@ -352,9 +352,20 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 #startPop #spGo{min-height:54px;border:none;border-radius:10px;background:linear-gradient(105deg,#ffda79,#ffb636);color:#161308;font:700 18px BC;cursor:pointer}
 #startPop #spLater{background:none;border:none;color:#8fa0b5;min-height:40px;cursor:pointer}
 @keyframes spIn{from{transform:scale(.92);opacity:0}to{transform:none;opacity:1}}
-.nh #cpick{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
-.nh #cpick button{flex-direction:column;padding:0 0 6px;gap:2px;min-height:0;overflow:hidden;background:#111c2b;font:700 15px BC}
-.nh #cpick img{width:100%;aspect-ratio:4/5;object-fit:cover;object-position:top;display:block}
+.nh #cpick{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.nh #cpick button,.nh #cpick button[aria-pressed=true]{flex-direction:column;padding:0;gap:0;min-height:0;background:none;border:none;box-shadow:none;border-radius:8px}
+.nh #cpick button[aria-pressed=true] .holo{transform:translateY(-4px)}
+.nh #cpick img{width:100%;aspect-ratio:2/3;object-fit:cover;object-position:top;display:block;border-radius:8px}
+/* cartões holográficos (holo.js) */
+.holo{width:100%;aspect-ratio:2/3;perspective:600px;transition:transform .2s;touch-action:pan-y}
+.holo-in{width:100%;height:100%;border-radius:6%/4%;overflow:hidden;transform-style:preserve-3d;box-shadow:0 10px 22px rgba(0,0,0,.5);will-change:transform;background:#0b1422}
+.holo canvas{width:100%;height:100%;display:block}
+.holo.flat .holo-in{background-size:cover,cover;background-position:center top,center}
+.holo.sel .holo-in{box-shadow:0 0 0 2px var(--gold,#ffca5c),0 12px 28px rgba(255,202,92,.3)}
+.nh #charHero{display:flex;gap:16px;align-items:center;margin-bottom:12px}
+.nh #charCard{width:min(46vw,210px);flex:none;cursor:grab}
+.nh #charHero .ci{display:grid;gap:6px;color:var(--muted);font-size:14px}.nh #charHero .ci b{font:italic 700 30px BC;color:#fff;line-height:1}.nh #charHero .ci .cs{font:700 15px BC;letter-spacing:.04em;text-transform:uppercase}
+.nh .sk .holo{width:100%;max-width:150px;margin:0 auto}
 .nh #charName{color:var(--gold);margin-left:6px}
 /* carrossel de armas: arraste para os lados, toque para escolher */
 .nh .wcar{position:relative;display:flex;align-items:center}
@@ -613,7 +624,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 <div id="wdots" aria-hidden="true"></div><p id="fatos" aria-live="polite"></p></div>
 <div><h2>Cenário</h2><div id="worlds" class="options" role="group" aria-label="Cenário"><button data-world="ar"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg> Câmera</button><button data-world="arena"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg> Arena 3D</button></div><p id="worldInfo" class="fmtinfo"></p></div>
 <div id="mapBox" hidden><h2>Mapa <span id="mapName" class="notr"></span></h2><div id="mpick" class="options mpick" role="group" aria-label="Mapa"></div></div>
-<div id="charBox" hidden><h2>Personagem <span id="charName"></span></h2><div id="cpick" class="options" role="group" aria-label="Personagem"></div></div>
+<div id="charBox" hidden><h2>Personagem <span id="charName"></span></h2><div id="charHero"><div id="charCard"></div><div class="ci"><b id="chTitle" class="notr"></b><span id="chSub" class="cs"></span><span id="chTxt"></span></div></div><div id="cpick" class="options" role="group" aria-label="Personagem"></div></div>
 <div><h2>Modo</h2><div id="modes" class="options" role="group" aria-label="Modo"><button data-m="ffa"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><line x1="13" x2="19" y1="19" y2="13"/><line x1="16" x2="20" y1="16" y2="20"/><line x1="19" x2="21" y1="21" y2="19"/><polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5"/><line x1="5" x2="9" y1="14" y2="18"/><line x1="7" x2="4" y1="17" y2="20"/><line x1="3" x2="5" y1="19" y2="21"/></svg> Todos contra todos</button><button data-m="team"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M16 3.128a4 4 0 0 1 0 7.744"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/></svg> Equipes</button></div></div>
 <div><h2>Modalidade</h2><div id="fmts" class="options" role="group" aria-label="Modalidade"><button data-f="time"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6h4"/></svg> Por tempo</button><button data-f="bo3"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg> Melhor de 3</button></div><p id="fmtInfo" class="fmtinfo"></p></div>
 <div><h2 id="durT">Duração</h2><div id="times" class="options" role="group" aria-label="Duração"><button data-t="180">3 min</button><button data-t="300">5 min</button><button data-t="600">10 min</button></div></div>
@@ -676,6 +687,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 </section>
 
 <script src="i18n.js"></script>
+<script src="holo.js"></script>
 <script src="clip.js"></script>
 <script src="config.js"></script>
 <script src="assets/vendor/qrcode.js"></script>
@@ -806,6 +818,14 @@ $('bCreate').onclick=()=>{if(needProf('create'))return;readName();if(!needNet())
     for(const p of room.players)if(p.id!==me.id&&now-(lastSeen[p.id]||now)>(room.state==='lobby'?10000:25000))dropPlayer(p.id)},2500)};
 const CHARS=[['luna','Luna','lunar'],['raven','Raven','shadow'],['atlas','Atlas','obsidian'],['maya','Maya','ember'],['kaio','Kaio','neon']];
 const okChar=c=>CHARS.some(x=>x[0]===c)?c:'luna';
+// dados dos cartões holográficos de cada personagem (arte em assets/cards/<arquivo>_{s,b,l}.webp)
+const CHCARD={luna:{sub:'Sentinela Lunar',acc:'#5fd8ff',fin:'pearl',st:3,txt:'Calma sob pressão. Enxerga longe e não perde a linha de tiro.'},
+  raven:{sub:'Vanguarda Sombria',acc:'#a070ff',fin:'silver',st:3,txt:'Some no escuro e aparece onde ninguém espera.'},
+  atlas:{sub:'Vanguarda Obsidiana',acc:'#e0aa45',fin:'gold',st:4,txt:'Muralha da equipe. Segura a posição até o fim.'},
+  maya:{sub:'Vanguarda Brasa',acc:'#ff8a3d',fin:'pearl',st:3,txt:'Entra primeiro, rápida e sem medo.'},
+  kaio:{sub:'Vanguarda Neon',acc:'#4f8dff',fin:'silver',st:3,txt:'Reflexo de sobra e mira que não treme.'}};
+function charCardOpts(k,mini){const c=CHARS.find(x=>x[0]===k)||CHARS[0],d=CHCARD[c[0]],i=CHARS.indexOf(c)+1,b='assets/cards/'+c[2];
+  return{subject:b+'_s.webp',background:b+'_b.webp',line:b+'_l.webp',title:c[1],subtitle:d.sub,edition:'Nº 0'+i+' / 05',stars:d.st,accent:d.acc,finish:d.fin,mini,lift:mini?-.02:0,scale:mini?1.25:1.1}}
 function myChar(){return okChar(prof&&prof.char)}
 function mkPlayer(id,name,color,char){return{id,name:String(name).slice(0,12),color:/^#[0-9a-f]{6}$/i.test(color)?color:'#888888',team:0,hp:MAX_HP,alive:true,kills:0,char:okChar(char)}}
 function dropPlayer(id){delete lastSeen[id];const p=room.players.find(p=>p.id===id);if(!p)return;
@@ -910,9 +930,15 @@ function mapButtons(box){if(!box.children.length)box.innerHTML=MAPLIST.map(([k,n
 function drawMaps(){const box=$('mpick');$('mapBox').hidden=room.world!=='arena';mapButtons(box);const k=okMap(room.map);
   [...box.children].forEach(b=>{b.setAttribute('aria-pressed',b.dataset.map===k);b.disabled=!isHost});$('mapName').textContent=(MAPLIST.find(m=>m[0]===k)||[])[1]}
 $('mpick').addEventListener('click',e=>{const b=e.target.closest('[data-map]');if(!b||!isHost||room.state!=='lobby')return;room.map=okMap(b.dataset.map);onRoom();broadcast({t:'room',room})});
+let heroCard=null,heroKey='',miniCards={};
 function drawChars(){const box=$('cpick');$('charBox').hidden=room.world!=='arena';
-  if(!box.children.length)box.innerHTML=CHARS.map(([k,n,f])=>`<button type="button" data-c="${k}"><img src="assets/chars/${f}.webp" alt="" loading="lazy"><span class="notr">${n}</span></button>`).join('');
-  const c=myChar();[...box.children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===c));$('charName').textContent=(CHARS.find(x=>x[0]===c)||[])[1]||''}
+  if(!box.children.length){box.innerHTML=CHARS.map(([k,n,f])=>`<button type="button" data-c="${k}" aria-label="${n}"></button>`).join('');
+    if(window.HOLO)[...box.children].forEach(b=>miniCards[b.dataset.c]=HOLO.card(b,charCardOpts(b.dataset.c,true)));
+    else [...box.children].forEach(b=>b.innerHTML=`<img src="assets/chars/${(CHARS.find(x=>x[0]===b.dataset.c)||[])[2]}.webp" alt="">`)}
+  const c=myChar();[...box.children].forEach(b=>{const on=b.dataset.c===c;b.setAttribute('aria-pressed',on);window.HOLO&&HOLO.select(miniCards[b.dataset.c],on)});
+  const ch=CHARS.find(x=>x[0]===c)||[];$('charName').textContent=ch[1]||'';
+  if(!$('charBox').hidden&&heroKey!==c&&window.HOLO){heroKey=c;heroCard=HOLO.card($('charCard'),charCardOpts(c,false));
+    const d=CHCARD[c]||{};$('chTitle').textContent=ch[1]||'';$('chSub').textContent=d.sub||'';$('chSub').style.color=d.acc||'';$('chTxt').textContent=d.txt||''}}
 $('cpick').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b||!prof)return;prof.char=okChar(b.dataset.c);saveProf();drawChars();
   const p=room.players.find(x=>x.id===me.id);if(p)p.char=prof.char;if(room.code&&room.state==='lobby')sendHost({t:'char',c:prof.char})});
 $('worlds').onclick=e=>{const b=e.target.closest('[data-world]');if(!b||!isHost||room.wager)return;room.world=b.dataset.world;onRoom();broadcast({t:'room',room})};
@@ -1514,10 +1540,17 @@ async function drawPass(box,W){const d=await W.passInfo();if(progTab!=='pass')re
   box.querySelectorAll('[data-l]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{await W.passClaim(+b.dataset.l,b.dataset.tr);nhToast('Prêmio recebido');drawProg()}catch(e){nhToast(e.message);b.disabled=false}})}
 async function drawSkins(box,W){const d=await W.skins();if(progTab!=='skin')return;
   box.innerHTML=pc('Skins de arma','<p>Mudam a pintura de todas as suas armas. Compre com NX (usados primeiro) ou NeewCoin.</p><div class="skins">'+
-    `<div class="sk${!d.equipped?' on':''}"><div class="sw" style="background:linear-gradient(135deg,#2a2f36,#59606b 50%,#2a2f36)"></div>Original<button type="button" data-eq="" ${!d.equipped?'disabled':''}>${!d.equipped?'Em uso':'Usar'}</button></div>`+
-    d.items.map(i=>`<div class="sk${d.equipped===i.code?' on':''}"><div class="sw" style="background:${SKINCOL[i.code]||'#555'}"></div>${esc(i.name.replace('Pintura ',''))}${i.owned?`<button type="button" data-eq="${esc(i.code)}" ${d.equipped===i.code?'disabled':''}>${d.equipped===i.code?'Em uso':'Usar'}</button>`:i.buyable?`<button type="button" class="gold" data-buy="${esc(i.code)}" data-p="${i.price}">${nc(i.price)}</button>`:'<button type="button" disabled>5 amigos convidados</button>'}</div>`).join('')+'</div>');
+    `<div class="sk${!d.equipped?' on':''}"><div class="sw" data-holo="orig" data-n="Original" style="background:linear-gradient(135deg,#2a2f36,#59606b 50%,#2a2f36)"></div>Original<button type="button" data-eq="" ${!d.equipped?'disabled':''}>${!d.equipped?'Em uso':'Usar'}</button></div>`+
+    d.items.map(i=>`<div class="sk${d.equipped===i.code?' on':''}"><div class="sw" data-holo="${esc(i.code)}" data-n="${esc(i.name.replace('Pintura ',''))}" style="background:${SKINCOL[i.code]||'#555'}"></div>${esc(i.name.replace('Pintura ',''))}${i.owned?`<button type="button" data-eq="${esc(i.code)}" ${d.equipped===i.code?'disabled':''}>${d.equipped===i.code?'Em uso':'Usar'}</button>`:i.buyable?`<button type="button" class="gold" data-buy="${esc(i.code)}" data-p="${i.price}">${nc(i.price)}</button>`:'<button type="button" disabled>5 amigos convidados</button>'}</div>`).join('')+'</div>');
+  skinCards(box,d.equipped);
   box.querySelectorAll('[data-eq]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{const r=await W.skinEquip(b.dataset.eq||null);applySkin(r.equipped);drawProg()}catch(e){nhToast(e.message);b.disabled=false}});
   box.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>nhModal('Comprar skin','Custa '+nc(+b.dataset.p)+'. Seus NX são usados primeiro; o resto sai da carteira NeewCoin.','Comprar',async()=>{try{const r=await W.skinBuy(b.dataset.buy);applySkin(r.equipped);nhToast('Skin comprada');drawProg()}catch(e){nhModal('Não deu certo',e.message)}}))}
+// skins de arma como cartões holográficos: a arma pintada é o personagem do cartão
+const SKCARD={orig:['#c9ced8','silver',1],skin_camo:['#a8b878','silver',2],skin_neon:['#5fe6ff','pearl',3],skin_gold:['#ffcf6a','gold',4],skin_recruit:['#ff5a4a','pearl',3]};
+function skinCards(box,eq){if(!window.HOLO)return;box.querySelectorAll('[data-holo]').forEach(sw=>{const k=sw.dataset.holo,d=SKCARD[k];if(!d)return;
+  const host=document.createElement('div');sw.replaceWith(host);const b='assets/cards/'+k;
+  const C=HOLO.card(host,{subject:b+'_s.webp',background:b+'_b.webp',line:b+'_l.webp',title:sw.dataset.n,subtitle:'Skin de arma',edition:'NEEWHONOR',tag:'SKIN',stars:d[2],accent:d[0],finish:d[1],scale:1.05,depth:.45});
+  HOLO.select(C,(eq||'orig')===k)})}
 function applySkin(code){try{localStorage.setItem('nh_skin',code||'')}catch(e){}window.VM3&&VM3.setSkin&&VM3.setSkin(code||null)}
 let skinSynced=null;async function syncSkin(){const W=NW();if(!W||!W.user||skinSynced===W.user.id)return;skinSynced=W.user.id;try{const d=await W.skins();applySkin(d.equipped)}catch(e){skinSynced=null}}
 async function progDot(){const W=NW();if(!W||!W.user){$('progDot').classList.remove('on');return}try{const m=await W.missions();$('progDot').classList.toggle('on',m.some(x=>x.prog>=x.goal&&!x.claimed))}catch(e){}}
