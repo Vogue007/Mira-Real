@@ -401,6 +401,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 .nh .resumo img{width:100%}
 #account,#menu{--alto:min(49vw,240px)}
 #account .art,#menu .art{top:51px;height:var(--alto);background:url(assets/herois.webp) center center/100% 100% no-repeat}
+.nh .art video.banner{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 #account .art:after,#menu .art:after{content:"";background:linear-gradient(180deg,var(--bg),transparent 12%,transparent 53%,#090f19b3 82%,var(--bg))}
 .nh .intro{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-shadow:0 2px 12px #000;height:calc(var(--alto) + 68px);padding-bottom:18px}
 #account h1,#menu h1{margin:0;font-size:clamp(38px,11.5vw,55px);line-height:1.02;letter-spacing:-.5px;text-align:center}
@@ -473,7 +474,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 
 <!-- CONTA -->
 <section class="screen nh" id="account"><main><header><div class="marca"><img src="assets/logo.png" alt=""><b>NEEW<span>HONOR</span></b></div><button aria-label="Como jogar" class="ajuda"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button></header><div class="pg">
-<div class="art" role="img" aria-label="Raven, Kaio, Atlas, Maya e Luna"></div>
+<div class="art" role="img" aria-label="Raven, Kaio, Atlas, Maya e Luna"><video class="banner" src="assets/banner.mp4" poster="assets/banner.jpg" autoplay muted loop playsinline preload="auto" disablepictureinpicture aria-hidden="true"></video></div>
 <div class="intro">
 
 <h1><span id="acao">Criar</span> <em>perfil</em></h1>
@@ -499,7 +500,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 <div id="progBody" aria-live="polite"></div>
 </div></main></section>
 <section class="screen nh" id="wallet"><main><header><div class="marca"><img src="assets/logo.png" alt=""><b>NEEW<span>HONOR</span></b></div><button aria-label="Voltar" class="ajuda" id="wBack"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg></button></header><div class="pg">
-<div class="art" role="img" aria-label="Raven, Kaio, Atlas, Maya e Luna"></div>
+<div class="art" role="img" aria-label="Raven, Kaio, Atlas, Maya e Luna"><video class="banner" src="assets/banner.mp4" poster="assets/banner.jpg" autoplay muted loop playsinline preload="auto" disablepictureinpicture aria-hidden="true"></video></div>
 <div class="intro"><small><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4"/><path d="m16.71 13.88.7.71-2.82 2.82"/></svg> 1 NeewCoin = 1 dólar</small><h1>Cartei<em>ra</em></h1></div>
 <div class="wal">
 <p id="wOff" hidden>A carteira ainda está sendo ligada no servidor. Enquanto isso, o jogo continua funcionando sem apostas.</p>
@@ -528,7 +529,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 </div></div></main></section>
 <div id="startPop" role="dialog" aria-modal="true" aria-labelledby="spT"><div><h2 id="spT">Jogador entrou</h2><p id="spTxt"></p><button id="spGo">Iniciar partida</button><button id="spLater">Agora não</button></div></div>
 <!-- MENU -->
-<section class="screen nh on" id="menu"><main><header><div class="marca"><img src="assets/logo.png" alt=""><b>NEEW<span>HONOR</span></b></div><button aria-label="Como jogar" class="ajuda"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button></header><div class="pg"><div class="art" role="img" aria-label="Raven, Kaio, Atlas, Maya e Luna"></div>
+<section class="screen nh on" id="menu"><main><header><div class="marca"><img src="assets/logo.png" alt=""><b>NEEW<span>HONOR</span></b></div><button aria-label="Como jogar" class="ajuda"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button></header><div class="pg"><div class="art" role="img" aria-label="Raven, Kaio, Atlas, Maya e Luna"><video class="banner" src="assets/banner.mp4" poster="assets/banner.jpg" autoplay muted loop playsinline preload="auto" disablepictureinpicture aria-hidden="true"></video></div>
 <div class="intro">
 <small><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/></svg> Realidade aumentada</small>
 <h1 class="notr">Mira <em>Real</em></h1>
