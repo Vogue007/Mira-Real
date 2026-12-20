@@ -18,7 +18,8 @@ const D = [
 ['Instalar o app no celular','Install the app on your phone','Instalar la app en el celular'],['Instalar o app','Install the app','Instalar la app'],['Instalar no iPhone','Install on iPhone','Instalar en iPhone'],
 ['Como jogar','How to play','Cómo jugar'],
 // ---- tela do jogador logado, instalar o app e tela deitada
-['Seu perfil','Your profile','Tu perfil'],
+['Seu perfil','Your profile','Tu perfil'],['Foto do perfil','Profile photo','Foto de perfil'],['Editar perfil e foto','Edit profile and photo','Editar perfil y foto'],['Escolher foto do perfil','Choose profile photo','Elegir foto de perfil'],['Aparece no seu perfil. Fica salva só neste celular.','Shows on your profile. Saved only on this phone.','Aparece en tu perfil. Se guarda solo en este celular.'],['Escolher foto','Choose photo','Elegir foto'],['Trocar foto','Change photo','Cambiar foto'],['=Remover','Remove','Quitar'],['Não foi possível abrir essa imagem. Tente outra foto.','Could not open this image. Try another photo.','No se pudo abrir esta imagen. Prueba otra foto.'],
+
 ['De volta ao combate','Back in action','De vuelta al combate'],
 ['Nível','Level','Nivel'],
 ['=Recruta','Recruit','Recluta'],
