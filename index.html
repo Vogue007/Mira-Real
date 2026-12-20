@@ -443,6 +443,65 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 #menu small{letter-spacing:1.4px;font-size:11px}
 #menu .intro p{font-size:13px;color:#cfdbee}
 #menu .intro p svg{width:16px}
+/* ===== jogador logado: cabeçalho de perfil e modos em blocos ===== */
+#menu .hub,#menu .tilest{display:none}
+#menu.authed .intro,#menu.authed #pLine{display:none}
+#menu.authed .hub{display:flex;flex-direction:column;align-items:center;text-align:center;margin-top:calc(var(--alto) + 2px);padding-bottom:14px;position:relative}
+#menu .hubav{width:92px;min-height:92px;height:92px;border-radius:50%;padding:0;border:3px solid var(--gold);background:var(--c);color:var(--ink);font:italic 700 46px BC;box-shadow:0 0 0 5px var(--bg),0 0 30px #ffca5c66;position:relative;margin-top:-58px}
+#menu .hubav i{position:absolute;right:2px;bottom:4px;width:18px;height:18px;border-radius:50%;background:#7d8aa0;border:3px solid var(--bg);transform:none}
+#menu .hubav i.on{background:#3ddc84;box-shadow:0 0 8px #3ddc84}
+#menu .hub small{margin-top:12px;font-size:11px;letter-spacing:1.6px}
+#menu .hub h1{font:italic 700 clamp(40px,12vw,54px)/1 BC;margin:2px 0 0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 2px 14px #000}
+#menu .hub>p{margin-top:2px;font-size:13px}
+#menu .hubrank{display:flex;align-items:baseline;gap:8px;margin-top:12px;font-size:13px;color:var(--white);width:min(100%,330px)}
+#menu .hubrank b{font:italic 700 15px BC;color:#161308;background:linear-gradient(105deg,#ffda79,#ffb636);padding:2px 9px;border-radius:6px;letter-spacing:.4px}
+#menu .hubrank span{font-weight:700;color:var(--gold)}#menu .hubrank em{margin-left:auto;font-style:normal;color:var(--muted);font-size:12px}
+#menu .hubbar{width:min(100%,330px);height:7px;border-radius:5px;background:#0d1626;border:1px solid #2a384b;margin-top:7px;overflow:hidden}
+#menu .hubbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffb636,#ffda79);transform:none;transition:width .6s}
+#menu .hubacc{margin-top:10px;font-size:12px;display:flex;align-items:center;gap:6px}
+#menu .hubacc:before{content:"";width:8px;height:8px;border-radius:50%;background:#7d8aa0}#menu .hubacc.on{color:#9ff0c2}#menu .hubacc.on:before{background:#3ddc84}
+#menu.authed .menu{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-content:start;justify-content:stretch}
+#menu.authed .menu>*{grid-column:1/-1;order:7}
+#menu.authed #bQuick{order:1}#menu.authed .menu>.ficha,#menu.authed #paidWeek{order:2}
+#menu.authed #bCreate,#menu.authed .menu>.or,#menu.authed #joinForm,#menu.authed #menuErr{order:3}
+#menu.authed .tilest{display:block;order:4;margin:6px 0 -2px;font:italic 700 20px BC;text-transform:uppercase;letter-spacing:.4px}
+#menu.authed .menu>:is(#bSolo,#bArena,#bProg,#bTut){order:6;grid-column:auto;flex-direction:column;align-items:flex-start;justify-content:flex-end;text-align:left;min-height:108px;padding:12px 12px 11px;gap:3px;font-size:15px;line-height:1.2;position:relative;background:linear-gradient(150deg,#1d2b40,#0f1828);border-color:#33415a}
+#menu.authed .menu>:is(#bSolo,#bArena,#bProg,#bTut)>svg:first-child{width:30px;height:30px;color:var(--gold);margin-bottom:auto}
+#menu.authed .menu>:is(#bSolo,#bArena)>svg:last-child{display:none}
+#menu.authed .menu>:is(#bSolo,#bArena,#bTut)>span{margin:0;font-size:12px;font-weight:400;color:var(--muted);display:flex;gap:5px;align-items:center}
+#menu.authed #bSolo span svg{width:13px;height:13px}
+#menu.authed #progDot{position:absolute;top:12px;right:12px}
+#menu.authed .menu>:is(#bSolo,#bArena){order:5}
+/* ===== aviso para instalar o app (iPhone e Android) ===== */
+#instSheet{position:fixed;inset:0;z-index:60;display:none;align-items:flex-end;justify-content:center;background:#02060cc4;backdrop-filter:blur(3px)}
+#instSheet.on{display:flex}
+#instSheet>div{width:min(100%,490px);max-height:92svh;overflow:auto;background:linear-gradient(170deg,#17243a,#0b1320 60%);border:1px solid #33415a;border-bottom:0;border-radius:22px 22px 0 0;padding:20px var(--p) max(18px,env(safe-area-inset-bottom));display:grid;gap:13px;animation:instUp .32s ease-out}
+@keyframes instUp{from{transform:translateY(40px);opacity:0}}
+#instSheet .ih{display:flex;align-items:center;gap:13px}
+#instSheet .ih img{width:58px;height:58px;border-radius:14px;box-shadow:0 0 0 1px #ffffff2a,0 6px 20px #0008}
+#instSheet .ih small{font-size:11px;letter-spacing:1.5px}
+#instSheet h2{margin:2px 0 0;font:italic 700 26px/1 BC;text-transform:uppercase;justify-content:flex-start}
+#instSheet .best{margin:0;padding:10px 12px;border-radius:12px;background:#ffca5c14;border:1px solid #ffca5c55;color:var(--white);font-size:14px}
+#instSheet .perks{display:grid;grid-template-columns:1fr 1fr;gap:7px 10px;margin:0;padding:0;list-style:none;font-size:13px;color:var(--muted)}
+#instSheet .perks li{display:flex;gap:7px;align-items:center}#instSheet .perks li:before{content:"✓";color:var(--gold);font-weight:700}
+#instSheet .plat{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:1.3px;font-weight:700;margin:4px 0 -4px}
+#instSheet ol{margin:0;padding:0;list-style:none;display:grid;gap:8px;counter-reset:st}
+#instSheet ol li{counter-increment:st;display:flex;align-items:center;gap:11px;padding:10px 12px;border:1px solid #2c3a50;border-radius:12px;background:#0a121f;color:var(--white);font-size:14px;line-height:1.35}
+#instSheet ol li:before{content:counter(st);flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:#161308;font:700 14px DM}
+#instSheet ol li span.k{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:26px;padding:0 5px;border-radius:7px;background:#ffffff14;border:1px solid #ffffff30;margin:0 2px;vertical-align:middle;color:var(--gold);font-weight:700}
+#instSheet ol li span.k svg{width:17px;height:17px}
+#instSheet .ibtns{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+#instSheet .ibtns .link{min-height:44px;color:var(--muted);font-size:14px;justify-content:center}
+/* ===== tela deitada durante a partida ===== */
+#rotOv{position:fixed;inset:0;z-index:70;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;background:#04080ef2}
+#rotOv.on{display:flex}
+#rotOv .ph{width:62px;height:104px;border:4px solid var(--gold);border-radius:14px;position:relative;animation:rotPh 2.2s ease-in-out infinite;margin-bottom:12px}
+#rotOv .ph:after{content:"";position:absolute;left:50%;bottom:6px;width:16px;height:4px;margin-left:-8px;border-radius:2px;background:var(--gold)}
+@keyframes rotPh{0%,25%{transform:rotate(0)}55%,100%{transform:rotate(-90deg)}}
+#rotOv h2{font:italic 700 32px/1 BC;text-transform:uppercase;justify-content:center;margin:0}
+#rotOv p{max-width:320px}
+#rotOv button{min-width:230px;padding:0 18px}
+#rotOv .link{min-height:44px;color:var(--muted)}
 #account #dados{gap:16px}
 #account .priv{margin-top:10px}
 #lobby .art:after{content:""}
@@ -581,13 +640,22 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 <div id="startPop" role="dialog" aria-modal="true" aria-labelledby="spT"><div><h2 id="spT">Jogador entrou</h2><p id="spTxt"></p><button id="spGo">Iniciar partida</button><button id="spLater">Agora não</button></div></div>
 <!-- MENU -->
 <section class="screen nh on" id="menu"><main><header><div class="marca"><img src="assets/logo.png" alt=""><b>NEEW<span>HONOR</span></b></div><button aria-label="Como jogar" class="ajuda"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button></header><div class="pg"><div class="art" role="img" aria-label="Raven, Kaio, Atlas, Maya e Luna"><video class="banner" src="assets/banner.mp4" poster="assets/banner.jpg" autoplay muted loop playsinline preload="auto" disablepictureinpicture aria-hidden="true"></video></div>
+<div id="hub" class="hub" aria-label="Seu perfil">
+<button type="button" id="hubAv" class="hubav" aria-label="Editar perfil"><span id="hubAvL"></span><i id="hubDot"></i></button>
+<small id="hubHi">De volta ao combate</small>
+<h1 id="hubName" class="notr"></h1>
+<p id="hubTag"></p>
+<div class="hubrank"><b id="hubLvl"></b><span id="hubRank"></span><em id="hubXp"></em></div>
+<div class="hubbar"><i id="hubBar"></i></div>
+<p id="hubAcc" class="hubacc"></p>
+</div>
 <div class="intro">
 <small><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/></svg> Realidade aumentada</small>
 <h1 class="notr">Mira <em>Real</em></h1>
 <p><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 21a8 8 0 0 0-16 0"/><circle cx="10" cy="8" r="5"/><path d="M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3"/></svg> 2 a 10 jogadores</p>
 </div>
 <div class="menu">
-<button id="bQuick" class="gold" type="button"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg><span><b>JOGAR AGORA</b><small>Desafio contra robôs · sem criar conta</small></span></button>
+<button id="bQuick" class="gold" type="button"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg><span><b>JOGAR AGORA</b><small id="quickSub">Desafio contra robôs · sem criar conta</small></span></button>
 <p id="guestTip" class="guesttip" hidden>Primeira vez aqui? Toque em <b>JOGAR AGORA</b> e derrube 5 robôs. O apelido você cria depois. <button id="bGuestAcc" type="button" class="link">Criar perfil</button></p>
 <div class="ficha">
 <div class="line" id="pLine"><div class="avatar" id="pAv"></div><div class="id"><strong id="pName"></strong><p id="pTag"></p></div><button id="bEdit" aria-label="Editar perfil"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg> Editar</button></div>
@@ -598,7 +666,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 <button id="bCreate" class="gold"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg> Criar sala</button>
 <div class="or">ou entre com código</div>
 <form id="joinForm" novalidate><div class="field"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="9" y2="9"/><line x1="4" x2="20" y1="15" y2="15"/><line x1="10" x2="8" y1="3" y2="21"/><line x1="16" x2="14" y1="3" y2="21"/></svg><input id="joinCode" maxlength="4" aria-label="Código da sala" placeholder="Código" autocapitalize="characters" spellcheck="false" autocomplete="off"></div><button id="bJoin">Entrar <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button></form><div id="menuErr" role="alert"></div>
-<button id="bSolo"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg> Treino solo <span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h.01"/><path d="M8.5 16.429a5 5 0 0 1 7 0"/><path d="M5 12.859a10 10 0 0 1 5.17-2.69"/><path d="M19 12.859a10 10 0 0 0-2.007-1.523"/><path d="M2 8.82a15 15 0 0 1 4.177-2.643"/><path d="M22 8.82a15 15 0 0 0-11.288-3.764"/><path d="m2 2 20 20"/></svg> Sem internet</span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button>
+<h2 id="tilesT" class="tilest">Modos de jogo</h2><button id="bSolo"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg> Treino solo <span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h.01"/><path d="M8.5 16.429a5 5 0 0 1 7 0"/><path d="M5 12.859a10 10 0 0 1 5.17-2.69"/><path d="M19 12.859a10 10 0 0 0-2.007-1.523"/><path d="M2 8.82a15 15 0 0 1 4.177-2.643"/><path d="M22 8.82a15 15 0 0 0-11.288-3.764"/><path d="m2 2 20 20"/></svg> Sem internet</span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button>
 <div id="mapSheet" role="dialog" aria-label="Escolha o mapa"><div><h2>Escolha o mapa</h2><div id="lvlPick" class="options" role="group" aria-label="Dificuldade dos robôs"><button type="button" data-l="0">Fácil</button><button type="button" data-l="1">Normal</button><button type="button" data-l="2">Difícil</button></div><div id="mpickSolo" class="options mpick" role="group" aria-label="Mapa"></div><button id="mapCancel">Voltar</button></div></div>
 <button id="bArena"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg> Treino na Arena 3D <span>Sem câmera</span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button><button id="bTut" type="button"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m10 9 5 3-5 3z"/></svg> Tutoriais em vídeo <span>6 vídeos</span></button>
 <div class="refcard" id="refCard"><h2>Convide e ganhe</h2><p id="refTxt">Você e seu amigo ganham NX quando ele terminar a primeira partida online.</p>
@@ -639,6 +707,17 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 </div></div></main></section>
 <div id="tutSheet" role="dialog" aria-label="Tutoriais em vídeo"><div><div class="th"><h2>Tutoriais em vídeo</h2><button class="tx" id="tutClose" type="button" aria-label="Fechar">×</button></div><div id="tutList"></div><details><summary>Como jogar (resumo)</summary><p id="tutTxt"></p></details></div></div>
 <div id="tutPlay" role="dialog" aria-label="Tutorial"><button class="tx" id="tutX" type="button" aria-label="Fechar">×</button><video id="tutVid" controls playsinline preload="metadata"></video><button class="tn" id="tutNext" type="button">Próximo tutorial</button></div>
+<div class="nh" id="instSheet" role="dialog" aria-modal="true" aria-labelledby="instT"><div>
+<div class="ih"><img src="icons/icon-192.png" alt=""><div><small>Neewhonor no seu celular</small><h2 id="instT">Instale o app</h2></div></div>
+<p class="best">Melhor experiência com o app instalado.</p>
+<ul class="perks"><li>Tela cheia, sem barra do navegador</li><li>Abre direto da tela inicial</li><li>Tela deitada na hora de jogar</li><li>Aviso quando alguém entra na sala</li></ul>
+<button class="gold" id="instNow" type="button" hidden>Instalar agora</button>
+<p class="plat" id="instPlat"></p>
+<ol id="instSteps"></ol>
+<div class="ibtns"><button class="link" id="instDone" type="button">Já instalei</button><button id="instLater" type="button">Agora não</button></div>
+</div></div>
+<div class="nh" id="rotOv" role="dialog" aria-modal="true" aria-labelledby="rotT"><div class="ph" aria-hidden="true"></div><h2 id="rotT">Vire o celular de lado</h2><p id="rotTxt">O jogo fica melhor com a tela deitada.</p><button class="gold" id="rotGo" type="button">Virar a tela</button><button class="link" id="rotSkip" type="button">Jogar em pé</button></div>
+<template id="icoShare"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m8 7 4-4 4 4"/><path d="M8 11H6a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-2"/></svg></template><template id="icoAdd"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8"/><path d="M8 12h8"/></svg></template>
 <div class="nh" id="nhLayer"><dialog id="nhDlg"><h2></h2><p></p><button class="gold" id="nhOk">Entendi</button><button id="nhClose" class="link">Cancelar</button></dialog><div id="nhToast" role="status"></div></div>
 
 <!-- JOGO -->
@@ -730,14 +809,24 @@ try{prof=JSON.parse(localStorage.getItem('mr_profile')||'null')}catch(e){}
 if(!prof){let n='',c=null;try{n=localStorage.getItem('mr_name')||'';c=localStorage.getItem('mr_color')}catch(e){}
   if(n)prof={name:n,color:c||COLORS[0][1],tag:String(Math.floor(Math.random()*9000+1000)),created:Date.now(),stats:NEWSTATS()}} // migra quem já jogou
 function saveProf(){try{localStorage.setItem('mr_profile',JSON.stringify(prof))}catch(e){}}
-function guestMenu(){me.name='Recruta';$('menu').classList.add('guest');$('guestTip').hidden=false;show('menu')}
-function useProf(){if(!prof)return;$('menu').classList.remove('guest');$('guestTip').hidden=true;prof.stats=Object.assign(NEWSTATS(),prof.stats||{});me.name=prof.name;me.color=prof.color;drawProf()}
+function guestMenu(){me.name='Recruta';$('menu').classList.add('guest');$('menu').classList.remove('authed');$('guestTip').hidden=false;$('quickSub').textContent='Desafio contra robôs · sem criar conta';show('menu')}
+function useProf(){if(!prof)return;$('menu').classList.remove('guest');$('menu').classList.add('authed');$('quickSub').textContent='Partida rápida contra robôs';$('guestTip').hidden=true;prof.stats=Object.assign(NEWSTATS(),prof.stats||{});me.name=prof.name;me.color=prof.color;drawProf()}
 function tintEl(el,c){el.style.setProperty('--c',c);const n=parseInt(c.slice(1),16),l=(0.299*(n>>16&255)+0.587*(n>>8&255)+0.114*(n&255));el.style.setProperty('--ink',l>150?'#111622':'white')}
 function colorName(c){return(COLORS.find(x=>x[1]===c)||['Cor'])[0]}
 function drawProf(){if(!prof)return;const s=prof.stats;$('pAv').textContent=Array.from(prof.name)[0].toUpperCase();tintEl($('pLine'),prof.color);
   $('pName').textContent=prof.name;$('pTag').textContent='#'+prof.tag+' · '+colorName(prof.color);
   const acc=s.shots?Math.round(100*s.hits/s.shots)+'%':'–';const v=[s.games,s.wins,s.kills,acc];
-  [...$('pStats').children].forEach((d,i)=>d.querySelector('b').textContent=v[i])}
+  [...$('pStats').children].forEach((d,i)=>d.querySelector('b').textContent=v[i]);drawHub()}
+/* cabeçalho do jogador logado: patente local calculada pelas partidas, vitórias e abates */
+const RANKS=['Recruta','Soldado','Cabo','Sargento','Subtenente','Tenente','Capitão','Major','Coronel','General'];
+const rankXp=i=>50*i*(i+1);
+function drawHub(){if(!prof)return;const s=prof.stats,xp=s.games*10+s.wins*40+s.kills*5;let i=0;while(i<RANKS.length-1&&xp>=rankXp(i+1))i++;
+  tintEl($('hubAv'),prof.color);$('hubAvL').textContent=Array.from(prof.name)[0].toUpperCase();$('hubName').textContent=prof.name;
+  $('hubTag').textContent='#'+prof.tag+(prof.city?' · '+prof.city:'');$('hubLvl').textContent='Nível '+(i+1);$('hubRank').textContent=RANKS[i];
+  const top=i===RANKS.length-1,a=rankXp(i),b=rankXp(i+1);$('hubXp').textContent=top?xp+' XP':(xp-a)+' / '+(b-a)+' XP';$('hubBar').style.width=(top?100:Math.round(100*(xp-a)/(b-a)))+'%';drawHubAcc()}
+function drawHubAcc(){const W=window.NHW&&window.NHW.configured?window.NHW:null,on=!!(W&&W.user),em=on&&W.user.email||'';
+  $('hubAcc').textContent=on?'Conta conectada'+(em?' · '+em.replace(/^(.{2}).*(@.*)$/,'$1•••$2'):''):'Perfil salvo neste celular';$('hubAcc').classList.toggle('on',on);$('hubDot').classList.toggle('on',on)}
+$('hubAv').onclick=()=>openAcc(true);
 function openAcc(edit){$('acao').textContent=edit?'Editar':'Criar';$('salvar').textContent=edit?'Salvar alterações':'Criar perfil';
   $('bCancelAcc').hidden=!edit&&!!prof;$('accErr').textContent='';
   $('name').value=prof?prof.name:'';$('city').value=prof&&prof.city||'';me.color=prof?prof.color:COLORS[0][1];accSex=prof&&prof.sex||'m';accSkin=prof&&prof.skin!=null?prof.skin:1;drawColors();drawArmsPick();show('account');$('account').scrollTop=0}
@@ -762,7 +851,7 @@ function drawColors(){if(!$('colors').children.length)$('colors').innerHTML=COLO
   [...$('colors').children].forEach(b=>{tintEl(b,b.dataset.c);b.setAttribute('aria-pressed',b.dataset.c===me.color)});$('cor').textContent=colorName(me.color)}
 drawColors();
 $('colors').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){me.color=b.dataset.c;drawColors()}});
-function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));document.querySelectorAll('video.banner').forEach(v=>{if(v.closest('.screen.on'))v.play().catch(()=>{});else v.pause()}); // vídeo escondido não fica rodando durante a partida
+function show(id){if(window.nhRot)nhRot(id==='game'||id==='end');document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));document.querySelectorAll('video.banner').forEach(v=>{if(v.closest('.screen.on'))v.play().catch(()=>{});else v.pause()}); // vídeo escondido não fica rodando durante a partida
 if(window.SHOW)id==='lobby'?SHOW.play():SHOW.pause();if(id==='lobby'&&window.carTo){carUser=false;carIdle=performance.now();requestAnimationFrame(()=>carTo(wp,true))}}
 function readName(){if(prof){me.name=prof.name;me.color=prof.color}else me.name=me.name||'Recruta'}
 function menuErr(t){$('menuErr').textContent=t}
@@ -1465,13 +1554,64 @@ let swReg=null,installEv=null;
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').then(r=>swReg=r).catch(e=>console.warn('sw',e));
 const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone;
 const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEv=e;$('bInstall').hidden=false});
-addEventListener('appinstalled',()=>{installEv=null;$('bInstall').hidden=true;nhToast('App instalado!')});
-if(isIOS&&!isStandalone())$('bInstall').hidden=false;
-$('bInstall').onclick=async()=>{askNotify();
-  if(installEv){installEv.prompt();const r=await installEv.userChoice.catch(()=>null);if(r&&r.outcome==='accepted')$('bInstall').hidden=true;installEv=null;return}
-  if(isIOS)nhModal('Instalar no iPhone','1. Toque no botão Compartilhar (o quadrado com a seta para cima) na barra do Safari.\n2. Escolha "Adicionar à Tela de Início".\n3. Abra o Neewhonor pelo ícone. Assim ele também pode mandar notificações.');
-  else nhModal('Instalar o app','Abra o menu do navegador (⋮) e toque em "Instalar app" ou "Adicionar à tela inicial".')};
+const isAndroid=/android/i.test(navigator.userAgent);
+const inAppBrowser=/FBAN|FBAV|FB_IAB|Instagram|Line\/|TikTok|musical_ly|Snapchat|; wv\)/i.test(navigator.userAgent);
+const iosOther=isIOS&&/CriOS|FxiOS|EdgiOS|OPiOS/i.test(navigator.userAgent);
+let instFlag=()=>{try{return localStorage.getItem('nh_installed')==='1'}catch(e){return false}};
+const setInst=v=>{try{v?localStorage.setItem('nh_installed','1'):localStorage.removeItem('nh_installed')}catch(e){}};
+if(isStandalone())setInst(1);
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEv=e;setInst(0);$('bInstall').hidden=false;$('instNow').hidden=false}); // o Chrome só oferece quando o app NÃO está instalado
+addEventListener('appinstalled',()=>{installEv=null;setInst(1);$('bInstall').hidden=true;instClose();nhToast('App instalado!')});
+if((isIOS||isAndroid)&&!isStandalone())$('bInstall').hidden=false;
+/* passo a passo de instalação: cada passo é [texto, ícone, texto] */
+function instSteps(){const K=k=>({share:'icoShare',add:'icoAdd'}[k]);
+  if(inAppBrowser)return['Abra no navegador do celular',[['Toque em ⋯ (ou ⋮) no canto da tela.'],['Escolha "Abrir no navegador" (Safari ou Chrome).'],['No navegador, toque de novo em Instalar o app.']]];
+  if(isIOS)return[iosOther?'iPhone · Chrome':'iPhone · Safari',[
+    iosOther?['Toque no botão Compartilhar','share','ao lado da barra de endereço, no alto.']:['Toque no botão Compartilhar','share','na barra do Safari (se não aparecer, toque em ⋯ antes).'],
+    ['Role a lista e toque em','add','"Adicionar à Tela de Início".'],
+    ['Toque em "Adicionar" e abra o Neewhonor pelo ícone na tela inicial.']]];
+  if(isAndroid)return['Android · Chrome',[['Toque no menu ⋮ no canto de cima do navegador.'],['Toque em "Instalar app" ou "Adicionar à tela inicial".'],['Confirme em "Instalar" e abra o Neewhonor pelo ícone.']]];
+  return['Computador',[['Clique no ícone de instalar na barra de endereço do navegador.'],['Confirme em "Instalar".']]]}
+function instOpen(){const[plat,steps]=instSteps();$('instPlat').textContent=plat;$('instNow').hidden=!installEv;$('instPlat').hidden=$('instSteps').hidden=!!installEv&&!inAppBrowser;
+  const ol=$('instSteps');ol.innerHTML='';steps.forEach(st=>{const li=document.createElement('li'),sp=document.createElement('span');
+    st.forEach(x=>{if(x==='share'||x==='add'){const k=document.createElement('span');k.className='k';k.append($(x==='share'?'icoShare':'icoAdd').content.cloneNode(true));sp.append(' ',k,' ')}else sp.append(document.createTextNode(x))});li.append(sp);ol.append(li)});
+  $('instSheet').classList.add('on')}
+function instClose(){$('instSheet').classList.remove('on')}
+$('instNow').onclick=async()=>{askNotify();if(!installEv)return;installEv.prompt();const r=await installEv.userChoice.catch(()=>null);installEv=null;$('instNow').hidden=true;
+  if(r&&r.outcome==='accepted'){setInst(1);$('bInstall').hidden=true;instClose()}else instOpen()};
+$('instDone').onclick=()=>{setInst(1);instClose();nhToast('Pronto! Abra o Neewhonor pelo ícone na tela inicial.')};
+$('instLater').onclick=instClose;
+$('instSheet').addEventListener('click',e=>{if(e.target.id==='instSheet')instClose()});
+$('bInstall').onclick=()=>{askNotify();instOpen()};
+/* toda vez que o jogador abre o jogo pelo navegador, até instalar */
+(async function instAuto(){if(isStandalone()||!(isIOS||isAndroid))return;
+  try{if(sessionStorage.getItem('nh_inst_seen'))return}catch(e){}
+  await new Promise(r=>setTimeout(r,isAndroid?2600:1200)); // espera a vinheta e o aviso do Chrome
+  if(isAndroid&&!installEv){try{const a=navigator.getInstalledRelatedApps&&await navigator.getInstalledRelatedApps();if(a&&a.length){setInst(1);return}}catch(e){}}
+  if(instFlag()&&!installEv)return;
+  for(let k=0;k<40&&(document.getElementById('intro')||!$('menu').classList.contains('on'));k++)await new Promise(r=>setTimeout(r,500));
+  if(!$('menu').classList.contains('on'))return;
+  try{sessionStorage.setItem('nh_inst_seen','1')}catch(e){}
+  instOpen()})();
+/* tela deitada durante a partida: trava em paisagem quando o navegador deixa; senão pede para girar */
+const touchDev=matchMedia('(pointer:coarse)').matches;
+let rotWant=false,rotSkip=false,fsOurs=false;
+async function lockLand(){if(!screen.orientation||!screen.orientation.lock)return false;
+  try{await screen.orientation.lock('landscape');return true}catch(e){}
+  try{if(!document.fullscreenElement&&document.documentElement.requestFullscreen&&(!navigator.userActivation||navigator.userActivation.isActive)){await document.documentElement.requestFullscreen({navigationUI:'hide'});fsOurs=true;await screen.orientation.lock('landscape');return true}}catch(e){}
+  return false}
+function rotCheck(){$('rotOv').classList.toggle('on',rotWant&&!rotSkip&&matchMedia('(orientation:portrait)').matches)}
+matchMedia('(orientation:portrait)').addEventListener('change',rotCheck);
+async function gameLandscape(on){if(on===rotWant)return;rotWant=on;
+  if(!on){$('rotOv').classList.remove('on');try{screen.orientation&&screen.orientation.unlock&&screen.orientation.unlock()}catch(e){}
+    if(fsOurs&&document.fullscreenElement)document.exitFullscreen().catch(()=>{});fsOurs=false;return}
+  if(!touchDev){rotWant=false;return}
+  rotSkip=false;await lockLand();setTimeout(rotCheck,350)}
+$('rotGo').hidden=isIOS||!(screen.orientation&&screen.orientation.lock);
+if(isIOS)$('rotTxt').textContent='O jogo fica melhor com a tela deitada. Se a tela não girar, desligue o bloqueio de rotação na Central de Controle.';
+$('rotGo').onclick=async()=>{if(!await lockLand())nhToast('Gire o celular de lado.');setTimeout(rotCheck,350)};
+$('rotSkip').onclick=()=>{rotSkip=true;rotCheck()};
+window.nhRot=gameLandscape;
 function askNotify(){try{if(window.Notification&&Notification.permission==='default')Notification.requestPermission()}catch(e){}}
 ['bCreate','bJoin'].forEach(id=>$(id).addEventListener('click',askNotify));
 async function notify(title,body){try{
@@ -1487,7 +1627,7 @@ async function notify(title,body){try{
 const NW=()=>window.NHW&&window.NHW.configured?window.NHW:null;
 const nc=v=>Number(v||0).toLocaleString(window.NHI18N?NHI18N.locale:'pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
 let prices={mag_pistol:.25,mag_rifle:.5,mag_sniper:.75,mag_mpistol:.35,mag_smg:.5,mag_carbine:.5,nade:1},pricesLoaded=false,walletFrom='menu',wEmailSent='',betPick='',betSize=4,myPaidWager=null;
-function drawWalletRow(){const W=NW(),out=!!W&&!W.user,b=$('bWallet');$('wBal').textContent=!W?'Em breve':out?'Sem conta':nc(W.balance())+' NC'+(W.promo()>0?' · '+nc(W.promo())+' NX':'');b.textContent=out?'Criar conta / Entrar':'Abrir';b.classList.toggle('gold',out)}
+function drawWalletRow(){drawHubAcc();const W=NW(),out=!!W&&!W.user,b=$('bWallet');$('wBal').textContent=!W?'Em breve':out?'Sem conta':nc(W.balance())+' NC'+(W.promo()>0?' · '+nc(W.promo())+' NX':'');b.textContent=out?'Criar conta / Entrar':'Abrir';b.classList.toggle('gold',out)}
 /* Ranking, missões, passe e skins (Fase 3) */
 let progTab='rank',progScope='br',progFrom='menu';
 const SKINCOL={skin_camo:'linear-gradient(135deg,#6b7448,#a3ad74 40%,#4f5636 70%,#8a9460)',skin_neon:'linear-gradient(135deg,#0b3d4d,#5fe6ff 50%,#0b3d4d)',skin_gold:'linear-gradient(135deg,#8a6420,#ffd77a 45%,#b8862b)',skin_recruit:'linear-gradient(135deg,#5a1210,#d8443c 50%,#5a1210)'};
