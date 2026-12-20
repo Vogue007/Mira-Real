@@ -1,5 +1,5 @@
 // Service worker do Neewhonor: abre rápido, guarda modelos e bibliotecas, e mostra notificações.
-const V = 'nh-v28';
+const V = 'nh-v29';
 const CORE = ['./', 'index.html', 'i18n.js', 'clip.js', 'vm3d.js', 'arena.js', 'maps.js', 'showcase.js', 'config.js', 'wallet.js', 'assets/vendor/qrcode.js', 'manifest.webmanifest', 'favicon.ico',
   'assets/logo.png', 'assets/herois.webp', 'assets/banner.jpg', 'assets/intro.jpg', 'assets/sala.webp', 'assets/dm-400.ttf', 'assets/dm-700.ttf', 'assets/bc-700.ttf', 'assets/bc-700i.ttf',
   'icons/icon-192.png', 'icons/icon-96.png', 'icons/badge-96.png'];
