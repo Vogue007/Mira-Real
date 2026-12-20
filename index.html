@@ -563,23 +563,25 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 #intro.sai{opacity:0;pointer-events:none}
 #intro video{width:100%;height:100%;object-fit:cover}
 @media (orientation:landscape){#intro video{object-fit:contain}}
-#intro button{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 22px);background:#0009;color:#fff;border:1px solid #fff5;border-radius:99px;font:600 15px system-ui,sans-serif;padding:10px 18px}
-#introPular{right:18px}#introSom{left:18px}
+#introToque{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 14vh);margin:0;text-align:center;color:#ffca5c;font:700 18px system-ui,sans-serif;letter-spacing:2px;text-transform:uppercase;text-shadow:0 2px 10px #000;display:none;animation:introPisca 1.4s ease-in-out infinite}
+#intro.toque{cursor:pointer}#intro.toque #introToque{display:block}
+@keyframes introPisca{50%{opacity:.35}}
 </style>
 </head>
 <body>
 <!-- VINHETA: vídeo de abertura, uma vez por abertura do app -->
-<div id="intro" aria-hidden="true"><video playsinline preload="auto" poster="assets/intro.jpg" src="assets/intro.mp4"></video><button id="introSom" hidden aria-label="Ligar som">🔇</button><button id="introPular">Pular ›</button></div>
-<script>(function(){var d=document.getElementById('intro');
-  if(sessionStorage.getItem('nh_intro')||location.hash.length>1){d.remove();return}
-  sessionStorage.setItem('nh_intro','1');
-  var v=d.querySelector('video'),som=document.getElementById('introSom'),feito=0;
-  function fim(){if(feito)return;feito=1;d.classList.add('sai');setTimeout(function(){d.remove()},450)}
+<div id="intro" aria-hidden="true"><video playsinline preload="auto" poster="assets/intro.jpg" src="assets/intro.mp4"></video><p id="introToque">Toque para começar</p></div>
+<script>(function(){var d=document.getElementById('intro'),v=d.querySelector('video'),feito=0,t;
+  // vinheta sempre ao abrir, com som, sem pular nem mutar
+  function fim(){if(feito)return;feito=1;clearTimeout(t);d.classList.add('sai');setTimeout(function(){d.remove()},450)}
   v.addEventListener('ended',fim);v.addEventListener('error',fim);
-  document.getElementById('introPular').onclick=fim;
-  som.onclick=function(e){e.stopPropagation();v.muted=!v.muted;som.textContent=v.muted?'🔇':'🔊'};
-  setTimeout(fim,9000); // nunca prende o jogador se o vídeo travar
-  var p=v.play();if(p&&p.catch)p.catch(function(){v.muted=true;som.hidden=false;v.play().catch(fim)});
+  v.addEventListener('playing',function(){clearTimeout(t);t=setTimeout(fim,(v.duration||4)*1000+5000)}); // só se o vídeo travar
+  function tocar(){v.muted=false;v.volume=1;return v.play()}
+  var p=tocar();
+  if(p&&p.catch)p.catch(function(){ // o navegador exige um toque antes de liberar o som
+    d.classList.add('toque');
+    d.addEventListener('pointerdown',function go(){d.removeEventListener('pointerdown',go);d.classList.remove('toque');v.currentTime=0;tocar().catch(fim)});
+  });
 })();</script>
 
 <!-- CONTA -->
