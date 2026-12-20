@@ -16,3 +16,9 @@ Do Fab (fab.com), gratuito:
 - `models/arms_m4.glb` (Fuzil M4 + braços com luva e animações de tiro, recarga e sacar): **M4 - FPS Weapon Animations Pack FREE (v.1)** por BarcodeGames
   https://www.fab.com/listings/38da8f1e-cb54-4cda-beb1-6e55642a55a9
   Alterações: texturas 1024 px WebP, malha comprimida (meshopt). Os mesmos braços seguram as outras armas no jogo.
+
+Código:
+- `holo.js` (cartões holográficos dos personagens e das skins): efeito de película e paralaxe adaptado do **RuiC-card-skill** por HRuiCcc, licença MIT
+  https://github.com/HRuiCcc/RuiC-card-skill
+  Copyright (c) 2026 HRuiCcc. A licença MIT pede que este aviso acompanhe o código; ele também está no topo de holo.js.
+  As camadas dos cartões (assets/cards/) foram renderizadas a partir dos modelos do próprio jogo.
