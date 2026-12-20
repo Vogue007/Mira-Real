@@ -1621,7 +1621,7 @@ async function drawHist(){const W=NW();if(!W||!W.user)return;let h;try{h=await W
     const b=d.querySelector('b');b.textContent=(v>0?'+':'')+nc(v);b.className=v>0?'in':'out';return d}))}
 /* ---- saque (KYC + chave Pix + pedido) ---- */
 let wdInfo=null,wdKeyEdit=false,wdCodeSent=false;
-const KTYPE={cpf:'CPF',email:'E-mail',phone:'Telefone',random:'Chave aleatória'},WST={requested:'Em análise',paid:'Pago',rejected:'Recusado',cancelled:'Cancelado'};
+const KTYPE={cpf:'CPF',email:'E-mail',phone:'Telefone',random:'Chave aleatória',usdt_trc20:'Carteira USDT TRC20'},WST={requested:'Em análise',paid:'Pago',rejected:'Recusado',cancelled:'Cancelado'};
 function el(h){const t=document.createElement('template');t.innerHTML=h.trim();return t.content.firstElementChild}
 function fld(id,label,attrs){return '<div><label for="'+id+'">'+label+'</label><div class="field"><input id="'+id+'" '+(attrs||'')+'></div></div>'}
 async function drawWd(){const W=NW(),box=$('wWdBody');if(!W||!W.user||!W.wdInfo)return;
@@ -1641,11 +1641,11 @@ async function drawWd(){const W=NW(),box=$('wWdBody');if(!W||!W.user||!W.wdInfo)
   const who=el('<p class="note"></p>');who.textContent='Titular: '+i.kyc.name+' · CPF '+i.kyc.cpf;box.append(who);
   if(!i.key||wdKeyEdit){
     const f=el('<form novalidate>'+(i.key?'<p class="note">Para trocar a chave, confirme com o código que enviamos ao seu e-mail.</p>':'<p class="note">Cadastre a chave Pix que vai receber os saques. Ela precisa estar no seu nome.</p>')+
-      '<div><label for="kType">Tipo de chave</label><div class="field"><select id="kType"><option value="cpf">CPF</option><option value="email">E-mail</option><option value="phone">Telefone</option><option value="random">Chave aleatória</option></select></div></div>'+
+      '<div><label for="kType">Tipo de chave</label><div class="field"><select id="kType"><option value="cpf">CPF</option><option value="email">E-mail</option><option value="phone">Telefone</option><option value="random">Chave aleatória</option><option value="usdt_trc20">Carteira USDT (TRC20)</option></select></div></div>'+
       fld('kKey','Chave Pix','autocomplete="off" maxlength="80"')+(i.key?'<div id="kCodeBox" '+(wdCodeSent?'':'hidden')+'>'+fld('kCode','Código do e-mail','inputmode="numeric" maxlength="10" autocomplete="one-time-code" placeholder="123456"')+'</div>':'')+
       '<button class="gold" type="submit"></button>'+(i.key?'<button type="button" id="kCancel">Cancelar</button>':'')+'</form>');
     const sb=f.querySelector('button[type=submit]');sb.textContent=!i.key?'Salvar chave Pix':wdCodeSent?'Confirmar troca':'Enviar código para o e-mail';
-    f.querySelector('#kType').onchange=e=>{if(e.target.value==='cpf')$('kKey').placeholder='Seu CPF';else $('kKey').placeholder=''};
+    f.querySelector('#kType').onchange=e=>{const v=e.target.value;$('kKey').placeholder=v==='cpf'?'Seu CPF':v==='usdt_trc20'?'Endereço TRC20 (começa com T)':''};
     f.onsubmit=async e=>{e.preventDefault();sb.disabled=true;$('wErr3').textContent='';
       try{const t=$('kType').value,k=$('kKey').value.trim();if(!k)throw new Error('Digite a chave Pix.');
         if(i.key&&!wdCodeSent){await W.sendCode(W.user.email);wdCodeSent=true;nhToast('Código enviado para '+W.user.email);
@@ -1656,25 +1656,25 @@ async function drawWd(){const W=NW(),box=$('wWdBody');if(!W||!W.user||!W.wdInfo)
     const c=f.querySelector('#kCancel');if(c)c.onclick=()=>{wdKeyEdit=false;wdCodeSent=false;drawWd()};
     box.append(f);if(!i.key)return}
   else{const r=el('<div class="row"><p class="note"></p><button type="button">Trocar chave</button></div>');
-    r.querySelector('p').textContent='Chave Pix ('+(KTYPE[i.key.type]||i.key.type)+'): '+i.key.masked;r.querySelector('button').onclick=()=>{wdKeyEdit=true;wdCodeSent=false;drawWd()};box.append(r)}
+    r.querySelector('p').textContent=(i.key.type==='usdt_trc20'?'Saque em USDT: ':'Chave Pix ('+(KTYPE[i.key.type]||i.key.type)+'): ')+i.key.masked;r.querySelector('button').onclick=()=>{wdKeyEdit=true;wdCodeSent=false;drawWd()};box.append(r)}
   if(!i.real_money){box.append(el('<p class="note">Saques ficam disponíveis quando o dinheiro real estiver ligado.</p>'))}
   else if(!wdKeyEdit){
-    const ready=i.key&&new Date(i.key.ready_at)>new Date(),rate=Number(i.rate||0);
-    const f=el('<form novalidate><p class="note"></p><div class="field"><input id="kAmt" inputmode="decimal" aria-label="Quantas NeewCoins sacar" placeholder="Quantas NeewCoins"></div><p class="note" id="kBrl"></p><button class="gold" type="submit">Sacar por Pix</button></form>');
+    const ready=i.key&&new Date(i.key.ready_at)>new Date(),usdt=i.key&&i.key.type==='usdt_trc20',rate=usdt?0:Number(i.rate||0);
+    const f=el('<form novalidate><p class="note"></p><div class="field"><input id="kAmt" inputmode="decimal" aria-label="Quantas NeewCoins sacar" placeholder="Quantas NeewCoins"></div><p class="note" id="kBrl"></p><button class="gold" type="submit"></button></form>');f.querySelector('button').textContent=usdt?'Sacar em USDT':'Sacar por Pix';
     f.querySelector('p').textContent='Disponível para saque: '+nc(i.withdrawable)+' NC'+(rate?' (≈ R$ '+nc(Number(i.withdrawable)*rate)+')':'')+'. Mínimo '+nc(i.min)+' NC. Bônus e moedas de teste não saem.';
     if(ready){f.querySelector('button').disabled=true;f.querySelector('#kBrl').textContent='Por segurança, os saques voltam '+new Date(i.key.ready_at).toLocaleString(window.NHI18N?NHI18N.locale:'pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+', 24 h depois da troca da chave.'}
-    f.querySelector('#kAmt').oninput=e=>{const v=parseFloat(e.target.value.replace(',','.'));if(!ready)$('kBrl').textContent=v>0&&rate?'Você recebe cerca de R$ '+nc(Math.floor(v*rate*100)/100):''};
+    f.querySelector('#kAmt').oninput=e=>{const v=parseFloat(e.target.value.replace(',','.'));if(!ready)$('kBrl').textContent=!(v>0)?'':usdt?'Você recebe cerca de '+nc(v)+' USDT, menos a taxa da rede':rate?'Você recebe cerca de R$ '+nc(Math.floor(v*rate*100)/100):''};
     f.onsubmit=async e=>{e.preventDefault();const b=f.querySelector('button');b.disabled=true;$('wErr3').textContent='';
       try{const v=Math.round(parseFloat($('kAmt').value.replace(',','.'))*100)/100;if(!(v>0))throw new Error('Digite quantas NeewCoins quer sacar.');
-        await W.withdraw(v);nhToast('Saque pedido. O Pix cai em até 1 dia útil.');drawWd();drawHist()}
+        await W.withdraw(v);nhToast(usdt?'Saque pedido. O USDT chega em até 1 dia útil.':'Saque pedido. O Pix cai em até 1 dia útil.');drawWd();drawHist()}
       catch(err){$('wErr3').textContent=err.message;b.disabled=false}};
     box.append(f)}
   if(i.list&&i.list.length){const l=el('<div class="wl"></div>');
-    for(const w of i.list){const d=el('<div><span></span><b></b></div>');d.querySelector('span').textContent=new Date(w.at).toLocaleDateString(window.NHI18N?NHI18N.locale:'pt-BR',{day:'2-digit',month:'2-digit'})+' · '+nc(w.coins)+' NC → R$ '+nc(w.brl);
+    for(const w of i.list){const d=el('<div><span></span><b></b></div>');d.querySelector('span').textContent=new Date(w.at).toLocaleDateString(window.NHI18N?NHI18N.locale:'pt-BR',{day:'2-digit',month:'2-digit'})+' · '+nc(w.coins)+' NC → '+(w.key_type==='usdt_trc20'?nc(w.coins)+' USDT':'R$ '+nc(w.brl));
       d.querySelector('b').textContent=(WST[w.status]||w.status)+(w.note?' ('+w.note+')':'');
       const hm=t=>new Date(t).toLocaleString(window.NHI18N?NHI18N.locale:'pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
       const steps=w.status==='cancelled'||w.status==='rejected'?[['Pedido recebido',hm(w.at),1],[WST[w.status],w.decided_at?hm(w.decided_at):'',2]]
-        :[['Pedido recebido',hm(w.at),1],['Verificação 18+',w.kyc_ok?'ok':'aguardando',w.kyc_ok?1:0],['Pix enviado',w.status==='paid'?hm(w.decided_at)+(w.e2e?' · '+w.e2e:''):'meta: até 24 h',w.status==='paid'?1:0]];
+        :[['Pedido recebido',hm(w.at),1],['Verificação 18+',w.kyc_ok?'ok':'aguardando',w.kyc_ok?1:0],[w.key_type==='usdt_trc20'?'USDT enviado':'Pix enviado',w.status==='paid'?hm(w.decided_at)+(w.e2e?' · '+w.e2e:''):'meta: até 24 h',w.status==='paid'?1:0]];
       const tl=el('<ol class="wtl"></ol>');for(const [t,sub,ok] of steps){const li=el('<li><i></i><span></span><small></small></li>');li.className=ok===1?'ok':ok===2?'bad':'';li.querySelector('span').textContent=t;li.querySelector('small').textContent=sub;tl.append(li)}
       d.append(tl);
       if(w.status==='requested'){const c=el('<button type="button">Cancelar</button>');c.onclick=async()=>{c.disabled=true;try{await W.wdCancel(w.id);nhToast('Saque cancelado');drawWd();drawHist()}catch(err){$('wErr3').textContent=err.message;c.disabled=false}};d.append(c)}
@@ -1706,10 +1706,12 @@ $('wDep').onclick=async e=>{const b=e.target.closest('[data-p]');const W=NW();if
       if(r.test){const sim=document.createElement('button');sim.type='button';sim.textContent='Simular pagamento (teste)';box.appendChild(sim);
         sim.onclick=async()=>{sim.disabled=true;try{await W.pixCheck(r.deposit_id,true);pixPoll(r.deposit_id,st,true)}catch(e){st.textContent=e.message}finally{sim.disabled=false}}}
       pixPoll(r.deposit_id,st)}
-    else{box.innerHTML='<p></p><code></code><button type="button">Copiar endereço</button><p></p>';const ps=box.querySelectorAll('p');
+    else{box.innerHTML='<p></p><div class="qr" role="img" aria-label="QR Code do endereço USDT"></div><code></code><button type="button">Copiar endereço</button><button type="button">Copiar valor</button><p></p>';const ps=box.querySelectorAll('p'),bs=box.querySelectorAll('button');
+      {const q=pixQR(r.address);if(q)box.querySelector('.qr').innerHTML=q;else box.querySelector('.qr').remove()}
+      bs[1].onclick=()=>copyTxt(String(r.amount||''),'Valor copiado');
       ps[0].textContent='Envie exatamente '+r.amount+' USDT pela rede TRON (TRC20)'+(r.test?' · modo de teste':'');
-      box.querySelector('code').textContent=r.address||'';box.querySelector('button').onclick=()=>copyTxt(r.address||'','Endereço copiado');
-      ps[1].textContent='Use só a rede TRC20: outra rede ou outra moeda faz o depósito se perder. O saldo entra depois da confirmação.'}
+      box.querySelector('code').textContent=r.address||'';bs[0].onclick=()=>copyTxt(r.address||'','Endereço copiado');
+      ps[1].textContent='Use só a rede TRC20: outra rede ou outra moeda faz o depósito se perder. O saldo entra sozinho depois da confirmação na rede, em alguns minutos.'}
     $('wPay').appendChild(box)}
   catch(err){$('wErr2').textContent=err.message}finally{btns.forEach(x=>x.disabled=false)}};
 {const q=new URLSearchParams(location.search).get('carteira');if(q){history.replaceState(null,'',location.pathname+location.hash);

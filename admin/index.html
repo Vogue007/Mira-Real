@@ -171,8 +171,8 @@ const badge = (g, s) => { const x = ST[g][s] || [s || 'sem', 'b-dim']; return `<
 const KIND = { withdraw: 'Saque', withdraw_back: 'Saque devolvido', withdraw_paid: 'Saque pago', bonus: 'Bônus', buy: 'Compra', stake: 'Aposta', refund: 'Devolução', prize: 'Prêmio', deposit: 'Depósito', adjust: 'Ajuste' };
 const PROV = { stripe: 'Cartão', pix: 'Pix', usdt: 'USDT' };
 const MKIND = { duel: 'X1', team: 'Equipes', ffa: 'Todos contra todos' };
-const KEYT = { cpf: 'CPF', email: 'E-mail', phone: 'Celular', random: 'Aleatória' };
-const ACT = { saque_pago: 'Saque marcado como pago', saque_recusado: 'Saque recusado', verificacao_approved: 'Verificação aprovada', verificacao_rejected: 'Verificação recusada',
+const KEYT = { cpf: 'CPF', email: 'E-mail', phone: 'Celular', random: 'Aleatória', usdt_trc20: 'USDT TRC20' };
+const ACT = { saque_pago: 'Saque marcado como pago', saque_usdt_enviado: 'Saque USDT enviado à CoinPayments', saque_recusado: 'Saque recusado', verificacao_approved: 'Verificação aprovada', verificacao_rejected: 'Verificação recusada',
   verificacao_submitted: 'Verificação reaberta', partida_resolvida: 'Partida resolvida', ajuste_saldo: 'Ajuste de saldo', configuracao: 'Regras alteradas', preco_item: 'Preço alterado' };
 
 // ---------------------------------------------------------------- janela (em vez de alert/prompt)
@@ -355,15 +355,16 @@ TABS.saques = async () => {
   view.innerHTML = `<div class="bar">${seg('st', [['requested', 'Para pagar'], ['paid', 'Pagos'], ['rejected', 'Recusados'], ['cancelled', 'Cancelados'], ['all', 'Todos']], wdStatus)}</div>
   ${wdStatus === 'requested' ? `<div class="panel dim" style="font-size:15px"><b style="color:var(--ink)">Como pagar:</b> faça o Pix do valor em reais para a chave do jogador (no app do banco ou na carteira Peach).
     Antes de enviar, confira se o nome e o CPF que o banco mostra são os mesmos daqui. Depois toque em <b style="color:var(--ink)">Marquei como pago</b> e cole o ID do Pix (E2E) do comprovante.
-    Se algo estiver errado, toque em <b style="color:var(--ink)">Recusar</b>: as moedas voltam para o jogador.</div>` : ''}
+    Se algo estiver errado, toque em <b style="color:var(--ink)">Recusar</b>: as moedas voltam para o jogador. Saques em USDT: toque em <b style="color:var(--ink)">Enviar USDT pela CoinPayments</b> e confirme no e-mail que a CoinPayments manda; o saque vira Pago sozinho.</div>` : ''}
   <div class="cards">${list.map(wdCard).join('') || '<p class="empty">Nenhum saque aqui.</p>'}</div>`;
   onSeg('st', v => { wdStatus = v; render(); });
   view.querySelectorAll('[data-pay]').forEach(b => b.onclick = () => wdPay(list.find(w => w.id === b.dataset.pay)));
   view.querySelectorAll('[data-rej]').forEach(b => b.onclick = () => wdReject(list.find(w => w.id === b.dataset.rej)));
+  view.querySelectorAll('[data-cp]').forEach(b => b.onclick = () => wdUsdt(list.find(w => w.id === b.dataset.cp)));
   view.querySelectorAll('[data-user]').forEach(b => b.onclick = () => openUser(b.dataset.user));
 };
 function wdCard(w) {
-  const pend = w.status === 'requested', warn = [];
+  const pend = w.status === 'requested', usdt = w.key_type === 'usdt_trc20', warn = [];
   if (w.kyc !== 'approved') warn.push(w.kyc === 'rejected' ? 'Verificação recusada' : 'Verificação ainda não aprovada');
   if (+w.cpf_other) warn.push('Este CPF aparece em saques de outra conta');
   if (+w.coins > +w.deposited * 3 && +w.coins > 50) warn.push('Saque bem maior que o total depositado (confira as partidas)');
@@ -373,14 +374,15 @@ function wdCard(w) {
     <dl class="kv">
       <dt>Nome</dt><dd>${esc(w.full_name)} <button class="sm" data-copy="${esc(w.full_name)}">Copiar</button></dd>
       <dt>CPF</dt><dd>${cpfFmt(w.cpf)}</dd>
-      <dt>Chave Pix</dt><dd><span class="copy">${esc(w.pix_key)}</span> <span class="dim">(${KEYT[w.key_type] || esc(w.key_type)})</span> <button class="sm" data-copy="${esc(w.pix_key)}">Copiar</button></dd>
-      <dt>Valor</dt><dd>${brl(w.brl)} <button class="sm" data-copy="${num(w.brl)}">Copiar</button></dd>
+      <dt>${usdt ? 'Endereço USDT' : 'Chave Pix'}</dt><dd><span class="copy">${esc(w.pix_key)}</span> <span class="dim">(${KEYT[w.key_type] || esc(w.key_type)})</span> <button class="sm" data-copy="${esc(w.pix_key)}">Copiar</button></dd>
+      <dt>Valor</dt><dd>${usdt ? `${num(w.coins)} USDT (pago pela CoinPayments)` : `${brl(w.brl)} <button class="sm" data-copy="${num(w.brl)}">Copiar</button>`}</dd>
+      ${w.provider_ref ? `<dt>CoinPayments</dt><dd>Enviado (${esc(w.provider_ref)}). Confirme no e-mail da CoinPayments para o USDT sair.</dd>` : ''}
       <dt>Conta</dt><dd>${esc(w.email)} · ${badge('k', w.kyc)} · depositou ${nc(w.deposited)} · já sacou ${nc(w.withdrawn)}</dd>
       ${w.e2e ? `<dt>ID do Pix</dt><dd class="copy">${esc(w.e2e)}</dd>` : ''}
       ${w.note ? `<dt>Motivo</dt><dd>${esc(w.note)}</dd>` : ''}
       ${w.decided_at ? `<dt>Decidido</dt><dd>${dt(w.decided_at)}</dd>` : ''}
     </dl>
-    <div class="acts">${pend ? `<button class="ok" data-pay="${w.id}">Marquei como pago</button><button class="bad" data-rej="${w.id}">Recusar e devolver</button>` : ''}<button data-user="${w.user_id}">Ver jogador</button></div>
+    <div class="acts">${pend && usdt && !w.provider_ref ? `<button class="ok" data-cp="${w.id}">Enviar USDT pela CoinPayments</button>` : ''}${pend && !usdt ? `<button class="ok" data-pay="${w.id}">Marquei como pago</button>` : ''}${pend ? `<button class="bad" data-rej="${w.id}">Recusar e devolver</button>` : ''}<button data-user="${w.user_id}">Ver jogador</button></div>
   </div>`;
 }
 async function wdPay(w) {
@@ -389,6 +391,16 @@ async function wdPay(w) {
     fields: [{ name: 'e2e', label: 'ID do Pix (E2E) do comprovante', placeholder: 'E00000000202612181234abcdef...' }] },
     v => rpc('adm_withdraw_paid', { p_id: w.id, p_e2e: v.e2e }));
   if (r) { toast('Saque registrado como pago'); render(); }
+}
+async function wdUsdt(w) {
+  const r = await act({ title: 'Enviar USDT', ok: 'Enviar pela CoinPayments',
+    html: `<p>Enviar <b>${num(w.coins)} USDT</b> (TRC20) para <span class="copy">${esc(w.pix_key)}</span>, de ${esc(w.full_name)}?</p><p class="dim" style="margin:0">A CoinPayments manda um e-mail para você confirmar. Só depois disso o USDT sai, e o saque vira Pago sozinho.</p>`, fields: [] },
+    async () => {
+      const { data, error } = await sb.functions.invoke('usdt-payout', { body: { id: w.id } });
+      if (error) { let m = error.message; try { m = (await error.context.json()).error || m } catch (e) {} throw new Error(m); }
+      return data;
+    });
+  if (r) { toast('Enviado. Confirme no e-mail da CoinPayments.'); render(); }
 }
 async function wdReject(w) {
   const r = await act({ title: 'Recusar saque', ok: 'Recusar e devolver as moedas', danger: true,
