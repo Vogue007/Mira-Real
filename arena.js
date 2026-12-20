@@ -167,7 +167,8 @@ function makeCharAvatar(p, ally) {
     m.traverse(o => { if (o.isBone) for (const k in want) if (!bn[k] && want[k].test(o.name)) bn[k] = o; });
     if (Object.keys(want).every(k => bn[k])) { A.bones = bn; bn.fing = { R: {}, L: {} };
       m.traverse(o => { const r = o.isBone && /(Right|Left)Hand(Thumb|Index|Middle|Ring|Pinky)([123])$/.exec(o.name); if (r) (bn.fing[r[1][0]][r[2]] ||= [])[r[3] - 1] = o; });
-      for (const h of ['R', 'L']) for (const k of ['Index', 'Middle', 'Ring', 'Pinky', 'Thumb']) { const f = bn.fing[h][k]; if (!f || f.length < 3 || !f[0] || !f[1] || !f[2]) { bn.fing = null; break; } } }
+      for (const h of ['R', 'L']) for (const k of ['Index', 'Middle', 'Ring', 'Pinky', 'Thumb']) { const f = bn.fing && bn.fing[h][k]; if (!f || f.length < 3 || !f[0] || !f[1] || !f[2]) { bn.fing = null; break; } }
+      if (bn.fing) { bn.fingRest = new Map(); for (const h of ['R', 'L']) for (const k in bn.fing[h]) for (const b of bn.fing[h][k]) bn.fingRest.set(b, b.quaternion.clone()); } }
     // pose de descanso (pernas retas): usada quando o personagem está parado em pé, no lugar do quadro congelado da caminhada
     A.rest = []; m.traverse(o => { if (o.isBone && /(Hips|Spine\d?|(Left|Right)(UpLeg|Leg|Foot|ToeBase)|pelvis|spine_0\d|(thigh|calf|foot|ball)_[lr])$/.test(o.name)) A.rest.push([o, o.quaternion.clone(), /(Hips|pelvis)$/.test(o.name) ? o.position.clone() : null]); });
     A.idle = 1; }
@@ -259,7 +260,7 @@ function holdGun(A) {
   const poleR = sR.clone().add(down).addScaledVector(right, .45).addScaledVector(fwd, -.15), poleL = sL.clone().add(down).addScaledVector(right, -.45).addScaledVector(fwd, -.05);
   ik2(B.rA, B.rF, B.rH, at(G.wR), poleR);
   ik2(B.lA, B.lF, B.lH, at(G.wL), poleL);
-  if (B.fing) { const gq = A.gunAt.getWorldQuaternion(new THREE.Quaternion()), pist = A.wp === 'pistol' || A.wp === 'mpistol';
+  if (B.fing && (!cam || cam.position.distanceToSquared(A.root.position) < 196)) { const gq = A.gunAt.getWorldQuaternion(new THREE.Quaternion()), pist = A.wp === 'pistol' || A.wp === 'mpistol';
     gripHand(B, 'R', at(G.cR || G.R), gq, HANDS.R, s, poleR); gripHand(B, 'L', at(G.cL || G.L), gq, pist ? HANDS.Lp : HANDS.L, s, poleL); }
 }
 // ================= Mão fechada na arma (pulso girado + dedos dobrados) =================
@@ -293,8 +294,9 @@ function gripHand(B, h, grip, gq, P, s, pole) {
   const wrist = grip.clone().addScaledVector(nd, -(P.r * s + c.len * .14)).addScaledVector(fd, -c.len * P.fr).addScaledVector(td, P.u || 0);
   if (h === 'R') ik2(B.rA, B.rF, B.rH, wrist, pole); else ik2(B.lA, B.lF, B.lH, wrist, pole);
   c = orient();
-  // dedos: dobram em volta do eixo do polegar, na direção da palma
+  // dedos: partem sempre da pose de descanso (não da animação, senão tremem) e dobram em volta do eixo do polegar, na direção da palma
   const sg = h === 'R' ? 1 : -1, F = B.fing[h];
+  for (const k in F) for (const b of F[k]) b.quaternion.copy(B.fingRest.get(b)); F.Index[0].parent.updateMatrixWorld(true);
   for (const k of ['Index', 'Middle', 'Ring', 'Pinky']) for (let i = 0; i < 3; i++) { _g.q.setFromAxisAngle(td, sg * P.curl[k][i] * Math.PI / 180); worldRot(F[k][i], _g.q.clone()); }
   for (let i = 0; i < 3; i++) { _g.q.setFromAxisAngle(fd, -sg * P.curl.Thumb[i] * Math.PI / 180); worldRot(F.Thumb[i], _g.q.clone()); }
 }
