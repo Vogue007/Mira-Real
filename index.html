@@ -472,6 +472,18 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 #menu.authed #bSolo span svg{width:13px;height:13px}
 #menu.authed #progDot{position:absolute;top:12px;right:12px}
 #menu.authed .menu>:is(#bSolo,#bArena){order:5}
+/* ===== foto do perfil ===== */
+#menu .hubedit{margin-top:10px;min-height:38px;padding:0 14px;font-size:13px;border-radius:20px;background:#0a121f;gap:6px}#menu .hubedit svg{width:15px;height:15px;color:var(--gold)}
+.nh .avatar.ph,#menu .hubav.ph{background:var(--img) center/cover no-repeat,var(--c);color:transparent}
+.nh .fotobox{display:flex;align-items:center;gap:14px}
+.nh .phprev{position:relative;width:84px;height:84px;min-height:84px;flex:none;border-radius:50%;padding:0;border:3px solid var(--gold);background:var(--c,#1e63e5);color:var(--ink,#fff);font:italic 700 40px BC;overflow:hidden}
+.nh .phprev.ph{background:var(--img) center/cover no-repeat}.nh .phprev.ph span{display:none}
+.nh .phprev svg{position:absolute;right:4px;bottom:4px;width:22px;height:22px;padding:3px;border-radius:50%;background:#000a;color:#fff}
+.nh .fotobox h2{margin-bottom:3px}.nh .fotobox p{font-size:13px}
+.nh .phbtns{display:flex;align-items:center;gap:12px;margin-top:8px}
+.nh .phpick{display:inline-flex;white-space:nowrap;flex:none;align-items:center;gap:7px;margin:0;min-height:40px;padding:0 14px;border:1px solid var(--edge);border-radius:10px;background:linear-gradient(145deg,#192537,#111b2b);font:700 14px DM;cursor:pointer}
+.nh .phpick svg{width:17px;height:17px;color:var(--gold)}
+.nh .phbtns .link{min-height:40px;font-size:14px;color:#ff988c}
 /* ===== aviso para instalar o app (iPhone e Android) ===== */
 #instSheet{position:fixed;inset:0;z-index:60;display:none;align-items:flex-end;justify-content:center;background:#02060cc4;backdrop-filter:blur(3px)}
 #instSheet.on{display:flex}
@@ -593,6 +605,9 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 <p id="inviteNote" class="invnote" hidden></p>
 </div>
 <form id="dados" novalidate>
+<div class="fotobox"><button type="button" id="phPrev" class="phprev" aria-label="Escolher foto do perfil"><span id="phL"></span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg></button>
+<div><h2>Foto do perfil</h2><p id="phTxt">Aparece no seu perfil. Fica salva só neste celular.</p>
+<div class="phbtns"><label class="phpick" for="phFile"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg> <span id="phPickT">Escolher foto</span></label><input type="file" id="phFile" accept="image/*" hidden><button type="button" id="phDel" class="link" hidden>Remover</button></div></div></div>
 <div><label for="nick">Apelido</label><div class="field"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg><input id="name" maxlength="12" placeholder="Ex.: Lobo" autocomplete="nickname" required></div><div role="alert" id="accErr"></div></div>
 <div><label for="city">Cidade <small>(para o ranking da sua cidade)</small></label><div class="field"><input id="city" maxlength="40" placeholder="Ex.: Recife" autocomplete="address-level2"></div></div>
 <div><h2>Cor da camiseta <span id="cor"></span></h2>
@@ -650,6 +665,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 <div class="hubrank"><b id="hubLvl"></b><span id="hubRank"></span><em id="hubXp"></em></div>
 <div class="hubbar"><i id="hubBar"></i></div>
 <p id="hubAcc" class="hubacc"></p>
+<button type="button" id="hubEdit" class="hubedit"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/></svg> Editar perfil e foto</button>
 </div>
 <div class="intro">
 <small><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/></svg> Realidade aumentada</small>
@@ -815,7 +831,7 @@ function guestMenu(){me.name='Recruta';$('menu').classList.add('guest');$('menu'
 function useProf(){if(!prof)return;$('menu').classList.remove('guest');$('menu').classList.add('authed');$('quickSub').textContent='Partida rápida contra robôs';$('guestTip').hidden=true;prof.stats=Object.assign(NEWSTATS(),prof.stats||{});me.name=prof.name;me.color=prof.color;drawProf()}
 function tintEl(el,c){el.style.setProperty('--c',c);const n=parseInt(c.slice(1),16),l=(0.299*(n>>16&255)+0.587*(n>>8&255)+0.114*(n&255));el.style.setProperty('--ink',l>150?'#111622':'white')}
 function colorName(c){return(COLORS.find(x=>x[1]===c)||['Cor'])[0]}
-function drawProf(){if(!prof)return;const s=prof.stats;$('pAv').textContent=Array.from(prof.name)[0].toUpperCase();tintEl($('pLine'),prof.color);
+function drawProf(){if(!prof)return;const s=prof.stats;$('pAv').textContent=Array.from(prof.name)[0].toUpperCase();tintEl($('pLine'),prof.color);setPhoto($('pAv'),prof.photo);
   $('pName').textContent=prof.name;$('pTag').textContent='#'+prof.tag+' · '+colorName(prof.color);
   const acc=s.shots?Math.round(100*s.hits/s.shots)+'%':'–';const v=[s.games,s.wins,s.kills,acc];
   [...$('pStats').children].forEach((d,i)=>d.querySelector('b').textContent=v[i]);drawHub()}
@@ -823,15 +839,15 @@ function drawProf(){if(!prof)return;const s=prof.stats;$('pAv').textContent=Arra
 const RANKS=['Recruta','Soldado','Cabo','Sargento','Subtenente','Tenente','Capitão','Major','Coronel','General'];
 const rankXp=i=>50*i*(i+1);
 function drawHub(){if(!prof)return;const s=prof.stats,xp=s.games*10+s.wins*40+s.kills*5;let i=0;while(i<RANKS.length-1&&xp>=rankXp(i+1))i++;
-  tintEl($('hubAv'),prof.color);$('hubAvL').textContent=Array.from(prof.name)[0].toUpperCase();$('hubName').textContent=prof.name;
+  tintEl($('hubAv'),prof.color);setPhoto($('hubAv'),prof.photo);$('hubAvL').textContent=Array.from(prof.name)[0].toUpperCase();$('hubName').textContent=prof.name;
   $('hubTag').textContent='#'+prof.tag+(prof.city?' · '+prof.city:'');$('hubLvl').textContent='Nível '+(i+1);$('hubRank').textContent=RANKS[i];
   const top=i===RANKS.length-1,a=rankXp(i),b=rankXp(i+1);$('hubXp').textContent=top?xp+' XP':(xp-a)+' / '+(b-a)+' XP';$('hubBar').style.width=(top?100:Math.round(100*(xp-a)/(b-a)))+'%';drawHubAcc()}
 function drawHubAcc(){const W=window.NHW&&window.NHW.configured?window.NHW:null,on=!!(W&&W.user),em=on&&W.user.email||'';
   $('hubAcc').textContent=on?'Conta conectada'+(em?' · '+em.replace(/^(.{2}).*(@.*)$/,'$1•••$2'):''):'Perfil salvo neste celular';$('hubAcc').classList.toggle('on',on);$('hubDot').classList.toggle('on',on)}
-$('hubAv').onclick=()=>openAcc(true);
+$('hubAv').onclick=$('hubEdit').onclick=()=>openAcc(true);
 function openAcc(edit){$('acao').textContent=edit?'Editar':'Criar';$('salvar').textContent=edit?'Salvar alterações':'Criar perfil';
   $('bCancelAcc').hidden=!edit&&!!prof;$('accErr').textContent='';
-  $('name').value=prof?prof.name:'';$('city').value=prof&&prof.city||'';me.color=prof?prof.color:COLORS[0][1];accSex=prof&&prof.sex||'m';accSkin=prof&&prof.skin!=null?prof.skin:1;drawColors();drawArmsPick();show('account');$('account').scrollTop=0}
+  $('name').value=prof?prof.name:'';$('city').value=prof&&prof.city||'';me.color=prof?prof.color:COLORS[0][1];accSex=prof&&prof.sex||'m';accPhoto=prof&&prof.photo||'';drawPhPick();accSkin=prof&&prof.skin!=null?prof.skin:1;drawColors();drawArmsPick();show('account');$('account').scrollTop=0}
 let accSex='m',accSkin=1;const SKINS=['#e3b48f','#c08156','#9a5f3b','#5e3922'];
 function drawArmsPick(){[...$('sexPick').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===accSex));
   if(!$('skinPick').children.length)$('skinPick').innerHTML=SKINS.map((c,i)=>`<button type="button" data-k="${i}" aria-label="Tom ${i+1}"></button>`).join('');
@@ -846,13 +862,26 @@ let pendingAct='';function needProf(a){if(prof)return false;pendingAct=a;openAcc
 $('dados').onsubmit=e=>{e.preventDefault();const n=$('name').value.trim().replace(/\s+/g,' ').slice(0,12);
   if(n.length<2){$('accErr').textContent=n?'O apelido precisa ter pelo menos 2 letras.':'Digite seu apelido.';$('name').focus();return}
   if(!prof)prof={tag:String(Math.floor(Math.random()*9000+1000)),created:Date.now(),stats:NEWSTATS()};
-  prof.name=n;prof.color=me.color;prof.sex=accSex;prof.skin=accSkin;prof.city=$('city').value.trim().replace(/\s+/g,' ').slice(0,40);saveProf();window.VM3?.ready&&VM3.setArms(armsCfg());useProf();show('menu');$('inviteNote').hidden=true;autoJoin();
+  prof.name=n;prof.color=me.color;prof.sex=accSex;if(accPhoto)prof.photo=accPhoto;else delete prof.photo;prof.skin=accSkin;prof.city=$('city').value.trim().replace(/\s+/g,' ').slice(0,40);saveProf();window.VM3?.ready&&VM3.setArms(armsCfg());useProf();show('menu');$('inviteNote').hidden=true;autoJoin();
   if(pendingAct){const a=pendingAct;pendingAct='';setTimeout(()=>$(a==='create'?'bCreate':a==='join'?'bJoin':'bChallenge').click(),120)}};
 $('name').oninput=()=>$('accErr').textContent='';
+/* foto do perfil: recorta no centro, reduz para 256 px e guarda no aparelho */
+let accPhoto='';
+function setPhoto(el,url){el.classList.toggle('ph',!!url);if(url)el.style.setProperty('--img','url("'+url+'")');else el.style.removeProperty('--img')}
+function drawPhPick(){const b=$('phPrev'),n=$('name').value.trim()||(prof&&prof.name)||'?';tintEl(b,me.color);$('phL').textContent=Array.from(n)[0].toUpperCase();setPhoto(b,accPhoto);
+  $('phDel').hidden=!accPhoto;$('phPickT').textContent=accPhoto?'Trocar foto':'Escolher foto'}
+function readPhoto(f){return new Promise((ok,no)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const S=256,c=document.createElement('canvas');c.width=c.height=S;
+  const m=Math.min(im.naturalWidth,im.naturalHeight);c.getContext('2d').drawImage(im,(im.naturalWidth-m)/2,(im.naturalHeight-m)/2,m,m,0,0,S,S);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.82))};
+  im.onerror=()=>{URL.revokeObjectURL(u);no()};im.src=u})}
+$('phPrev').onclick=()=>$('phFile').click();
+$('phFile').onchange=async()=>{const f=$('phFile').files[0];$('phFile').value='';if(!f)return;
+  try{accPhoto=await readPhoto(f);drawPhPick()}catch(e){$('accErr').textContent='Não foi possível abrir essa imagem. Tente outra foto.'}};
+$('phDel').onclick=()=>{accPhoto='';drawPhPick()};
+$('name').addEventListener('input',()=>{if(!accPhoto)drawPhPick()});
 function drawColors(){if(!$('colors').children.length)$('colors').innerHTML=COLORS.map(([n,c])=>`<button type="button" data-c="${c}" aria-label="${n}"></button>`).join('');
   [...$('colors').children].forEach(b=>{tintEl(b,b.dataset.c);b.setAttribute('aria-pressed',b.dataset.c===me.color)});$('cor').textContent=colorName(me.color)}
 drawColors();
-$('colors').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){me.color=b.dataset.c;drawColors()}});
+$('colors').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){me.color=b.dataset.c;drawColors();drawPhPick()}});
 function show(id){if(window.nhRot)nhRot(id==='game'||id==='end');document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));document.querySelectorAll('video.banner').forEach(v=>{if(v.closest('.screen.on'))v.play().catch(()=>{});else v.pause()}); // vídeo escondido não fica rodando durante a partida
 if(window.SHOW)id==='lobby'?SHOW.play():SHOW.pause();if(id==='lobby'&&window.carTo){carUser=false;carIdle=performance.now();requestAnimationFrame(()=>carTo(wp,true))}}
 function readName(){if(prof){me.name=prof.name;me.color=prof.color}else me.name=me.name||'Recruta'}
