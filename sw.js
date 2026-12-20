@@ -1,7 +1,7 @@
 // Service worker do Neewhonor: abre rápido, guarda modelos e bibliotecas, e mostra notificações.
-const V = 'nh-v22';
+const V = 'nh-v23';
 const CORE = ['./', 'index.html', 'i18n.js', 'clip.js', 'vm3d.js', 'arena.js', 'maps.js', 'showcase.js', 'config.js', 'wallet.js', 'assets/vendor/qrcode.js', 'manifest.webmanifest', 'favicon.ico',
-  'assets/logo.png', 'assets/herois.webp', 'assets/sala.webp', 'assets/dm-400.ttf', 'assets/dm-700.ttf', 'assets/bc-700.ttf', 'assets/bc-700i.ttf',
+  'assets/logo.png', 'assets/herois.webp', 'assets/banner.jpg', 'assets/sala.webp', 'assets/dm-400.ttf', 'assets/dm-700.ttf', 'assets/bc-700.ttf', 'assets/bc-700i.ttf',
   'icons/icon-192.png', 'icons/icon-96.png', 'icons/badge-96.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
@@ -15,6 +15,7 @@ self.addEventListener('fetch', e => {
       .catch(() => caches.match('index.html')));
     return;
   }
+  if (same && /\.(mp4|webm)$/.test(u.pathname)) return; // vídeo: direto da rede (o navegador pede por partes)
   if (!same && !CACHEABLE.test(r.url)) return;
   if (same && /\.(js|webmanifest)$/.test(u.pathname)) { // código do jogo: rede primeiro, para nunca misturar versões
     e.respondWith(fetch(r).then(res => { if (res.ok) { const cp = res.clone(); caches.open(V).then(c => c.put(r, cp)); } return res; }).catch(() => caches.match(r, { ignoreSearch: true })));
