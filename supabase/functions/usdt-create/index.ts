@@ -1,33 +1,36 @@
-// Depósito em USDT (rede TRON / TRC20) pelo NOWPayments, que cuida da custódia e da conversão.
-// NOWPAYMENTS_SANDBOX=true usa o ambiente de testes.
+// Depósito em USDT (rede TRON / TRC20) pela CoinPayments. O jogador recebe um endereço e o valor exato.
 import { admin, env, getUser, json, readCoins, serve } from "../_shared/util.ts";
+import { cp, USDT } from "../_shared/coinpayments.ts";
 
 serve(async (req) => {
   const user = await getUser(req);
   if (!user) return json({ error: "faça login" }, 401);
   const { coins, s } = await readCoins(req);
-  const test = (Deno.env.get("NOWPAYMENTS_SANDBOX") ?? "true") !== "false";
-  if (!test && !s.real_money) return json({ error: "pagamentos com dinheiro real estão desligados" }, 403);
-  const base = test ? "https://api-sandbox.nowpayments.io" : "https://api.nowpayments.io";
+  if (!s.real_money) return json({ error: "pagamentos com dinheiro real estão desligados" }, 403);
   const db = admin();
   const { data: dep, error } = await db.from("deposits")
-    .insert({ user_id: user.id, provider: "usdt", coins, local_amount: coins, currency: "USDT", fx_rate: 1, test })
+    .insert({ user_id: user.id, provider: "usdt", coins, local_amount: coins, currency: "USD", fx_rate: 1, test: false })
     .select("id").single();
   if (error) throw error;
-  const r = await fetch(`${base}/v1/payment`, {
-    method: "POST",
-    headers: { "x-api-key": env("NOWPAYMENTS_API_KEY"), "Content-Type": "application/json" },
-    body: JSON.stringify({
-      price_amount: coins,
-      price_currency: "usd",
-      pay_currency: "usdttrc20",
-      order_id: dep.id,
-      order_description: `${coins} NeewCoins`,
-      ipn_callback_url: `${env("SUPABASE_URL")}/functions/v1/usdt-webhook`,
-    }),
+  let t;
+  try {
+    t = await cp("create_transaction", {
+      amount: coins,
+      currency1: "USD",
+      currency2: USDT(),
+      buyer_email: user.email ?? "",
+      item_name: `${coins} NeewCoins`,
+      custom: dep.id,
+      invoice: dep.id,
+      ipn_url: `${env("SUPABASE_URL")}/functions/v1/usdt-webhook`,
+    });
+  } catch (e) {
+    await db.from("deposits").update({ status: "failed" }).eq("id", dep.id);
+    throw e;
+  }
+  await db.from("deposits").update({ provider_ref: String(t.txn_id) }).eq("id", dep.id);
+  return json({
+    deposit_id: dep.id, address: t.address, amount: t.amount, network: "TRC20",
+    expires_in: t.timeout, status_url: t.status_url, checkout_url: t.checkout_url, test: false,
   });
-  const p = await r.json();
-  if (!r.ok) throw new Error(p?.message ?? "erro ao gerar endereço USDT");
-  await db.from("deposits").update({ provider_ref: String(p.payment_id) }).eq("id", dep.id);
-  return json({ address: p.pay_address, amount: p.pay_amount, network: "TRC20", test });
 });

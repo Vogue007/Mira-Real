@@ -1,26 +1,34 @@
-// IPN do NOWPayments: assinatura HMAC-SHA512 do JSON com as chaves em ordem alfabética.
-import { admin, env, hmacHex, json, safeEqual, serve } from "../_shared/util.ts";
-
-function sortKeys(v: unknown): unknown {
-  if (Array.isArray(v)) return v.map(sortKeys);
-  if (v && typeof v === "object")
-    return Object.fromEntries(Object.keys(v as object).sort().map((k) => [k, sortKeys((v as Record<string, unknown>)[k])]));
-  return v;
-}
+// Avisos (IPN) da CoinPayments: depósitos (ipn_type api) e saques (ipn_type withdrawal).
+import { admin, json, serve } from "../_shared/util.ts";
+import { readIpn } from "../_shared/coinpayments.ts";
 
 serve(async (req) => {
-  const body = await req.json();
-  const sig = req.headers.get("x-nowpayments-sig") ?? "";
-  const calc = await hmacHex("SHA-512", env("NOWPAYMENTS_IPN_SECRET"), JSON.stringify(sortKeys(body)));
-  if (!safeEqual(calc, sig)) return json({ error: "assinatura" }, 401);
+  const f = await readIpn(req);
+  if (!f) return json({ error: "assinatura" }, 401);
   const db = admin();
-  const { data: dep } = await db.from("deposits").select("id,coins,status").eq("id", body.order_id).maybeSingle();
+  const st = Number(f.status);
+
+  if (f.ipn_type === "withdrawal") {
+    const { data: w } = await db.from("withdrawals").select("id,status").eq("provider_ref", f.id).maybeSingle();
+    if (!w || w.status !== "requested") return json({ ignored: true });
+    if (st === 2) {
+      const { error } = await db.rpc("admin_withdraw_paid", { p_id: w.id, p_e2e: f.txn_id || f.id });
+      if (error) throw error;
+    } else if (st < 0) {
+      // Saque cancelado na CoinPayments: volta para a fila do admin, que pode reenviar ou recusar.
+      await db.from("withdrawals").update({ provider_ref: null, note: `CoinPayments: ${f.status_text ?? "cancelado"}` }).eq("id", w.id);
+    }
+    return json({ ok: true });
+  }
+
+  const { data: dep } = await db.from("deposits").select("id,coins,status,provider_ref")
+    .eq("provider", "usdt").eq("provider_ref", f.txn_id).maybeSingle();
   if (!dep) return json({ ignored: true });
-  if (body.payment_status === "finished" && Number(body.price_amount) >= Number(dep.coins)) {
-    const { error } = await db.rpc("credit_deposit", { p_deposit: dep.id, p_provider_ref: String(body.payment_id) });
+  if ((st >= 100 || st === 2) && f.currency1 === "USD" && Number(f.amount1) >= Number(dep.coins)) {
+    const { error } = await db.rpc("credit_deposit", { p_deposit: dep.id, p_provider_ref: f.txn_id });
     if (error) throw error;
-  } else if (["failed", "expired", "refunded"].includes(body.payment_status) && dep.status === "pending") {
-    await db.from("deposits").update({ status: body.payment_status === "expired" ? "expired" : "failed" }).eq("id", dep.id);
+  } else if (st < 0 && dep.status === "pending") {
+    await db.from("deposits").update({ status: st === -1 ? "expired" : "failed" }).eq("id", dep.id);
   }
   return json({ ok: true });
 });

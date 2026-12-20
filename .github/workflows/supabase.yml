@@ -1,7 +1,7 @@
 # Publica o banco (migrations) e as Edge Functions da carteira no Supabase.
 # Precisa dos secrets do repositório: SUPABASE_ACCESS_TOKEN, SUPABASE_PROJECT_REF, SUPABASE_DB_PASSWORD.
 # Opcionais (chaves de pagamento): STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, PEACH_API_KEY,
-# NOWPAYMENTS_API_KEY, NOWPAYMENTS_IPN_SECRET, NOWPAYMENTS_SANDBOX.
+# CP_PUBLIC_KEY, CP_PRIVATE_KEY, CP_IPN_SECRET, CP_MERCHANT_ID.
 name: Supabase
 on:
   workflow_dispatch:
@@ -27,12 +27,13 @@ jobs:
           STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
           STRIPE_WEBHOOK_SECRET: ${{ secrets.STRIPE_WEBHOOK_SECRET }}
           PEACH_API_KEY: ${{ secrets.PEACH_API_KEY }}
-          NOWPAYMENTS_API_KEY: ${{ secrets.NOWPAYMENTS_API_KEY }}
-          NOWPAYMENTS_IPN_SECRET: ${{ secrets.NOWPAYMENTS_IPN_SECRET }}
-          NOWPAYMENTS_SANDBOX: ${{ secrets.NOWPAYMENTS_SANDBOX }}
+          CP_PUBLIC_KEY: ${{ secrets.CP_PUBLIC_KEY }}
+          CP_PRIVATE_KEY: ${{ secrets.CP_PRIVATE_KEY }}
+          CP_IPN_SECRET: ${{ secrets.CP_IPN_SECRET }}
+          CP_MERCHANT_ID: ${{ secrets.CP_MERCHANT_ID }}
         run: |
           : > .secrets.env
-          for k in STRIPE_SECRET_KEY STRIPE_WEBHOOK_SECRET PEACH_API_KEY NOWPAYMENTS_API_KEY NOWPAYMENTS_IPN_SECRET NOWPAYMENTS_SANDBOX; do
+          for k in STRIPE_SECRET_KEY STRIPE_WEBHOOK_SECRET PEACH_API_KEY CP_PUBLIC_KEY CP_PRIVATE_KEY CP_IPN_SECRET CP_MERCHANT_ID; do
             v="${!k}"; [ -n "$v" ] && echo "$k=$v" >> .secrets.env
           done
           echo "SITE_URL=https://neewhonor.com" >> .secrets.env
