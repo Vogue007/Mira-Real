@@ -284,7 +284,7 @@ TABS.resumo = async () => {
   view.innerHTML = `
   <div class="tiles">
     ${tile('Dinheiro real', s.real_money ? '<span class="okc">Ligado</span>' : '<span class="warnc">Desligado</span>', s.real_money ? 'Depósitos e saques valem dinheiro' : 'Só moedas de teste')}
-    ${tile('Receita da casa', nc(revenue), `Taxa das partidas ${nc(a['house:rake'])} · Loja ${nc(a['house:shop'])}`)}
+    ${tile('Receita da casa', nc(revenue), `Taxa das partidas ${nc(a['house:rake'])} · Loja (só carteira) ${nc(a['house:shop'])}`)}
     ${tile('Depósitos reais', nc(o.dep_real.total), `${brl(o.dep_real.brl)} em Pix · hoje ${nc(o.dep_real.today)} · 7 dias ${nc(o.dep_real.d7)}`)}
     ${tile('Saques pagos', brl(o.wd_paid.brl), `${o.wd_paid.count} saques · ${nc(o.wd_paid.coins)}`)}
     <div class="tile link ${o.wd_pending.count ? 'alert' : ''}" data-go="saques"><div class="k">Saques para pagar</div><div class="v">${o.wd_pending.count}</div><div class="s">${brl(o.wd_pending.brl)} · ${nc(o.wd_pending.coins)}</div></div>
@@ -313,7 +313,7 @@ TABS.resumo = async () => {
   view.querySelectorAll('[data-go]').forEach(el => el.onclick = () => go(el.dataset.go));
   drawChart($('chart'), o.series);
 };
-const ACC = { 'house:rake': 'Taxa das partidas', 'house:shop': 'Loja (munição e granadas)', 'house:bonus': 'Bônus dados', 'house:adjust': 'Ajustes manuais',
+const ACC = { 'house:rake': 'Taxa das partidas', 'house:shop': 'Loja paga com a carteira (munição, granadas, skins)', 'house:promo': 'Moedas de jogo dadas (missões, passe, indicação), menos as gastas na loja', 'house:bonus': 'Bônus dados', 'house:adjust': 'Ajustes manuais',
   'hold:withdraw': 'Saques aguardando pagamento', 'ext:pix': 'Entradas por Pix', 'ext:stripe': 'Entradas por cartão', 'ext:usdt': 'Entradas por USDT', 'ext:pix_out': 'Saídas por Pix (saques pagos)' };
 
 function drawChart(el, rows) {
