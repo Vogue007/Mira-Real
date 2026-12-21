@@ -104,7 +104,8 @@ const D = [
 ['O jogo fica melhor com a tela deitada. Se a tela não girar, desligue o bloqueio de rotação na Central de Controle.',"The game plays better in landscape. If the screen won't rotate, turn off Rotation Lock in Control Center.",'El juego se ve mejor en horizontal. Si la pantalla no gira, desactiva el bloqueo de rotación en el Centro de control.'],
 ['O jogo fica melhor com a tela deitada.','The game plays better in landscape.','El juego se ve mejor en horizontal.'],
 ['Virar a tela','Rotate the screen','Girar la pantalla'],
-['Jogar em pé','Play in portrait','Jugar en vertical'],
+['Para continuar, coloque o celular na horizontal.','To continue, turn your phone sideways.','Para continuar, gira el móvil en horizontal.'],
+['Para continuar, vire o celular. Se necessário, desative o bloqueio de rotação na Central de Controle.','To continue, turn your phone sideways. If needed, turn off Rotation Lock in Control Center.','Para continuar, gira el móvil. Si es necesario, desactiva el bloqueo de rotación en el Centro de control.'],
 ['Gire o celular de lado.','Turn your phone sideways.','Gira el celular de lado.'],
 // ---- tutoriais em vídeo (narração em português, legendas em português)
 ['Tutoriais em vídeo','Video tutorials','Tutoriales en video'],['=6 vídeos','6 videos (PT)','6 videos (PT)'],['Partida com aposta','Wager match','Partida con apuesta'],['X1 valendo NeewCoins, do pote ao prêmio','1v1 for NeewCoins, from pot to prize','1 contra 1 por NeewCoins, del bote al premio'],['Como jogar (resumo)','How to play (summary)','Cómo jugar (resumen)'],['Próximo tutorial','Next tutorial','Siguiente tutorial'],

@@ -572,14 +572,64 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 #shop button b{color:#ffd77a;margin-left:6px}
 #endPrize{color:#ffd77a;font-weight:700;font-size:20px;min-height:0}
 #endPrize:empty{display:none}
-#intro{position:fixed;inset:0;z-index:9999;background:#070b14;display:flex;align-items:center;justify-content:center;transition:opacity .4s}
+/* Horizontal opening: cinematic frame and luminous progress indicator. */
+#intro{position:fixed;inset:0;z-index:9999;background:#04080e;display:flex;align-items:center;justify-content:center;transition:opacity .35s}
 #intro.sai{opacity:0;pointer-events:none}
-#intro video{width:100%;height:100%;object-fit:cover}
-@media (orientation:landscape){#intro video{object-fit:contain}}
-#introToque{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 14vh);margin:0;text-align:center;color:#ffca5c;font:700 18px system-ui,sans-serif;letter-spacing:2px;text-transform:uppercase;text-shadow:0 2px 10px #000;display:none;animation:introPisca 1.4s ease-in-out infinite}
-#intro.toque{cursor:pointer}#intro.toque #introToque{display:block}
-@keyframes introPisca{50%{opacity:.35}}
-
+#intro video{width:100%;height:100%;object-fit:contain}
+#introLoad{position:absolute;left:50%;transform:translateX(-50%);bottom:max(15px,calc(env(safe-area-inset-bottom) + 10px));width:min(72%,760px);color:#fff;font:700 12px DM,system-ui,sans-serif;letter-spacing:1.9px;text-transform:uppercase;filter:drop-shadow(0 2px 6px #000);padding:10px 0}
+#introLoad:before{content:"";position:absolute;inset:-22px -24px -8px;background:linear-gradient(0deg,#02050ddd,transparent);z-index:-1;pointer-events:none}
+#introLoad .introMeta{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+#introPct{font-variant-numeric:tabular-nums;color:#ffdc81;letter-spacing:1px;font-size:15px}
+#introProgress{height:6px;border-radius:4px;background:#142230;border:1px solid #dcb35b69;box-shadow:0 0 12px #f1ad2826;position:relative}
+#introFill{position:absolute;left:0;top:0;height:100%;width:0;border-radius:3px;background:linear-gradient(90deg,#946018,#ffc750 75%,#fff5b4);box-shadow:0 0 12px #ffbd3cbb}
+#introFill:after{content:"";position:absolute;right:0;top:-3px;bottom:-3px;width:3px;background:#fff3be;box-shadow:0 0 12px 3px #ffd65a;border-radius:3px}
+#rotOv{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;background:#04080e;z-index:10001;color:#f6f8fc}
+#rotOv[open]{display:flex}
+#rotOv::backdrop{background:#04080e}
+#rotOv p{max-width:330px;line-height:1.5}
+#rotOv button[hidden]{display:none!important}
+#rotOv .gold{max-width:290px}
+@media (orientation:landscape){
+  #menu{padding:0;overflow:hidden}
+  #menu>main{width:100%;max-width:none;height:100dvh;min-height:0;background:#090f19;box-shadow:none}
+  #menu>main>header{left:max(20px,env(safe-area-inset-left));right:max(20px,env(safe-area-inset-right));height:58px;top:env(safe-area-inset-top)}
+  #menu>main>.pg{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:clamp(14px,3vw,48px);height:100dvh;min-height:0;padding:calc(58px + env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));align-items:stretch}
+  #menu .art{grid-area:1/1;position:relative;inset:auto;width:100%;height:100%;border-radius:12px;overflow:hidden;background-position:center;background-size:cover;z-index:-1}
+  #menu .art:after{background:linear-gradient(180deg,#090f1915 0%,transparent 26%,#090f19a0 62%,#090f19 98%)}
+  #menu .art video.banner{object-fit:cover}
+  #menu .intro,#menu.authed .hub{grid-area:1/1;height:100%;min-height:0;margin:0;padding:12px clamp(8px,2vw,24px);justify-content:flex-end;align-items:center;overflow:auto;scrollbar-width:thin}
+  #menu .intro h1,#menu h1{font-size:clamp(38px,6.3vw,100px)}
+  #menu .intro p{font-size:clamp(11px,1.5vw,16px)}
+  #menu .hubav{margin:0;width:clamp(46px,8vh,92px);height:clamp(46px,8vh,92px);min-height:clamp(46px,8vh,92px);font-size:clamp(24px,4vh,44px)}
+  #menu .hub h1{font-size:clamp(26px,5vh,54px);line-height:1.12}
+  #menu .hub small,#menu .hubrank,#menu .hubacc{margin-top:5px}
+  #menu .hubedit{margin-top:5px;min-height:34px}
+  #menu .menu,#menu.authed .menu{grid-area:1/2;min-height:0;overflow-y:auto;overflow-x:hidden;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;justify-content:stretch;gap:10px;padding:2px 8px 12px 0;scrollbar-width:thin;scrollbar-color:#586276 transparent}
+  #menu .menu>*{grid-column:1/-1}
+  #menu #bQuick{min-height:64px;box-shadow:0 0 16px #ffca5c38}
+  #menu #bQuick b{font-size:clamp(22px,3.8vw,32px)}
+  #menu .menu>:is(#bSolo,#bArena,#bProg,#bTut){grid-column:auto;min-height:58px;flex-wrap:wrap;padding:9px;justify-content:center;line-height:1.2}
+  #menu.authed .menu>:is(#bSolo,#bArena,#bProg,#bTut){min-height:80px}
+  #menu .menu>:is(#bSolo,#bArena)>svg:last-child{display:none}
+  #menu .menu .cred{grid-column:1/-1}
+  #menu .menu .ficha .stats{gap:4px}
+  #menu .menu .ficha .stats>div{min-width:0}
+  .nh:not(#menu) main{max-width:min(100%,850px)}
+  #quickModeDlg{width:min(84vw,800px)}
+}
+@media (orientation:landscape) and (max-height:430px){
+  #menu>main>header{height:44px}
+  #menu>main>header .marca{font-size:21px}
+  #menu>main>header .marca img{width:28px;height:30px}
+  #menu>main>.pg{padding-top:calc(46px + env(safe-area-inset-top));gap:14px}
+  #menu .intro{padding-bottom:10px}
+  #menu .hub>p{font-size:11px}
+  #menu .hubrank{font-size:11px}
+  #menu #bQuick{min-height:54px}
+  #menu #bQuick small{font-size:11px}
+  #menu .menu{gap:8px}
+  #menu .menu .guesttip{font-size:12px;padding:7px 10px}
+}
 /* Seletor de modo da partida rápida */
 #quickModeDlg{box-sizing:border-box;width:min(560px,calc(100% - 24px));max-width:none;max-height:calc(100% - 24px);max-height:calc(100dvh - 24px);padding:16px;margin:auto;background:#0b1422;border:1px solid #354256;border-radius:16px;overflow:auto;box-shadow:0 12px 64px #000b}
 #quickModeDlg::backdrop{background:#030810df;backdrop-filter:blur(5px)}
@@ -615,19 +665,9 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 </head>
 <body>
 <!-- VINHETA: vídeo de abertura, uma vez por abertura do app -->
-<div id="intro" aria-hidden="true"><video playsinline preload="auto" poster="assets/intro.jpg" src="assets/intro.mp4"></video><p id="introToque">Toque para começar</p></div>
-<script>(function(){var d=document.getElementById('intro'),v=d.querySelector('video'),feito=0,t;
-  // vinheta sempre ao abrir, com som, sem pular nem mutar
-  function fim(){if(feito)return;feito=1;clearTimeout(t);d.classList.add('sai');v.pause();v.removeAttribute('src');v.load();setTimeout(function(){d.remove()},450)}
-  v.addEventListener('ended',fim);v.addEventListener('error',fim);
-  v.addEventListener('playing',function(){clearTimeout(t);t=setTimeout(fim,(v.duration||4)*1000+5000)}); // só se o vídeo travar
-  function tocar(){v.muted=false;v.volume=1;return v.play()}
-  var p=tocar();
-  if(p&&p.catch)p.catch(function(){ // o navegador exige um toque antes de liberar o som
-    d.classList.add('toque');
-    d.addEventListener('pointerdown',function go(){d.removeEventListener('pointerdown',go);d.classList.remove('toque');v.currentTime=0;tocar().catch(fim)});
-  });
-})();</script>
+<dialog class="nh" id="rotOv" aria-labelledby="rotT"><div class="ph" aria-hidden="true"></div><h2 id="rotT">Vire o celular de lado</h2><p id="rotTxt">Para continuar, coloque o celular na horizontal.</p><button class="gold" id="rotGo" type="button" hidden>Virar a tela</button></dialog>
+<div id="intro"><video playsinline preload="auto" poster="assets/intro-horizontal.jpg" src="assets/intro-horizontal.mp4" aria-hidden="true"></video><div id="introLoad"><div class="introMeta"><span>Carregando…</span><strong id="introPct" class="notr">0%</strong></div><div id="introProgress" role="progressbar" aria-label="Carregando…" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="introFill"></div></div></div></div>
+<script src="intro-landscape.js"></script>
 
 <!-- CONTA -->
 <section class="screen nh" id="account"><main><header><div class="marca"><img src="assets/logo.png" alt=""><b>NEEW<span>HONOR</span></b></div><button aria-label="Como jogar" class="ajuda"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button></header><div class="pg">
@@ -771,7 +811,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 <ol id="instSteps"></ol>
 <div class="ibtns"><button class="link" id="instDone" type="button">Já instalei</button><button id="instLater" type="button">Agora não</button></div>
 </div></div>
-<div class="nh" id="rotOv" role="dialog" aria-modal="true" aria-labelledby="rotT"><div class="ph" aria-hidden="true"></div><h2 id="rotT">Vire o celular de lado</h2><p id="rotTxt">O jogo fica melhor com a tela deitada.</p><button class="gold" id="rotGo" type="button">Virar a tela</button><button class="link" id="rotSkip" type="button">Jogar em pé</button></div>
+
 <template id="icoShare"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m8 7 4-4 4 4"/><path d="M8 11H6a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-2"/></svg></template><template id="icoAdd"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8"/><path d="M8 12h8"/></svg></template>
 <div class="nh" id="nhLayer"><dialog id="quickModeDlg" aria-labelledby="qmTitle">
 <div class="qmHead"><h2 id="qmTitle">Escolha como jogar</h2><button class="qmClose" id="qmClose" type="button" aria-label="Fechar" autofocus>×</button></div>
@@ -829,7 +869,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
   </div>
 </section>
 
-<script src="i18n.js?v=training2"></script>
+<script src="i18n.js?v=landscape1"></script>
 <script src="ar-calibration.js"></script>
 <script src="holo.js"></script>
 <script src="clip.js"></script>
@@ -929,8 +969,9 @@ function drawColors(){if(!$('colors').children.length)$('colors').innerHTML=COLO
   [...$('colors').children].forEach(b=>{tintEl(b,b.dataset.c);b.setAttribute('aria-pressed',b.dataset.c===me.color)});$('cor').textContent=colorName(me.color)}
 drawColors();
 $('colors').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){me.color=b.dataset.c;drawColors();drawPhPick()}});
-function show(id){if(window.nhRot)nhRot(id==='game'||id==='end');document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));document.querySelectorAll('video.banner').forEach(v=>{if(v.closest('.screen.on')){if(!v.hasAttribute('src'))v.src=v.dataset.src;v.play().catch(()=>{})}else{v.pause();if(v.hasAttribute('src')){v.removeAttribute('src');v.load()}}}); // vídeo escondido não fica rodando durante a partida
+function show(id){if(window.nhRot)nhRot(id==='game'||id==='end');document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));document.querySelectorAll('video.banner').forEach(v=>{if(v.closest('.screen.on')&&!window.nhIntroActive){if(!v.hasAttribute('src'))v.src=v.dataset.src;v.play().catch(()=>{})}else{v.pause();if(v.hasAttribute('src')){v.removeAttribute('src');v.load()}}}); // vídeo escondido não fica rodando durante a partida
 if(window.SHOW)id==='lobby'?SHOW.play():SHOW.pause();if(id==='lobby'&&window.carTo){carUser=false;carIdle=performance.now();requestAnimationFrame(()=>carTo(wp,true))}}
+document.addEventListener('nh:intro-done',()=>{const active=document.querySelector('.screen.on');if(active)show(active.id)});
 function readName(){if(prof){me.name=prof.name;me.color=prof.color}else me.name=me.name||'Recruta'}
 function menuErr(t){$('menuErr').textContent=t}
 /* janela e aviso no estilo das telas */
@@ -1784,28 +1825,9 @@ $('bInstall').onclick=()=>{askNotify();instOpen()};
   if(isAndroid&&!installEv){try{const a=navigator.getInstalledRelatedApps&&await navigator.getInstalledRelatedApps();if(a&&a.length){setInst(1);return}}catch(e){}}
   if(instFlag()&&!installEv)return;
   for(let k=0;k<40&&(document.getElementById('intro')||!$('menu').classList.contains('on'));k++)await new Promise(r=>setTimeout(r,500));
-  if(!$('menu').classList.contains('on'))return;
+  if(document.getElementById('intro')||!$('menu').classList.contains('on'))return;
   try{sessionStorage.setItem('nh_inst_seen','1')}catch(e){}
   instOpen()})();
-/* tela deitada durante a partida: trava em paisagem quando o navegador deixa; senão pede para girar */
-const touchDev=matchMedia('(pointer:coarse)').matches;
-let rotWant=false,rotSkip=false,fsOurs=false;
-async function lockLand(){if(!screen.orientation||!screen.orientation.lock)return false;
-  try{await screen.orientation.lock('landscape');return true}catch(e){}
-  try{if(!document.fullscreenElement&&document.documentElement.requestFullscreen&&(!navigator.userActivation||navigator.userActivation.isActive)){await document.documentElement.requestFullscreen({navigationUI:'hide'});fsOurs=true;await screen.orientation.lock('landscape');return true}}catch(e){}
-  return false}
-function rotCheck(){$('rotOv').classList.toggle('on',rotWant&&!rotSkip&&matchMedia('(orientation:portrait)').matches)}
-matchMedia('(orientation:portrait)').addEventListener('change',rotCheck);
-async function gameLandscape(on){if(on===rotWant)return;rotWant=on;
-  if(!on){$('rotOv').classList.remove('on');try{screen.orientation&&screen.orientation.unlock&&screen.orientation.unlock()}catch(e){}
-    if(fsOurs&&document.fullscreenElement)document.exitFullscreen().catch(()=>{});fsOurs=false;return}
-  if(!touchDev){rotWant=false;return}
-  rotSkip=false;await lockLand();setTimeout(rotCheck,350)}
-$('rotGo').hidden=isIOS||!(screen.orientation&&screen.orientation.lock);
-if(isIOS)$('rotTxt').textContent='O jogo fica melhor com a tela deitada. Se a tela não girar, desligue o bloqueio de rotação na Central de Controle.';
-$('rotGo').onclick=async()=>{if(!await lockLand())nhToast('Gire o celular de lado.');setTimeout(rotCheck,350)};
-$('rotSkip').onclick=()=>{rotSkip=true;rotCheck()};
-window.nhRot=gameLandscape;
 function askNotify(){try{if(window.Notification&&Notification.permission==='default')Notification.requestPermission()}catch(e){}}
 ['bCreate','bJoin'].forEach(id=>$(id).addEventListener('click',askNotify));
 async function notify(title,body){try{
