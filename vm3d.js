@@ -617,6 +617,7 @@ function applySkin() {
 window.VM3 = {
   ready: false,
   async start(canvas, onProgress) { await init(canvas, onProgress); this.ready = true; },
+  hasArsenal(keys) { return this.ready && !renderer.getContext().isContextLost() && keys.length === Object.keys(GUNS).length && keys.every(k => !!models[k]) && !!nadeModel; },
   enableSensors,
   setWeapon(k) { if (k !== st.wp) setWeapon(k); },
   sync(s) { st.aiming = !!s.aiming; st.hidden = !!s.hidden; if (s.wp && s.wp !== st.wp) setWeapon(s.wp); },
