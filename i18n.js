@@ -3,6 +3,21 @@
 // Cada linha: [português, inglês, espanhol]. Começando com '=' só troca quando é o texto inteiro do elemento.
 (function () {
 const D = [
+["Treino com câmera", "Camera training", "Entrenamiento con cámara"],
+["5 tipos de drones · 10 ondas · chefões", "5 drone types · 10 waves · bosses", "5 tipos de drones · 10 oleadas · jefes"],
+["Treino de mira", "Aim practice", "Práctica de puntería"],
+["Treino original da câmera", "Original camera practice", "Entrenamiento original con cámara"],
+["Recorde neste dispositivo:", "Record on this device:", "Récord en este dispositivo:"],
+["Jogue em um local seguro e livre de obstáculos.", "Play in a safe area free of obstacles.", "Juega en un lugar seguro y sin obstáculos."],
+["Gire o celular para mirar. Sem sensores, arraste a tela.", "Turn your phone to aim. Without sensors, drag the screen.", "Gira el móvil para apuntar. Sin sensores, arrastra la pantalla."],
+["MISSÃO CONCLUÍDA", "MISSION COMPLETE", "MISIÓN COMPLETADA"],
+["FIM DA INVASÃO", "INVASION OVER", "FIN DE LA INVASIÓN"],
+["Jogar novamente", "Play again", "Jugar otra vez"],
+["drones eliminados", "drones eliminated", "drones eliminados"],
+["Recorde:", "Record:", "Récord:"],
+["=ONDA", "WAVE", "OLEADA"],
+["CHEFÃO", "BOSS", "JEFE"],
+["restantes", "remaining", "restantes"],
 ["Cor do perfil", "Profile color", "Color del perfil"],
 ["Escolha uma cor para seu perfil. A identificação na câmera será configurada na sala.", "Choose a profile color. Camera identification is configured in the lobby.", "Elige un color para tu perfil. La identificación por cámara se configura en la sala."],
 ["Tom de pele dos braços", "Arm skin tone", "Tono de piel de los brazos"],
