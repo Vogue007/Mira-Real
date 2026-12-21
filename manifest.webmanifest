@@ -10,7 +10,7 @@
     "fullscreen",
     "standalone"
   ],
-  "orientation": "portrait",
+  "orientation": "landscape",
   "background_color": "#090f19",
   "theme_color": "#090f19",
   "lang": "pt-BR",

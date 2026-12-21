@@ -1,0 +1,41 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const root = path.join(__dirname,'..');
+const read = f=>fs.readFileSync(path.join(root,f),'utf8');
+const src=read('intro-landscape.js');
+const html=read('index.html');
+assert.equal(JSON.parse(read('manifest.webmanifest')).orientation,'landscape');
+assert.match(html,/id="rotOv"/);
+assert.equal((html.match(/id="rotOv"/g)||[]).length,1);
+assert(!html.includes('rotSkip'));
+assert.match(html,/assets\/intro-horizontal\.mp4/);
+assert.match(html,/assets\/intro-horizontal\.jpg/);
+assert.match(html,/grid-template-columns:minmax\(0,1\.05fr\) minmax\(0,1fr\)/);
+assert.match(read('sw.js'),/intro-landscape\.js/);
+assert.match(read('sw.js'),/nh-v37/);
+function harness({mobile=true,portrait=true,failPlay=false}={}){
+ let time=0,id=0,raf=new Map(),timers=[],events={};
+ const el=()=>({style:{},events:{},attributes:{},hidden:false,open:false,inert:false,textContent:'',classList:{add(){}},addEventListener(n,fn){this.events[n]=fn},setAttribute(n,v){this.attributes[n]=v;if(n==='open')this.open=true},removeAttribute(n){delete this.attributes[n]},showModal(){this.open=true},close(){this.open=false},remove(){this.removed=true}});
+ const gate=el(),rotate=el(),txt=el(),bar=el(),fill=el(),num=el(),intro=el(),video=el(),screenEl=el();
+ video.play=()=>{video.played=true;video.paused=false;if(failPlay)return Promise.reject(Error('blocked'));video.events.playing?.();return Promise.resolve()};video.pause=()=>video.paused=true;video.load=()=>{};intro.querySelector=()=>video;
+ const map={intro,rotOv:gate,rotGo:rotate,rotTxt:txt,introProgress:bar,introFill:fill,introPct:num};
+ const media={matches:portrait,addEventListener(n,fn){this.fn=fn}};
+ const doc={hidden:false,getElementById:n=>map[n],querySelectorAll:()=>[screenEl],addEventListener(n,fn){events[n]=fn},dispatchEvent(e){this.lastEvent=e.type}};
+ const ctx={document:doc,navigator:{userAgent:mobile?'Android':'desktop',platform:'Linux',maxTouchPoints:mobile?1:0},screen:{},matchMedia:q=>q.includes('orientation')?media:{matches:mobile},performance:{now:()=>time},requestAnimationFrame:fn=>{raf.set(++id,fn);return id},cancelAnimationFrame:i=>raf.delete(i),setTimeout:(fn,delay)=>timers.push({fn,at:time+delay}),Event:class{constructor(type){this.type=type}},window:{}};
+ vm.runInNewContext(src,ctx);
+ events.DOMContentLoaded();
+ const advance=ms=>{for(let spent=0;spent<ms;spent+=50){time+=50;let q=[...raf.values()];raf.clear();for(const f of q)f(time);let due=timers.filter(t=>t.at<=time);timers=timers.filter(t=>t.at>time);for(const t of due)t.fn()}};
+ const rotateTo=p=>{media.matches=p;media.fn()};
+ return {gate,video,num,bar,intro,screenEl,doc,advance,rotateTo,ctx};
+}
+(async()=>{
+ const h=harness();assert(h.gate.open);assert(!h.video.played);h.advance(1000);assert.equal(h.num.textContent,'0%');assert(h.screenEl.inert);let prevented=false;h.gate.events.cancel({preventDefault(){prevented=true}});assert(prevented);
+ h.rotateTo(false);assert(!h.gate.open);assert(h.video.played);h.advance(1050);assert.equal(h.num.textContent,'25%');
+ h.rotateTo(true);assert(h.gate.open);assert(h.video.paused);h.advance(1000);assert.equal(h.num.textContent,'25%');
+ h.rotateTo(false);h.advance(3050);assert.equal(h.num.textContent,'100%');h.advance(350);assert(h.intro.removed);assert(!h.screenEl.inert);assert.equal(h.doc.lastEvent,'nh:intro-done');h.rotateTo(true);assert(h.gate.open);
+ const d=harness({mobile:false,portrait:true});assert(!d.gate.open);d.advance(4050);assert.equal(d.num.textContent,'100%');
+ const fallback=harness({portrait:false,failPlay:true});await Promise.resolve();await Promise.resolve();await Promise.resolve();fallback.advance(6050);assert.equal(fallback.num.textContent,'100%');
+ console.log('PASS: landscape required, four-second progress, pause/resume, desktop, video fallback, PWA and cache.');
+})().catch(err=>{console.error(err);process.exit(1)});
