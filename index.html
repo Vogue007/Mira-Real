@@ -578,6 +578,30 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 #introToque{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 14vh);margin:0;text-align:center;color:#ffca5c;font:700 18px system-ui,sans-serif;letter-spacing:2px;text-transform:uppercase;text-shadow:0 2px 10px #000;display:none;animation:introPisca 1.4s ease-in-out infinite}
 #intro.toque{cursor:pointer}#intro.toque #introToque{display:block}
 @keyframes introPisca{50%{opacity:.35}}
+
+/* Seletor de modo da partida rápida */
+#quickModeDlg{box-sizing:border-box;width:min(560px,calc(100% - 24px));max-width:none;max-height:calc(100% - 24px);max-height:calc(100dvh - 24px);padding:16px;margin:auto;background:#0b1422;border:1px solid #354256;border-radius:16px;overflow:auto;box-shadow:0 12px 64px #000b}
+#quickModeDlg::backdrop{background:#030810df;backdrop-filter:blur(5px)}
+#quickModeDlg .qmHead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+#quickModeDlg .qmHead h2{margin:0;color:#f6f8fc;font:italic 700 clamp(23px,6vw,32px)/1.1 BC,sans-serif;letter-spacing:.3px;text-transform:uppercase}
+#quickModeDlg .qmClose{width:44px;min-height:44px;flex-shrink:0;padding:0;border:1px solid #354256;background:#172335;color:#fff;font-size:26px;line-height:1}
+#quickModeDlg .qmGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#quickModeDlg .qmCard{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:flex-end;text-align:left;justify-content:flex-start;min-height:0;aspect-ratio:3/4;padding:12px;border:1px solid #46566b;border-radius:12px;background:#101b2c;color:#fff;gap:0;box-shadow:0 6px 16px #0005}
+#quickModeDlg .qmCard video,#quickModeDlg .qmCard img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 55%;pointer-events:none;z-index:-3}
+#quickModeDlg .qmCard img{z-index:-2}
+#quickModeDlg .qmCard video{z-index:-1;opacity:0}
+#quickModeDlg .qmCard video.qmPlaying{opacity:1}
+#quickModeDlg .qmCard::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,#050a1205 15%,#050a1238 45%,#050a12e8 80%,#050a12 100%);z-index:0;pointer-events:none}
+#quickModeDlg .qmCopy{z-index:1;display:flex;flex-direction:column;align-items:flex-start;gap:5px;width:100%;min-width:0}
+#quickModeDlg .qmCopy strong{font:italic 700 clamp(20px,5vw,29px)/1.1 BC,sans-serif;text-transform:uppercase;color:#fff;overflow-wrap:normal}
+#quickModeDlg .qmCopy small{display:block;color:#e3eaf3;font:400 clamp(12px,3.3vw,14px)/1.3 DM,sans-serif;min-height:2.6em}
+#quickModeDlg .qmGo{display:flex;align-items:center;justify-content:center;min-height:38px;align-self:stretch;border-radius:7px;background:linear-gradient(135deg,#ffe39a,#ffca5c);color:#241900;font:700 13px DM,sans-serif;text-transform:uppercase;margin-top:3px}
+#quickModeDlg .qmCard:hover,#quickModeDlg .qmCard:focus-visible{border-color:#ffca5c;filter:none}
+#quickModeDlg .qmCard:focus-visible,#quickModeDlg .qmClose:focus-visible{outline:2px solid #ffca5c;outline-offset:2px}
+@media(max-width:370px){#quickModeDlg{padding:10px}#quickModeDlg .qmGrid{gap:7px}#quickModeDlg .qmCard{padding:9px;min-height:190px}#quickModeDlg .qmCopy strong{font-size:20px}}
+@media(max-height:500px) and (orientation:landscape){#quickModeDlg .qmCard{aspect-ratio:4/3}}
+@media(prefers-reduced-motion:reduce){#quickModeDlg .qmCard{transition:none}#quickModeDlg .qmCard video{display:none}}
+
 </style>
 </head>
 <body>
@@ -673,8 +697,8 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 <p><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 21a8 8 0 0 0-16 0"/><circle cx="10" cy="8" r="5"/><path d="M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3"/></svg> 2 a 10 jogadores</p>
 </div>
 <div class="menu">
-<button id="bQuick" class="gold" type="button"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg><span><b>JOGAR AGORA</b><small id="quickSub">Desafio contra robôs · sem criar conta</small></span></button>
-<p id="guestTip" class="guesttip" hidden>Primeira vez aqui? Toque em <b>JOGAR AGORA</b> e derrube 5 robôs. O apelido você cria depois. <button id="bGuestAcc" type="button" class="link">Criar perfil</button></p>
+<button id="bQuick" class="gold" type="button" aria-haspopup="dialog" aria-controls="quickModeDlg"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg><span><b>JOGAR AGORA</b><small id="quickSub">Escolha seu modo · sem criar conta</small></span></button>
+<p id="guestTip" class="guesttip" hidden>Primeira vez aqui? Toque em <b>JOGAR AGORA</b> e escolha como jogar. O apelido você cria depois. <button id="bGuestAcc" type="button" class="link">Criar perfil</button></p>
 <div class="ficha">
 <div class="line" id="pLine"><div class="avatar" id="pAv"></div><div class="id"><strong id="pName"></strong><p id="pTag"></p></div><button id="bEdit" aria-label="Editar perfil"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg> Editar</button></div>
 <div class="stats" id="pStats"><div><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" x2="10" y1="11" y2="11"/><line x1="8" x2="8" y1="9" y2="13"/><line x1="15" x2="15.01" y1="12" y2="12"/><line x1="18" x2="18.01" y1="10" y2="10"/><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"/></svg><b>0</b><span>Partidas</span></div><div><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14.66v1.626a2 2 0 0 1-.976 1.696A5 5 0 0 0 7 21.978"/><path d="M14 14.66v1.626a2 2 0 0 0 .976 1.696A5 5 0 0 1 17 21.978"/><path d="M18 9h1.5a1 1 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z"/><path d="M6 9H4.5a1 1 0 0 1 0-5H6"/></svg><b>0</b><span>Vitórias</span></div><div><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="22" x2="18" y1="12" y2="12"/><line x1="6" x2="2" y1="12" y2="12"/><line x1="12" x2="12" y1="6" y2="2"/><line x1="12" x2="12" y1="22" y2="18"/></svg><b>0</b><span>Abates</span></div><div><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/></svg><b>–</b><span>Precisão</span></div></div>
@@ -736,7 +760,16 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 </div></div>
 <div class="nh" id="rotOv" role="dialog" aria-modal="true" aria-labelledby="rotT"><div class="ph" aria-hidden="true"></div><h2 id="rotT">Vire o celular de lado</h2><p id="rotTxt">O jogo fica melhor com a tela deitada.</p><button class="gold" id="rotGo" type="button">Virar a tela</button><button class="link" id="rotSkip" type="button">Jogar em pé</button></div>
 <template id="icoShare"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m8 7 4-4 4 4"/><path d="M8 11H6a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-2"/></svg></template><template id="icoAdd"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8"/><path d="M8 12h8"/></svg></template>
-<div class="nh" id="nhLayer"><dialog id="nhDlg"><h2></h2><p></p><button class="gold" id="nhOk">Entendi</button><button id="nhClose" class="link">Cancelar</button></dialog><div id="nhToast" role="status"></div></div>
+<div class="nh" id="nhLayer"><dialog id="quickModeDlg" aria-labelledby="qmTitle">
+<div class="qmHead"><h2 id="qmTitle">Escolha como jogar</h2><button class="qmClose" id="qmClose" type="button" aria-label="Fechar" autofocus>×</button></div>
+<div class="qmGrid">
+<button class="qmCard" id="qmArena" type="button">
+<img src="assets/modos/arena.jpg" alt="" aria-hidden="true"><video muted loop playsinline preload="none" data-src="assets/modos/arena.mp4" poster="assets/modos/arena.jpg" aria-hidden="true" disablepictureinpicture></video>
+<span class="qmCopy"><strong>Arena 3D</strong><small>Combate virtual contra robôs</small><span class="qmGo">Jogar</span></span></button>
+<button class="qmCard" id="qmCamera" type="button">
+<img src="assets/modos/camera.jpg" alt="" aria-hidden="true"><video muted loop playsinline preload="none" data-src="assets/modos/camera.mp4" poster="assets/modos/camera.jpg" aria-hidden="true" disablepictureinpicture></video>
+<span class="qmCopy"><strong>Câmera do celular</strong><small>Realidade aumentada no mundo real</small><span class="qmGo">Jogar</span></span></button>
+</div></dialog><dialog id="nhDlg"><h2></h2><p></p><button class="gold" id="nhOk">Entendi</button><button id="nhClose" class="link">Cancelar</button></dialog><div id="nhToast" role="status"></div></div>
 
 <!-- JOGO -->
 <section class="screen" id="game">
@@ -827,8 +860,8 @@ try{prof=JSON.parse(localStorage.getItem('mr_profile')||'null')}catch(e){}
 if(!prof){let n='',c=null;try{n=localStorage.getItem('mr_name')||'';c=localStorage.getItem('mr_color')}catch(e){}
   if(n)prof={name:n,color:c||COLORS[0][1],tag:String(Math.floor(Math.random()*9000+1000)),created:Date.now(),stats:NEWSTATS()}} // migra quem já jogou
 function saveProf(){try{localStorage.setItem('mr_profile',JSON.stringify(prof))}catch(e){}}
-function guestMenu(){me.name='Recruta';$('menu').classList.add('guest');$('menu').classList.remove('authed');$('guestTip').hidden=false;$('quickSub').textContent='Desafio contra robôs · sem criar conta';show('menu')}
-function useProf(){if(!prof)return;$('menu').classList.remove('guest');$('menu').classList.add('authed');$('quickSub').textContent='Partida rápida contra robôs';$('guestTip').hidden=true;prof.stats=Object.assign(NEWSTATS(),prof.stats||{});me.name=prof.name;me.color=prof.color;drawProf()}
+function guestMenu(){me.name='Recruta';$('menu').classList.add('guest');$('menu').classList.remove('authed');$('guestTip').hidden=false;$('quickSub').textContent='Escolha seu modo · sem criar conta';show('menu')}
+function useProf(){if(!prof)return;$('menu').classList.remove('guest');$('menu').classList.add('authed');$('quickSub').textContent='Escolha seu modo de jogo';$('guestTip').hidden=true;prof.stats=Object.assign(NEWSTATS(),prof.stats||{});me.name=prof.name;me.color=prof.color;drawProf()}
 function tintEl(el,c){el.style.setProperty('--c',c);const n=parseInt(c.slice(1),16),l=(0.299*(n>>16&255)+0.587*(n>>8&255)+0.114*(n&255));el.style.setProperty('--ink',l>150?'#111622':'white')}
 function colorName(c){return(COLORS.find(x=>x[1]===c)||['Cor'])[0]}
 function drawProf(){if(!prof)return;const s=prof.stats;$('pAv').textContent=Array.from(prof.name)[0].toUpperCase();tintEl($('pLine'),prof.color);setPhoto($('pAv'),prof.photo);
@@ -1147,8 +1180,23 @@ function drawLvl(){[...$('lvlPick').children].forEach(b=>b.setAttribute('aria-pr
 $('lvlPick').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;try{localStorage.setItem('nh_lvl',b.dataset.l)}catch(_){}drawLvl()});drawLvl();
 /* JOGAR AGORA: desafio rápido na Arena contra robôs fáceis, sem precisar de perfil */
 const QUICK_GOAL=5;
-$('bQuick').onclick=()=>{readName();solo=true;isHost=false;me.id='solo';const maps=MAPLIST.map(m=>m[0]);
-  room={code:'',players:[mkPlayer('solo',me.name,me.color,myChar())],mode:'ffa',time:300,state:'playing',endAt:Date.now()+300000,world:'arena',map:maps[Math.floor(Math.random()*maps.length)],botAcc:.45,quick:{goal:QUICK_GOAL,kills:0}};startGame()};
+function startQuickArena(){readName();solo=true;isHost=false;me.id='solo';const maps=MAPLIST.map(m=>m[0]);
+  room={code:'',players:[mkPlayer('solo',me.name,me.color,myChar())],mode:'ffa',time:300,state:'playing',endAt:Date.now()+300000,world:'arena',map:maps[Math.floor(Math.random()*maps.length)],botAcc:.45,quick:{goal:QUICK_GOAL,kills:0}};startGame()}
+
+const quickModeDlg=$('quickModeDlg'),quickPreviews=[...quickModeDlg.querySelectorAll('video')];
+function stopQuickPreviews(){for(const v of quickPreviews){v.pause();v.classList.remove('qmPlaying')}}
+function openQuickModes(){if(quickModeDlg.open)return;quickModeDlg.showModal();
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  for(const v of quickPreviews){v.muted=true;if(!v.getAttribute('src'))v.src=v.dataset.src;v.play().catch(()=>{})}}
+for(const v of quickPreviews){v.addEventListener('playing',()=>{if(quickModeDlg.open)v.classList.add('qmPlaying');else v.pause()});v.addEventListener('error',()=>v.classList.remove('qmPlaying'))}
+function closeQuickModes(){stopQuickPreviews();if(quickModeDlg.open)quickModeDlg.close()}
+quickModeDlg.addEventListener('close',()=>{if(!quickModeDlg.open)stopQuickPreviews()});
+quickModeDlg.addEventListener('click',e=>{if(e.target!==quickModeDlg)return;const r=quickModeDlg.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeQuickModes()});
+$('bQuick').onclick=openQuickModes;
+$('qmClose').onclick=closeQuickModes;
+$('qmArena').onclick=()=>{closeQuickModes();askSensors();startQuickArena()};
+$('qmCamera').onclick=()=>{closeQuickModes();$('bSolo').click()};
+
 function quickKill(){const q=room.quick;if(!q||!running||q.done)return;q.kills++;if(room.players[0])room.players[0].kills=q.kills;status('ALVOS '+q.kills+' / '+q.goal,1500);
   if(q.kills>=q.goal){q.done=1;status('DESAFIO COMPLETO!',2000);setTimeout(()=>{if(running&&solo&&room.quick)endGame({win:0})},1600)}}
 $('bChallenge').onclick=()=>{if(needProf('challenge'))return;leave();setTimeout(()=>$('bCreate').click(),80)};
@@ -1430,7 +1478,7 @@ function load3D(){if(window.VM3?.ready)return Promise.resolve();if(vm3Loading)re
   vm3Loading=import('./vm3d.js').then(()=>{try{VM3.setSkin(localStorage.getItem('nh_skin')||null)}catch(e){}return window.VM3.start($('vm3'))}).then(()=>{$('vm').style.visibility='hidden';window.VM3.setWeapon(wp);VM3.setArms(armsCfg());flushBoxes();if(solo&&running&&!isArena())setTimeout(soloBox,1500)})
   .catch(e=>{console.warn('3D indisponível, usando desenho 2D',e);vm3Loading=null;throw e});return vm3Loading}
 function askSensors(){try{const a=[window.DeviceOrientationEvent,window.DeviceMotionEvent];for(const E of a)if(E&&E.requestPermission)E.requestPermission().catch(()=>{})}catch(e){}}
-['bCreate','bJoin','bSolo','bArena','bQuick'].forEach(id=>$(id).addEventListener('click',askSensors));
+['bCreate','bJoin','bSolo','bArena'].forEach(id=>$(id).addEventListener('click',askSensors));
 function vmAnim(c,ms){if(window.VM3?.ready){if(c==='fire')VM3.fire();if(c==='reload')VM3.reload(ms,!!(inv[wp]&&inv[wp].ammo===0))}const e=$('vm');e.classList.remove(c);void e.offsetWidth;e.classList.add(c);clearTimeout(e['t'+c]);e['t'+c]=setTimeout(()=>e.classList.remove(c),ms)}
 
 /* ================= Rádio da equipe (segure FALAR) =================
