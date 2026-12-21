@@ -602,6 +602,14 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 @media(max-height:500px) and (orientation:landscape){#quickModeDlg .qmCard{aspect-ratio:4/3}}
 @media(prefers-reduced-motion:reduce){#quickModeDlg .qmCard{transition:none}#quickModeDlg .qmCard video{display:none}}
 
+#arCalBox{border:1px solid #48505c;border-radius:12px;padding:14px;background:#151e2b}
+#arCalBox p{font-size:13px;line-height:1.45;color:#bcc8d6}
+.arCalRow{display:grid;gap:7px;margin:12px 0;padding:12px;background:#1c2938;border-radius:9px}
+.arCalRow small{color:#a6b6c8}
+.arChoice{display:flex;align-items:center;gap:10px}
+.arDot{width:24px;height:24px;border:1px solid #748293;border-radius:50%;flex:none}
+.arChoice select{color:#eaf1fa;background:#101925;border:1px solid #45566b;border-radius:8px;min-height:44px;padding:8px;width:100%;font:inherit}
+#arConfirm{width:100%;margin-top:8px}
 </style>
 </head>
 <body>
@@ -634,12 +642,12 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 <div class="phbtns"><label class="phpick" for="phFile"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg> <span id="phPickT">Escolher foto</span></label><input type="file" id="phFile" accept="image/*" hidden><button type="button" id="phDel" class="link" hidden>Remover</button></div></div></div>
 <div><label for="nick">Apelido</label><div class="field"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg><input id="name" maxlength="12" placeholder="Ex.: Lobo" autocomplete="nickname" required></div><div role="alert" id="accErr"></div></div>
 <div><label for="city">Cidade <small>(para o ranking da sua cidade)</small></label><div class="field"><input id="city" maxlength="40" placeholder="Ex.: Recife" autocomplete="address-level2"></div></div>
-<div><h2>Cor da camiseta <span id="cor"></span></h2>
-<p>Escolha a cor que você está vestindo. A câmera usa essa cor para identificar quem foi atingido.</p>
-<div id="colors" class="swatches" role="group" aria-label="Cor da camiseta"></div></div>
+<div><h2>Cor do perfil <span id="cor"></span></h2>
+<p>Escolha uma cor para seu perfil. A identificação na câmera será configurada na sala.</p>
+<div id="colors" class="swatches" role="group" aria-label="Cor do perfil"></div></div>
 <div><h2>Braços do personagem</h2>
 <div id="sexPick" class="options" role="group" aria-label="Braços do personagem"><button type="button" data-s="m"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5"/><path d="m21 3-6.75 6.75"/><circle cx="10" cy="14" r="6"/></svg> Masculino</button><button type="button" data-s="f"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15v7"/><path d="M9 19h6"/><circle cx="12" cy="9" r="6"/></svg> Feminino</button></div></div>
-<div><h2>Tom de pele</h2><div id="skinPick" class="swatches" role="group" aria-label="Tom de pele"></div></div>
+<div><h2>Tom de pele dos braços</h2><div id="skinPick" class="swatches" role="group" aria-label="Tom de pele"></div></div>
 <div><button class="gold" type="submit" id="bSaveAcc"><span id="salvar">Criar perfil</span> <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button>
 <button id="bCancelAcc" type="button" class="link" hidden>Cancelar</button>
 <p class="priv"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg> Perfil salvo neste celular</p></div>
@@ -733,6 +741,10 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 <button type="button" class="wnav" id="wNext" aria-label="Próxima arma"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button></div>
 <div id="wdots" aria-hidden="true"></div><p id="fatos" aria-live="polite"></p></div>
 <div><h2>Cenário</h2><div id="worlds" class="options" role="group" aria-label="Cenário"><button data-world="ar"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg> Câmera</button><button data-world="arena"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg> Arena 3D</button></div><p id="worldInfo" class="fmtinfo"></p></div>
+<div id="arCalBox" hidden>
+<h2>Identificação na câmera</h2><p>Escolha a cor da camiseta dos outros jogadores. Use cores diferentes e boa iluminação. O tom de pele é opcional e apenas visual.</p>
+<div id="arRows"></div><p id="arStatus" role="status"></p><button id="arConfirm" type="button" class="gold">Confirmar cores</button>
+</div>
 <div id="mapBox" hidden><h2>Mapa <span id="mapName" class="notr"></span></h2><div id="mpick" class="options mpick" role="group" aria-label="Mapa"></div></div>
 <div id="charBox" hidden><h2>Personagem <span id="charName"></span></h2><div id="charHero"><div id="charCard"></div><div class="ci"><b id="chTitle" class="notr"></b><span id="chSub" class="cs"></span><span id="chTxt"></span></div></div><div id="cpick" class="options" role="group" aria-label="Personagem"></div></div>
 <div><h2>Modo</h2><div id="modes" class="options" role="group" aria-label="Modo"><button data-m="ffa"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><line x1="13" x2="19" y1="19" y2="13"/><line x1="16" x2="20" y1="16" y2="20"/><line x1="19" x2="21" y1="21" y2="19"/><polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5"/><line x1="5" x2="9" y1="14" y2="18"/><line x1="7" x2="4" y1="17" y2="20"/><line x1="3" x2="5" y1="19" y2="21"/></svg> Todos contra todos</button><button data-m="team"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M16 3.128a4 4 0 0 1 0 7.744"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/></svg> Equipes</button></div></div>
@@ -816,7 +828,8 @@ label{font-weight:600;color:var(--dim);font-size:14px}
   </div>
 </section>
 
-<script src="i18n.js"></script>
+<script src="i18n.js?v=arcal2"></script>
+<script src="ar-calibration.js"></script>
 <script src="holo.js"></script>
 <script src="clip.js"></script>
 <script src="config.js"></script>
@@ -924,9 +937,9 @@ function nhModal(t,txt,cta='Entendi',yes=null){const d=$('nhDlg');d.querySelecto
   $('nhOk').onclick=()=>{d.close();yes&&yes()};$('nhClose').onclick=()=>d.close();d.showModal()}
 let toastT=0;function nhToast(t){$('nhToast').textContent=t;clearTimeout(toastT);toastT=setTimeout(()=>$('nhToast').textContent='',3000)}
 /* tutoriais em vídeo (botão ? e item do menu) */
-const TUTS=[['01-jogar-agora','Jogue agora','Primeira partida em 1 minuto, sem conta'],['02-perfil','Crie seu perfil','Apelido, cidade e cor da camiseta'],['03-criar-sala','Crie uma sala','Código, WhatsApp e regras da partida'],['04-modo-camera','Modo câmera','Realidade aumentada: mire em pessoas'],['05-arena-3d','Arena 3D','Controles, posturas e pulo'],['06-aposta','Partida com aposta','X1 valendo NeewCoins, do pote ao prêmio']];
+const TUTS=[['01-jogar-agora','Jogue agora','Primeira partida em 1 minuto, sem conta'],['02-perfil','Crie seu perfil','Apelido, cidade e cor do perfil'],['03-criar-sala','Crie uma sala','Código, WhatsApp e regras da partida'],['04-modo-camera','Modo câmera','Realidade aumentada: mire em pessoas'],['05-arena-3d','Arena 3D','Controles, posturas e pulo'],['06-aposta','Partida com aposta','X1 valendo NeewCoins, do pote ao prêmio']];
 const TUT_DUR={'01-jogar-agora':'0:51','02-perfil':'0:47','03-criar-sala':'1:03','04-modo-camera':'1:13','05-arena-3d':'1:03','06-aposta':'1:08'};let tutI=-1;
-$('tutTxt').textContent='Aponte a câmera para o adversário e atire. Cada pessoa deve selecionar a cor da camiseta que está vestindo: é assim que o jogo sabe quem foi atingido.\n\nCrie uma sala e mande o código, ou entre com o código de um amigo. De 2 a 10 jogadores.\n\nArena 3D: jogue sem câmera, num mapa virtual. Dedo esquerdo anda, dedo direito mira (arrastar o FOGO também mira). No computador: WASD, mouse e clique.';
+$('tutTxt').textContent='Aponte a câmera para o adversário e atire. Na sala, escolha a cor da camiseta dos outros jogadores. Todos devem confirmar antes de jogar. Use camisetas de cores diferentes e boa iluminação.\n\nCrie uma sala e mande o código, ou entre com o código de um amigo. De 2 a 10 jogadores.\n\nArena 3D: jogue sem câmera, num mapa virtual. Dedo esquerdo anda, dedo direito mira (arrastar o FOGO também mira). No computador: WASD, mouse e clique.';
 function tutOpen(){$('tutList').innerHTML=TUTS.map(([k,t,d],i)=>`<button type="button" data-i="${i}"><img src="assets/tutoriais/${k}.jpg" alt="" loading="lazy"><span><b>${i+1}. ${t}</b><small>${d}</small></span><em>${TUT_DUR[k]||''}</em></button>`).join('');$('tutSheet').classList.add('on')}
 function tutPlay(i){tutI=i;const v=$('tutVid');v.src='assets/tutoriais/'+TUTS[i][0]+'.mp4';v.poster='assets/tutoriais/'+TUTS[i][0]+'.jpg';$('tutNext').classList.remove('on');$('tutPlay').classList.add('on');v.play().catch(()=>{})}
 function tutStop(){const v=$('tutVid');v.pause();v.removeAttribute('src');v.load();$('tutPlay').classList.remove('on')}
@@ -964,7 +977,7 @@ function broadcast(m){net&&net.pub('a',m)}
 function sendHost(m){m.from=me.id;if(isHost)hostRecv(m);else net&&net.pub('h',m)}
 
 $('bCreate').onclick=()=>{if(needProf('create'))return;readName();if(!needNet())return;menuErr('Criando sala…');
-  isHost=true;me.id='p'+uid();const code=rnd();room={code,players:[mkPlayer(me.id,me.name,me.color,myChar())],mode:'ffa',time:300,state:'lobby',world:'ar'};
+  isHost=true;me.id='p'+uid();const code=rnd();room={code,players:[mkPlayer(me.id,me.name,me.color,myChar())],mode:'ffa',time:300,state:'lobby',world:'ar',arVersion:2,arMarks:{}};
   netConnect(code,(ch,d)=>{if(ch==='h')hostRecv(d)},()=>{menuErr('');if(!$('lobby').classList.contains('on')&&room.state==='lobby')enterLobby();broadcast({t:'room',room})});
   clearInterval(beatTimer);beatTimer=setInterval(()=>{ // batimento: avisa que a sala existe e remove quem sumiu
     if(!isHost)return;broadcast({t:'beat',room});const now=Date.now();
@@ -981,19 +994,28 @@ function charCardOpts(k,mini){const c=CHARS.find(x=>x[0]===k)||CHARS[0],d=CHCARD
   return{subject:b+'_s.webp',background:b+'_b.webp',line:b+'_l.webp',title:c[1],subtitle:d.sub,edition:'Nº 0'+i+' / 05',stars:d.st,accent:d.acc,finish:d.fin,mini,lift:mini?-.02:0,scale:mini?1.25:1.1}}
 function myChar(){return okChar(prof&&prof.char)}
 function mkPlayer(id,name,color,char){return{id,name:String(name).slice(0,12),color:/^#[0-9a-f]{6}$/i.test(color)?color:'#888888',team:0,hp:MAX_HP,alive:true,kills:0,char:okChar(char)}}
-function dropPlayer(id){delete lastSeen[id];const p=room.players.find(p=>p.id===id);if(!p)return;
-  if(room.state==='lobby'){room.players=room.players.filter(x=>x.id!==id)}else{if(p.alive)feed(esc(p.name)+' saiu');p.alive=false;p.hp=0}
+function dropPlayer(id){if(arStarting)return;delete lastSeen[id];const p=room.players.find(p=>p.id===id);if(!p)return;
+  if(room.state==='lobby'){room.players=room.players.filter(x=>x.id!==id);room.arMarks={}}else{if(p.alive)feed(esc(p.name)+' saiu');p.alive=false;p.hp=0}
   broadcast({t:'room',room});onRoom();checkEnd()}
 function hostRecv(d){
   const id=String(d.from||'');if(!id)return;lastSeen[id]=Date.now();
   if(d.t==='join'){
     const known=room.players.find(p=>p.id===id);
     if(known){broadcast({t:'room',room});return}
-    if(room.state!=='lobby'){broadcast({t:'deny',to:id,why:'A partida já começou.'});return}
+    if(room.state!=='lobby'||arStarting){broadcast({t:'deny',to:id,why:'A partida já começou.'});return}
+    if(d.arVersion!==2&&room.world!=='arena'){broadcast({t:'deny',to:id,why:'Atualize o jogo e tente novamente.'});return}
     if(room.players.length>=MAX_PLAYERS){broadcast({t:'deny',to:id,why:'Sala cheia (máx. 10).'});return}
     if(room.wager&&room.players.length>=wagerSlots()){broadcast({t:'deny',to:id,why:'Aposta completa.'});return}
-    room.players.push(mkPlayer(id,d.name,d.color,d.char));broadcast({t:'room',room});onRoom();notify(String(d.name||'Alguém').slice(0,12)+' entrou na sala '+room.code,'Volte ao jogo para iniciar a partida.');return}
+    room.players.push(mkPlayer(id,d.name,d.color,d.char));room.arMarks={};broadcast({t:'room',room});onRoom();notify(String(d.name||'Alguém').slice(0,12)+' entrou na sala '+room.code,'Volte ao jogo para iniciar a partida.');return}
   if(d.t==='bye'){dropPlayer(id);return}
+  if(d.t==='arCal'){
+    if(room.state!=='lobby'||arStarting||room.world==='arena'||!room.players.some(p=>p.id===id))return;
+    if(d.marks===null){delete room.arMarks[id]}else{
+      const marks=ARCal.clean(room,id,d.marks);if(!marks)return;
+      room.arMarks={...room.arMarks,[id]:marks};
+    }
+    broadcast({t:'room',room});onRoom();return;
+  }
   if(d.t==='char'){const p=room.players.find(x=>x.id===id);if(p&&room.state==='lobby'){p.char=okChar(d.c);broadcast({t:'room',room});onRoom()}return}
   if(d.t==='paid'){wagerPaidMsg(id,d);return}
   if(d.t==='shot')applyShot(id,d);
@@ -1008,7 +1030,7 @@ $('bJoin').onclick=()=>{if(needProf('join'))return;readName();const code=$('join
   let tries=0;menuErr('Procurando a sala '+code+'…');$('bJoin').disabled=true;
   const ask=()=>{if(room.code)return;tries++;
     if(tries>15){clearInterval(joinTimer);menuErr('Sala '+code+' não encontrada. Confira o código e peça para quem criou a sala deixar o jogo aberto na tela.');$('bJoin').disabled=false;net&&net.end();net=null;return}
-    if(tries>2)menuErr('Procurando a sala '+code+'… ('+tries+')');sendHost({t:'join',name:me.name,color:me.color,char:myChar()})};
+    if(tries>2)menuErr('Procurando a sala '+code+'… ('+tries+')');sendHost({t:'join',name:me.name,color:me.color,char:myChar(),arVersion:2})};
   netConnect(code,(ch,d)=>{if(ch==='a')clientRecv(d)},()=>{clearInterval(joinTimer);ask();joinTimer=setInterval(ask,2500)});
   clearInterval(beatTimer);beatTimer=setInterval(()=>{if(isHost||!room.code)return;sendHost({t:'ping'});
     if(Date.now()-hostSeen>20000&&room.state!=='ended'){menuErr('A conexão com o dono da sala caiu.');leave()}},3000);
@@ -1027,6 +1049,7 @@ function clientRecv(d){
   if(d.t==='deny'){clearInterval(joinTimer);menuErr(d.why);$('bJoin').disabled=false;net&&net.end();net=null;return}
   if(d.room&&!d.room.players.some(p=>p.id===me.id))return; // ainda não entrei nesta sala
   if(d.t==='room'||d.t==='beat'){const first=!room.code;
+    if(first&&d.room.arVersion!==2&&d.room.world!=='arena'){clearInterval(joinTimer);menuErr('Peça ao dono da sala para atualizar o jogo.');$('bJoin').disabled=false;net&&net.end();net=null;return}
     if(d.t==='beat'&&room.state==='playing'&&d.room.state==='playing'){room.players=d.room.players;room.endAt=d.room.endAt;drawAlive();return}
     if(!first&&d.room.state==='playing'&&!running&&room.state!=='playing'){room=d.room;startGame();return} // perdeu o aviso de início
     room=d.room;if(first){clearInterval(joinTimer);$('bJoin').disabled=false;menuErr('');enterLobby()}
@@ -1048,6 +1071,49 @@ $('bWa').onclick=()=>{const tr=window.NHI18N?NHI18N.tr:x=>x,msg=tr('Te desafiei 
 $('bInvite').onclick=async()=>{const url=inviteUrl(),msg=(window.NHI18N?NHI18N.tr:x=>x)('Bora jogar Neewhonor! Entre na sala')+' '+room.code+': '+url;
   try{await navigator.clipboard.writeText(msg);nhToast('Convite copiado')}catch(e){nhModal('Copie manualmente',msg)}};
 $('roomCode').onclick=async()=>{try{await navigator.clipboard.writeText(room.code);nhToast('Código copiado')}catch(e){nhModal('Código da sala',room.code)}};
+let arStarting=false,arViewKey='',arDraft={},arSkin={};
+function drawArCal(){
+  const box=$('arCalBox'),rows=$('arRows'),btn=$('arConfirm');
+  box.hidden=room.world==='arena';
+  if(box.hidden){arViewKey='';return}
+  const others=room.players.filter(p=>p.id!==me.id);
+  const confirmed=ARCal.confirmed(room,me.id);
+  const total=room.players.filter(p=>ARCal.confirmed(room,p.id)).length;
+  $('arStatus').textContent=others.length?total+' / '+room.players.length+' · Cores confirmadas':'Aguardando jogadores';
+  btn.hidden=!others.length;btn.disabled=arStarting;
+  btn.textContent=confirmed?'Alterar cores':'Confirmar cores';
+  const key=JSON.stringify([room.code,me.id,room.mode,others.map(p=>[p.id,p.name]),confirmed,room.arMarks&&room.arMarks[me.id]]);
+  if(key===arViewKey)return;
+  arViewKey=key;arDraft={...(room.arMarks&&room.arMarks[me.id]||{})};
+  rows.replaceChildren();
+  for(const p of others){
+    const row=document.createElement('div');row.className='arCalRow';
+    const name=document.createElement('strong');name.className='notr';name.textContent=p.name;
+    const role=document.createElement('small');role.textContent=room.mode==='team'&&room.players.indexOf(p)%2===room.players.findIndex(x=>x.id===me.id)%2?'Aliado':'Adversário';
+    const shirt=document.createElement('select');shirt.setAttribute('aria-label','Cor da camiseta do jogador');shirt.disabled=confirmed;
+    const empty=new Option('Escolher cor da camiseta','');shirt.add(empty);
+    for(const [label,c] of ARCal.palette)shirt.add(new Option(label,c));
+    shirt.value=arDraft[p.id]||'';
+    const dot=document.createElement('i');dot.className='arDot';dot.style.background=shirt.value||'transparent';
+    shirt.addEventListener('change',()=>{arDraft[p.id]=shirt.value;dot.style.background=shirt.value||'transparent'});
+    const skin=document.createElement('select');skin.setAttribute('aria-label','Tom de pele opcional');skin.add(new Option('Tom de pele opcional',''));
+    SKINS.forEach((c,i)=>{const o=new Option('Tom '+(i+1),String(i));skin.add(o)});
+    const skinKey=room.code+':'+p.id;skin.value=arSkin[skinKey]||'';
+    const skdot=document.createElement('i');skdot.className='arDot';skdot.style.background=skin.value===''?'transparent':SKINS[+skin.value];
+    skin.addEventListener('change',()=>{arSkin[skinKey]=skin.value;skdot.style.background=skin.value===''?'transparent':SKINS[+skin.value]});
+    const sline=document.createElement('div');sline.className='arChoice';sline.append(dot,shirt);
+    const kline=document.createElement('div');kline.className='arChoice';kline.append(skdot,skin);
+    row.append(name,role,sline,kline);rows.append(row);
+  }
+}
+$('arConfirm').onclick=()=>{
+  if(arStarting||room.state!=='lobby'||room.world==='arena')return;
+  if(ARCal.confirmed(room,me.id)){sendHost({t:'arCal',marks:null});return}
+  const marks=ARCal.clean(room,me.id,arDraft);
+  if(!marks){lobbyErr('Escolha uma cor de camiseta diferente para cada jogador.');return}
+  lobbyErr('');sendHost({t:'arCal',marks});
+};
+
 function onRoom(){
   if(room.state==='lobby'&&$('lobby').classList.contains('on')){
     $('total').textContent=room.players.length+' / '+MAX_PLAYERS;
@@ -1057,15 +1123,15 @@ function onRoom(){
       d.querySelector('span').textContent=i===0?(p.id===me.id?'Dono (você)':'Dono'):(p.id===me.id?'Você':'');return d}));
     const arena=room.world==='arena';[...$('worlds').children].forEach(b=>{b.setAttribute('aria-pressed',b.dataset.world===(room.world||'ar'));b.disabled=!isHost||!!room.wager});
     $('worldInfo').textContent=arena?'Mapa 3D, sem câmera: ande com o dedo esquerdo e mire com o direito. Apostas na Arena chegam em breve.':room.wager?'Partidas com aposta usam a câmera.':'';
-    drawMaps();drawChars();
+    drawMaps();drawChars();drawArCal();
     [...$('modes').children].forEach(b=>{b.setAttribute('aria-pressed',b.dataset.m===room.mode);b.disabled=!isHost||!!room.wager});
     [...$('times').children].forEach(b=>{b.setAttribute('aria-pressed',+b.dataset.t===room.time);b.disabled=!isHost});
     const bo3=room.fmt==='bo3';[...$('fmts').children].forEach(b=>{b.setAttribute('aria-pressed',b.dataset.f===(room.fmt||'time'));b.disabled=!isHost||!!room.wager});
     $('durT').textContent=bo3?'Tempo de cada partida':'Duração';$('fmtInfo').textContent=bo3?'3 partidas: quem vencer 2 leva a rodada.':'';
-    const n=room.players.length,ready=isHost&&n>=2&&!(room.mode==='team'&&(n<4||n%2));
+    const n=room.players.length,ready=isHost&&!arStarting&&n>=2&&!(room.mode==='team'&&(n<4||n%2))&&ARCal.ready(room);
     $('bStart').disabled=!ready;$('bStart').classList.toggle('gold',ready);
     $('startTxt').textContent=!isHost?' Aguardando o dono iniciar':n<2?' Aguardando jogadores':room.mode==='team'&&(n<4||n%2)?' Equipes precisam de 4, 6, 8 ou 10 jogadores':' Iniciar partida';
-    drawBet();startPopCheck();
+    drawBet();if(room.world!=='arena'&&n>=2&&!ARCal.ready(room)&&$('bStart').disabled)$('startTxt').textContent=' Aguardando confirmação das cores';startPopCheck();
   }else if($('startPop').classList.contains('on'))$('startPop').classList.remove('on');
   if(room.state==='playing')drawAlive();
 }
@@ -1094,17 +1160,24 @@ function drawChars(){const box=$('cpick');$('charBox').hidden=room.world!=='aren
     const d=CHCARD[c]||{};$('chTitle').textContent=ch[1]||'';$('chSub').textContent=d.sub||'';$('chSub').style.color=d.acc||'';$('chTxt').textContent=d.txt||''}}
 $('cpick').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b||!prof)return;prof.char=okChar(b.dataset.c);saveProf();drawChars();
   const p=room.players.find(x=>x.id===me.id);if(p)p.char=prof.char;if(room.code&&room.state==='lobby')sendHost({t:'char',c:prof.char})});
-$('worlds').onclick=e=>{const b=e.target.closest('[data-world]');if(!b||!isHost||room.wager)return;room.world=b.dataset.world;onRoom();broadcast({t:'room',room})};
-$('modes').onclick=e=>{const b=e.target.closest('[data-m]');if(!b||!isHost||room.wager)return;room.mode=b.dataset.m;onRoom();broadcast({t:'room',room})};
+$('worlds').onclick=e=>{const b=e.target.closest('[data-world]');if(!b||!isHost||room.wager||arStarting)return;if(room.world!==b.dataset.world)room.arMarks={};room.world=b.dataset.world;onRoom();broadcast({t:'room',room})};
+$('modes').onclick=e=>{const b=e.target.closest('[data-m]');if(!b||!isHost||room.wager||arStarting)return;if(room.mode!==b.dataset.m)room.arMarks={};room.mode=b.dataset.m;onRoom();broadcast({t:'room',room})};
 $('fmts').onclick=e=>{const b=e.target.closest('[data-f]');if(!b||!isHost||room.wager)return;room.fmt=b.dataset.f;onRoom();broadcast({t:'room',room})};
 $('times').onclick=e=>{const b=e.target.closest('[data-t]');if(!b||!isHost)return;room.time=+b.dataset.t;onRoom();broadcast({t:'room',room})};
-$('bStart').onclick=async()=>{if(room.wager&&!await lockWager())return;room.kills=[];room.series=room.fmt==='bo3'?{wins:{},round:1,done:false}:null;beginRound()};
+$('bStart').onclick=async()=>{
+  if(!isHost||arStarting||$('bStart').disabled||!ARCal.ready(room))return;
+  arStarting=true;$('bStart').disabled=true;
+  try{if(room.wager&&!await lockWager())return;
+    if(!ARCal.ready(room))return;
+    room.kills=[];room.series=room.fmt==='bo3'?{wins:{},round:1,done:false}:null;beginRound()
+  }finally{arStarting=false;onRoom()}
+};
 function beginRound(){
   room.state='playing';room.counted=0;room.startAt=Date.now();room.endAt=Date.now()+room.time*1000;
   room.players.forEach((p,i)=>{p.hp=MAX_HP;p.alive=true;p.kills=0;p.nades={};p.team=room.mode==='team'?(i%2):i});hostBoxes={};
   broadcast({t:'start',room});startGame();
 };
-$('bLeave').onclick=()=>nhModal('Sair da sala?',isHost?'Ao sair, você encerra a sala.':'Você vai voltar ao início.','Sair da sala',leave);
+$('bLeave').onclick=()=>{if(arStarting)return;nhModal('Sair da sala?',isHost?'Ao sair, você encerra a sala.':'Você vai voltar ao início.','Sair da sala',leave)};
 function leave(){wagerLeaveIfOpen();hideClip();$('game').classList.remove('arena','dead');stopGame();if(net){if(!isHost&&room.code)sendHost({t:'bye'});const n=net;setTimeout(()=>n.end(),300)}net=null;clearInterval(joinTimer);clearInterval(beatTimer);$('bJoin').disabled=false;isHost=false;solo=false;room={code:'',players:[],mode:'ffa',time:300,state:'lobby'};show('menu')}
 
 /* ================= Regras (host) ================= */
@@ -1113,12 +1186,12 @@ function applyShot(shooterId,d){
   const s=room.players.find(p=>p.id===shooterId);if(!s||!s.alive)return;
   const foes=room.players.filter(p=>p.alive&&p.team!==s.team);if(!foes.length)return;
   const arena=room.world==='arena';
-  let target=arena?null:foes.length===1?foes[0]:null;
+  let target=null;
   if(arena){ // Arena 3D: o dono confere a posição de quem atirou e de quem foi atingido
     target=foes.find(f=>f.id===String(d.to||''));if(!target||!window.ARENA)return;
     if(d.w==='nade'){const k=ARENA.checkNade(s.id,target.id,d);if(k==null)return;d.k=k}
     else{const v=ARENA.checkShot(s.id,target.id,d,WEAPONS[d.w]);if(!v)return;d.head=v.head}}
-  if(!target&&Array.isArray(d.rgb)){let best=1e9;for(const f of foes){const dd=colorDist(d.rgb,hexRgb(f.color));if(dd<best){best=dd;target=f}}}
+  if(!arena){target=ARCal.match(room,shooterId,d.rgb);if(!target||target.id!==d.to)return}
   if(!target)return;
   let dmg;
   if(d.w==='nade'){const n=d.n|0;s.nades=s.nades||{};if(n<0||n>=40)return;const key=n+':'+target.id;if(s.nades[key])return;s.nades[key]=1;
@@ -1257,8 +1330,11 @@ function targetAtCenter(){
   const cx=innerWidth/2,cy=innerHeight/2;let best=null;
   for(const d of dets){const[x,y,w,h]=mapBox(d.bbox);const px=w*.08;
     if(cx>=x-px&&cx<=x+w+px&&cy>=y&&cy<=y+h){const area=w*h;if(!best||area>best.area)best={d,x,y,w,h,area}}}
+  if(best&&!solo){const rgb=arSample(best.d),p=ARCal.match(room,me.id,rgb);if(!p)return null;best.rgb=rgb;best.to=p.id}
   return best;
 }
+const arSamples=new WeakMap();
+function arSample(d){if(!arSamples.has(d))arSamples.set(d,sampleShirt(d));return arSamples.get(d)}
 function sampleShirt(d){ // cor média do tronco (35%–60% da altura, meio da largura)
   const[bx,by,bw,bh]=d.bbox;samp.width=16;samp.height=16;
   try{sg.drawImage(video,bx+bw*.3,by+bh*.35,bw*.4,bh*.25,0,0,16,16);const px=sg.getImageData(0,0,16,16).data;let r=0,gg=0,b=0;for(let i=0;i<px.length;i+=4){r+=px[i];gg+=px[i+1];b+=px[i+2]}const n=px.length/4;return[r/n|0,gg/n|0,b/n|0]}catch(e){return null}
@@ -1309,7 +1385,7 @@ flash();vmAnim('fire',wp==='sniper'?450:W.auto?Math.min(90,W.rate):130);navigato
   if(t){const head=(innerHeight/2-t.y)<t.h*.18;const dmg=head?W.head:W.body;
     pops.push({txt:String(dmg),x:innerWidth/2+(Math.random()*30-15),y:t.y+20,t:now,big:head});
     for(let i=0;i<14;i++){const a=Math.random()*6.28,s=120+Math.random()*260;sparks.push({x:innerWidth/2,y:innerHeight/2,vx:Math.cos(a)*s,vy:Math.sin(a)*s-60,t:now,life:180+Math.random()*220})}
-    if(solo){soloStats.hits++}else{prof.stats.hits++;MS.hits++;sendHost({t:'shot',w:wp,head,rgb:sampleShirt(t.d),...aimInfo(t.h)})}}
+    if(solo){soloStats.hits++}else{prof.stats.hits++;MS.hits++;sendHost({t:'shot',w:wp,head,to:t.to,rgb:t.rgb,...aimInfo(t.h)})}}
   else tryGrab();
   if(I.ammo===0&&I.mags>0)setTimeout(reload,250);
 }
@@ -1331,8 +1407,8 @@ function throwNade(){
   setTimeout(()=>{const R=Math.min(innerWidth,innerHeight)*.42,cx=innerWidth/2,cy=innerHeight/2,now=performance.now();
     boom();flash();navigator.vibrate&&navigator.vibrate([80,40,120]);nadeLive={t:nadeLive.t,n,boomAt:now};
     if(now-detAt<800)for(const d of dets){const[x,y,w,h]=mapBox(d.bbox),dist=Math.hypot(x+w/2-cx,y+h/2-cy);
-      if(dist<R){const k=1-dist/R,dmg=Math.round(NADE_DMG*Math.max(.25,k));pops.push({txt:String(dmg),x:x+w/2,y:y+20,t:now,big:true});
-        if(solo)soloStats.hits++;else sendHost({t:'shot',w:'nade',n,k,rgb:sampleShirt(d),...aimInfo(h)})}}
+      if(dist<R){const rgb=solo?null:arSample(d),p=solo?null:ARCal.match(room,me.id,rgb);if(!solo&&!p)continue;const k=1-dist/R,dmg=Math.round(NADE_DMG*Math.max(.25,k));pops.push({txt:String(dmg),x:x+w/2,y:y+20,t:now,big:true});
+        if(solo)soloStats.hits++;else sendHost({t:'shot',w:'nade',n,k,to:p.id,rgb,...aimInfo(h)})}}
     setTimeout(()=>nadeLive=null,600)},NADE_FUSE)}
 function drawWbar(){$('wbar').innerHTML=Object.entries(WEAPONS).map(([k,W])=>`<button data-w="${k}" class="${k===wp?'sel':''}" aria-label="${W.name}">${ICON[k]}<span>${W.short||W.name}</span></button>`).join('');$('nadeN').textContent=nades}
 const NEW_GUNS=['mpistol','smg','carbine'];
@@ -1625,7 +1701,7 @@ $('bClipSave').onclick=()=>{if(clipCur){CLIP.save(clipCur);nhToast('Vídeo salvo
 function drawClipTgl(){const b=$('bClipTgl');if(!window.CLIP||!CLIP.supported()){b.hidden=true;return}b.textContent='Gravar clipe: '+(CLIP.enabled()?'ligado':'desligado')}
 $('bClipTgl').onclick=()=>{CLIP.setEnabled(!CLIP.enabled());drawClipTgl();if(!CLIP.enabled()&&CLIP.on)CLIP.stop(true);else if(CLIP.enabled()&&running&&!CLIP.on)CLIP.start()};
 drawClipTgl();
-$('bAgain').onclick=()=>{clearInterval(nextT);hideClip();if(isHost){room.state='lobby';room.series=null;if(room.wager&&room.wager.locked)room.wager=null;room.players.forEach(p=>{p.hp=MAX_HP;p.alive=true});broadcast({t:'room',room})}else room.state='lobby';enterLobby()};
+$('bAgain').onclick=()=>{clearInterval(nextT);hideClip();if(isHost){room.state='lobby';room.series=null;room.arMarks={};if(room.wager&&room.wager.locked)room.wager=null;room.players.forEach(p=>{p.hp=MAX_HP;p.alive=true});broadcast({t:'room',room})}else room.state='lobby';enterLobby()};
 $('bMenu').onclick=leave;
 
 /* ================= App instalável (PWA) e notificações ================= */
@@ -1957,7 +2033,7 @@ function drawBet(){const W=NW(),w=room.wager,box=$('betBox');box.hidden=!W||solo
   $('betInfo').textContent=w?betText(w):betPick==='ffa'?'Cada jogador vale a entrada. Quem elimina leva.':betPick==='team'?betSize+' jogadores, '+betSize/2+' contra '+betSize/2+', melhor de 3.':betPick==='duel'?'2 jogadores, melhor de 3.':'';
   const paid=w&&w.paid&&w.paid[me.id];$('bBetPay').hidden=!w||isHost||!!paid||!!w.locked;
   if(w)$('bBetPay').textContent='Pagar '+nc(betMath(w.kind,w.amount,w.rake,w.slots).stake)+' NC e participar';
-  if(w&&room.state==='lobby'){const n=room.players.length,ok=isHost&&n>=2&&wagerReady();$('bStart').disabled=!ok;$('bStart').classList.toggle('gold',ok);
+  if(w&&room.state==='lobby'){const n=room.players.length,ok=isHost&&!arStarting&&n>=2&&wagerReady()&&ARCal.ready(room);$('bStart').disabled=!ok;$('bStart').classList.toggle('gold',ok);
     const falta=room.players.filter(p=>!(w.paid&&w.paid[p.id])).length;
     $('startTxt').textContent=!isHost?(paid?' Pago. Aguardando o dono iniciar':' Pague para participar'):w.kind==='duel'&&n!==2?' Aguardando 2 jogadores':w.kind==='team'&&n!==w.slots?' Aguardando '+w.slots+' jogadores':falta?' Aguardando '+falta+' pagamento'+(falta>1?'s':''):' Iniciar partida'}
   // marca quem já pagou na lista
@@ -1977,7 +2053,7 @@ $('bBetOpen').onclick=()=>{const W=NW();if(!W)return;if(!W.user){needLogin('Para
     $('bBetOpen').disabled=true;lobbyErr('');
     try{const r=await W.wagerCreate(room.code,kind,amount,me.name,slots);const p0=room.players.find(p=>p.id===me.id);if(p0)p0.uid=W.user.id;
       room.wager={id:r.id,kind,amount,slots:r.slots,rake:Number(r.rake),locked:false,paid:{[me.id]:true}};
-      room.mode=kind==='team'?'team':'ffa';room.fmt=kind==='ffa'?'time':'bo3';onRoom();broadcast({t:'room',room});nhToast('Aposta aberta')}
+      room.mode=kind==='team'?'team':'ffa';room.arMarks={};room.fmt=kind==='ffa'?'time':'bo3';onRoom();broadcast({t:'room',room});nhToast('Aposta aberta')}
     catch(err){betErr(err)}finally{$('bBetOpen').disabled=false}})};
 $('bBetPay').onclick=()=>{const W=NW(),w=room.wager;if(!W||!w)return;if(!W.user){needLogin('Para participar da aposta, entre na sua conta NeewCoin.');return}
   const st=betMath(w.kind,w.amount,w.rake,w.slots).stake;
