@@ -119,7 +119,7 @@ const lerp = (a, b, k) => a + (b - a) * k;
 function loop(now) {
   requestAnimationFrame(loop);
   const dt = Math.min(0.08, (now - last) / 1000); last = now; // celular lento: o jogo pula quadros em vez de ficar em câmera lenta
-  if (!cur || !renderer.domElement.isConnected || !document.getElementById('game')?.classList.contains('on')) return;
+  if (!cur || !renderer.domElement.isConnected || renderer.domElement.style.visibility==='hidden' || !document.getElementById('game')?.classList.contains('on')) return;
   const G = GUNS[st.wp];
   // giro acumulado neste quadro (graus). Em paisagem os eixos trocam: usamos a soma como "movimento".
   const land = innerWidth > innerHeight;
