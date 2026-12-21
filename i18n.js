@@ -3,6 +3,15 @@
 // Cada linha: [português, inglês, espanhol]. Começando com '=' só troca quando é o texto inteiro do elemento.
 (function () {
 const D = [
+["Escolha como jogar","Choose how to play","Elige cómo jugar"],
+["Combate virtual contra robôs","Virtual combat against bots","Combate virtual contra robots"],
+["Câmera do celular","Phone camera","Cámara del celular"],
+["Realidade aumentada no mundo real","Augmented reality in the real world","Realidad aumentada en el mundo real"],
+["=Jogar","Play","Jugar"],
+["Escolha seu modo · sem criar conta","Choose your mode · no account needed","Elige tu modo · sin crear cuenta"],
+["Escolha seu modo de jogo","Choose your game mode","Elige tu modo de juego"],
+["e escolha como jogar. O apelido você cria depois.","and choose how to play. Pick a nickname later.","y elige cómo jugar. El apodo lo creas después."],
+
 // ---- telas: perfil, início, sala
 ['Toque para começar','Tap to start','Toca para empezar'],['Criar perfil','Create profile','Crear perfil'],['Editar perfil','Edit profile','Editar perfil'],['=Criar','Create','Crear'],['=Editar','Edit','Editar'],['=perfil','profile','perfil'],['=Cartei','Wal','Carte'],['=ra','let','ra'],
 ['Salvar alterações','Save changes','Guardar cambios'],['Perfil salvo neste celular','Profile saved on this phone','Perfil guardado en este celular'],
