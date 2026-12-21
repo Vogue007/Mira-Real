@@ -43,6 +43,7 @@ final class GameController: UIViewController, WKNavigationDelegate, WKUIDelegate
         }
         """
         config.userContentController.addUserScript(WKUserScript(source: standalone, injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        config.userContentController.add(ShotFeedbackHandler(), name: "nhShotFeedback")
         webView = WKWebView(frame: .zero, configuration: config)
         webView.navigationDelegate = self
         webView.uiDelegate = self
@@ -139,5 +140,27 @@ final class GameController: UIViewController, WKNavigationDelegate, WKUIDelegate
     }
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
         showError("O jogo foi interrompido pelo iOS. Toque para abrir novamente.")
+    }
+}
+
+@MainActor
+private final class ShotFeedbackHandler: NSObject, WKScriptMessageHandler {
+    private let impact = UIImpactFeedbackGenerator(style: .light)
+    private var lastPulse: TimeInterval = -1
+
+    func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
+        let origin = message.frameInfo.securityOrigin
+        guard message.name == "nhShotFeedback",
+              message.frameInfo.isMainFrame,
+              origin.protocol == "https",
+              ["neewhonor.com", "www.neewhonor.com"].contains(origin.host.lowercased()),
+              origin.port == 0 || origin.port == 443,
+              (message.body as? String) == "shot",
+              UIApplication.shared.applicationState == .active else { return }
+        let now = ProcessInfo.processInfo.systemUptime
+        guard now - lastPulse >= 0.06 else { return }
+        lastPulse = now
+        impact.impactOccurred(intensity: 0.65)
+        impact.prepare()
     }
 }
