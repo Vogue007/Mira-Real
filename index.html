@@ -1443,7 +1443,7 @@ function tryFire(){
   if(!W.auto&&fireHeld)return;fireHeld=true;
   if(I.ammo<=0){status('Sem munição — recarregue',900);click();if(I.mags>0)reload();return}
   lastShot=W.auto&&now-lastShot<W.rate*2?lastShot+W.rate:now;I.ammo--;drawAmmo();bang(wp); // automáticas: mantém a cadência certa mesmo com quadros irregulares
-flash();vmAnim('fire',wp==='sniper'?450:W.auto?Math.min(90,W.rate):130);navigator.vibrate&&navigator.vibrate(wp==='sniper'?60:18);
+flash();vmAnim('fire',wp==='sniper'?450:W.auto?Math.min(90,W.rate):130);shotFeedback(wp==='sniper'?60:18);
   if(wp==='sniper'&&aiming){video.style.transform=`scale(${W.zoom}) translateY(-1.5%)`;setTimeout(()=>{if(aiming&&wp==='sniper')video.style.transform=`scale(${W.zoom})`},180)}
   soloStats.shots++;if(!solo){prof.stats.shots++;MS.shots++}
   if(window.ARENA&&ARENA.on){const r=ARENA.fire(wp,aiming,W);
@@ -1724,6 +1724,32 @@ function reloadSnd(w,ms){if(!audio())return;const t=ac.currentTime,k=ms/1000;
   if(w==='sniper'){tick(t+k*.8,1200,.6);tick(t+k*.88,2000,.6)}else{tick(t+k*.82,2200,.6);noise(t+k*.84,0,'highpass',3000,1,.35,.002,.06,0)}} // ferrolho
 function equipSnd(){if(!audio())return;const t=ac.currentTime;noise(t,0,'bandpass',700,1,.15,.03,.15,0);tick(t+.18,2600,.5)}
 function pinSnd(){if(!audio())return;const t=ac.currentTime;tick(t,5000,.4);tick(t+.12,3800,.3);noise(t+.2,0,'bandpass',600,1,.1,.05,.2,0)}
+
+// Feedback sensorial do jogador local, sem alterar a lógica da partida.
+function shotFeedback(duration){
+  try{
+    const bridge=window.webkit?.messageHandlers?.nhShotFeedback;
+    if(bridge){bridge.postMessage('shot');return}
+  }catch(e){}
+  try{if(typeof navigator.vibrate==='function')navigator.vibrate(duration)}catch(e){}
+}
+function uiClickFeedback(){
+  try{if(audio()&&master)tick(ac.currentTime,2400,.12)}catch(e){}
+}
+// Cliques reais, inclusive em botões criados dinamicamente. Os controles com
+// áudio próprio não recebem um segundo efeito; os de toque usam pointerdown.
+const uiPointerButtons='#bAim,#bTalk,#bShop,#buyMag,#buyNade';
+const uiOwnSound='#bFire,#bReload,#bNade,#wbar button';
+function uiFeedbackEvent(e){
+  if(!e.isTrusted||!(e.target instanceof Element))return;
+  const b=e.target.closest('button,[role="button"]');
+  if(!b||b.matches(':disabled,[aria-disabled="true"]')||b.closest('[inert]')||b.matches(uiOwnSound))return;
+  if(e.type==='pointerdown'){if(!b.matches(uiPointerButtons)||e.button!==0)return}
+  else if(b.matches(uiPointerButtons)&&(e.detail!==0||e.pointerType))return;
+  uiClickFeedback();
+}
+document.addEventListener('click',uiFeedbackEvent,true);
+document.addEventListener('pointerdown',uiFeedbackEvent,true);
 
 /* controles */
 function hold(el,on,off){el.addEventListener('pointerdown',e=>{e.preventDefault();audio();on()});['pointerup','pointercancel','pointerleave'].forEach(t=>el.addEventListener(t,off))}
