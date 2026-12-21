@@ -1,0 +1,7 @@
+.build/
+.swiftpm/
+xtool/
+*.ipa
+*.p12
+*.mobileprovision
+*.p8
