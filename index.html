@@ -617,7 +617,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 <div id="intro" aria-hidden="true"><video playsinline preload="auto" poster="assets/intro.jpg" src="assets/intro.mp4"></video><p id="introToque">Toque para começar</p></div>
 <script>(function(){var d=document.getElementById('intro'),v=d.querySelector('video'),feito=0,t;
   // vinheta sempre ao abrir, com som, sem pular nem mutar
-  function fim(){if(feito)return;feito=1;clearTimeout(t);d.classList.add('sai');setTimeout(function(){d.remove()},450)}
+  function fim(){if(feito)return;feito=1;clearTimeout(t);d.classList.add('sai');v.pause();v.removeAttribute('src');v.load();setTimeout(function(){d.remove()},450)}
   v.addEventListener('ended',fim);v.addEventListener('error',fim);
   v.addEventListener('playing',function(){clearTimeout(t);t=setTimeout(fim,(v.duration||4)*1000+5000)}); // só se o vídeo travar
   function tocar(){v.muted=false;v.volume=1;return v.play()}
@@ -630,7 +630,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 
 <!-- CONTA -->
 <section class="screen nh" id="account"><main><header><div class="marca"><img src="assets/logo.png" alt=""><b>NEEW<span>HONOR</span></b></div><button aria-label="Como jogar" class="ajuda"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button></header><div class="pg">
-<div class="art" role="img" aria-label="Raven, Kaio, Atlas, Maya e Luna"><video class="banner" src="assets/banner.mp4" poster="assets/banner.jpg" autoplay muted loop playsinline preload="auto" disablepictureinpicture aria-hidden="true"></video></div>
+<div class="art" role="img" aria-label="Raven, Kaio, Atlas, Maya e Luna"><video class="banner" data-src="assets/banner.mp4" poster="assets/banner.jpg" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true"></video></div>
 <div class="intro">
 
 <h1><span id="acao">Criar</span> <em>perfil</em></h1>
@@ -659,7 +659,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 <div id="progBody" aria-live="polite"></div>
 </div></main></section>
 <section class="screen nh" id="wallet"><main><header><div class="marca"><img src="assets/logo.png" alt=""><b>NEEW<span>HONOR</span></b></div><button aria-label="Voltar" class="ajuda" id="wBack"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg></button></header><div class="pg">
-<div class="art" role="img" aria-label="Raven, Kaio, Atlas, Maya e Luna"><video class="banner" src="assets/banner.mp4" poster="assets/banner.jpg" autoplay muted loop playsinline preload="auto" disablepictureinpicture aria-hidden="true"></video></div>
+<div class="art" role="img" aria-label="Raven, Kaio, Atlas, Maya e Luna"><video class="banner" data-src="assets/banner.mp4" poster="assets/banner.jpg" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true"></video></div>
 <div class="intro"><small><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4"/><path d="m16.71 13.88.7.71-2.82 2.82"/></svg> 1 NeewCoin = 1 dólar</small><h1>Cartei<em>ra</em></h1></div>
 <div class="wal">
 <p id="wOff" hidden>A carteira ainda está sendo ligada no servidor. Enquanto isso, o jogo continua funcionando sem apostas.</p>
@@ -688,7 +688,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 </div></div></main></section>
 <div id="startPop" role="dialog" aria-modal="true" aria-labelledby="spT"><div><h2 id="spT">Jogador entrou</h2><p id="spTxt"></p><button id="spGo">Iniciar partida</button><button id="spLater">Agora não</button></div></div>
 <!-- MENU -->
-<section class="screen nh on" id="menu"><main><header><div class="marca"><img src="assets/logo.png" alt=""><b>NEEW<span>HONOR</span></b></div><button aria-label="Como jogar" class="ajuda"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button></header><div class="pg"><div class="art" role="img" aria-label="Raven, Kaio, Atlas, Maya e Luna"><video class="banner" src="assets/banner.mp4" poster="assets/banner.jpg" autoplay muted loop playsinline preload="auto" disablepictureinpicture aria-hidden="true"></video></div>
+<section class="screen nh on" id="menu"><main><header><div class="marca"><img src="assets/logo.png" alt=""><b>NEEW<span>HONOR</span></b></div><button aria-label="Como jogar" class="ajuda"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button></header><div class="pg"><div class="art" role="img" aria-label="Raven, Kaio, Atlas, Maya e Luna"><video class="banner" data-src="assets/banner.mp4" poster="assets/banner.jpg" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true"></video></div>
 <div id="hub" class="hub" aria-label="Seu perfil">
 <button type="button" id="hubAv" class="hubav" aria-label="Editar perfil"><span id="hubAvL"></span><i id="hubDot"></i></button>
 <small id="hubHi">De volta ao combate</small>
@@ -928,7 +928,7 @@ function drawColors(){if(!$('colors').children.length)$('colors').innerHTML=COLO
   [...$('colors').children].forEach(b=>{tintEl(b,b.dataset.c);b.setAttribute('aria-pressed',b.dataset.c===me.color)});$('cor').textContent=colorName(me.color)}
 drawColors();
 $('colors').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){me.color=b.dataset.c;drawColors();drawPhPick()}});
-function show(id){if(window.nhRot)nhRot(id==='game'||id==='end');document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));document.querySelectorAll('video.banner').forEach(v=>{if(v.closest('.screen.on'))v.play().catch(()=>{});else v.pause()}); // vídeo escondido não fica rodando durante a partida
+function show(id){if(window.nhRot)nhRot(id==='game'||id==='end');document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));document.querySelectorAll('video.banner').forEach(v=>{if(v.closest('.screen.on')){if(!v.hasAttribute('src'))v.src=v.dataset.src;v.play().catch(()=>{})}else{v.pause();if(v.hasAttribute('src')){v.removeAttribute('src');v.load()}}}); // vídeo escondido não fica rodando durante a partida
 if(window.SHOW)id==='lobby'?SHOW.play():SHOW.pause();if(id==='lobby'&&window.carTo){carUser=false;carIdle=performance.now();requestAnimationFrame(()=>carTo(wp,true))}}
 function readName(){if(prof){me.name=prof.name;me.color=prof.color}else me.name=me.name||'Recruta'}
 function menuErr(t){$('menuErr').textContent=t}
@@ -951,7 +951,7 @@ $('tutNext').onclick=()=>tutPlay(tutI+1);;
 $('trocar').onclick=()=>nhModal('Arma inicial','Escolha a arma com que você quer começar. Você pode trocar de arma durante a partida.');
 $('joinCode').addEventListener('input',()=>{$('joinCode').value=$('joinCode').value.toUpperCase();menuErr('')});
 $('joinForm').onsubmit=e=>e.preventDefault();
-if(prof){useProf()}else guestMenu();
+if(prof){useProf();show('menu')}else guestMenu();
 
 /* ================= Rede (MQTT por WebSocket, dono da sala é autoritativo) =================
    Mensagens passam por um servidor MQTT público (não depende de conexão direta entre celulares).
@@ -1230,7 +1230,8 @@ function colorDist(a,b){ // distância em espaço "redmean" (bom o bastante para
   const r=(a[0]+b[0])/2,dr=a[0]-b[0],dg=a[1]-b[1],db=a[2]-b[2];return Math.sqrt((2+r/256)*dr*dr+4*dg*dg+(2+(255-r)/256)*db*db)}
 
 /* ================= Jogo (cliente) ================= */
-let stream=null,model=null,dets=[],detAt=0,raf=0,running=false;
+let stream=null,model=null,modelLoading=null,dets=[],detAt=0,raf=0,running=false,gameGeneration=0;
+const cameraMobile=()=>/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 let wp='pistol',inv={},nades=NADES,nadeLive=null,reloading=false,lastShot=0,aiming=false,firing=false,fireHeld=false,myHp=MAX_HP,soloStats={hits:0,shots:0};
 try{wp=localStorage.getItem('mr_wp')||'pistol';if(!WEAPONS[wp])wp='pistol'}catch(e){}
 const zoom=()=>aiming?WEAPONS[wp].zoom:1;
@@ -1257,18 +1258,18 @@ function startQuickArena(){readName();solo=true;isHost=false;me.id='solo';const 
   room={code:'',players:[mkPlayer('solo',me.name,me.color,myChar())],mode:'ffa',time:300,state:'playing',endAt:Date.now()+300000,world:'arena',map:maps[Math.floor(Math.random()*maps.length)],botAcc:.45,quick:{goal:QUICK_GOAL,kills:0}};startGame()}
 
 const quickModeDlg=$('quickModeDlg'),quickPreviews=[...quickModeDlg.querySelectorAll('video')];
-function stopQuickPreviews(){for(const v of quickPreviews){v.pause();v.classList.remove('qmPlaying')}}
-function openQuickModes(){if(quickModeDlg.open)return;quickModeDlg.showModal();
+function stopQuickPreviews(){for(const v of quickPreviews){v.pause();v.classList.remove('qmPlaying');if(v.hasAttribute('src')){v.removeAttribute('src');v.load()}}}
+function openQuickModes(){if(quickModeDlg.open)return;document.querySelectorAll('video.banner[src]').forEach(v=>{v.pause();v.removeAttribute('src');v.load()});quickModeDlg.showModal();
   if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   for(const v of quickPreviews){v.muted=true;if(!v.getAttribute('src'))v.src=v.dataset.src;v.play().catch(()=>{})}}
 for(const v of quickPreviews){v.addEventListener('playing',()=>{if(quickModeDlg.open)v.classList.add('qmPlaying');else v.pause()});v.addEventListener('error',()=>v.classList.remove('qmPlaying'))}
 function closeQuickModes(){stopQuickPreviews();if(quickModeDlg.open)quickModeDlg.close()}
-quickModeDlg.addEventListener('close',()=>{if(!quickModeDlg.open)stopQuickPreviews()});
+quickModeDlg.addEventListener('close',()=>{if(!quickModeDlg.open){stopQuickPreviews();const v=document.querySelector('.screen.on video.banner');if(v&&!v.hasAttribute('src')){v.src=v.dataset.src;v.play().catch(()=>{})}}});
 quickModeDlg.addEventListener('click',e=>{if(e.target!==quickModeDlg)return;const r=quickModeDlg.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeQuickModes()});
 $('bQuick').onclick=openQuickModes;
 $('qmClose').onclick=closeQuickModes;
 $('qmArena').onclick=()=>{closeQuickModes();askSensors();startQuickArena()};
-$('qmCamera').onclick=()=>{closeQuickModes();$('bSolo').click()};
+$('qmCamera').onclick=()=>{if(!quickModeDlg.open||running)return;closeQuickModes();$('bSolo').click()};
 
 function quickKill(){const q=room.quick;if(!q||!running||q.done)return;q.kills++;if(room.players[0])room.players[0].kills=q.kills;status('ALVOS '+q.kills+' / '+q.goal,1500);
   if(q.kills>=q.goal){q.done=1;status('DESAFIO COMPLETO!',2000);setTimeout(()=>{if(running&&solo&&room.quick)endGame({win:0})},1600)}}
@@ -1277,6 +1278,7 @@ $('bChallenge').onclick=()=>{if(needProf('challenge'))return;leave();setTimeout(
 const isArena=()=>room.world==='arena';
 let MS={kills:0,deaths:0,shots:0,hits:0,snipe:0}; // números desta partida (vão para o ranking)
 async function startGame(){
+  const generation=++gameGeneration;dets=[];detAt=0;
   hideClip();MS={kills:0,deaths:0,shots:0,hits:0,snipe:0};
   const arena=isArena();$('game').classList.toggle('arena',arena);$('game').classList.remove('dead');
   soloDead=false;clearTimeout(soloDeadT);show('game');$('bTalk').style.display=solo?'none':'';video.style.filter='';running=true;resetInv();reloading=false;drawWbar();drawVM();myHp=MAX_HP;soloStats={hits:0,shots:0};drawAmmo();drawHp();drawAlive();drawPot();drawShop();
@@ -1294,22 +1296,32 @@ async function startGame(){
     window.CLIP&&CLIP.start();cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);return}
   $('loadTxt').textContent='Abrindo a câmera…';$('loadSub').textContent='';
   try{
-    if(!stream){stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false})}
-    video.srcObject=stream;await video.play();
+    if(!stream||!stream.getVideoTracks().some(t=>t.readyState==='live')){
+      const mobile=cameraMobile(),next=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:mobile?960:1280},height:{ideal:mobile?540:720},frameRate:{ideal:mobile?24:30}},audio:false});
+      if(!running||generation!==gameGeneration){next.getTracks().forEach(t=>t.stop());return}stream=next;
+    }
+    video.srcObject=stream;await video.play();if(!running||generation!==gameGeneration)return;
   }catch(e){$('loadTxt').textContent='Sem acesso à câmera.';$('loadSub').textContent='Permita a câmera e abra o jogo por um link https.';return}
   if(!model){$('loadTxt').textContent='Carregando detector de pessoas…';$('loadSub').textContent='Na primeira vez pode levar alguns segundos.';
-    try{await loadScript('https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js');await loadScript('https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js');
-      model=await cocoSsd.load({base:'lite_mobilenet_v2'});}catch(e){$('loadTxt').textContent='Falha ao carregar o detector.';$('loadSub').textContent=String(e.message||e);return}}
+    try{if(!modelLoading)modelLoading=(async()=>{await loadScript('https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js');await loadScript('https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js');return cocoSsd.load({base:'lite_mobilenet_v2'})})().catch(e=>{modelLoading=null;throw e});
+      model=await modelLoading;if(!running||generation!==gameGeneration)return;}catch(e){$('loadTxt').textContent='Falha ao carregar o detector.';$('loadSub').textContent=String(e.message||e);return}}
   $('loading').style.display='none';
-  load3D().catch(()=>{});if(solo&&window.VM3?.ready)setTimeout(soloBox,1500);
+  if(!running||generation!==gameGeneration)return;
+  // Do not open six 3D models and an encoder at the same instant as camera inference.
+  if(solo&&window.VM3?.ready)setTimeout(()=>{if(generation===gameGeneration)soloBox()},1500);
   if(solo)feed('Treino: aponte para uma pessoa e atire');
-  detectLoop();window.CLIP&&CLIP.start();cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);
+  detectLoop(generation);cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);
+  setTimeout(async()=>{if(!running||generation!==gameGeneration||isArena())return;
+    try{await load3D()}catch(e){}
+    if(!running||generation!==gameGeneration||isArena())return;
+    window.CLIP&&CLIP.start();
+  },cameraMobile()?1600:0);
 }
 function loadScript(src){return new Promise((ok,no)=>{if(document.querySelector(`script[src="${src}"]`))return ok();const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('não carregou '+src));document.head.appendChild(s)})}
-function stopGame(){window.CLIP&&CLIP.on&&CLIP.stop(true);window.ARENA&&ARENA.stop();running=false;talking=false;cancelAnimationFrame(raf);firing=false;aiming=false;video.style.transform='';$('pausem').classList.remove('on');$('scope').classList.remove('on');$('bAim').classList.remove('on')}
+function stopGame(){gameGeneration++;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}video.srcObject=null;dets=[];detAt=0;window.CLIP&&CLIP.on&&CLIP.stop(true);window.ARENA&&ARENA.stop();running=false;talking=false;cancelAnimationFrame(raf);firing=false;aiming=false;video.style.transform='';$('pausem').classList.remove('on');$('scope').classList.remove('on');$('bAim').classList.remove('on')}
 
-async function detectLoop(){
-  while(running){
+async function detectLoop(generation){
+  while(running&&generation===gameGeneration){
     if(video.readyState>=2&&model){try{
       const z=zoom(),vw=video.videoWidth,vh=video.videoHeight;let r;
       if(z>2){ // luneta: analisa só o centro ampliado, para enxergar gente longe
@@ -1317,8 +1329,8 @@ async function detectLoop(){
         crop.width=640;crop.height=Math.round(640*ch/cw);cg.drawImage(video,x0,y0,cw,ch,0,0,crop.width,crop.height);
         const k=cw/crop.width;r=(await model.detect(crop,6,.4)).map(d=>({...d,bbox:[d.bbox[0]*k+x0,d.bbox[1]*k+y0,d.bbox[2]*k,d.bbox[3]*k]}));
       }else r=await model.detect(video,6,.45);
-      dets=r.filter(d=>d.class==='person');detAt=performance.now()}catch(e){}}
-    await new Promise(r=>setTimeout(r,30));
+      if(!running||generation!==gameGeneration)return;dets=r.filter(d=>d.class==='person');detAt=performance.now()}catch(e){}}
+    await new Promise(r=>setTimeout(r,cameraMobile()?90:30));
   }
 }
 // converte caixa (coordenadas do vídeo) para tela, considerando object-fit:cover e zoom de mira
@@ -1341,7 +1353,7 @@ function sampleShirt(d){ // cor média do tronco (35%–60% da altura, meio da l
 }
 function frame(){
   if(!running)return;
-  const W=fx.width=innerWidth*devicePixelRatio,H=fx.height=innerHeight*devicePixelRatio;g.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);g.clearRect(0,0,W,H);
+  const dpr=isArena()?devicePixelRatio:Math.min(devicePixelRatio,cameraMobile()?1.5:2),W=Math.round(innerWidth*dpr),H=Math.round(innerHeight*dpr);if(fx.width!==W||fx.height!==H){fx.width=W;fx.height=H}g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,innerWidth,innerHeight);
   const arena=window.ARENA&&ARENA.on,t=arena?null:targetAtCenter();$('cross').classList.toggle('lock',arena?ARENA.aimLock():!!t);
   // marcadores leves nas pessoas detectadas
   if(!arena&&performance.now()-detAt<600)for(const d of dets){const[x,y,w,h]=mapBox(d.bbox);g.strokeStyle=t&&t.d===d?'rgba(255,77,94,.9)':'rgba(255,255,255,.35)';g.lineWidth=2;const c=14;

@@ -43,7 +43,7 @@ async function init(canvas, onProgress) {
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
   scene = new THREE.Scene();
-  const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
+  const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; pm.dispose();
   scene.add(new THREE.HemisphereLight(0xdfe8ff, 0x3a3226, 0.9));
   const key = new THREE.DirectionalLight(0xffffff, 1.6); key.position.set(0.5, 1.2, 0.6); scene.add(key);
   camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.01, 10);
@@ -56,7 +56,7 @@ async function init(canvas, onProgress) {
 
   const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
   let done = 0;
-  await Promise.all(Object.entries(GUNS).map(async ([k, G]) => {
+  const loadGun=async ([k, G]) => {
     const g = await loader.loadAsync(BASE + G.file);
     if (G.rig) { models[k] = setupRig(g, G); if (skinCode) applySkin(); done++; onProgress && onProgress(done / Object.keys(GUNS).length); return; }
     const m = g.scene;
@@ -68,7 +68,10 @@ async function init(canvas, onProgress) {
     // ponto do cano (frente) e altura do topo da arma, já em unidades da cena
     turn.userData.muzzleZ = -(size.x * s) / 2; turn.userData.topY = (box.max.y - ctr.y) * s;
     models[k] = turn; if (skinCode) applySkin(); done++; onProgress && onProgress(done / Object.keys(GUNS).length);
-  }));
+  };
+  // Em celulares, evite os picos de memória ao decodificar seis GLBs de uma vez.
+  const mobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  if(mobile&& !document.getElementById('game')?.classList.contains('arena')){for(const entry of Object.entries(GUNS))await loadGun(entry)}else await Promise.all(Object.entries(GUNS).map(loadGun));
   try { // granada 3D
     const g = await loader.loadAsync(BASE + 'grenade.glb'); const m = g.scene; const box = new THREE.Box3().setFromObject(m), size = box.getSize(new THREE.Vector3()), ctr = box.getCenter(new THREE.Vector3());
     m.position.sub(ctr); nadeModel = new THREE.Group(); nadeModel.add(m); nadeModel.scale.setScalar(0.11 / Math.max(size.x, size.y, size.z));
@@ -116,7 +119,7 @@ const lerp = (a, b, k) => a + (b - a) * k;
 function loop(now) {
   requestAnimationFrame(loop);
   const dt = Math.min(0.08, (now - last) / 1000); last = now; // celular lento: o jogo pula quadros em vez de ficar em câmera lenta
-  if (!cur || !renderer.domElement.isConnected) return;
+  if (!cur || !renderer.domElement.isConnected || !document.getElementById('game')?.classList.contains('on')) return;
   const G = GUNS[st.wp];
   // giro acumulado neste quadro (graus). Em paisagem os eixos trocam: usamos a soma como "movimento".
   const land = innerWidth > innerHeight;
