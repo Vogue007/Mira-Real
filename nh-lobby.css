@@ -238,3 +238,45 @@
 #game #hpw[data-nh-damage="critical"]{border-color:#ff6169}
 @media (prefers-reduced-motion:no-preference){#game #nhCombatNotice:not([hidden]){animation:nhNoticeIn .15s ease-out both}@keyframes nhNoticeIn{from{opacity:0;transform:translateX(-50%) translateY(3px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}}
 @media (max-height:430px) and (orientation:landscape){#game #nhCombatNotice{top:calc(50% + 33px);font-size:17px;padding:4px 9px}}
+
+/* Custom input layout: only explicit local overrides affect actual game controls. */
+#game .ctl[data-nh-size]{width:var(--nh-ctl-px)!important;height:var(--nh-ctl-px)!important;min-width:44px;min-height:44px}
+#game .ctl[data-nh-opacity]{opacity:var(--nh-ctl-alpha)!important}
+#game .ctl[data-nh-position]{left:clamp(calc(env(safe-area-inset-left,0px) + var(--nh-ctl-half)),var(--nh-ctl-x),calc(100% - env(safe-area-inset-right,0px) - var(--nh-ctl-half)))!important;top:clamp(calc(env(safe-area-inset-top,0px) + var(--nh-ctl-half)),var(--nh-ctl-y),calc(100% - env(safe-area-inset-bottom,0px) - var(--nh-ctl-half)))!important;right:auto!important;bottom:auto!important;transform:translate(-50%,-50%)!important}
+#game .ctl[data-nh-size]{overflow-wrap:anywhere;line-height:1.05;font-size:clamp(10px,2.1vw,14px)}
+#menu #nhControlsOpen{order:6;grid-column:1/-1;min-height:50px;justify-content:space-between;padding:10px 14px;gap:12px;background:linear-gradient(115deg,#27251f,#16191f);border-color:#806a455c;color:#f5e1b4}
+#menu #nhControlsOpen span{min-width:0;white-space:normal;overflow-wrap:anywhere}
+#menu #nhControlsOpen strong{flex:0 0 auto;font-size:23px}
+#nhControlsDialog{box-sizing:border-box;width:min(940px,calc(100% - 24px));max-width:none;max-height:calc(100dvh - 24px);margin:auto;padding:16px;border:1px solid #9a7a3d;border-radius:12px;background:#131419;color:#f8f6f0;font:14px DM,sans-serif;overflow:auto;overscroll-behavior:contain;color-scheme:dark}
+#nhControlsDialog::backdrop{background:#050609e8}
+#nhControlsDialog *{box-sizing:border-box}
+#nhControlsDialog .nh-settings-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+#nhControlsDialog h2{color:#ffda79;font:italic 700 28px/1.12 BC,sans-serif;margin:0;overflow-wrap:anywhere}
+#nhControlsDialog button,#nhControlsDialog select{font:700 14px/1.2 DM,sans-serif;color:#f8f5ed;background:#24242a;border:1px solid #665a44;border-radius:8px;min-height:44px;padding:8px 10px;min-width:0;white-space:normal;overflow-wrap:anywhere}
+#nhControlsDialog #nhControlsClose{flex:0 0 44px;font-size:22px;padding:0}
+#nhControlsDialog .nh-ctl-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}
+#nhControlsDialog label{display:grid;gap:5px;min-width:0;color:#e5d6b3;font-size:12px;font-weight:700}
+#nhControlsDialog select{width:100%;margin:0}
+#nhControlsDialog .nh-ctl-grid{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(180px,1fr);gap:12px;align-items:start}
+#nhControlsDialog .nh-ctl-preview-wrap{min-width:0;text-align:center}
+#nhControlsDialog .nh-ctl-hint{margin:0 0 9px;color:#c5bfb1;font-size:12px;line-height:1.35}
+#nhCtlStage{position:relative;width:100%;aspect-ratio:852/393;max-width:680px;margin:auto;overflow:hidden;border:1px solid #c8a05b85;border-radius:10px;isolation:isolate;background:radial-gradient(ellipse at 50% 42%,#6e6348a0,#272a2e 75%),repeating-linear-gradient(90deg,transparent 0 30px,#ffffff08 30px 31px);touch-action:none}
+#nhCtlStage[data-orientation="portrait"]{aspect-ratio:393/852;max-width:min(100%,210px)}
+#nhCtlStage .nh-ctl-reticle{position:absolute;width:18px;height:18px;border:1px solid #f5e2af85;border-radius:50%;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none}
+#nhCtlButtons{position:absolute;inset:0}
+#nhControlsDialog .nh-ctl-preview{position:absolute;transform:translate(-50%,-50%);border-radius:50%;border:1.5px solid #e8c585a0;background:linear-gradient(145deg,#26282bdc,#101216df);color:#fff;font-size:clamp(7px,1.5vw,11px);font-weight:700;padding:2px;min-height:0;min-width:0;display:grid;place-items:center;line-height:1;touch-action:none;user-select:none;cursor:grab}
+#nhControlsDialog .nh-ctl-preview:active{cursor:grabbing}
+#nhControlsDialog .nh-ctl-preview[data-ctl="bFire"]{color:#ffdd91;border-color:#ffd378;background:#503c20dd}
+#nhControlsDialog .nh-ctl-preview[aria-pressed="true"]{outline:2px solid #ffdc80;outline-offset:2px;z-index:1}
+#nhControlsDialog .nh-ctl-options{display:grid;gap:9px;padding:11px;background:#1a1b20;border:1px solid #77654755;border-radius:9px;min-width:0}
+#nhControlsDialog .nh-ctl-options label[for="nhCtlSize"],#nhControlsDialog .nh-ctl-options label[for="nhCtlOpacity"]{display:flex;justify-content:space-between;gap:5px;align-items:center}
+#nhControlsDialog output{color:#ffda79;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
+#nhControlsDialog input[type="range"]{width:100%;margin:0;min-height:26px;accent-color:#ffc85c}
+#nhControlsDialog .nh-ctl-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+#nhControlsDialog #nhCtlSave{background:#ffca5c;border-color:#ffda79;color:#221800}
+#nhControlsDialog #nhCtlOverlap,#nhControlsDialog #nhCtlStatus{color:#ffdc91;font-size:12px;line-height:1.35;margin:0;overflow-wrap:anywhere}
+#nhControlsDialog #nhCtlStatus:not(:empty){margin-top:8px}
+#nhControlsDialog [hidden]{display:none}
+#nhControlsDialog :is(button,input,select):focus-visible{outline:2px solid #ffe4a3;outline-offset:2px}
+@media (max-width:580px) and (orientation:portrait){#nhControlsDialog{padding:12px}#nhControlsDialog .nh-ctl-grid{grid-template-columns:minmax(0,1fr)}#nhControlsDialog .nh-ctl-preview{font-size:9px}}
+@media (max-height:450px) and (orientation:landscape){#nhControlsDialog{padding:10px}#nhControlsDialog h2{font-size:23px}#nhControlsDialog .nh-settings-head{margin-bottom:6px}#nhControlsDialog .nh-ctl-tabs{margin-bottom:7px}#nhControlsDialog .nh-ctl-options{gap:4px;padding:8px}#nhControlsDialog select{min-height:36px}#nhControlsDialog .nh-ctl-grid{grid-template-columns:minmax(0,1.7fr) minmax(160px,1fr)}#nhControlsDialog .nh-ctl-hint{margin-bottom:5px}#nhControlsDialog .nh-ctl-actions{margin-top:8px}}
