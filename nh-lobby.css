@@ -21,3 +21,64 @@
 /* Keep every label inside its card, including narrow phones and longer translations. */
 #menu .menu,#menu.authed .menu{grid-template-columns:repeat(2,minmax(0,1fr))}#menu .menu>*{min-width:0;max-width:100%}#menu .menu>button,#nhInspect button{box-sizing:border-box;min-width:0;max-width:100%;height:auto;white-space:normal;overflow-wrap:anywhere;word-break:normal;line-height:1.2}#menu .menu>button{padding-block:10px;flex-shrink:0}#menu .menu>button>svg{flex-shrink:0}#menu .menu>button>span,#menu .menu>button b,#menu .menu>button small,#menu .menu>button>strong{min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}#menu .menu>button>span{flex-wrap:wrap}#menu #nhArsenalBtn>span,#menu #bQuick>span{flex:1 1 0;min-width:0}#menu #nhArsenalBtn>strong{flex:0 0 auto}#nhInspect .nh-ins-head h2,#nhInspect .nh-ins-grid>div,#nhInspect .nh-tabs>*{min-width:0;overflow-wrap:anywhere}#nhInspect #nhInspectClose{flex:0 0 auto}#nhInspect .nh-picks button{display:block;padding:9px 5px;line-height:1.2;white-space:normal;overflow-wrap:anywhere}#nhInspect .nh-apply button{flex:1 1 100px}#nhInspect .nh-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}#nhInspect .nh-gesture{margin-top:7px}
 @media (max-width:370px) and (orientation:portrait){#nhInspect .nh-picks{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* Original NEEWHONOR lobby: reuse the game's Galpão 07 visual, keep all mode actions. */
+#menu .art:is(.nh-stage-ready,.nh-stage-fallback){
+  background:#101115;border:1px solid #6f5a37;border-radius:12px;isolation:isolate;overflow:hidden;
+}
+#menu .art:is(.nh-stage-ready,.nh-stage-fallback)::before{
+  content:"";position:absolute;inset:-5px;z-index:0;pointer-events:none;
+  background:linear-gradient(180deg,#0b0d12a0,#14131578 46%,#0a0c11bf 100%),url("assets/maps/thumb_galpao.webp") center 48%/cover no-repeat;
+  filter:blur(2px) saturate(.62) brightness(.66);transform:scale(1.03);
+}
+#menu .art:is(.nh-stage-ready,.nh-stage-fallback)::after{
+  z-index:2;pointer-events:none;
+  background:linear-gradient(180deg,#0b10154a 0%,transparent 23%,transparent 70%,#090f19bd 93%,#090f19);
+}
+#menu .nh-stage-floor{display:none;pointer-events:none}
+#menu .art:is(.nh-stage-ready,.nh-stage-fallback) .nh-stage-floor{
+  display:block;position:absolute;z-index:0;inset:0;
+  background:radial-gradient(ellipse at 50% 77%,#e0ad5b42,transparent 34%),radial-gradient(ellipse at 50% 38%,#e2af6530,transparent 65%);
+}
+#menu #nhOperatorCanvas,#menu #nhOperatorFallback{z-index:1;pointer-events:none}
+#menu #nhOperatorTag{z-index:3;top:14px;left:15px;max-width:calc(100% - 30px);overflow-wrap:anywhere;line-height:1.12;padding:0 0 3px;text-shadow:0 2px 6px #000,0 1px 14px #000;font-size:clamp(23px,3.8vw,31px);color:#ffdc91}
+#menu #nhArsenalBtn{min-height:64px;background:linear-gradient(110deg,#3b3020,#1b1b1d 68%);border-color:#ad8a4c99}
+#menu #nhArsenalBtn b{line-height:1.14}
+#menu #bQuick{background:linear-gradient(110deg,#ffdb8d,#f6ba48 70%,#d99a2e);border-color:#ffe0a2;color:#15110a;box-shadow:0 4px 18px #ffbf3c2b}
+#menu #bQuick b{line-height:1.1}
+#menu .menu>:is(#bSolo,#bArena){position:relative;isolation:isolate;overflow:hidden;border-color:#9c845450;color:#f8f2e6;background-color:#1b2024;background-repeat:no-repeat;background-size:cover;background-position:center;flex-wrap:wrap;min-height:88px;padding:12px}
+#menu .menu>#bSolo{background-image:linear-gradient(90deg,#101318f0,#12161cdd 44%,#10131870),url("assets/modos/camera-real.jpg")}
+#menu .menu>#bArena{background-image:linear-gradient(90deg,#101318f2,#12161cdb 44%,#10131870),url("assets/modos/arena.jpg")}
+#menu .menu>:is(#bSolo,#bArena)>svg:first-child{color:#ffd47d;flex-shrink:0}
+#menu .menu>:is(#bSolo,#bArena)>span{color:#e2d9c6;max-width:100%;margin-left:0;overflow-wrap:anywhere}
+#menu .menu>:is(#bProg,#bTut){background:linear-gradient(150deg,#25262a,#12161d);border-color:#73634766;color:#f8f2e6}
+#menu:not(.authed) .menu>*{order:7}
+#menu:not(.authed) #bQuick{order:1}
+#menu:not(.authed) #nhArsenalBtn{order:2}
+#menu:not(.authed) .menu>:is(.guesttip,#bCreate,.or,#joinForm,#menuErr){order:3}
+#menu:not(.authed) .menu>:is(#bSolo,#bArena){order:4}
+#menu:not(.authed) .menu>:is(#bProg,#bTut){order:5}
+#nhInspect .nh-picks button{transition:background-color .16s ease,border-color .16s ease,color .16s ease}
+@keyframes nhMenuEnter{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+@keyframes nhModelReveal{from{opacity:.45}to{opacity:1}}
+@media(prefers-reduced-motion:no-preference){
+  #menu.on .menu>button{animation:nhMenuEnter .22s ease-out both}
+  #menu.on #nhArsenalBtn{animation-delay:.045s}
+  #menu.on .menu>:is(#bSolo,#bArena){animation-delay:.075s}
+  #nhInspect[open],#quickModeDlg[open]{animation:nhMenuEnter .19s ease-out both}
+  #nhInspect .nh-model-reveal{animation:nhModelReveal .2s ease-out}
+}
+@media (orientation:portrait){
+  #menu{--alto:clamp(240px,68vw,330px)}
+  #menu:not(.authed) .intro{height:calc(var(--alto) + 112px);gap:5px;padding-bottom:12px}
+  #menu .art:is(.nh-stage-ready,.nh-stage-fallback){left:12px;right:12px;width:auto}
+  #menu #nhOperatorCanvas,#menu #nhOperatorFallback{height:96%}
+}
+@media (orientation:landscape){
+  #menu #nhOperatorCanvas,#menu #nhOperatorFallback{height:74%}
+  #menu .menu>:is(#bSolo,#bArena){min-height:86px}
+}
+@media (orientation:landscape) and (max-height:430px){
+  #menu .menu>:is(#bSolo,#bArena){min-height:74px;padding:9px}
+}
