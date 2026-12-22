@@ -36,10 +36,10 @@ function sky(scene, top, horizon, ground, sunDir) {
     uniforms: { sunDir: { value: new THREE.Vector3(...sunDir).normalize() }, top: { value: new THREE.Color(top) }, hor: { value: new THREE.Color(horizon) }, gr: { value: new THREE.Color(ground) } },
     vertexShader: 'varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
     fragmentShader: `varying vec3 vP; uniform vec3 sunDir, top, hor, gr; void main(){ float h = max(vP.y, 0.);
-      vec3 c = mix(hor, top, pow(h, .55)); c = mix(c, gr, smoothstep(0., -.08, vP.y));
+      vec3 c = mix(hor, top, pow(h, .55)); c = mix(c, gr, 1. - smoothstep(-.08, 0., vP.y));
       float s = max(dot(vP, sunDir), 0.); c += vec3(1.,.9,.7) * (pow(s, 600.) * 3. + pow(s, 12.) * .25);
       // nuvens simples
-      vec2 q = vP.xz / max(.12, vP.y) * 1.2; float n = sin(q.x*1.7+sin(q.y*1.3))*sin(q.y*1.1+sin(q.x*.7)); c = mix(c, vec3(1.), smoothstep(.55,.95,n) * .55 * smoothstep(.02,.25,vP.y));
+      vec2 q = vP.xz / max(.12, vP.y) * 1.2; float n = sin(q.x*1.7+sin(q.y*1.3))*sin(q.y*1.1+sin(q.x*.7)); n = n*.7 + .3*sin(q.x*3.2+q.y*2.7); c = mix(c, vec3(1.,.96,.89), smoothstep(.48,.84,n) * .42 * smoothstep(.02,.25,vP.y));
       gl_FragColor = vec4(c, 1.); }` }));
   m.renderOrder = -1; m.frustumCulled = false; scene.add(m);
 }
@@ -55,6 +55,51 @@ function canvasTex(n, draw, w) { const c = document.createElement('canvas'); c.w
 const loader = new THREE.TextureLoader();
 function img(name, rep = true) { const t = loader.load(new URL('./assets/maps/' + name + '.webp', import.meta.url).href); t.colorSpace = THREE.SRGBColorSpace; if (rep) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t; }
 const std = (o) => new THREE.MeshStandardMaterial(Object.assign({ roughness: .85, envMapIntensity: .35 }, o));
+const SURFACE_LOOK={
+  patio:{seed:71,base:'54,47,38',fine:'236,222,193',kind:'concrete',bump:.035},
+  morro:{seed:77,base:'71,52,32',fine:'233,207,166',kind:'street',bump:.025},
+  galpao:{seed:83,base:'31,35,39',fine:'176,169,149',kind:'industrial',bump:.022}
+};
+function surfaceWear(scene,key,w,d){
+  const cfg=SURFACE_LOOK[key],R=rng(cfg.seed);
+  const t=canvasTex(512,(g,n,h)=>{
+    g.clearRect(0,0,n,h);
+    // Faded ground stains and worn surface variation, baked once per map.
+    for(let k=0;k<65;k++){
+      const px=R()*n,py=R()*h,rx=8+R()*38,ry=5+R()*22;
+      g.save();g.translate(px,py);g.rotate(R()*Math.PI);g.scale(rx,ry);
+      const grad=g.createRadialGradient(0,0,0,0,0,1);
+      grad.addColorStop(0,'rgba('+cfg.base+','+(.06+R()*.12)+')');grad.addColorStop(1,'rgba('+cfg.base+',0)');
+      g.fillStyle=grad;g.fillRect(-1,-1,2,2);g.restore();
+    }
+    for(let k=0;k<950;k++){
+      g.fillStyle='rgba('+(k%3?cfg.base:cfg.fine)+','+(.03+R()*.13)+')';
+      g.fillRect(R()*n,R()*h,.5+R()*2,.5+R()*2);
+    }
+    if(cfg.kind==='industrial'){
+      for(let k=0;k<20;k++){const px=R()*n,py=R()*h;g.save();g.translate(px,py);g.rotate(R()*Math.PI);
+        g.fillStyle='rgba(25,27,29,.10)';g.fillRect(-12,-1,24,2);g.fillRect(-12,4,24,2);g.restore();}
+    }else{
+      for(let k=0;k<30;k++){let px=R()*n,py=R()*h;g.strokeStyle='rgba('+cfg.base+',.16)';g.lineWidth=.65;g.beginPath();g.moveTo(px,py);
+        for(let j=0;j<4;j++){px+=(R()-.5)*8;py+=(R()-.5)*8;g.lineTo(px,py)}g.stroke();}
+    }
+  });
+  const mat=new THREE.MeshBasicMaterial({map:t,transparent:true,opacity:.8,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1});
+  const mesh=new THREE.Mesh(new THREE.PlaneGeometry(w,d),mat);mesh.rotation.x=-Math.PI/2;mesh.position.y=.006;mesh.renderOrder=1;scene.add(mesh);
+}
+function surfaceRelief(mat,scale){if(mat.map){mat.bumpMap=mat.map;mat.bumpScale=scale;}return mat;}
+function outsidePatio(scene){
+  // Distant vegetation and industrial outlines beyond existing boundary walls.
+  const R=rng(54),B=batcher(),trunk=std({color:0x685846}),leaves=[std({color:0x486144,flatShading:true}),std({color:0x658358,flatShading:true})],wall=std({color:0x83827c}),roof=std({color:0x494e51});
+  for(const z of [-29,29])for(let x=-42;x<=42;x+=10){
+    const h=3+R()*2;B.add(trunk,new THREE.CylinderGeometry(.13,.21,h,6),x,h/2,z,0,0,0,{cast:false});
+    for(let n=0;n<3;n++)B.add(leaves[n%2],new THREE.IcosahedronGeometry(1.6+R()*.7,1),x+(R()-.5)*2,h+.7+R(),z+(R()-.5)*1.5,0,0,0,{cast:false});
+  }
+  for(const side of [-1,1])for(let j=0;j<3;j++){const h=5+R()*3,z=-24+j*24;
+    B.add(wall,boxGeo(8,h,14,0),side*42,h/2,z,0,0,0,{cast:false});
+    B.add(roof,boxGeo(8.4,.28,14.4,0),side*42,h+.1,z,0,0,0,{cast:false});}
+  B.flush(scene);
+}
 
 // =====================================================================
 // PÁTIO 7: pátio de contêineres com um galpão no meio
@@ -77,15 +122,17 @@ const patio = {
   spawnF: [[-27, 0], [27, 0], [0, -17], [0, 17], [-27, -17], [27, 17], [-27, 17], [27, -17], [-12, -2.5], [12, 2.5]],
   patrol: [[[-14, -3], [-14, 5]], [[-4, -7], [4, -7]], [[14, -6], [14, 4]], [[-4, 14], [4, 16]], [[22, -7.5], [22, 2]]],
   build(H, boxes) {
-    const { TEX } = H, scene = new THREE.Scene(); scene.fog = new THREE.Fog(0xc6d0dc, 45, 150);
-    sky(scene, 0x4d85cc, 0xccd6e0, 0x8c857a, [-.5, .7, .35]);
-    scene.add(new THREE.HemisphereLight(0xe2ecff, 0x5b5243, 1.0));
-    const sun = sunLight(scene, 0xfff0dc, 2.4, [-26, 38, 18], 38);
-    ground(scene, TEX.ground, 64, 44, 6);
+    const { TEX } = H, scene = new THREE.Scene(); scene.fog = new THREE.Fog(0xd7d5c9, 48, 155);
+    sky(scene,0x6799c1,0xe9d5b3,0x827b6b,[-.6,.65,.38]);
+    scene.add(new THREE.HemisphereLight(0xe7eeff,0x685748,1.08));
+    const sun=sunLight(scene,0xffddb4,2.25,[-34,33,22],38);
+    surfaceRelief(ground(scene,TEX.ground,64,44,6,0xe5e0d7,.91).material,.035);
+    surfaceWear(scene,'patio',64,44);outsidePatio(scene);
     const out = new THREE.Mesh(new THREE.PlaneGeometry(600, 600), std({ color: 0x6f6a5e, roughness: 1 })); out.rotation.x = -Math.PI / 2; out.position.y = -.02; scene.add(out);
     const lineM = new THREE.MeshBasicMaterial({ map: TEX.line, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
     for (const [x, z, w, d] of [[-20, 0, .15, 30], [20, 0, .15, 30], [0, -10.5, 40, .15], [0, 10.5, 40, .15]]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), lineM); m.rotation.x = -Math.PI / 2; m.position.set(x, .01, z); scene.add(m); }
     const M = { wall: std({ map: TEX.concrete, roughness: .9 }), crate: std({ map: TEX.crate }), barrier: std({ map: TEX.barrier, roughness: .9 }), roof: std({ map: TEX.roof, roughness: .7, metalness: .3 }) };
+    surfaceRelief(M.wall,.035);surfaceRelief(M.crate,.018);surfaceRelief(M.barrier,.025);
     const contM = {}, B = batcher();
     for (const b of boxes) {
       let mat, geo;
@@ -131,12 +178,12 @@ const morro = {
   spawnF: [[-23.5, 0], [23.5, 0], [0, -14.5], [0, 14.5], [-23.5, -14.5], [23.5, 14.5], [-23.5, 14.5], [23.5, -14.5], [-13.5, -8], [13.5, 8]],
   patrol: [[[-13.5, -6], [-13.5, 6]], [[0, -4], [0, 4]], [[-20, -7], [-8, -7]], [[13.5, -6], [13.5, 6]], [[8, 7], [20, 7]]],
   build(H, boxes) {
-    const R = rng(7), scene = new THREE.Scene(); scene.fog = new THREE.Fog(0xcfe0ee, 60, 260);
-    sky(scene, 0x2f7fd6, 0xd8e8f2, 0x6b7a5c, [.45, .75, -.4]);
-    scene.add(new THREE.HemisphereLight(0xeaf3ff, 0x7a5a3c, 1.05));
-    const sun = sunLight(scene, 0xffe6c2, 3.0, [24, 34, -20], 36);
+    const R = rng(7), scene = new THREE.Scene(); scene.fog=new THREE.Fog(0xc9dfdf,64,270);
+    sky(scene,0x4c9bd4,0xe1e8d7,0x687d54,[.45,.75,-.4]);
+    scene.add(new THREE.HemisphereLight(0xeaf5ff,0x78674c,1.16));
+    const sun=sunLight(scene,0xffeace,2.55,[24,34,-20],36);
     const T = { teal: img('m_teal'), brick: img('m_brick'), yellow: img('m_yellow'), plaster: img('m_plaster'), ground: img('m_ground'), roof: img('m_roof') };
-    ground(scene, T.ground, 70, 46, 4);
+    surfaceRelief(ground(scene,T.ground,70,46,4,0xf5ebdb,.94).material,.025);surfaceWear(scene,'morro',70,46);
     const M = {
       brick: std({ map: T.brick }), teal: std({ map: T.teal }), yellow: std({ map: T.yellow }),
       pink: std({ map: T.plaster, color: 0xf0a8a0 }), white: std({ map: T.plaster, color: 0xf2ece0 }), blue: std({ map: T.plaster, color: 0x9cc0e4 }),
@@ -145,6 +192,7 @@ const morro = {
       pole: std({ map: T.plaster, color: 0x9a968c }), green: std({ color: 0x3f7d34, roughness: .9, flatShading: true }), leaf: std({ color: 0x2f6a2a, roughness: .9, flatShading: true }), trunk: std({ color: 0x6b4a2f }),
       metal: std({ color: 0x8a8f96, metalness: .6, roughness: .4 }),
     };
+    for(const k of ['brick','teal','yellow','pink','white','blue','slab'])surfaceRelief(M[k],k==='brick'?.03:.016);
     // janelas com grade, portas de aço e portas de madeira (desenhadas no código)
     const winT = canvasTex(128, (g, w, h) => { g.fillStyle = '#d9d2c4'; g.fillRect(0, 0, w, h); g.fillStyle = '#2a2622'; g.fillRect(10, 10, w - 20, h - 26);
       g.fillStyle = '#4b3a2a'; for (let y = 14; y < h - 20; y += 9) g.fillRect(14, y, w - 28, 5);
@@ -204,9 +252,9 @@ const morro = {
     // árvores e plantas
     for (const [x, z, s] of [[-24.5, -12, 1.2], [24.5, 12, 1.2], [-4.5, 13, 1], [4.5, -13, 1], [-14, 11.5, .8], [14, -11.5, .8]]) {
       B.add(M.trunk, new THREE.CylinderGeometry(.12 * s, .18 * s, 3 * s, 6), x, 1.5 * s, z);
-      for (let k = 0; k < 4; k++) B.add(k % 2 ? M.green : M.leaf, new THREE.IcosahedronGeometry((1 + R() * .6) * s, 0), x + (R() - .5) * 1.6 * s, (3.2 + R()) * s, z + (R() - .5) * 1.6 * s);
+      for (let k = 0; k < 4; k++) B.add(k % 2 ? M.green : M.leaf, new THREE.IcosahedronGeometry((1 + R() * .6) * s, 1), x + (R() - .5) * 1.6 * s, (3.2 + R()) * s, z + (R() - .5) * 1.6 * s);
     }
-    for (const [x, z] of [[-21.5, 4], [-6.6, -9], [6.6, 9], [21.5, -4], [-12.6, 10]]) { B.add(M.pink, new THREE.CylinderGeometry(.22, .16, .35, 8), x, .17, z); B.add(M.leaf, new THREE.IcosahedronGeometry(.38, 0), x, .6, z); }
+    for (const [x, z] of [[-21.5, 4], [-6.6, -9], [6.6, 9], [21.5, -4], [-12.6, 10]]) { B.add(M.pink, new THREE.CylinderGeometry(.22, .16, .35, 8), x, .17, z); B.add(M.leaf, new THREE.IcosahedronGeometry(.38, 1), x, .6, z); }
     B.flush(scene);
     // fios de luz cruzando as vielas (barrigas de fio)
     const pts = [], tops = boxes.filter(b => b.kind === 'house' || b.kind === 'pole').map(b => [b.x + (R() - .5) * b.w * .8, b.kind === 'pole' ? b.h - .4 : b.h - .2 + R() * .4, b.z + (R() - .5) * b.d * .8]);
@@ -261,12 +309,12 @@ const galpao = {
   spawnF: [[-27, 0], [27, 0], [0, -15], [0, 15], [-25, -16], [25, 16], [-27.5, 16.5], [27.5, -16.5], [-10, -4], [10, 4]],
   patrol: [[[-10, -4], [-10, 6]], [[0, -3], [0, 3]], [[-22, -6.5], [-16.5, -6.5]], [[10, 4], [10, -6]], [[16, 6.5], [22, 6.5]]],
   build(H, boxes) {
-    const R = rng(11), scene = new THREE.Scene(); scene.fog = new THREE.Fog(0x8f9aa3, 22, 120);
-    sky(scene, 0x6f98c4, 0xe9dcc4, 0x6a6a66, [-.6, .5, .2]);
-    scene.add(new THREE.HemisphereLight(0xc9d4e2, 0x463a2c, .75));
-    const sun = sunLight(scene, 0xffd9a0, 2.6, [-30, 30, 14], 36); // entra pelas claraboias
+    const R = rng(11), scene = new THREE.Scene(); scene.fog=new THREE.Fog(0xa6a7a3,30,130);
+    sky(scene,0x819bb9,0xe9dac3,0x6a6a66,[-.6,.5,.2]);
+    scene.add(new THREE.HemisphereLight(0xd7e3ed,0x5b5147,.98));
+    const sun=sunLight(scene,0xffdfae,2.35,[-30,30,14],36); // entra pelas claraboias
     const T = { steel: img('g_steel'), yellow: img('g_yellow'), cont: img('g_cont'), floor: img('g_floor'), plate: img('g_plate'), pipes: img('g_pipes', false) };
-    ground(scene, T.floor, 61, 37, 5, 0xbdbdbd, .55);
+    surfaceRelief(ground(scene,T.floor,61,37,5,0xcac8c2,.68).material,.022);surfaceWear(scene,'galpao',61,37);
     const out = new THREE.Mesh(new THREE.PlaneGeometry(600, 600), std({ color: 0x5d5a55, roughness: 1 })); out.rotation.x = -Math.PI / 2; out.position.y = -.03; scene.add(out);
     const corr = canvasTex(256, (g, w, h) => { g.fillStyle = '#7d8790'; g.fillRect(0, 0, w, h); for (let x = 0; x < w; x += 16) { const r = g.createLinearGradient(x, 0, x + 16, 0); r.addColorStop(0, 'rgba(0,0,0,.3)'); r.addColorStop(.5, 'rgba(255,255,255,.15)'); r.addColorStop(1, 'rgba(0,0,0,.3)'); g.fillStyle = r; g.fillRect(x, 0, 16, h); }
       for (let i = 0; i < 2500; i++) { g.fillStyle = `rgba(110,60,25,${Math.random() * .25})`; g.fillRect(Math.random() * w, Math.random() * h, 2 + Math.random() * 4, 1 + Math.random() * 3); } });
@@ -281,6 +329,7 @@ const galpao = {
       lamp: new THREE.MeshBasicMaterial({ color: 0xffe4a8, toneMapped: false }), black: std({ color: 0x111111 }), puddle: new THREE.MeshStandardMaterial({ color: 0x15171a, roughness: .04, metalness: .3, envMapIntensity: 1.2, transparent: true, opacity: .75, polygonOffset: true, polygonOffsetFactor: -2, depthWrite: false }),
       line: new THREE.MeshStandardMaterial({ color: 0xe0b520, roughness: .6, polygonOffset: true, polygonOffsetFactor: -1 }),
     };
+    for(const k of ['wall','steel','cont','plate','wood'])surfaceRelief(M[k],k==='wall'?.022:.012);
     const B = batcher();
     for (const b of boxes) {
       if (b.kind === 'invis') continue; const cx = b.x, cz = b.z, cy = b.y0 + b.h / 2;
@@ -326,11 +375,11 @@ const galpao = {
     for (const [x, z, w, d] of [[0, -6.8, 50, .18], [0, 6.8, 50, .18], [-20.5, 0, .18, 13.6], [20.5, 0, .18, 13.6]]) B.add(M.line, new THREE.PlaneGeometry(w, d), x, .012, z, -Math.PI / 2, 0, 0, { cast: false });
     for (let k = 0; k < 12; k++) { const x = (R() - .5) * 52, z = (R() - .5) * 30; B.add(M.puddle, new THREE.CircleGeometry(.8 + R() * 1.6, 18), x, .015, z, -Math.PI / 2, 0, 0, { cast: false }); }
     B.flush(scene);
-    for (const [x, z] of [[-20, 0], [0, -6], [0, 6], [20, 0]]) { const L = new THREE.PointLight(0xffd59a, 30, 22, 1.5); L.position.set(x, 9.5, z); scene.add(L); }
+    for (const [x, z] of [[-20, 0], [0, -6], [0, 6], [20, 0]]) { const L = new THREE.PointLight(0xffd6a5, 36, 23, 1.5); L.position.set(x, 9.5, z); scene.add(L); }
     // fachos de luz entrando pelas janelas
     const rayT = canvasTex(128, (g, w, h) => { const r = g.createLinearGradient(0, 0, 0, h); r.addColorStop(0, 'rgba(255,236,200,.55)'); r.addColorStop(1, 'rgba(255,236,200,0)'); g.fillStyle = r; g.fillRect(0, 0, w, h);
       g.globalCompositeOperation = 'destination-in'; const s = g.createLinearGradient(0, 0, w, 0); s.addColorStop(0, 'rgba(0,0,0,0)'); s.addColorStop(.5, 'rgba(0,0,0,1)'); s.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = s; g.fillRect(0, 0, w, h); });
-    const rayM = new THREE.MeshBasicMaterial({ map: rayT, transparent: true, opacity: .32, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false });
+    const rayM = new THREE.MeshBasicMaterial({ map: rayT, transparent: true, opacity: .23, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false });
     for (const x of [-22.5, -12.5, -2.5, 7.5, 17.5]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(4, 13), rayM); m.position.set(x + 3, 4.6, -13.5); m.rotation.set(-.55, .5, .35); scene.add(m); }
     // porto lá fora, visto pelos portões
     const portM = std({ color: 0xb8402e, metalness: .4, roughness: .6 }), whiteM = std({ color: 0xdedede });

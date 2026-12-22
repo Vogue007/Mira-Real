@@ -5,7 +5,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/meshopt_decoder.module.js';
-import { MAPS, MAP_KEYS, boxGeo } from './maps.js';
+import { MAPS, MAP_KEYS, boxGeo } from './maps.js?v=14';
 import * as SkeletonUtils from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/utils/SkeletonUtils.js';
 
 const V = window.VM3;
@@ -373,7 +373,7 @@ function spawnFor(p, players) {
 // ================= Entrada: toque, teclado e mouse =================
 const input = { joy: null, look: null, fireLook: null, keys: {}, dx: 0, dy: 0, locked: false, mouseFire: false };
 let pad = null;
-function sens() { return (input.locked ? .0022 : .0058) / (ctx.zoom() || 1); }
+function sens() { return (input.locked ? .0022 : .0058) / (ctx.zoom() || 1) * (ctx.sensitivity?.() ?? 1); }
 function onPadDown(e) {
   if (!on) return; e.preventDefault();
   if (e.pointerType === 'mouse') { if (!input.locked && pad.requestPointerLock) { try { pad.requestPointerLock(); } catch (_) {} } return; }
@@ -397,7 +397,7 @@ function onMouseMove(e) { if (input.locked) { input.dx += e.movementX; input.dy 
 function onMouseDown(e) { if (!input.locked) return; if (e.button === 0) { ctx.setFiring(true); input.mouseFire = true; } if (e.button === 2) ctx.setAim(true); }
 function onMouseUp(e) { if (e.button === 0 && input.mouseFire) { ctx.setFiring(false); input.mouseFire = false; } if (e.button === 2 && input.locked) ctx.setAim(false); }
 function onLock() { input.locked = document.pointerLockElement === pad; }
-function onKey(e) { const d = e.type === 'keydown'; const k = e.code; if (/^(Key[WASD]|Arrow(Up|Down|Left|Right)|ShiftLeft)$/.test(k)) { input.keys[k] = d; e.preventDefault(); }
+function onKey(e) { const d = e.type === 'keydown'; const k = e.code; if(d && document.querySelector('dialog[open]')) return; if (/^(Key[WASD]|Arrow(Up|Down|Left|Right)|ShiftLeft)$/.test(k)) { input.keys[k] = d; e.preventDefault(); }
   if (on && d && !e.repeat) { if (k === 'Space') { jump(); e.preventDefault(); } if (k === 'KeyC') stance(); } }
 // Botões: PULAR e postura (abaixar -> deitar -> levantar)
 const STANCE_LABEL = ['ABAIXAR', 'DEITAR', 'LEVANTAR'];
@@ -425,7 +425,10 @@ function bindInput() {
 let bound = false;
 
 // ================= Efeitos no mundo =================
+const worldMotionQuery=window.matchMedia('(prefers-reduced-motion: reduce)');
+const reducedWorldFX=()=>worldMotionQuery.matches;
 function sprite(kind, pos, vel, life, s0, s1, color, op = 1) {
+  const cap=reducedWorldFX()?55:150;if(parts.length>=cap){const old=parts.shift();old.s.parent?.remove(old.s);old.s.material.dispose()}
   const TX = V.fxTex(); if (!TX) return;
   const m = new THREE.SpriteMaterial({ map: kind === 'smoke' ? TX.smoke : TX.spark, color, transparent: true, opacity: op, depthWrite: false, blending: kind === 'smoke' ? THREE.NormalBlending : THREE.AdditiveBlending });
   const s = new THREE.Sprite(m); s.position.copy(pos); s.scale.setScalar(s0); m.rotation = Math.random() * 6.28; fxRoot.add(s);
@@ -437,21 +440,23 @@ function stepParts(dt) {
     if (P.kind === 'spark' || P.kind === 'blood') P.vel.y -= 6 * dt; else P.vel.multiplyScalar(1 - dt * (P.kind === 'smoke' ? .5 : 2));
     P.s.scale.setScalar(P.s0 + (P.s1 - P.s0) * (P.kind === 'smoke' ? 1 - Math.pow(1 - k, 2) : k)); P.s.material.rotation += P.spin * dt;
     P.s.material.opacity = P.op * (P.kind === 'smoke' ? Math.min(1, k * 6) * Math.pow(1 - k, 2) : 1 - k * k); }
-  for (let i = tracers.length - 1; i >= 0; i--) { const T = tracers[i]; T.t += dt; const k = T.t / T.life; if (k >= 1) { fxRoot.remove(T.m); T.m.geometry.dispose(); tracers.splice(i, 1); continue; } T.m.material.opacity = .9 * (1 - k); }
+  for (let i = tracers.length - 1; i >= 0; i--) { const T = tracers[i]; T.t += dt; const k = T.t / T.life; if (k >= 1) { T.m.parent?.remove(T.m); T.m.geometry.dispose(); T.m.material.dispose(); tracers.splice(i, 1); continue; } T.m.material.opacity = .9 * (1 - k); }
 }
 const tracerMat = () => new THREE.MeshBasicMaterial({ color: 0xffe3a0, transparent: true, opacity: .9, blending: THREE.AdditiveBlending, depthWrite: false });
 function tracer(a, b) {
+  if(reducedWorldFX())return;
+  if(tracers.length>=20){const old=tracers.shift();old.m.parent?.remove(old.m);old.m.geometry.dispose();old.m.material.dispose()}
   const d = new THREE.Vector3().subVectors(b, a), L = d.length(); if (L < .5) return;
-  const start = a.clone().addScaledVector(d, Math.min(.35, 1.2 / L)), len = L * .55;
+  const offset=Math.min(.35,1.2/L),start=a.clone().addScaledVector(d,offset),len=Math.min(L*(1-offset),Math.max(.4,Math.min(5,L*.42)));
   const m = new THREE.Mesh(new THREE.CylinderGeometry(.006, .012, len, 5, 1, true), tracerMat());
   m.position.copy(start).addScaledVector(d.normalize(), len / 2); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d); fxRoot.add(m);
-  tracers.push({ m, t: 0, life: .07 });
+  tracers.push({ m, t: 0, life: .095 });
 }
 function impact(p, n, onPlayer) {
   const P = new THREE.Vector3(...p), N = new THREE.Vector3(...n);
-  if (onPlayer) { for (let i = 0; i < 10; i++) sprite('blood', P, new THREE.Vector3((Math.random() - .5) * 2, Math.random() * 1.5, (Math.random() - .5) * 2), .25 + Math.random() * .2, .05, .02, 0xff4433); return; }
-  for (let i = 0; i < 7; i++) sprite('spark', P, N.clone().multiplyScalar(1 + Math.random() * 2).add(new THREE.Vector3((Math.random() - .5) * 2, Math.random() * 1.5, (Math.random() - .5) * 2)), .12 + Math.random() * .15, .03, .005, 0xffd27a);
-  sprite('smoke', P.clone().addScaledVector(N, .05), N.clone().multiplyScalar(.4).add(new THREE.Vector3(0, .2, 0)), .9, .08, .5, 0xbab3a6, .5);
+  if(onPlayer){for(let i=0;i<(reducedWorldFX()?3:8);i++)sprite('spark',P,new THREE.Vector3((Math.random()-.5)*1.6,Math.random()*.9,(Math.random()-.5)*1.6),.14+Math.random()*.18,.05,.009,0xffd17c,.8);return;}
+  for (let i = 0; i < (reducedWorldFX()?3:9); i++) sprite('spark', P, N.clone().multiplyScalar(1 + Math.random() * 2).add(new THREE.Vector3((Math.random() - .5) * 2, Math.random() * 1.5, (Math.random() - .5) * 2)), .12 + Math.random() * .15, .03, .005, 0xffd27a);
+  if(!reducedWorldFX())sprite('smoke', P.clone().addScaledVector(N, .05), N.clone().multiplyScalar(.4).add(new THREE.Vector3(0, .2, 0)), .65, .07, .42, 0xbab3a6, .45);
   const dm = new THREE.Mesh(new THREE.PlaneGeometry(.09, .09), new THREE.MeshBasicMaterial({ map: TEX.hole, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 }));
   dm.position.copy(P).addScaledVector(N, .005); dm.lookAt(P.clone().add(N)); dm.rotation.z = Math.random() * 6.28; fxRoot.add(dm); decals.push(dm);
   if (decals.length > 80) { const o = decals.shift(); fxRoot.remove(o); o.geometry.dispose(); o.material.dispose(); }
@@ -807,7 +812,7 @@ async function start(c) {
   // limpa a rodada anterior
   for (const P of peers.values()) scene.remove(P.A.root); peers.clear(); hist.clear(); clearLoot(); clearDummies();
   for (const N of nadesLive) N.m && fxRoot.remove(N.m); nadesLive.length = 0;
-  for (const o of decals) fxRoot.remove(o); decals = []; hurtArc = [];
+  clearWorldFX();hurtArc=[];
   input.joy = input.look = input.fireLook = null; input.keys = {}; input.dx = input.dy = 0;
   useMap(ctx.room().map || 'patio'); sceneFor(MAPKEY);
   const players = roomPlayers(), mine = players.find(p => p.id === myId());
@@ -819,8 +824,9 @@ async function start(c) {
   V.setGyro(false); V.setWorld(render); on = true;
   if (!ctx.solo) ctx.pub({ t: 's', i: myId(), p: [+me.x.toFixed(2), +me.z.toFixed(2)], y: +me.yaw.toFixed(2), q: 0, w: Math.max(0, WKEYS.indexOf(ctx.wp())) });
 }
+function clearWorldFX(){for(const P of parts){P.s.parent?.remove(P.s);P.s.material.dispose()}parts.length=0;for(const T of tracers){T.m.parent?.remove(T.m);T.m.geometry.dispose();T.m.material.dispose()}tracers.length=0;for(const o of decals){o.parent?.remove(o);o.geometry.dispose();o.material.dispose()}decals=[];}
 function stop() {
-  if (!on) return; on = false; V.setWorld(null); V.setGyro(true); V.walk(0);
+  if (!on) return; clearWorldFX(); on = false; V.setWorld(null); V.setGyro(true); V.walk(0);
   const r = V.renderer; if (r) { r.shadowMap.enabled = false; r.setPixelRatio(Math.min(2, devicePixelRatio)); }
   if (document.pointerLockElement) try { document.exitPointerLock(); } catch (_) {}
   input.keys = {}; input.joy = input.look = input.fireLook = null;
