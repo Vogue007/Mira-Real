@@ -221,3 +221,20 @@
 @media (orientation:landscape) and (min-width:650px){#end .card{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:12px}#end .nh-result-hero,#end #endPrize,#end #contestBox,#end #clipBox,#end .nh-result-actions{grid-column:1/-1}#end .nh-result-performance,#end .nh-result-board{grid-row:2}#end .nh-result-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:460px){#end .nh-result-stats{grid-template-columns:repeat(2,minmax(0,1fr))}#end .nh-result-hero{padding:14px 10px}#end .nh-result-actions{grid-template-columns:1fr}#end .nh-score-row{gap:7px;padding-inline:8px}}
 @media (prefers-reduced-motion:no-preference){#end.on .nh-result-hero{animation:nhMenuEnter .28s ease-out both}}
+
+/* Local combat feedback, separate from the crosshair so scoped aim is supported. */
+#game #nhImpactMarker,#game #nhCombatNotice,#game #nhDamageNotice{position:absolute;pointer-events:none;user-select:none;text-shadow:0 2px 4px #000}
+#game #nhImpactMarker[hidden],#game #nhCombatNotice[hidden],#game #nhDamageNotice[hidden]{display:none}
+#game #nhImpactMarker{left:50%;top:50%;width:52px;height:52px;transform:translate(-50%,-50%);color:#fff;filter:drop-shadow(0 1px 2px #000)}
+#game #nhImpactMarker::before,#game #nhImpactMarker::after{content:"";position:absolute;left:0;top:calc(50% - 1.5px);height:3px;width:100%;background:linear-gradient(90deg,currentColor 0 29%,transparent 29% 71%,currentColor 71% 100%);border-radius:2px;transform:rotate(45deg)}
+#game #nhImpactMarker::after{transform:rotate(-45deg)}
+#game #nhImpactMarker[data-kind="critical"]{color:#ffdc91;width:60px;height:60px}
+#game #nhImpactMarker[data-kind="kill"]{color:#ffc450;width:66px;height:66px;filter:drop-shadow(0 1px 2px #000) drop-shadow(0 0 5px #ffb63888)}
+#game #nhImpactMarker[data-kind="kill"]::before,#game #nhImpactMarker[data-kind="kill"]::after{height:4px;top:calc(50% - 2px)}
+#game #nhCombatNotice{top:calc(50% + 45px);left:50%;transform:translateX(-50%);box-sizing:border-box;max-width:min(76vw,310px);padding:5px 13px;border:1px solid #e8c5859e;border-radius:6px;background:linear-gradient(145deg,#25221ce8,#111216e8);color:#ffe0a2;text-align:center;white-space:normal;overflow-wrap:anywhere;font:italic 700 clamp(16px,3.8vw,23px)/1.2 BC,DM,sans-serif}
+#game #nhCombatNotice[data-kind="kill"]{background:linear-gradient(110deg,#72511fe8,#3c2b19eb);color:#fff0c1;border-color:#ffd478;box-shadow:0 3px 12px #0007}
+#game #nhDamageNotice{bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);padding:4px 7px;border-radius:5px;background:#321a1ee8;border:1px solid #ff7d82a6;font:700 13px/1.1 DM,sans-serif;color:#ffb5b7;white-space:nowrap;font-variant-numeric:tabular-nums}
+#game #hpw[data-nh-damage]{border-color:#ff898d;box-shadow:0 0 12px #ff57554a}
+#game #hpw[data-nh-damage="critical"]{border-color:#ff6169}
+@media (prefers-reduced-motion:no-preference){#game #nhCombatNotice:not([hidden]){animation:nhNoticeIn .15s ease-out both}@keyframes nhNoticeIn{from{opacity:0;transform:translateX(-50%) translateY(3px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}}
+@media (max-height:430px) and (orientation:landscape){#game #nhCombatNotice{top:calc(50% + 33px);font-size:17px;padding:4px 9px}}
