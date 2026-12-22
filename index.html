@@ -662,7 +662,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 .arChoice select{color:#eaf1fa;background:#101925;border:1px solid #45566b;border-radius:8px;min-height:44px;padding:8px;width:100%;font:inherit}
 #arConfirm{width:100%;margin-top:8px}
 </style>
-<link rel="stylesheet" href="nh-lobby.css?v=5">
+<link rel="stylesheet" href="nh-lobby.css?v=6">
 </head>
 <body>
 <!-- VINHETA: vídeo de abertura, uma vez por abertura do app -->
@@ -766,6 +766,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 <div class="reflink"><span id="refLink" class="notr">neewhonor.com</span><button id="bRefCopy" type="button">Copiar</button></div>
 <p id="refCount" hidden></p><div class="refbar" id="refBarW" hidden><i id="refBar"></i></div>
 <button id="bRefWa" type="button">Enviar convite no WhatsApp</button></div>
+<button id="nhFeedbackOpen" type="button" aria-haspopup="dialog" aria-controls="nhFeedbackDialog"><span>Áudio e vibração</span><strong aria-hidden="true">›</strong></button>
 <button id="bFair" class="link" type="button">Jogo limpo: como conferimos as partidas</button>
 <button id="bInstall" class="link" type="button" hidden><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg> Instalar o app no celular</button>
 <p class="cred" style="font-size:11px;opacity:.6;margin:18px 0 4px;text-align:center">Créditos 3D (licença <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener" style="color:inherit">CC BY 4.0</a>, Sketchfab): “Modern Sniper Rifle | Free Lowpoly” por Vlasov Daniil · “Low Poly MPXSD” por samanthacford · “Q Honey Badger [remake!]” por Andruxa-snajper. Fab: “M4 - FPS Weapon Animations Pack FREE” por BarcodeGames.</p></div></div></main></section>
@@ -773,6 +774,29 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 <div class="nh-ins-head"><h2 id="nhInsHeading">Central de equipamento</h2><button id="nhInspectClose" type="button" aria-label="Fechar">×</button></div>
 <div class="nh-tabs" role="group" aria-label="Categoria"><button type="button" data-nh-mode="weapon" aria-pressed="true">Arsenal</button><button type="button" data-nh-mode="character" aria-pressed="false">Operadores</button></div>
 <div class="nh-ins-grid"><div><div class="nh-view"><canvas id="nhInspectCanvas" aria-label="Prévia 3D do equipamento. Arraste para girar."></canvas><img id="nhModelFallback" alt="Prévia do personagem" hidden><div id="nhWeaponFallback" aria-hidden="true" hidden></div><p id="nhViewStatus" class="nh-view-status" role="status"></p></div><p id="nhGestureHint" class="nh-gesture" hidden>Arraste para girar</p></div><div><h3 id="nhInspectTitle" class="notr"></h3><p id="nhInspectDetail" class="nh-detail"></p><div id="nhChoices" class="nh-picks" role="group" aria-label="Selecionar equipamento"></div><div class="nh-apply"><button id="nhEquip" type="button">Equipar</button><button id="nhSkins" type="button">Skins</button></div><p id="nhEquipStatus" role="status"></p></div></div>
+</dialog>
+<dialog id="nhFeedbackDialog" aria-labelledby="nhFeedbackTitle">
+  <div class="nh-settings-head"><h2 id="nhFeedbackTitle">Áudio e vibração</h2><button id="nhFeedbackClose" type="button" aria-label="Fechar">×</button></div>
+  <div class="nh-feedback-list">
+    <div class="nh-feedback-row nh-volume-row">
+      <div class="nh-setting-label"><label for="nhFxVolume">Volume dos efeitos</label><small>Disparos, recargas e outros sons do jogo.</small></div>
+      <output for="nhFxVolume" id="nhFxValue" class="notr">100%</output>
+      <input id="nhFxVolume" type="range" min="0" max="100" step="5" value="100" aria-label="Volume dos efeitos">
+      <button id="nhTestSound" type="button">Testar áudio</button>
+    </div>
+    <div class="nh-feedback-row">
+      <label class="nh-setting-label" for="nhUiSounds"><span>Sons dos botões</span><small>Feedback sonoro ao tocar nos menus.</small></label>
+      <input id="nhUiSounds" class="nh-setting-switch" type="checkbox" role="switch" checked>
+    </div>
+    <div class="nh-feedback-row">
+      <label class="nh-setting-label" for="nhVibration"><span>Vibração do jogo</span><small>Feedback tátil nos eventos da partida.</small></label>
+      <input id="nhVibration" class="nh-setting-switch" type="checkbox" role="switch" checked>
+      <button id="nhTestVibration" type="button">Testar vibração</button>
+      <p id="nhVibrationInfo" hidden>Este navegador pode não oferecer vibração. Teste também no aplicativo instalado.</p>
+    </div>
+  </div>
+  <div class="nh-feedback-footer"><button id="nhFeedbackReset" type="button">Restaurar padrão</button><button id="nhFeedbackDone" class="nh-feedback-done" type="button">Concluído</button></div>
+  <p id="nhFeedbackStatus" role="status" aria-live="polite"></p>
 </dialog>
 <!-- SALA -->
 <section class="screen nh" id="lobby"><main><header><div class="marca"><img src="assets/logo.png" alt=""><b>NEEW<span>HONOR</span></b></div><button aria-label="Como jogar" class="ajuda"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button></header><div class="pg">
@@ -852,7 +876,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
   <button class="ctl" id="bStance" aria-label="Abaixar, deitar ou levantar">ABAIXAR</button>
   <button class="ctl" id="bShop" aria-label="Loja">LOJA</button>
   <div id="shop"><button id="buyMag">+1 carregador <b id="buyMagP"></b></button><button id="buyNade">+1 granada <b id="buyNadeP"></b></button></div>
-  <div id="pausem"><div class="card"><h2>Pausado</h2><p class="sub">A partida continua para os outros.</p><button class="main" id="bResume">Voltar</button><button id="bClipTgl" type="button">Gravar clipe: ligado</button><button id="bQuit">Sair da partida</button></div></div>
+  <div id="pausem"><div class="card"><h2>Pausado</h2><p class="sub">A partida continua para os outros.</p><button class="main" id="bResume">Voltar</button><button id="bClipTgl" type="button">Gravar clipe: ligado</button><button id="nhFeedbackPause" type="button" aria-haspopup="dialog" aria-controls="nhFeedbackDialog">Áudio e vibração</button><button id="bQuit">Sair da partida</button></div></div>
   <div id="loading"><span id="loadTxt">Carregando…</span><span class="sub" id="loadSub"></span><button id="trainingExit" type="button" style="display:none">Voltar ao menu</button></div>
 </section>
 
@@ -876,7 +900,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
   </div>
 </section>
 
-<script src="i18n.js?v=landscape1"></script>
+<script src="i18n.js?v=feedback6"></script>
 <script src="ar-calibration.js"></script>
 <script src="holo.js"></script>
 <script src="clip.js"></script>
@@ -1478,12 +1502,12 @@ function throwNade(){
   if(trainingLoading)return;
   if(!myAlive()||nadeLive||nades<=0){if(nades<=0)status('Sem granadas',800);return}
   if(window.ARENA&&ARENA.on){const n=nadeSeq++;nades--;$('nadeN').textContent=nades;feed('Granada lançada!');pinSnd();$('vm').classList.add('hide');setTimeout(()=>$('vm').classList.toggle('hide',aiming&&wp==='sniper'),700);
-    ARENA.throwNade(n,(hits,p)=>{const now=performance.now();navigator.vibrate&&navigator.vibrate([80,40,120]);
+    ARENA.throwNade(n,(hits,p)=>{const now=performance.now();deviceVibrate([80,40,120]);
       for(const h of hits){const dmg=Math.round(NADE_DMG*h.k);if(h.vis)pops.push({txt:String(dmg),x:h.sx,y:h.sy,t:now,big:true});
         if(h.dummy){soloStats.hits++;if(h.kill){feed('Alvo derrubado!');quickKill();onBox({id:'solo'+Date.now()+h.id,ax:h.x,az:h.z})}}else if(!solo)sendHost({t:'shot',w:'nade',n,k:h.k,to:h.id,p})}});return}
   const n=nadeSeq++;nades--;$('nadeN').textContent=nades;nadeLive={t:performance.now(),n};feed('Granada lançada!');pinSnd();window.VM3?.ready&&VM3.throwNade(NADE_FUSE);$('vm').classList.add('hide');setTimeout(()=>$('vm').classList.toggle('hide',aiming&&wp==='sniper'),900);
   setTimeout(()=>{const R=Math.min(innerWidth,innerHeight)*.42,cx=innerWidth/2,cy=innerHeight/2,now=performance.now();
-    boom();flash();navigator.vibrate&&navigator.vibrate([80,40,120]);nadeLive={t:nadeLive.t,n,boomAt:now};
+    boom();flash();deviceVibrate([80,40,120]);nadeLive={t:nadeLive.t,n,boomAt:now};
     if(now-detAt<800)for(const d of dets){const[x,y,w,h]=mapBox(d.bbox),dist=Math.hypot(x+w/2-cx,y+h/2-cy);
       if(dist<R){const rgb=solo?null:arSample(d),p=solo?null:ARCal.match(room,me.id,rgb);if(!solo&&!p)continue;const k=1-dist/R,dmg=Math.round(NADE_DMG*Math.max(.25,k));pops.push({txt:String(dmg),x:x+w/2,y:y+20,t:now,big:true});
         if(solo)soloStats.hits++;else sendHost({t:'shot',w:'nade',n,k,to:p.id,rgb,...aimInfo(h)})}}
@@ -1542,16 +1566,16 @@ function tryGrab(){if(!window.VM3?.ready)return false;const id=VM3.lootAtCenter(
   if(solo||id.startsWith('solo'))onGrabbed({id,by:me.id,loot:{mags:ALL_MAGS(1),nades:1}});else sendHost({t:'grab',id});return true}
 function onGrabbed(m){delete boxes[m.id];window.VM3?.ready&&VM3.removeLoot(m.id,true);window.ARENA&&ARENA.removeLoot(m.id,true);const p=room.players.find(x=>x.id===m.by);
   if(m.by===me.id){let c=0;for(const k in inv){const n=(m.loot.mags&&m.loot.mags[k])|0;inv[k].mags+=n;c+=n}const g=Math.min(5-nades,(m.loot.nades|0));nades+=Math.max(0,g);
-    drawAmmo();drawWbar();status('+'+c+' carregadores'+(g>0?', +'+g+(g>1?' granadas':' granada'):''),1600);lootSnd();navigator.vibrate&&navigator.vibrate([30,30,60])}
+    drawAmmo();drawWbar();status('+'+c+' carregadores'+(g>0?', +'+g+(g>1?' granadas':' granada'):''),1600);lootSnd();deviceVibrate([30,30,60])}
   else if(p)feed(esc(p.name)+' pegou a caixa')}
 function soloBox(){if(!solo||!running||!window.VM3?.ready)return;const a=VM3.aimDir(),id='solo'+Date.now();const m={id,dx:a.x,dz:a.z,ds:5};boxes[id]=m;VM3.addLoot(id,a.x,a.z,5);feed('📦 Atire na caixa para pegar munição')}
-function lootSnd(){if(!audio())return;const t=ac.currentTime;[880,1320,1760].forEach((f,i)=>{const o=ac.createOscillator(),gn=ac.createGain();o.type='triangle';o.frequency.value=f;gn.gain.setValueAtTime(0,t+i*.07);gn.gain.linearRampToValueAtTime(.18,t+i*.07+.01);gn.gain.exponentialRampToValueAtTime(.001,t+i*.07+.25);o.connect(gn).connect(ac.destination);o.start(t+i*.07);o.stop(t+i*.07+.3)})}
+function lootSnd(){if(!audio())return;const t=ac.currentTime;[880,1320,1760].forEach((f,i)=>{const o=ac.createOscillator(),gn=ac.createGain();o.type='triangle';o.frequency.value=f;gn.gain.setValueAtTime(0,t+i*.07);gn.gain.linearRampToValueAtTime(.18,t+i*.07+.01);gn.gain.exponentialRampToValueAtTime(.001,t+i*.07+.25);o.connect(gn).connect(fxBus);o.start(t+i*.07);o.stop(t+i*.07+.3)})}
 function drawLootHint(){const h=VM3.lootHint();if(!h)return;const W=innerWidth,H=innerHeight;g.save();g.font='700 12px system-ui';g.textAlign='center';
   if(h.on){g.fillStyle='rgba(120,240,255,.95)';g.fillText('📦 '+h.dist+' m',h.x,h.y-46)}
   else{const m=34,cx=W/2,cy=H/2,dx=h.x-cx,dy=h.y-cy,k=Math.min((W/2-m)/Math.abs(dx||1e-3),(H/2-m)/Math.abs(dy||1e-3)),x=cx+dx*k,y=cy+dy*k,a=Math.atan2(dy,dx);
     g.translate(x,y);g.fillStyle='rgba(120,240,255,.95)';g.fillText(h.dist+' m',0,a>0?-16:24);g.rotate(a);g.beginPath();g.moveTo(14,0);g.lineTo(-8,-10);g.lineTo(-3,0);g.lineTo(-8,10);g.closePath();g.fill()}
   g.restore()}
-function onDrop(m){if(m.to===me.id&&myAlive()){inv[wp].mags++;drawAmmo();feed('+1 carregador');navigator.vibrate&&navigator.vibrate([30,40,30])}}
+function onDrop(m){if(m.to===me.id&&myAlive()){inv[wp].mags++;drawAmmo();feed('+1 carregador');deviceVibrate([30,40,30])}}
 
 /* ================= Arma em primeira pessoa: vista por trás, apontando para a mira ================= */
 const VM_DEFS=`<defs>
@@ -1679,30 +1703,50 @@ function drawAlive(){if(solo){$('alive').textContent='Treino';return}
   $('alive').innerHTML=(room.series?`<b style="margin-right:6px">P${room.series.round}</b>`:'')+room.players.map(p=>`<span class="dot" style="background:${esc(p.color)};opacity:${p.alive?1:.25}" title="${esc(p.name)}"></span>`).join('')}
 let stT=0;function status(t,ms){const s=$('status');s.textContent=t;s.style.display='block';clearTimeout(stT);stT=setTimeout(()=>s.style.display='none',ms)}
 function feed(html){const d=document.createElement('div');d.innerHTML=html;$('feed').appendChild(d);setTimeout(()=>d.remove(),3600)}
-function hurt(){const v=$('vign');v.style.transition='none';v.style.opacity=1;requestAnimationFrame(()=>{v.style.transition='opacity .9s';v.style.opacity=myHp<30?.55:0});navigator.vibrate&&navigator.vibrate(120)}
+function hurt(){const v=$('vign');v.style.transition='none';v.style.opacity=1;requestAnimationFrame(()=>{v.style.transition='opacity .9s';v.style.opacity=myHp<30?.55:0});deviceVibrate(120)}
 function flash(){fx.style.background='rgba(255,230,160,.18)';setTimeout(()=>fx.style.background='',50)}
 function alertMsg(t){menuErr(t)}
 
 /* som sintetizado */
 /* ================= Som (sintetizado em camadas: estalo + corpo + grave + eco) ================= */
-let ac=null,master=null,verb=null,noiseBuf=null,acOut=null;
+// Local presentation preferences; independent of matchmaking and game rules.
+const NH_FEEDBACK_DEFAULTS=Object.freeze({volume:100,ui:true,vibration:true});
+const NH_FEEDBACK_KEY='nh_feedback_v1';
+function normalizeFeedback(value){
+  const v=value&&typeof value==='object'?value:{};
+  return {volume:typeof v.volume==='number'&&Number.isFinite(v.volume)?Math.max(0,Math.min(100,Math.round(v.volume/5)*5)):100,ui:typeof v.ui==='boolean'?v.ui:true,vibration:typeof v.vibration==='boolean'?v.vibration:true};
+}
+let nhFeedback=(()=>{try{return normalizeFeedback(JSON.parse(localStorage.getItem(NH_FEEDBACK_KEY)||'null'))}catch(e){return {...NH_FEEDBACK_DEFAULTS}}})();
+let ac=null,master=null,fxBus=null,verb=null,noiseBuf=null,acOut=null;
+function setFeedback(patch){
+  nhFeedback=normalizeFeedback({...nhFeedback,...patch});
+  let saved=false;try{localStorage.setItem(NH_FEEDBACK_KEY,JSON.stringify(nhFeedback));saved=true}catch(e){}
+  if(fxBus&&ac)fxBus.gain.setTargetAtTime(nhFeedback.volume/100,ac.currentTime,.015);
+  return saved;
+}
+function deviceVibrate(duration){
+  if(!nhFeedback.vibration)return false;
+  try{return typeof navigator.vibrate==='function'&&navigator.vibrate(duration)}catch(e){return false}
+}
+
 window.nhAudio=()=>audio()&&acOut?{ac,out:acOut}:null; // o clipe grava o som do jogo daqui
 function audio(){try{if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();
   const comp=ac.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=6;comp.attack.value=.002;comp.release.value=.15;comp.connect(ac.destination);acOut=comp;
   master=ac.createGain();master.gain.value=.9;
   const sat=ac.createWaveShaper(),cv=new Float32Array(1024);for(let i=0;i<1024;i++){const x=i/511.5-1;cv[i]=Math.tanh(2.2*x)/Math.tanh(2.2)}sat.curve=cv;sat.oversample='2x';
   master.connect(sat).connect(comp);
+  fxBus=ac.createGain();fxBus.gain.value=nhFeedback.volume/100;fxBus.connect(master);
   noiseBuf=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
   // eco de ambiente aberto: resposta ao impulso gerada (cauda que decai em ~1,6 s com reflexões)
   const L=ac.sampleRate*1.6,ir=ac.createBuffer(2,L,ac.sampleRate);for(let c=0;c<2;c++){const x=ir.getChannelData(c);for(let i=0;i<L;i++){const t=i/L;x[i]=(Math.random()*2-1)*Math.pow(1-t,3.2)*(i<ac.sampleRate*.03?.2:1)}}
-  verb=ac.createConvolver();verb.buffer=ir;verb.connect(master)}
+  verb=ac.createConvolver();verb.buffer=ir;verb.connect(fxBus)}
   if(ac.state==='suspended')ac.resume()}catch(e){}return ac}
 let VOL=1;function env(g,t,peak,att,dec){peak=Math.max(.0002,peak*VOL);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+att);g.gain.exponentialRampToValueAtTime(0.0001,t+att+dec)}
 function noise(t,dur,type,freq,q,peak,att,dec,wet){const a=ac,s=a.createBufferSource();s.buffer=noiseBuf;s.playbackRate.value=.9+Math.random()*.2;
   const f=a.createBiquadFilter();f.type=type;f.frequency.value=freq;f.Q.value=q;const g=a.createGain();env(g,t,peak,att,dec);
-  s.connect(f).connect(g);g.connect(master);if(wet){const w=a.createGain();w.gain.value=wet;g.connect(w).connect(verb)}s.start(t,Math.random(),att+dec+.05)}
+  s.connect(f).connect(g);g.connect(fxBus);if(wet){const w=a.createGain();w.gain.value=wet;g.connect(w).connect(verb)}s.start(t,Math.random(),att+dec+.05)}
 function thump(t,f0,f1,peak,dec,wet){const a=ac,o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dec);
-  env(g,t,peak,.002,dec);o.connect(g).connect(master);if(wet){const w=a.createGain();w.gain.value=wet;g.connect(w).connect(verb)}o.start(t);o.stop(t+dec+.05)}
+  env(g,t,peak,.002,dec);o.connect(g).connect(fxBus);if(wet){const w=a.createGain();w.gain.value=wet;g.connect(w).connect(verb)}o.start(t);o.stop(t+dec+.05)}
 const GUNSND={ // estalo(hp), corpo(lp), grave, eco
   pistol:{crack:[2400,1,.04],body:[1600,.9,.18],th:[170,48,1,.13],wet:.4},
   rifle:{crack:[2800,1,.03],body:[1300,.95,.14],th:[120,38,1,.11],wet:.38},
@@ -1734,19 +1778,21 @@ function pinSnd(){if(!audio())return;const t=ac.currentTime;tick(t,5000,.4);tick
 
 // Feedback sensorial do jogador local, sem alterar a lógica da partida.
 function shotFeedback(duration){
+  if(!nhFeedback.vibration)return false;
   try{
     const bridge=window.webkit?.messageHandlers?.nhShotFeedback;
-    if(bridge){bridge.postMessage('shot');return}
+    if(bridge){bridge.postMessage('shot');return true}
   }catch(e){}
-  try{if(typeof navigator.vibrate==='function')navigator.vibrate(duration)}catch(e){}
+  return deviceVibrate(duration);
 }
 function uiClickFeedback(){
+  if(!nhFeedback.ui||!nhFeedback.volume)return;
   try{if(audio()&&master)tick(ac.currentTime,2400,.12)}catch(e){}
 }
 // Cliques reais, inclusive em botões criados dinamicamente. Os controles com
 // áudio próprio não recebem um segundo efeito; os de toque usam pointerdown.
 const uiPointerButtons='#bAim,#bTalk,#bShop,#buyMag,#buyNade';
-const uiOwnSound='#bFire,#bReload,#bNade,#wbar button';
+const uiOwnSound='#bFire,#bReload,#bNade,#wbar button,#nhTestSound,#nhTestVibration';
 function uiFeedbackEvent(e){
   if(!e.isTrusted||!(e.target instanceof Element))return;
   const b=e.target.closest('button,[role="button"]');
@@ -1757,6 +1803,34 @@ function uiFeedbackEvent(e){
 }
 document.addEventListener('click',uiFeedbackEvent,true);
 document.addEventListener('pointerdown',uiFeedbackEvent,true);
+
+// Accessible, live preferences in the lobby and pause menu.
+const feedbackDialog=$('nhFeedbackDialog');
+function feedbackStatus(message){$('nhFeedbackStatus').textContent=message||''}
+function renderFeedback(){
+  $('nhFxVolume').value=String(nhFeedback.volume);
+  $('nhFxValue').textContent=nhFeedback.volume+'%';
+  $('nhUiSounds').checked=nhFeedback.ui;
+  $('nhVibration').checked=nhFeedback.vibration;
+  $('nhTestSound').disabled=nhFeedback.volume===0;
+  $('nhTestVibration').disabled=!nhFeedback.vibration;
+  $('nhVibrationInfo').hidden=!!window.webkit?.messageHandlers?.nhShotFeedback||typeof navigator.vibrate==='function';
+}
+function changeFeedback(patch){
+  const saved=setFeedback(patch);renderFeedback();feedbackStatus(saved?'Preferências salvas neste aparelho.':'Preferências aplicadas apenas nesta sessão.');
+}
+function openFeedback(){renderFeedback();feedbackStatus('');if(!feedbackDialog.open)feedbackDialog.showModal()}
+$('nhFeedbackOpen').onclick=openFeedback;
+$('nhFeedbackPause').onclick=openFeedback;
+$('nhFeedbackClose').onclick=()=>$('nhFeedbackDialog').close();
+$('nhFeedbackDone').onclick=()=>$('nhFeedbackDialog').close();
+$('nhFxVolume').addEventListener('input',e=>changeFeedback({volume:Number(e.target.value)}));
+$('nhUiSounds').addEventListener('change',e=>changeFeedback({ui:e.target.checked}));
+$('nhVibration').addEventListener('change',e=>changeFeedback({vibration:e.target.checked}));
+$('nhFeedbackReset').onclick=()=>changeFeedback(NH_FEEDBACK_DEFAULTS);
+$('nhTestSound').onclick=()=>{try{if(nhFeedback.volume&&audio()&&fxBus){tick(ac.currentTime,2400,.25);feedbackStatus('Teste de áudio reproduzido.')}else feedbackStatus('Áudio indisponível neste dispositivo.')}catch(e){feedbackStatus('Áudio indisponível neste dispositivo.')}};
+$('nhTestVibration').onclick=()=>feedbackStatus(shotFeedback(35)?'Pedido de vibração enviado.':'Vibração indisponível neste dispositivo.');
+renderFeedback();
 
 /* controles */
 function hold(el,on,off){el.addEventListener('pointerdown',e=>{e.preventDefault();audio();on()});['pointerup','pointercancel','pointerleave'].forEach(t=>el.addEventListener(t,off))}
