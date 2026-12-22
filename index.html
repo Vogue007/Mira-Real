@@ -662,6 +662,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 .arChoice select{color:#eaf1fa;background:#101925;border:1px solid #45566b;border-radius:8px;min-height:44px;padding:8px;width:100%;font:inherit}
 #arConfirm{width:100%;margin-top:8px}
 </style>
+<link rel="stylesheet" href="nh-lobby.css">
 </head>
 <body>
 <!-- VINHETA: vídeo de abertura, uma vez por abertura do app -->
@@ -729,7 +730,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 </div></div></main></section>
 <div id="startPop" role="dialog" aria-modal="true" aria-labelledby="spT"><div><h2 id="spT">Jogador entrou</h2><p id="spTxt"></p><button id="spGo">Iniciar partida</button><button id="spLater">Agora não</button></div></div>
 <!-- MENU -->
-<section class="screen nh on" id="menu"><main><header><div class="marca"><img src="assets/logo.png" alt=""><b>NEEW<span>HONOR</span></b></div><button aria-label="Como jogar" class="ajuda"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button></header><div class="pg"><div class="art" role="img" aria-label="Raven, Kaio, Atlas, Maya e Luna"><video class="banner" data-src="assets/banner.mp4" poster="assets/banner.jpg" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true"></video></div>
+<section class="screen nh on" id="menu"><main><header><div class="marca"><img src="assets/logo.png" alt=""><b>NEEW<span>HONOR</span></b></div><button aria-label="Como jogar" class="ajuda"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button></header><div class="pg"><div class="art" role="img" aria-label="Raven, Kaio, Atlas, Maya e Luna"><video class="banner" data-src="assets/banner.mp4" poster="assets/banner.jpg" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true"></video><canvas id="nhOperatorCanvas" aria-hidden="true"></canvas></div>
 <div id="hub" class="hub" aria-label="Seu perfil">
 <button type="button" id="hubAv" class="hubav" aria-label="Editar perfil"><span id="hubAvL"></span><i id="hubDot"></i></button>
 <small id="hubHi">De volta ao combate</small>
@@ -747,6 +748,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 </div>
 <div class="menu">
 <button id="bQuick" class="gold" type="button" aria-haspopup="dialog" aria-controls="quickModeDlg"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg><span><b>JOGAR AGORA</b><small id="quickSub">Escolha seu modo · sem criar conta</small></span></button>
+<button id="nhArsenalBtn" type="button" aria-haspopup="dialog" aria-controls="nhInspect"><span><b>Arsenal e operadores</b><small>Escolher equipamento e personagem</small></span><strong aria-hidden="true">›</strong></button>
 <p id="guestTip" class="guesttip" hidden>Primeira vez aqui? Toque em <b>JOGAR AGORA</b> e escolha como jogar. O apelido você cria depois. <button id="bGuestAcc" type="button" class="link">Criar perfil</button></p>
 <div class="ficha">
 <div class="line" id="pLine"><div class="avatar" id="pAv"></div><div class="id"><strong id="pName"></strong><p id="pTag"></p></div><button id="bEdit" aria-label="Editar perfil"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg> Editar</button></div>
@@ -767,6 +769,11 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 <button id="bFair" class="link" type="button">Jogo limpo: como conferimos as partidas</button>
 <button id="bInstall" class="link" type="button" hidden><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg> Instalar o app no celular</button>
 <p class="cred" style="font-size:11px;opacity:.6;margin:18px 0 4px;text-align:center">Créditos 3D (licença <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener" style="color:inherit">CC BY 4.0</a>, Sketchfab): “Modern Sniper Rifle | Free Lowpoly” por Vlasov Daniil · “Low Poly MPXSD” por samanthacford · “Q Honey Badger [remake!]” por Andruxa-snajper. Fab: “M4 - FPS Weapon Animations Pack FREE” por BarcodeGames.</p></div></div></main></section>
+<dialog id="nhInspect" aria-labelledby="nhInsHeading">
+<div class="nh-ins-head"><h2 id="nhInsHeading">Central de equipamento</h2><button id="nhInspectClose" type="button" aria-label="Fechar">×</button></div>
+<div class="nh-tabs" role="group" aria-label="Categoria"><button type="button" data-nh-mode="weapon" aria-pressed="true">Arsenal</button><button type="button" data-nh-mode="character" aria-pressed="false">Operadores</button></div>
+<div class="nh-ins-grid"><div><div class="nh-view"><canvas id="nhInspectCanvas" aria-label="Prévia 3D do equipamento"></canvas><img id="nhModelFallback" alt="Prévia do personagem" hidden><p id="nhViewStatus" class="nh-view-status" role="status"></p></div><div class="nh-controls" role="group" aria-label="Controles da prévia"><button id="nhTurnLeft" type="button" aria-label="Girar para a esquerda">↶</button><button id="nhTurnRight" type="button" aria-label="Girar para a direita">↷</button><button id="nhZoomOut" type="button" aria-label="Diminuir zoom">−</button><button id="nhZoomIn" type="button" aria-label="Aumentar zoom">+</button></div></div><div><h3 id="nhInspectTitle" class="notr"></h3><p id="nhInspectDetail" class="nh-detail"></p><div id="nhChoices" class="nh-picks" role="group" aria-label="Selecionar equipamento"></div><div class="nh-apply"><button id="nhEquip" type="button">Equipar</button><button id="nhSkins" type="button">Skins</button></div><p id="nhEquipStatus" role="status"></p></div></div>
+</dialog>
 <!-- SALA -->
 <section class="screen nh" id="lobby"><main><header><div class="marca"><img src="assets/logo.png" alt=""><b>NEEW<span>HONOR</span></b></div><button aria-label="Como jogar" class="ajuda"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button></header><div class="pg">
 <div class="art"></div>
@@ -2187,5 +2194,15 @@ async function wagerEnd(m){$('endPrize').textContent='';const w=room.wager,W=NW(
     await new Promise(r=>setTimeout(r,3000))}
   $('endPrize').textContent='O prêmio cai na carteira assim que o resultado for confirmado.'}
 }
+// Bridge de apresentação: usa o perfil, equipamento e skins existentes.
+window.NHLobbyBridge = {
+  characters: () => CHARS.map(([key,name,file]) => ({key,name,file,detail:CHCARD[key].sub})),
+  weapons: () => Object.entries(WEAPONS).map(([key,w]) => ({key,name:w.name,detail:w.info+' · Equipamento virtual'})),
+  character: () => myChar(), weapon: () => wp, hasProfile: () => !!prof,
+  equipCharacter: key => { if(prof){prof.char=okChar(key);saveProf();} },
+  equipWeapon: key => { if(WEAPONS[key]&&!running)setWeapon(key); },
+  skins: () => openProg('skin')
+};
 </script>
+<script type="module" src="nh-lobby.js"></script>
 </body>
