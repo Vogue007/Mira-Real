@@ -662,7 +662,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 .arChoice select{color:#eaf1fa;background:#101925;border:1px solid #45566b;border-radius:8px;min-height:44px;padding:8px;width:100%;font:inherit}
 #arConfirm{width:100%;margin-top:8px}
 </style>
-<link rel="stylesheet" href="nh-lobby.css?v=4">
+<link rel="stylesheet" href="nh-lobby.css?v=5">
 </head>
 <body>
 <!-- VINHETA: vídeo de abertura, uma vez por abertura do app -->
@@ -730,7 +730,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 </div></div></main></section>
 <div id="startPop" role="dialog" aria-modal="true" aria-labelledby="spT"><div><h2 id="spT">Jogador entrou</h2><p id="spTxt"></p><button id="spGo">Iniciar partida</button><button id="spLater">Agora não</button></div></div>
 <!-- MENU -->
-<section class="screen nh on" id="menu"><main><header><div class="marca"><img src="assets/logo.png" alt=""><b>NEEW<span>HONOR</span></b></div><button aria-label="Como jogar" class="ajuda"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button></header><div class="pg"><div class="art" role="img" aria-label="Raven, Kaio, Atlas, Maya e Luna"><video class="banner" data-src="assets/banner.mp4" poster="assets/banner.jpg" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true"></video><img id="nhOperatorFallback" alt="" hidden><canvas id="nhOperatorCanvas" aria-hidden="true"></canvas><span id="nhOperatorTag" class="notr" hidden></span></div>
+<section class="screen nh on" id="menu"><main><header><div class="marca"><img src="assets/logo.png" alt=""><b>NEEW<span>HONOR</span></b></div><button aria-label="Como jogar" class="ajuda"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button></header><div class="pg"><div class="art" role="img" aria-label="Raven, Kaio, Atlas, Maya e Luna"><video class="banner" data-src="assets/banner.mp4" poster="assets/banner.jpg" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true"></video><img id="nhOperatorFallback" alt="" hidden><div class="nh-stage-floor" aria-hidden="true"></div><canvas id="nhOperatorCanvas" aria-hidden="true"></canvas><span id="nhOperatorTag" class="notr" hidden></span></div>
 <div id="hub" class="hub" aria-label="Seu perfil">
 <button type="button" id="hubAv" class="hubav" aria-label="Editar perfil"><span id="hubAvL"></span><i id="hubDot"></i></button>
 <small id="hubHi">De volta ao combate</small>
@@ -2205,5 +2205,5 @@ window.NHLobbyBridge = {
 };
 }
 </script>
-<script type="module" src="nh-lobby.js?v=4"></script>
+<script type="module" src="nh-lobby.js?v=5"></script>
 </body>
