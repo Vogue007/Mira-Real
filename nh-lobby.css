@@ -280,3 +280,32 @@
 #nhControlsDialog :is(button,input,select):focus-visible{outline:2px solid #ffe4a3;outline-offset:2px}
 @media (max-width:580px) and (orientation:portrait){#nhControlsDialog{padding:12px}#nhControlsDialog .nh-ctl-grid{grid-template-columns:minmax(0,1fr)}#nhControlsDialog .nh-ctl-preview{font-size:9px}}
 @media (max-height:450px) and (orientation:landscape){#nhControlsDialog{padding:10px}#nhControlsDialog h2{font-size:23px}#nhControlsDialog .nh-settings-head{margin-bottom:6px}#nhControlsDialog .nh-ctl-tabs{margin-bottom:7px}#nhControlsDialog .nh-ctl-options{gap:4px;padding:8px}#nhControlsDialog select{min-height:36px}#nhControlsDialog .nh-ctl-grid{grid-template-columns:minmax(0,1.7fr) minmax(160px,1fr)}#nhControlsDialog .nh-ctl-hint{margin-bottom:5px}#nhControlsDialog .nh-ctl-actions{margin-top:8px}}
+
+/* Sensitivity settings share the lobby's black and gold visual language. */
+#menu #nhSensitivityOpen{order:6;grid-column:1/-1;min-height:50px;justify-content:space-between;padding:10px 14px;gap:12px;background:linear-gradient(115deg,#27251f,#16191f);border-color:#806a455c;color:#f5e1b4}
+#menu #nhSensitivityOpen span{min-width:0;white-space:normal;overflow-wrap:anywhere}
+#menu #nhSensitivityOpen strong{flex:0 0 auto;font-size:23px}
+#nhSensitivityDialog{box-sizing:border-box;width:min(940px,calc(100% - 24px));max-width:none;max-height:calc(100dvh - 24px);margin:auto;padding:16px;border:1px solid #9a7a3d;border-radius:12px;background:#131419;color:#f8f6f0;font:14px DM,sans-serif;overflow:auto;overscroll-behavior:contain;color-scheme:dark}
+#nhSensitivityDialog::backdrop{background:#050609e8}
+#nhSensitivityDialog *{box-sizing:border-box}
+#nhSensitivityDialog .nh-settings-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+#nhSensitivityDialog h2{color:#ffda79;font:italic 700 28px/1.12 BC,sans-serif;margin:0;overflow-wrap:anywhere}
+#nhSensitivityDialog button,#nhSensitivityDialog select{font:700 14px/1.2 DM,sans-serif;color:#f8f5ed;background:#24242a;border:1px solid #665a44;border-radius:8px;min-height:44px;padding:8px 10px;min-width:0;white-space:normal;overflow-wrap:anywhere}
+#nhSensitivityDialog label{display:grid;gap:5px;min-width:0;color:#e5d6b3;font-size:12px;font-weight:700}
+#nhSensitivityDialog select{width:100%;margin:0}
+#nhSensitivityDialog output{color:#ffda79;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
+#nhSensitivityDialog input[type="range"]{width:100%;margin:0;min-height:26px;accent-color:#ffc85c}
+#nhSensitivityDialog [hidden]{display:none}
+#nhSensitivityDialog :is(button,input,select):focus-visible{outline:2px solid #ffe4a3;outline-offset:2px}
+#nhSensitivityDialog{width:min(580px,calc(100% - 24px))}
+#nhSensitivityClose{flex:0 0 44px;font-size:22px!important;padding:0!important}
+#nhSensitivityDialog section{margin-top:12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#nhSensitivityDialog section>p{grid-column:1/-1;margin:0;color:#d4c9b5;font-size:12px;line-height:1.45}
+#nhSensitivityDialog .nh-sens-row{padding:10px;border:1px solid #77654755;background:#1a1b20;border-radius:8px;min-width:0}
+#nhSensitivityDialog .nh-sens-row label{display:flex;justify-content:space-between;align-items:center;gap:6px;min-height:34px;overflow-wrap:anywhere}
+#nhSensitivityDialog .nh-sens-note,#nhSensStatus{color:#d9c9a7;font-size:12px;line-height:1.4;margin:10px 0}
+#nhSensitivityDialog .nh-ctl-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+#nhSensitivityDialog #nhSensSave{background:#ffca5c;border-color:#ffda79;color:#221800}
+#nhSensTrain{width:100%;margin-top:8px}
+#nhSensitivityDialog [hidden]{display:none!important}
+@media(max-width:550px) and (orientation:portrait){#nhSensitivityDialog{padding:12px}#nhSensitivityDialog section{grid-template-columns:minmax(0,1fr);gap:7px}#nhSensitivityDialog .nh-sens-row label{min-height:0}}
