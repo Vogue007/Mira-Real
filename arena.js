@@ -373,7 +373,7 @@ function spawnFor(p, players) {
 // ================= Entrada: toque, teclado e mouse =================
 const input = { joy: null, look: null, fireLook: null, keys: {}, dx: 0, dy: 0, locked: false, mouseFire: false };
 let pad = null;
-function sens() { return (input.locked ? .0022 : .0058) / (ctx.zoom() || 1); }
+function sens() { return (input.locked ? .0022 : .0058) / (ctx.zoom() || 1) * (ctx.sensitivity?.() ?? 1); }
 function onPadDown(e) {
   if (!on) return; e.preventDefault();
   if (e.pointerType === 'mouse') { if (!input.locked && pad.requestPointerLock) { try { pad.requestPointerLock(); } catch (_) {} } return; }
@@ -397,7 +397,7 @@ function onMouseMove(e) { if (input.locked) { input.dx += e.movementX; input.dy 
 function onMouseDown(e) { if (!input.locked) return; if (e.button === 0) { ctx.setFiring(true); input.mouseFire = true; } if (e.button === 2) ctx.setAim(true); }
 function onMouseUp(e) { if (e.button === 0 && input.mouseFire) { ctx.setFiring(false); input.mouseFire = false; } if (e.button === 2 && input.locked) ctx.setAim(false); }
 function onLock() { input.locked = document.pointerLockElement === pad; }
-function onKey(e) { const d = e.type === 'keydown'; const k = e.code; if (/^(Key[WASD]|Arrow(Up|Down|Left|Right)|ShiftLeft)$/.test(k)) { input.keys[k] = d; e.preventDefault(); }
+function onKey(e) { const d = e.type === 'keydown'; const k = e.code; if(d && document.querySelector('dialog[open]')) return; if (/^(Key[WASD]|Arrow(Up|Down|Left|Right)|ShiftLeft)$/.test(k)) { input.keys[k] = d; e.preventDefault(); }
   if (on && d && !e.repeat) { if (k === 'Space') { jump(); e.preventDefault(); } if (k === 'KeyC') stance(); } }
 // Botões: PULAR e postura (abaixar -> deitar -> levantar)
 const STANCE_LABEL = ['ABAIXAR', 'DEITAR', 'LEVANTAR'];
