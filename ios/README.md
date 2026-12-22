@@ -20,3 +20,9 @@ App SwiftUI + WKWebView, separado do site. Abre o jogo online oficial via HTTPS,
 - Confirmar que não aparece o aviso de instalação PWA dentro do app.
 
 Status: código inicial preparado, não compilado ou assinado nesta sessão. Não há IPA pronto. Instalação requer acesso ao iPhone e ambiente local; não publique este protótipo como versão final sem testar. O projeto web permanece separado.
+
+## Atualização do app instalado (0.1.1)
+
+Nesta versão, o aplicativo remove uma única vez os caches de arquivos e os registros antigos do service worker. Cookies, localStorage e IndexedDB não são removidos. Nas próximas aberturas completas e tentativas manuais de novo carregamento, o app pede o HTML atualizado ao domínio oficial. O retorno do segundo plano não interrompe partidas com uma recarga automática. A primeira abertura após a atualização pode demorar enquanto os arquivos voltam a ser baixados.
+
+Para atualizar sem desinstalar: no checkout existente da branch `feature/ios-xtool-preview`, execute `git pull --ff-only origin feature/ios-xtool-preview` e, na pasta `ios`, `xtool dev`. Utilize o mesmo Apple ID e bundle ID para substituir o aplicativo instalado.
