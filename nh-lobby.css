@@ -309,3 +309,7 @@
 #nhSensTrain{width:100%;margin-top:8px}
 #nhSensitivityDialog [hidden]{display:none!important}
 @media(max-width:550px) and (orientation:portrait){#nhSensitivityDialog{padding:12px}#nhSensitivityDialog section{grid-template-columns:minmax(0,1fr);gap:7px}#nhSensitivityDialog .nh-sens-row label{min-height:0}}
+
+/* Combat audio previews remain legible on narrow screens. */
+#nhFeedbackDialog #nhTestShot,#nhFeedbackDialog #nhTestReload{grid-column:1/-1;width:100%;min-height:44px;white-space:normal;overflow-wrap:anywhere}
+@media(prefers-reduced-motion:reduce){#vm.fire .gun,#vm.fire .slide,#vm.draw .gun{animation:none!important}#vm.fire .mflash{opacity:.3}}
