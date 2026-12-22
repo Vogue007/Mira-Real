@@ -3,6 +3,21 @@
 // Cada linha: [português, inglês, espanhol]. Começando com '=' só troca quando é o texto inteiro do elemento.
 (function () {
 const D = [
+["Sensibilidade da mira","Aim sensitivity","Sensibilidad de mira"],
+["Sensibilidade da câmera","Camera sensitivity","Sensibilidad de cámara"],
+["Sensibilidade da mira curta","Low-zoom aim sensitivity","Sensibilidad de mira corta"],
+["Sensibilidade da mira média","Medium-zoom aim sensitivity","Sensibilidad de mira media"],
+["Sensibilidade da mira longa","High-zoom aim sensitivity","Sensibilidad de mira larga"],
+["Ampliação da mira curta","Low-scope magnification","Ampliación de mira corta"],
+["Ampliação da mira média","Medium-scope magnification","Ampliación de mira media"],
+["Ampliação da mira longa","High-scope magnification","Ampliación de mira larga"],
+["100% mantém a velocidade original. Ajuste cada nível de mira separadamente.","100% keeps the original speed. Adjust each scope level separately.","100% mantiene la velocidad original. Ajusta cada nivel de mira por separado."],
+["Na realidade aumentada, a direção depende do movimento físico do celular. Ajuste apenas a ampliação da imagem para manter a mira alinhada.","In augmented reality, direction follows the phone's physical movement. Adjust image magnification only to keep the reticle aligned.","En realidad aumentada, la dirección depende del movimiento físico del móvil. Ajusta solo la ampliación para mantener la mira alineada."],
+["Mira curta: 1,5–1,6× · média: 1,9× · longa: 3,5×","Low scope: 1.5–1.6× · medium: 1.9× · high: 3.5×","Mira corta: 1,5–1,6× · media: 1,9× · larga: 3,5×"],
+["Salvar ajustes","Save settings","Guardar ajustes"],
+["Salvar e testar no treino","Save and test in training","Guardar y probar en entrenamiento"],
+["Ajustes salvos neste aparelho.","Settings saved on this device.","Ajustes guardados en este dispositivo."],
+["Ajustes aplicados apenas nesta sessão.","Settings applied for this session only.","Ajustes aplicados solo en esta sesión."],
 ["=Personalizar controles","Customize controls","Personalizar controles"],
 ["=Modo de jogo","Game mode","Modo de juego"],
 ["=Câmera AR","AR camera","Cámara AR"],
