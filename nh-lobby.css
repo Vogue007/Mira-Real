@@ -184,3 +184,40 @@
 @media (max-width:420px) and (orientation:portrait){#game #wbar button span{display:none}#game #wbar button{min-width:42px;padding:0 6px}#game #ammow{max-width:25vw}}
 @media (max-height:430px) and (orientation:landscape){#game #hpw,#game #ammow{padding:5px 7px;gap:4px}#game #feed{font-size:12px}#game #feed div{padding:4px 8px}}
 @media(prefers-reduced-motion:reduce){#game #bReload.on::after{transform:none;animation:none}}
+
+/* Match results: original black-and-gold identity; existing prize, clip and dispute flows unchanged. */
+#end{--nh-outcome:#e9bb63;background:radial-gradient(ellipse at 50% 0%,#574422 0%,#1d1b19 34%,#0a0c11 75%);color:#f5f2ea;font-family:DM,system-ui,sans-serif;overscroll-behavior:contain}
+#end:has(#endT.lose){--nh-outcome:#ff8b89;background:radial-gradient(ellipse at 50% 0%,#472426 0%,#21171b 34%,#0a0c11 75%)}
+#end .card{max-width:780px;min-width:0;margin:auto;gap:14px;box-sizing:border-box}
+#end .nh-result-hero{position:relative;display:grid;justify-items:center;gap:7px;padding:20px 16px 18px;border:1px solid #bca26a42;border-top:2px solid var(--nh-outcome);border-radius:13px;background:linear-gradient(160deg,#201f1eec,#111317ec);box-shadow:0 10px 30px #0005}
+#end .nh-result-logo{width:44px;height:46px;object-fit:contain}
+#end #endT{font:italic 700 clamp(38px,7vw,72px)/1.05 BC,DM,sans-serif;letter-spacing:.015em;margin:0;color:var(--nh-outcome);overflow-wrap:anywhere;max-width:100%;text-shadow:0 2px 3px #0008}
+#end #endSub{font-size:14px;line-height:1.45;color:#d4cfc5;margin:0;max-width:100%;overflow-wrap:anywhere}
+#end .nh-result-performance,#end .nh-result-board{min-width:0;padding:14px;background:#17191e;border:1px solid #bca26a35;border-radius:11px;text-align:left}
+#end .nh-result-performance h2,#end .nh-result-board h2{margin:0 0 11px;font:700 15px/1.3 DM,sans-serif;color:#f6e1b5;overflow-wrap:anywhere}
+#end .nh-result-stats{margin:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+#end .nh-result-stats>div{min-width:0;display:flex;flex-direction:column-reverse;justify-content:center;gap:5px;text-align:center;padding:11px 6px;background:#101217;border:1px solid #bca26a30;border-radius:8px}
+#end .nh-result-stats dt{color:#c6c1b6;font-size:12px;line-height:1.2;overflow-wrap:anywhere}
+#end .nh-result-stats dd{margin:0;color:#ffdd91;font:700 clamp(24px,4.4vw,36px)/1.1 BC,DM,sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#end .nh-score-row{box-sizing:border-box;display:grid;grid-template-columns:auto minmax(0,1fr) minmax(44px,auto) minmax(42px,auto);align-items:center;gap:10px;padding:10px 11px;min-width:0;background:#101217;border:1px solid #ad9a7433;border-radius:8px}
+#end .nh-score-row.nh-self{border-color:#e9bb6380;background:linear-gradient(105deg,#3a3020,#17191e 70%)}
+#end .nh-score-row .dot{width:12px;height:12px}
+#end .nh-score-person{display:grid;gap:3px;min-width:0}
+#end .nh-score-name{font-size:14px;line-height:1.25;color:#faf7ed;overflow-wrap:anywhere}
+#end .nh-score-person small{color:#f5cb79;line-height:1.1;font-size:11px}
+#end .nh-score-kills{display:grid;gap:2px;justify-items:center}
+#end .nh-score-kills b{font:700 24px/1 BC,DM,sans-serif;color:#ffdd91}
+#end .nh-score-kills small{font-size:10px;color:#c5bfb3;font-weight:400}
+#end .nh-score-hp{font-size:13px;font-variant-numeric:tabular-nums;color:#83e5af;text-align:right;white-space:nowrap}
+#end .nh-score-hp.nh-down{color:#f6a1a1}
+#end .nh-result-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#end .nh-result-actions button,#end #clipBox button,#end #contestBox button{box-sizing:border-box;min-width:0;max-width:100%;min-height:44px;height:auto;padding:10px 12px;border:1px solid #bca26a66;border-radius:8px;background:#202229;color:#f6ecd9;font:700 14px/1.25 DM,sans-serif;white-space:normal;overflow-wrap:anywhere}
+#end .nh-result-actions button.main,#end #clipBox button.main,#end #contestBox button.main{background:linear-gradient(110deg,#ffdf94,#f4ba4e);color:#211708;border-color:#ffe0a2}
+#end .nh-result-actions button[hidden]{display:none}
+#end .nh-result-actions button:focus-visible,#end #clipBox button:focus-visible,#end #contestBox button:focus-visible{outline:2px solid #ffdc8a;outline-offset:3px}
+#end .nh-result-actions #nhRetryQuick{grid-column:1/-1}
+#end #endPrize:not(:empty){padding:12px;border:1px solid #e9bb6366;border-radius:8px;background:#211e18;overflow-wrap:anywhere;font-size:16px;line-height:1.4;margin:0}
+#end #clipBox:not([hidden]),#end #contestBox:not([hidden]){min-width:0;overflow-wrap:anywhere;padding:10px;background:#16181d;border:1px solid #bca26a40;border-radius:10px}
+@media (orientation:landscape) and (min-width:650px){#end .card{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:12px}#end .nh-result-hero,#end #endPrize,#end #contestBox,#end #clipBox,#end .nh-result-actions{grid-column:1/-1}#end .nh-result-performance,#end .nh-result-board{grid-row:2}#end .nh-result-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:460px){#end .nh-result-stats{grid-template-columns:repeat(2,minmax(0,1fr))}#end .nh-result-hero{padding:14px 10px}#end .nh-result-actions{grid-template-columns:1fr}#end .nh-score-row{gap:7px;padding-inline:8px}}
+@media (prefers-reduced-motion:no-preference){#end.on .nh-result-hero{animation:nhMenuEnter .28s ease-out both}}
