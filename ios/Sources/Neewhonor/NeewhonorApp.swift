@@ -24,6 +24,8 @@ struct GameWebView: UIViewControllerRepresentable {
 @MainActor
 final class GameController: UIViewController, WKNavigationDelegate, WKUIDelegate {
     private static let gameURL = URL(string: "https://neewhonor.com/?app=1")!
+    private static let cacheMigrationKey = "nh.web-cache-migration.v14.1"
+    private var isClearingLegacyCache = false
     private static let gameHosts: Set<String> = ["neewhonor.com", "www.neewhonor.com"]
     private var webView: WKWebView!
     private let errorView = UIStackView()
@@ -88,9 +90,49 @@ final class GameController: UIViewController, WKNavigationDelegate, WKUIDelegate
     }
 
     @objc private func loadGame() {
+        guard !isClearingLegacyCache else { return }
         errorView.isHidden = true
         webView.isHidden = false
-        webView.load(URLRequest(url: Self.gameURL))
+
+        // Once after this app update, remove only downloaded caches and the old
+        // service-worker registrations. Keep cookies, localStorage and IndexedDB.
+        if !UserDefaults.standard.bool(forKey: Self.cacheMigrationKey) {
+            isClearingLegacyCache = true
+            let cacheTypes: Set<String> = [
+                WKWebsiteDataTypeDiskCache,
+                WKWebsiteDataTypeMemoryCache,
+                WKWebsiteDataTypeFetchCache,
+                WKWebsiteDataTypeServiceWorkerRegistrations
+            ]
+            webView.configuration.websiteDataStore.removeData(
+                ofTypes: cacheTypes, modifiedSince: .distantPast
+            ) { [weak self] in
+                Task { @MainActor [weak self] in
+                    guard let self else { return }
+                    UserDefaults.standard.set(true, forKey: Self.cacheMigrationKey)
+                    self.isClearingLegacyCache = false
+                    self.loadLatestGame()
+                }
+            }
+            return
+        }
+        loadLatestGame()
+    }
+
+    private func loadLatestGame() {
+        // Keep the installed-app marker, but avoid stale HTML from the
+        // device or a CDN URL cache on each cold launch or manual retry.
+        var components = URLComponents(url: Self.gameURL, resolvingAgainstBaseURL: false)!
+        var items = components.queryItems ?? []
+        items.append(URLQueryItem(name: "nh_launch", value: UUID().uuidString))
+        components.queryItems = items
+        var request = URLRequest(
+            url: components.url ?? Self.gameURL,
+            cachePolicy: .reloadIgnoringLocalCacheData,
+            timeoutInterval: 60
+        )
+        request.setValue("no-cache", forHTTPHeaderField: "Cache-Control")
+        webView.load(request)
     }
 
     private func showError(_ message: String) {
