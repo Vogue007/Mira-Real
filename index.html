@@ -662,7 +662,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 .arChoice select{color:#eaf1fa;background:#101925;border:1px solid #45566b;border-radius:8px;min-height:44px;padding:8px;width:100%;font:inherit}
 #arConfirm{width:100%;margin-top:8px}
 </style>
-<link rel="stylesheet" href="nh-lobby.css?v=11">
+<link rel="stylesheet" href="nh-lobby.css?v=12">
 </head>
 <body>
 <!-- VINHETA: vídeo de abertura, uma vez por abertura do app -->
@@ -768,6 +768,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 <button id="bRefWa" type="button">Enviar convite no WhatsApp</button></div>
 <button id="nhFeedbackOpen" type="button" aria-haspopup="dialog" aria-controls="nhFeedbackDialog"><span>Áudio e vibração</span><strong aria-hidden="true">›</strong></button>
 <button id="nhControlsOpen" type="button" aria-haspopup="dialog" aria-controls="nhControlsDialog"><span>Personalizar controles</span><strong aria-hidden="true">›</strong></button>
+<button id="nhSensitivityOpen" type="button" aria-haspopup="dialog" aria-controls="nhSensitivityDialog"><span>Sensibilidade da mira</span><strong aria-hidden="true">›</strong></button>
 <button id="bFair" class="link" type="button">Jogo limpo: como conferimos as partidas</button>
 <button id="bInstall" class="link" type="button" hidden><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg> Instalar o app no celular</button>
 <p class="cred" style="font-size:11px;opacity:.6;margin:18px 0 4px;text-align:center">Créditos 3D (licença <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener" style="color:inherit">CC BY 4.0</a>, Sketchfab): “Modern Sniper Rifle | Free Lowpoly” por Vlasov Daniil · “Low Poly MPXSD” por samanthacford · “Q Honey Badger [remake!]” por Andruxa-snajper. Fab: “M4 - FPS Weapon Animations Pack FREE” por BarcodeGames.</p></div></div></main></section>
@@ -819,6 +820,21 @@ label{font-weight:600;color:var(--dim);font-size:14px}
   </div>
   <footer class="nh-ctl-actions"><button id="nhCtlReset" type="button">Restaurar layout</button><button id="nhCtlSave" type="button">Salvar controles</button></footer>
   <p id="nhCtlStatus" role="status" aria-live="polite"></p>
+</dialog>
+<dialog id="nhSensitivityDialog" aria-labelledby="nhSensitivityTitle">
+  <header class="nh-settings-head"><h2 id="nhSensitivityTitle">Sensibilidade da mira</h2><button id="nhSensitivityClose" type="button" aria-label="Fechar">×</button></header>
+  <label for="nhSensMode">Modo de jogo<select id="nhSensMode"><option value="arena">Arena 3D</option><option value="camera">Câmera AR</option></select></label>
+  <section id="nhSensArena"><p>100% mantém a velocidade original. Ajuste cada nível de mira separadamente.</p><div class="nh-sens-row"><label for="nhSens_look">Sensibilidade da câmera <output id="nhSensOut_look" class="notr">100%</output></label><input id="nhSens_look" type="range" min="25" max="200" step="5" value="100" aria-label="Sensibilidade da câmera"></div>
+<div class="nh-sens-row"><label for="nhSens_low">Sensibilidade da mira curta <output id="nhSensOut_low" class="notr">100%</output></label><input id="nhSens_low" type="range" min="25" max="200" step="5" value="100" aria-label="Sensibilidade da mira curta"></div>
+<div class="nh-sens-row"><label for="nhSens_medium">Sensibilidade da mira média <output id="nhSensOut_medium" class="notr">100%</output></label><input id="nhSens_medium" type="range" min="25" max="200" step="5" value="100" aria-label="Sensibilidade da mira média"></div>
+<div class="nh-sens-row"><label for="nhSens_high">Sensibilidade da mira longa <output id="nhSensOut_high" class="notr">100%</output></label><input id="nhSens_high" type="range" min="25" max="200" step="5" value="100" aria-label="Sensibilidade da mira longa"></div></section>
+  <section id="nhSensCamera" hidden><p>Na realidade aumentada, a direção depende do movimento físico do celular. Ajuste apenas a ampliação da imagem para manter a mira alinhada.</p><div class="nh-sens-row"><label for="nhSens_arLow">Ampliação da mira curta <output id="nhSensOut_arLow" class="notr">100%</output></label><input id="nhSens_arLow" type="range" min="80" max="120" step="5" value="100" aria-label="Ampliação da mira curta"></div>
+<div class="nh-sens-row"><label for="nhSens_arMedium">Ampliação da mira média <output id="nhSensOut_arMedium" class="notr">100%</output></label><input id="nhSens_arMedium" type="range" min="80" max="120" step="5" value="100" aria-label="Ampliação da mira média"></div>
+<div class="nh-sens-row"><label for="nhSens_arHigh">Ampliação da mira longa <output id="nhSensOut_arHigh" class="notr">100%</output></label><input id="nhSens_arHigh" type="range" min="80" max="120" step="5" value="100" aria-label="Ampliação da mira longa"></div></section>
+  <p class="nh-sens-note">Mira curta: 1,5–1,6× · média: 1,9× · longa: 3,5×</p>
+  <footer class="nh-ctl-actions"><button id="nhSensReset" type="button">Restaurar padrão</button><button id="nhSensSave" type="button">Salvar ajustes</button></footer>
+  <button id="nhSensTrain" type="button">Salvar e testar no treino</button>
+  <p id="nhSensStatus" role="status" aria-live="polite"></p>
 </dialog>
 <!-- SALA -->
 <section class="screen nh" id="lobby"><main><header><div class="marca"><img src="assets/logo.png" alt=""><b>NEEW<span>HONOR</span></b></div><button aria-label="Como jogar" class="ajuda"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button></header><div class="pg">
@@ -900,7 +916,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
   <button class="ctl" id="bStance" aria-label="Abaixar, deitar ou levantar">ABAIXAR</button>
   <button class="ctl" id="bShop" aria-label="Loja">LOJA</button>
   <div id="shop"><button id="buyMag">+1 carregador <b id="buyMagP"></b></button><button id="buyNade">+1 granada <b id="buyNadeP"></b></button></div>
-  <div id="pausem"><div class="card"><h2>Pausado</h2><p class="sub">A partida continua para os outros.</p><button class="main" id="bResume">Voltar</button><button id="bClipTgl" type="button">Gravar clipe: ligado</button><button id="nhFeedbackPause" type="button" aria-haspopup="dialog" aria-controls="nhFeedbackDialog">Áudio e vibração</button><button id="nhControlsPause" type="button" aria-haspopup="dialog" aria-controls="nhControlsDialog">Personalizar controles</button><button id="bQuit">Sair da partida</button></div></div>
+  <div id="pausem"><div class="card"><h2>Pausado</h2><p class="sub">A partida continua para os outros.</p><button class="main" id="bResume">Voltar</button><button id="bClipTgl" type="button">Gravar clipe: ligado</button><button id="nhFeedbackPause" type="button" aria-haspopup="dialog" aria-controls="nhFeedbackDialog">Áudio e vibração</button><button id="nhControlsPause" type="button" aria-haspopup="dialog" aria-controls="nhControlsDialog">Personalizar controles</button><button id="nhSensitivityPause" type="button" aria-haspopup="dialog" aria-controls="nhSensitivityDialog">Sensibilidade da mira</button><button id="bQuit">Sair da partida</button></div></div>
   <div id="loading"><span id="loadTxt">Carregando…</span><span class="sub" id="loadSub"></span><button id="trainingExit" type="button" style="display:none">Voltar ao menu</button></div>
 </section>
 
@@ -942,7 +958,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
   </div>
 </section>
 
-<script src="i18n.js?v=controls11"></script>
+<script src="i18n.js?v=sens12"></script>
 <script src="ar-calibration.js"></script>
 <script src="holo.js"></script>
 <script src="clip.js"></script>
@@ -1349,7 +1365,7 @@ let stream=null,model=null,modelLoading=null,dets=[],detAt=0,raf=0,running=false
 const cameraMobile=()=>/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 let wp='pistol',inv={},nades=NADES,nadeLive=null,reloading=false,lastShot=0,aiming=false,firing=false,fireHeld=false,myHp=MAX_HP,soloStats={hits:0,shots:0};
 try{wp=localStorage.getItem('mr_wp')||'pistol';if(!WEAPONS[wp])wp='pistol'}catch(e){}
-const zoom=()=>aiming?WEAPONS[wp].zoom:1;
+const zoom=()=>aiming?($('game').classList.contains('arena')?WEAPONS[wp].zoom:nhArZoom(WEAPONS[wp].zoom)):1;
 let nadeSeq=0,boxes={};
 function resetInv(){inv={};for(const k in WEAPONS)inv[k]={ammo:WEAPONS[k].mag,mags:WEAPONS[k].mags};nades=NADES;nadeLive=null;nadeSeq=0;boxes={};window.VM3?.ready&&(VM3.clearLoot(),VM3.clearHoles&&VM3.clearHoles());window.ARENA&&ARENA.clearLoot()}
 resetInv();
@@ -1404,9 +1420,9 @@ async function startGame(){
   $('loading').style.display='flex';
   if(arena){ // Arena 3D: sem câmera e sem detector de pessoas
     $('loadTxt').textContent='Carregando a arena…';$('loadSub').textContent='Na primeira vez pode levar alguns segundos.';
-    try{await load3D();if(!running||generation!==gameGeneration)return;if(solo)requireTrainingArsenal();await import('./arena.js');if(!running||generation!==gameGeneration)return;
+    try{await load3D();if(!running||generation!==gameGeneration)return;if(solo)requireTrainingArsenal();await import('./arena.js?v=12');if(!running||generation!==gameGeneration)return;
       await ARENA.start({me,room:()=>room,solo,pub:m=>net&&net.pub('s',m),isFoe:id=>{const a=room.players.find(p=>p.id===me.id),b=room.players.find(p=>p.id===id);return solo||!a||!b||a.team!==b.team},
-        isAlive:id=>id===me.id?myAlive():!!(room.players.find(p=>p.id===id)||{}).alive,zoom,aiming:()=>aiming,wp:()=>wp,
+        isAlive:id=>id===me.id?myAlive():!!(room.players.find(p=>p.id===id)||{}).alive,zoom,aiming:()=>aiming,wp:()=>wp,sensitivity:()=>nhArenaSensitivity(aiming,WEAPONS[wp].zoom),
         botAcc:room.botAcc||1,setFiring:on=>{firing=on;fireHeld=false;if(on)tryFire()},setAim:on=>{if(on!==aiming)setAim(on)},sound:sndAt,touchLoot,botHit})}
     catch(e){if(!running||generation!==gameGeneration)return;console.warn(e);if(solo)$('trainingExit').style.display='';$('loadTxt').textContent='Não consegui abrir a arena 3D.';$('loadSub').textContent='Verifique a internet e tente de novo.';return}
     if(!running||generation!==gameGeneration)return;trainingLoading=false;
@@ -1517,7 +1533,7 @@ function tryFire(){
   if(I.ammo<=0){status('Sem munição — recarregue',900);click();if(I.mags>0)reload();return}
   lastShot=W.auto&&now-lastShot<W.rate*2?lastShot+W.rate:now;I.ammo--;drawAmmo();bang(wp); // automáticas: mantém a cadência certa mesmo com quadros irregulares
 flash();vmAnim('fire',wp==='sniper'?450:W.auto?Math.min(90,W.rate):130);shotFeedback(wp==='sniper'?60:18);
-  if(wp==='sniper'&&aiming){video.style.transform=`scale(${W.zoom}) translateY(-1.5%)`;setTimeout(()=>{if(aiming&&wp==='sniper')video.style.transform=`scale(${W.zoom})`},180)}
+  if(wp==='sniper'&&aiming){video.style.transform=`scale(${zoom()}) translateY(-1.5%)`;setTimeout(()=>{if(aiming&&wp==='sniper')video.style.transform=`scale(${zoom()})`},180)}
   soloStats.shots++;if(!solo){prof.stats.shots++;MS.shots++}
   if(window.ARENA&&ARENA.on){const r=ARENA.fire(wp,aiming,W);
     if(r){const dmg=r.dmg||(r.head?W.head:W.body);
@@ -1536,7 +1552,7 @@ function setWeapon(k){if(!WEAPONS[k]||k===wp&&running)return;wp=k;try{localStora
   if(running){drawVM();equipSnd()}
   reloading=false;$('bReload').classList.remove('on');lastShot=performance.now()-WEAPONS[k].rate+400; // 0,4 s para sacar
   if(aiming)setAim(true);drawWbar();drawAmmo();drawPick();if(running)status(WEAPONS[k].name,700)}
-function setAim(on){aiming=on;const v=$('vm');v.classList.toggle('ads',on&&wp!=='sniper');v.classList.toggle('hide',on&&wp==='sniper');$('bAim').classList.toggle('on',on);video.style.transform=on?`scale(${WEAPONS[wp].zoom})`:'';$('scope').classList.toggle('on',on&&wp==='sniper');$('cross').style.display=on&&wp==='sniper'?'none':''}
+function setAim(on){aiming=on;const v=$('vm');v.classList.toggle('ads',on&&wp!=='sniper');v.classList.toggle('hide',on&&wp==='sniper');$('bAim').classList.toggle('on',on);video.style.transform=on?`scale(${zoom()})`:'';$('scope').classList.toggle('on',on&&wp==='sniper');$('cross').style.display=on&&wp==='sniper'?'none':''}
 /* granada: voa até a mira e explode; atinge quem estiver perto do centro da tela */
 function throwNade(){
   if(trainingLoading)return;
@@ -2018,6 +2034,41 @@ $('nhCtlSave').onclick=()=>{nhCtlSaved=nhCtlNormalize(nhCtlDraft);let saved=true
 window.addEventListener('resize',()=>{if(running)nhApplyControls();if(nhCtlDialog.open)nhCtlRenderPositions()});
 if(typeof ResizeObserver==='function')new ResizeObserver(()=>{if(nhCtlDialog.open)nhCtlRenderPositions()}).observe(nhCtlStage);
 
+/* Local aim preferences; 100% preserves original aiming and zoom. */
+const NH_SENS_KEY='nh_sensitivity_v1';
+const NH_SENS_BOUNDS={"look":[25,200],"low":[25,200],"medium":[25,200],"high":[25,200],"arLow":[80,120],"arMedium":[80,120],"arHigh":[80,120]};
+function nhSensNormalize(raw){
+  const out={};for(const [k,[lo,hi]] of Object.entries(NH_SENS_BOUNDS)){
+    const n=raw?.[k];out[k]=Number.isFinite(n)?Math.min(hi,Math.max(lo,Math.round(n/5)*5)):100;
+  }return out;
+}
+let nhSensSaved=(()=>{try{return nhSensNormalize(JSON.parse(localStorage.getItem(NH_SENS_KEY)||'null'))}catch(e){return nhSensNormalize(null)}})();
+function nhSensTier(z){return z>=3?'high':z>=1.8?'medium':'low'}
+function nhArenaSensitivity(isAim,z){return nhSensSaved[isAim?nhSensTier(z):'look']/100}
+function nhArZoom(z){const k=nhSensTier(z),v=nhSensSaved['ar'+k[0].toUpperCase()+k.slice(1)];return 1+(z-1)*v/100}
+const nhSensDialog=$('nhSensitivityDialog');
+let nhSensDraft=nhSensNormalize(null);
+function nhSensKeys(){return $('nhSensMode').value==='arena'?['look','low','medium','high']:['arLow','arMedium','arHigh']}
+function nhSensRender(){
+  const ar=$('nhSensMode').value==='camera';$('nhSensArena').hidden=ar;$('nhSensCamera').hidden=!ar;
+  for(const k of Object.keys(NH_SENS_BOUNDS)){$('nhSens_'+k).value=nhSensDraft[k];$('nhSensOut_'+k).textContent=nhSensDraft[k]+'%'}
+}
+function nhSensOpen(fromPause){
+  nhSensDraft=nhSensNormalize(nhSensSaved);$('nhSensMode').value=fromPause&&!$('game').classList.contains('arena')?'camera':'arena';$('nhSensTrain').hidden=fromPause;
+  $('nhSensStatus').textContent='';if(document.pointerLockElement)document.exitPointerLock?.();nhSensRender();if(!nhSensDialog.open)nhSensDialog.showModal();
+}
+function nhSensSave(){
+  nhSensSaved=nhSensNormalize(nhSensDraft);let saved=true;try{localStorage.setItem(NH_SENS_KEY,JSON.stringify(nhSensSaved))}catch(e){saved=false}
+  if(running&&aiming)setAim(true);
+  $('nhSensStatus').textContent=saved?'Ajustes salvos neste aparelho.':'Ajustes aplicados apenas nesta sessão.';
+}
+$('nhSensitivityOpen').onclick=()=>nhSensOpen(false);$('nhSensitivityPause').onclick=()=>nhSensOpen(true);
+$('nhSensitivityClose').onclick=()=>nhSensDialog.close();$('nhSensMode').onchange=nhSensRender;
+for(const k of Object.keys(NH_SENS_BOUNDS))$('nhSens_'+k).oninput=e=>{nhSensDraft[k]=Number(e.target.value);nhSensDraft=nhSensNormalize(nhSensDraft);$('nhSensOut_'+k).textContent=nhSensDraft[k]+'%'};
+$('nhSensReset').onclick=()=>{for(const k of nhSensKeys())nhSensDraft[k]=100;nhSensRender()};
+$('nhSensSave').onclick=nhSensSave;
+$('nhSensTrain').onclick=()=>{if(running)return;nhSensSave();const ar=$('nhSensMode').value==='camera';nhSensDialog.close();$(ar?'bSolo':'bArena').click()};
+
 /* controles */
 function hold(el,on,off){el.addEventListener('pointerdown',e=>{e.preventDefault();audio();on()});['pointerup','pointercancel','pointerleave'].forEach(t=>el.addEventListener(t,off))}
 hold($('bFire'),()=>{firing=true;fireHeld=false;tryFire()},()=>{firing=false;fireHeld=false});
@@ -2028,7 +2079,7 @@ $('bTalk').addEventListener('pointerdown',e=>{e.preventDefault();talk(true)});['
 $('bPause').onclick=()=>$('pausem').classList.add('on');
 $('bResume').onclick=()=>$('pausem').classList.remove('on');
 $('bQuit').onclick=leave;
-addEventListener('keydown',e=>{if(!running||trainingLoading)return;if(e.code==='Space'&&!e.repeat&&!(window.ARENA&&ARENA.on)){firing=true;fireHeld=false;tryFire()}if(e.key==='r')reload();if(e.key==='a'&&!(window.ARENA&&ARENA.on))setAim(!aiming);if(e.key==='g')throwNade();const k=(solo?Object.keys(WEAPONS):['pistol','rifle','sniper'])[Number(e.key)-1];if(k)setWeapon(k)});
+addEventListener('keydown',e=>{if(!running||trainingLoading||document.querySelector('dialog[open]'))return;if(e.code==='Space'&&!e.repeat&&!(window.ARENA&&ARENA.on)){firing=true;fireHeld=false;tryFire()}if(e.key==='r')reload();if(e.key==='a'&&!(window.ARENA&&ARENA.on))setAim(!aiming);if(e.key==='g')throwNade();const k=(solo?Object.keys(WEAPONS):['pistol','rifle','sniper'])[Number(e.key)-1];if(k)setWeapon(k)});
 addEventListener('keyup',e=>{if(e.code==='Space'){firing=false;fireHeld=false}});
 addEventListener('contextmenu',e=>e.preventDefault());
 // impede o zoom do navegador com toque duplo ou pinça (iPhone ignora user-scalable=no)
