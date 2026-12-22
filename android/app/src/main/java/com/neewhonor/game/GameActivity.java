@@ -1,7 +1,8 @@
 package com.neewhonor.game;
 
 import android.Manifest;
-import android.app.Activity;
+import androidx.activity.ComponentActivity;
+import androidx.activity.OnBackPressedCallback;
 import android.app.AlertDialog;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -39,7 +40,7 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
 
-public final class GameActivity extends Activity {
+public final class GameActivity extends ComponentActivity {
     private static final String PREVIEW = "https://vogue007.github.io/Neewhonor-Teste/";
     private static final String OFFICIAL = "https://neewhonor.com/";
     private static final int MEDIA_REQUEST = 702;
@@ -73,6 +74,9 @@ public final class GameActivity extends Activity {
     }
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override public void handleOnBackPressed() { confirmExit(); }
+        });
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         immersive();
         root = new FrameLayout(this);
@@ -275,7 +279,7 @@ public final class GameActivity extends Activity {
         if (web != null) web.saveState(out);
         super.onSaveInstanceState(out);
     }
-    @Override public void onBackPressed() {
+    private void confirmExit() {
         new AlertDialog.Builder(this).setTitle("Sair do NEEWHONOR?")
             .setMessage("Se estiver em uma partida, confirme apenas quando terminar.")
             .setNegativeButton("Continuar", null).setPositiveButton("Sair", (d,w) -> finish()).show();
