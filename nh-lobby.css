@@ -118,8 +118,8 @@
 @media (prefers-reduced-motion:no-preference){#nhFeedbackDialog[open]{animation:nhMenuEnter .19s ease-out both}}
 @media (prefers-reduced-motion:reduce){#nhFeedbackDialog .nh-setting-switch,#nhFeedbackDialog .nh-setting-switch::after{transition:none}}
 
-/* Brighter weapon showroom only. Operators retain the original dark stage. */
-#nhInspect:has(.nh-tabs [data-nh-mode="weapon"][aria-pressed="true"]) .nh-view{
+/* Same yellow-gold showroom for weapons and operators, separate from the lobby. */
+#nhInspect .nh-view{
   background:radial-gradient(ellipse at 50% 42%,#fff3b0 0%,#ffe186 32%,#f8bc43 75%,#d99a22 100%);
   border-color:#ffdc76;
   box-shadow:inset 0 0 28px #b9781933;
@@ -313,3 +313,5 @@
 /* Combat audio previews remain legible on narrow screens. */
 #nhFeedbackDialog #nhTestShot,#nhFeedbackDialog #nhTestReload{grid-column:1/-1;width:100%;min-height:44px;white-space:normal;overflow-wrap:anywhere}
 @media(prefers-reduced-motion:reduce){#vm.fire .gun,#vm.fire .slide,#vm.draw .gun{animation:none!important}#vm.fire .mflash{opacity:.3}}
+
+#nhInspect #nhModelFallback{filter:drop-shadow(0 5px 8px #79502144)}
