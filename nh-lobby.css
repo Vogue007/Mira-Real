@@ -315,3 +315,23 @@
 @media(prefers-reduced-motion:reduce){#vm.fire .gun,#vm.fire .slide,#vm.draw .gun{animation:none!important}#vm.fire .mflash{opacity:.3}}
 
 #nhInspect #nhModelFallback{filter:drop-shadow(0 5px 8px #79502144)}
+
+/* Keep the ranking title inside its tile at every width, including landscape. */
+#menu .menu>#bProg,#menu.authed .menu>#bProg{
+  display:grid;grid-template-columns:22px minmax(0,1fr);align-content:center;
+  align-items:center;justify-items:center;justify-content:center;gap:8px;
+  min-height:58px;height:auto;max-height:none;min-width:0;padding:10px 12px;
+  position:relative;text-align:center;line-height:1.2;white-space:normal;
+}
+#menu .menu>#bProg>svg:first-child,#menu.authed .menu>#bProg>svg:first-child{
+  width:22px;height:22px;flex-shrink:0;margin:0;
+}
+#menu .menu>#bProg>.nh-progress-label{
+  display:block;min-width:0;width:100%;margin:0;color:inherit;
+  font:inherit;line-height:1.2;overflow-wrap:anywhere;white-space:normal;
+}
+#menu #bProg>#progDot{position:absolute;top:7px;right:7px;margin:0}
+#menu.authed .menu>#bProg{min-height:80px}
+@media (orientation:landscape){
+  #menu .menu>#bProg{grid-template-columns:20px minmax(0,1fr);padding:9px 10px;gap:6px}
+}
