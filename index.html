@@ -662,7 +662,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 .arChoice select{color:#eaf1fa;background:#101925;border:1px solid #45566b;border-radius:8px;min-height:44px;padding:8px;width:100%;font:inherit}
 #arConfirm{width:100%;margin-top:8px}
 </style>
-<link rel="stylesheet" href="nh-lobby.css?v=10">
+<link rel="stylesheet" href="nh-lobby.css?v=11">
 </head>
 <body>
 <!-- VINHETA: vídeo de abertura, uma vez por abertura do app -->
@@ -767,6 +767,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 <p id="refCount" hidden></p><div class="refbar" id="refBarW" hidden><i id="refBar"></i></div>
 <button id="bRefWa" type="button">Enviar convite no WhatsApp</button></div>
 <button id="nhFeedbackOpen" type="button" aria-haspopup="dialog" aria-controls="nhFeedbackDialog"><span>Áudio e vibração</span><strong aria-hidden="true">›</strong></button>
+<button id="nhControlsOpen" type="button" aria-haspopup="dialog" aria-controls="nhControlsDialog"><span>Personalizar controles</span><strong aria-hidden="true">›</strong></button>
 <button id="bFair" class="link" type="button">Jogo limpo: como conferimos as partidas</button>
 <button id="bInstall" class="link" type="button" hidden><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg> Instalar o app no celular</button>
 <p class="cred" style="font-size:11px;opacity:.6;margin:18px 0 4px;text-align:center">Créditos 3D (licença <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener" style="color:inherit">CC BY 4.0</a>, Sketchfab): “Modern Sniper Rifle | Free Lowpoly” por Vlasov Daniil · “Low Poly MPXSD” por samanthacford · “Q Honey Badger [remake!]” por Andruxa-snajper. Fab: “M4 - FPS Weapon Animations Pack FREE” por BarcodeGames.</p></div></div></main></section>
@@ -797,6 +798,27 @@ label{font-weight:600;color:var(--dim);font-size:14px}
   </div>
   <div class="nh-feedback-footer"><button id="nhFeedbackReset" type="button">Restaurar padrão</button><button id="nhFeedbackDone" class="nh-feedback-done" type="button">Concluído</button></div>
   <p id="nhFeedbackStatus" role="status" aria-live="polite"></p>
+</dialog>
+<dialog id="nhControlsDialog" aria-labelledby="nhControlsTitle">
+  <header class="nh-settings-head"><h2 id="nhControlsTitle">Personalizar controles</h2><button id="nhControlsClose" type="button" aria-label="Fechar">×</button></header>
+  <div class="nh-ctl-tabs">
+    <label for="nhCtlMode">Modo de jogo<select id="nhCtlMode"><option value="arena">Arena 3D</option><option value="camera">Câmera AR</option></select></label>
+    <label for="nhCtlOrientation">Orientação<select id="nhCtlOrientation"><option value="landscape">Horizontal</option><option value="portrait">Vertical</option></select></label>
+  </div>
+  <div class="nh-ctl-grid">
+    <div class="nh-ctl-preview-wrap"><p class="nh-ctl-hint">Arraste os botões na prévia para mudar a posição.</p><div id="nhCtlStage" data-orientation="landscape" aria-label="Prévia dos controles"><span class="nh-ctl-reticle" aria-hidden="true"></span><div id="nhCtlButtons"></div></div></div>
+    <div class="nh-ctl-options">
+      <label for="nhCtlSelected">Controle selecionado<select id="nhCtlSelected"></select></label>
+      <label for="nhCtlSize">Tamanho <output id="nhCtlSizeValue" class="notr">100%</output></label>
+      <input id="nhCtlSize" type="range" min="70" max="140" step="5" value="100" aria-label="Tamanho">
+      <label for="nhCtlOpacity">Opacidade <output id="nhCtlOpacityValue" class="notr">100%</output></label>
+      <input id="nhCtlOpacity" type="range" min="35" max="100" step="5" value="100" aria-label="Opacidade">
+      <button id="nhCtlResetOne" type="button">Restaurar botão</button>
+      <p id="nhCtlOverlap" role="status" hidden>Alguns botões estão sobrepostos. Afaste-os para facilitar o toque.</p>
+    </div>
+  </div>
+  <footer class="nh-ctl-actions"><button id="nhCtlReset" type="button">Restaurar layout</button><button id="nhCtlSave" type="button">Salvar controles</button></footer>
+  <p id="nhCtlStatus" role="status" aria-live="polite"></p>
 </dialog>
 <!-- SALA -->
 <section class="screen nh" id="lobby"><main><header><div class="marca"><img src="assets/logo.png" alt=""><b>NEEW<span>HONOR</span></b></div><button aria-label="Como jogar" class="ajuda"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button></header><div class="pg">
@@ -878,7 +900,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
   <button class="ctl" id="bStance" aria-label="Abaixar, deitar ou levantar">ABAIXAR</button>
   <button class="ctl" id="bShop" aria-label="Loja">LOJA</button>
   <div id="shop"><button id="buyMag">+1 carregador <b id="buyMagP"></b></button><button id="buyNade">+1 granada <b id="buyNadeP"></b></button></div>
-  <div id="pausem"><div class="card"><h2>Pausado</h2><p class="sub">A partida continua para os outros.</p><button class="main" id="bResume">Voltar</button><button id="bClipTgl" type="button">Gravar clipe: ligado</button><button id="nhFeedbackPause" type="button" aria-haspopup="dialog" aria-controls="nhFeedbackDialog">Áudio e vibração</button><button id="bQuit">Sair da partida</button></div></div>
+  <div id="pausem"><div class="card"><h2>Pausado</h2><p class="sub">A partida continua para os outros.</p><button class="main" id="bResume">Voltar</button><button id="bClipTgl" type="button">Gravar clipe: ligado</button><button id="nhFeedbackPause" type="button" aria-haspopup="dialog" aria-controls="nhFeedbackDialog">Áudio e vibração</button><button id="nhControlsPause" type="button" aria-haspopup="dialog" aria-controls="nhControlsDialog">Personalizar controles</button><button id="bQuit">Sair da partida</button></div></div>
   <div id="loading"><span id="loadTxt">Carregando…</span><span class="sub" id="loadSub"></span><button id="trainingExit" type="button" style="display:none">Voltar ao menu</button></div>
 </section>
 
@@ -920,7 +942,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
   </div>
 </section>
 
-<script src="i18n.js?v=combat10"></script>
+<script src="i18n.js?v=controls11"></script>
 <script src="ar-calibration.js"></script>
 <script src="holo.js"></script>
 <script src="clip.js"></script>
@@ -1378,7 +1400,7 @@ async function startGame(){
   $('vm3').style.visibility='';$('vm').style.visibility=window.VM3?.ready?'hidden':'';
   hideClip();MS={kills:0,deaths:0,shots:0,hits:0,snipe:0};
   const arena=isArena();$('game').classList.toggle('arena',arena);$('game').classList.remove('dead');
-  soloDead=false;clearTimeout(soloDeadT);show('game');$('bTalk').style.display=solo?'none':'';video.style.filter='';running=true;resetInv();reloading=false;drawWbar();drawVM();myHp=MAX_HP;soloStats={hits:0,shots:0};drawAmmo();drawHp();drawAlive();drawPot();drawShop();
+  soloDead=false;clearTimeout(soloDeadT);show('game');$('bTalk').style.display=solo?'none':'';video.style.filter='';running=true;resetInv();reloading=false;drawWbar();drawVM();myHp=MAX_HP;soloStats={hits:0,shots:0};drawAmmo();drawHp();drawAlive();drawPot();drawShop();nhApplyControls();
   $('loading').style.display='flex';
   if(arena){ // Arena 3D: sem câmera e sem detector de pessoas
     $('loadTxt').textContent='Carregando a arena…';$('loadSub').textContent='Na primeira vez pode levar alguns segundos.';
@@ -1879,6 +1901,122 @@ $('nhFeedbackReset').onclick=()=>changeFeedback(NH_FEEDBACK_DEFAULTS);
 $('nhTestSound').onclick=()=>{try{if(nhFeedback.volume&&audio()&&fxBus){tick(ac.currentTime,2400,.25);feedbackStatus('Teste de áudio reproduzido.')}else feedbackStatus('Áudio indisponível neste dispositivo.')}catch(e){feedbackStatus('Áudio indisponível neste dispositivo.')}};
 $('nhTestVibration').onclick=()=>feedbackStatus(shotFeedback(35)?'Pedido de vibração enviado.':'Vibração indisponível neste dispositivo.');
 renderFeedback();
+
+/* Local control layouts: separate camera/arena and portrait/landscape settings. */
+const NH_CTL_KEY='nh_controls_v1';
+const NH_CTL_ITEMS={
+  bFire:{label:'Atirar',short:'FOGO',size:96,anchor:['right',26,'bottom',36]},
+  bAim:{label:'Mira',short:'MIRA',size:78,anchor:['left',26,'bottom',36],arena:{size:64,anchor:['right',34,'bottom',150]}},
+  bReload:{label:'Recarregar',short:'⟳',size:60,anchor:['right',140,'bottom',40],arena:{anchor:['right',140,'bottom',36]}},
+  bNade:{label:'Granada',short:'GRANADA',size:60,anchor:['right',140,'bottom',116],arena:{anchor:['right',116,'bottom',150]}},
+  bTalk:{label:'Falar',short:'FALAR',size:64,anchor:['left',26,'bottom',128],arena:{size:56,anchor:['left',14,'top',64]}},
+  bJump:{label:'Pular',short:'PULAR',size:60,anchor:['right',34,'bottom',228]},
+  bStance:{label:'Abaixar',short:'ABAIXAR',size:66,anchor:['right',222,'bottom',40]}
+};
+const NH_CTL_SLOTS=['arena-landscape','arena-portrait','camera-landscape','camera-portrait'];
+const NH_CTL_DEFAULT={size:100,opacity:100,x:null,y:null};
+function nhCtlIds(mode){return Object.keys(NH_CTL_ITEMS).filter(id=>mode==='arena'||(id!=='bJump'&&id!=='bStance'))}
+function nhCtlClamp(n,min,max){return Math.max(min,Math.min(max,n))}
+function nhCtlNormalize(value){
+  const out={};if(!value||typeof value!=='object')return out;
+  for(const slot of NH_CTL_SLOTS){
+    const src=value[slot];if(!src||typeof src!=='object')continue;const items={};
+    for(const id of nhCtlIds(slot.split('-')[0])){
+      const v=src[id];if(!v||typeof v!=='object')continue;
+      const size=Number.isFinite(v.size)?nhCtlClamp(Math.round(v.size/5)*5,70,140):100;
+      const opacity=Number.isFinite(v.opacity)?nhCtlClamp(Math.round(v.opacity/5)*5,35,100):100;
+      const pair=Number.isFinite(v.x)&&Number.isFinite(v.y);
+      const x=pair?nhCtlClamp(v.x,0,100):null,y=pair?nhCtlClamp(v.y,0,100):null;
+      if(size!==100||opacity!==100||pair)items[id]={size,opacity,x,y};
+    }
+    if(Object.keys(items).length)out[slot]=items;
+  }
+  return out;
+}
+let nhCtlSaved=(()=>{try{return nhCtlNormalize(JSON.parse(localStorage.getItem(NH_CTL_KEY)||'null'))}catch(e){return {}}})();
+function nhCtlItem(mode,id){const base=NH_CTL_ITEMS[id];return mode==='arena'?{...base,...base.arena}:base}
+function nhCtlPixels(mode,id,v){return Math.max(44,Math.round(nhCtlItem(mode,id).size*v.size/100))}
+function nhCtlGeometry(mode,id,v,w,h){
+  const item=nhCtlItem(mode,id),size=nhCtlPixels(mode,id,v),r=size/2,[ax,ox,ay,oy]=item.anchor;
+  const px=v.x===null?(ax==='left'?ox+r:w-ox-r):w*v.x/100;
+  const py=v.y===null?(ay==='top'?oy+r:h-oy-r):h*v.y/100;
+  return {x:nhCtlClamp(px,r,w-r)/w*100,y:nhCtlClamp(py,r,h-r)/h*100,size,opacity:v.opacity};
+}
+function nhApplyControls(){
+  const mode=$('game').classList.contains('arena')?'arena':'camera',orient=innerWidth>=innerHeight?'landscape':'portrait';
+  const layout=nhCtlSaved[mode+'-'+orient]||{};
+  for(const id of Object.keys(NH_CTL_ITEMS)){
+    const b=$(id),v=layout[id];
+    for(const name of ['nhSize','nhOpacity','nhPosition'])delete b.dataset[name];
+    for(const name of ['--nh-ctl-px','--nh-ctl-half','--nh-ctl-alpha','--nh-ctl-x','--nh-ctl-y'])b.style.removeProperty(name);
+    if(!v)continue;
+    const px=nhCtlPixels(mode,id,v);
+    if(v.size!==100){b.dataset.nhSize='true';b.style.setProperty('--nh-ctl-px',px+'px')}
+    if(v.opacity!==100){b.dataset.nhOpacity='true';b.style.setProperty('--nh-ctl-alpha',String(v.opacity/100))}
+    if(v.x!==null&&v.y!==null){b.dataset.nhPosition='true';b.style.setProperty('--nh-ctl-half',px/2+'px');b.style.setProperty('--nh-ctl-x',v.x+'%');b.style.setProperty('--nh-ctl-y',v.y+'%')}
+  }
+}
+const nhCtlDialog=$('nhControlsDialog'),nhCtlStage=$('nhCtlStage');
+let nhCtlDraft={},nhCtlSelected='bFire',nhCtlDrag=null;
+function nhCtlMode(){return $('nhCtlMode').value}
+function nhCtlSlot(){return nhCtlMode()+'-'+$('nhCtlOrientation').value}
+function nhCtlRef(){return $('nhCtlOrientation').value==='landscape'?[852,393]:[393,852]}
+function nhCtlValue(id){return nhCtlDraft[nhCtlSlot()]?.[id]||NH_CTL_DEFAULT}
+function nhCtlChange(id,patch){
+  const slot=nhCtlSlot();nhCtlDraft[slot]??={};nhCtlDraft[slot][id]={...nhCtlValue(id),...patch};
+  nhCtlDraft=nhCtlNormalize(nhCtlDraft);nhCtlRenderPositions();nhCtlRenderSliders();
+}
+function nhCtlRenderSliders(){
+  const v=nhCtlValue(nhCtlSelected);$('nhCtlSelected').value=nhCtlSelected;
+  $('nhCtlSize').value=v.size;$('nhCtlSizeValue').textContent=v.size+'%';
+  $('nhCtlOpacity').value=v.opacity;$('nhCtlOpacityValue').textContent=v.opacity+'%';
+  for(const b of $('nhCtlButtons').children)b.setAttribute('aria-pressed',String(b.dataset.ctl===nhCtlSelected));
+}
+function nhCtlRenderPositions(){
+  const [w,h]=nhCtlRef(),r=nhCtlStage.getBoundingClientRect(),scale=r.width/w,geometries=[];
+  for(const b of $('nhCtlButtons').children){
+    const g=nhCtlGeometry(nhCtlMode(),b.dataset.ctl,nhCtlValue(b.dataset.ctl),w,h);geometries.push(g);
+    b.style.left=g.x+'%';b.style.top=g.y+'%';b.style.width=b.style.height=g.size*scale+'px';b.style.opacity=g.opacity/100;
+  }
+  const overlap=geometries.some((a,i)=>geometries.slice(i+1).some(b=>Math.hypot((a.x-b.x)*w/100,(a.y-b.y)*h/100)<(a.size+b.size)/2-2));
+  $('nhCtlOverlap').hidden=!overlap;
+}
+function nhCtlSelect(id){nhCtlSelected=id;nhCtlRenderSliders()}
+function nhCtlRenderEditor(){
+  const mode=nhCtlMode(),ids=nhCtlIds(mode);
+  if(!ids.includes(nhCtlSelected))nhCtlSelected='bFire';
+  nhCtlStage.dataset.orientation=$('nhCtlOrientation').value;
+  $('nhCtlSelected').replaceChildren(...ids.map(id=>{const o=document.createElement('option');o.value=id;o.textContent=NH_CTL_ITEMS[id].label;return o}));
+  $('nhCtlButtons').replaceChildren(...ids.map(id=>{
+    const b=document.createElement('button');b.type='button';b.className='nh-ctl-preview';b.dataset.ctl=id;b.textContent=NH_CTL_ITEMS[id].short;b.setAttribute('aria-label',NH_CTL_ITEMS[id].label);
+    b.addEventListener('pointerdown',e=>{if(nhCtlDrag||e.button!==0)return;e.preventDefault();nhCtlSelect(id);const r=b.getBoundingClientRect();nhCtlDrag={id,pointer:e.pointerId,x:e.clientX,y:e.clientY,dx:e.clientX-r.left-r.width/2,dy:e.clientY-r.top-r.height/2};b.setPointerCapture(e.pointerId)});
+    b.addEventListener('pointermove',e=>{const d=nhCtlDrag;if(!d||d.pointer!==e.pointerId||d.id!==id)return;if(Math.hypot(e.clientX-d.x,e.clientY-d.y)<2)return;const r=nhCtlStage.getBoundingClientRect();if(!r.width||!r.height)return;
+      const [w,h]=nhCtlRef(),v=nhCtlValue(id),px=nhCtlPixels(mode,id,v)/2;const x=nhCtlClamp((e.clientX-r.left-d.dx)/r.width*100,px/w*100,100-px/w*100),y=nhCtlClamp((e.clientY-r.top-d.dy)/r.height*100,px/h*100,100-px/h*100);
+      nhCtlChange(id,{x,y})});
+    for(const event of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(event,e=>{if(nhCtlDrag?.pointer===e.pointerId)nhCtlDrag=null});
+    b.addEventListener('click',()=>nhCtlSelect(id));
+    b.addEventListener('keydown',e=>{const step=e.shiftKey?5:1,d={ArrowLeft:[-step,0],ArrowRight:[step,0],ArrowUp:[0,-step],ArrowDown:[0,step]}[e.key];if(!d)return;e.preventDefault();nhCtlSelect(id);const [w,h]=nhCtlRef(),g=nhCtlGeometry(mode,id,nhCtlValue(id),w,h);nhCtlChange(id,{x:nhCtlClamp(g.x+d[0],g.size/2/w*100,100-g.size/2/w*100),y:nhCtlClamp(g.y+d[1],g.size/2/h*100,100-g.size/2/h*100)})});
+    return b;
+  }));
+  nhCtlRenderPositions();nhCtlRenderSliders();
+}
+function nhCtlOpen(fromPause){
+  nhCtlDraft=nhCtlNormalize(nhCtlSaved);nhCtlSelected='bFire';nhCtlDrag=null;
+  $('nhCtlMode').value=fromPause&&!$('game').classList.contains('arena')?'camera':'arena';$('nhCtlOrientation').value=fromPause&&innerHeight>innerWidth?'portrait':'landscape';
+  $('nhCtlStatus').textContent='';if(!nhCtlDialog.open)nhCtlDialog.showModal();nhCtlRenderEditor();
+}
+$('nhControlsOpen').onclick=()=>nhCtlOpen(false);$('nhControlsPause').onclick=()=>nhCtlOpen(true);
+$('nhControlsClose').onclick=()=>nhCtlDialog.close();
+nhCtlDialog.addEventListener('close',()=>{nhCtlDrag=null});
+$('nhCtlMode').onchange=$('nhCtlOrientation').onchange=nhCtlRenderEditor;
+$('nhCtlSelected').onchange=e=>nhCtlSelect(e.target.value);
+$('nhCtlSize').oninput=e=>nhCtlChange(nhCtlSelected,{size:Number(e.target.value)});
+$('nhCtlOpacity').oninput=e=>nhCtlChange(nhCtlSelected,{opacity:Number(e.target.value)});
+$('nhCtlResetOne').onclick=()=>{delete nhCtlDraft[nhCtlSlot()]?.[nhCtlSelected];nhCtlRenderPositions();nhCtlRenderSliders()};
+$('nhCtlReset').onclick=()=>{delete nhCtlDraft[nhCtlSlot()];nhCtlRenderPositions();nhCtlRenderSliders()};
+$('nhCtlSave').onclick=()=>{nhCtlSaved=nhCtlNormalize(nhCtlDraft);let saved=true;try{localStorage.setItem(NH_CTL_KEY,JSON.stringify(nhCtlSaved))}catch(e){saved=false}if(running)nhApplyControls();$('nhCtlStatus').textContent=saved?'Controles salvos neste aparelho.':'Controles aplicados apenas nesta sessão.'};
+window.addEventListener('resize',()=>{if(running)nhApplyControls();if(nhCtlDialog.open)nhCtlRenderPositions()});
+if(typeof ResizeObserver==='function')new ResizeObserver(()=>{if(nhCtlDialog.open)nhCtlRenderPositions()}).observe(nhCtlStage);
 
 /* controles */
 function hold(el,on,off){el.addEventListener('pointerdown',e=>{e.preventDefault();audio();on()});['pointerup','pointercancel','pointerleave'].forEach(t=>el.addEventListener(t,off))}
