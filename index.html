@@ -662,7 +662,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 .arChoice select{color:#eaf1fa;background:#101925;border:1px solid #45566b;border-radius:8px;min-height:44px;padding:8px;width:100%;font:inherit}
 #arConfirm{width:100%;margin-top:8px}
 </style>
-<link rel="stylesheet" href="nh-lobby.css?v=8">
+<link rel="stylesheet" href="nh-lobby.css?v=9">
 </head>
 <body>
 <!-- VINHETA: vídeo de abertura, uma vez por abertura do app -->
@@ -883,8 +883,20 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 <!-- FIM -->
 <section class="screen" id="end">
   <div class="card">
-    <p id="endT">VITÓRIA</p>
-    <p class="sub" id="endSub"></p>
+    <header class="nh-result-hero">
+      <img class="nh-result-logo" src="assets/logo.png" alt="NEEWHONOR">
+      <h1 id="endT">VITÓRIA</h1>
+      <p class="sub" id="endSub"></p>
+    </header>
+    <section class="nh-result-performance" aria-labelledby="nhResultHeading">
+      <h2 id="nhResultHeading">Seu desempenho</h2>
+      <dl class="nh-result-stats">
+        <div><dt>Abates</dt><dd id="nhResultKills">—</dd></div>
+        <div><dt>Disparos</dt><dd id="nhResultShots">—</dd></div>
+        <div><dt>Acertos</dt><dd id="nhResultHits">—</dd></div>
+        <div><dt>Vida final</dt><dd id="nhResultHp">—</dd></div>
+      </dl>
+    </section>
     <p id="endPrize" aria-live="polite"></p>
     <div id="contestBox" hidden><p id="cBadge" class="vbadge">✔ Partida verificada: os dois lados confirmaram o resultado</p>
       <button id="cOpen" type="button">Contestar resultado (15 min)</button>
@@ -893,14 +905,20 @@ label{font-weight:600;color:var(--dim);font-size:14px}
       <p id="cErr" role="alert"></p></div>
     <div id="clipBox" hidden><video id="clipV" muted loop playsinline autoplay></video><span id="clipMark">▶ seu clipe</span>
       <button class="main" id="bClipShare">Compartilhar clipe</button><button id="bClipSave">Salvar vídeo</button></div>
-    <div class="score" id="score"></div>
-    <button class="main" id="bChallenge" hidden>Desafiar um amigo de verdade</button>
-    <button class="main" id="bAgain">Voltar à sala</button>
-    <button id="bMenu">Menu</button>
+    <section class="nh-result-board" aria-labelledby="nhBoardHeading">
+      <h2 id="nhBoardHeading">Placar da partida</h2>
+      <div class="score" id="score"></div>
+    </section>
+    <div class="nh-result-actions">
+      <button class="main" id="nhRetryQuick" hidden>Jogar novamente</button>
+      <button class="main" id="bChallenge" hidden>Desafiar um amigo de verdade</button>
+      <button class="main" id="bAgain">Voltar à sala</button>
+      <button id="bMenu">Menu</button>
+    </div>
   </div>
 </section>
 
-<script src="i18n.js?v=feedback6"></script>
+<script src="i18n.js?v=results9"></script>
 <script src="ar-calibration.js"></script>
 <script src="holo.js"></script>
 <script src="clip.js"></script>
@@ -1851,6 +1869,25 @@ let lastTouch=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n
 document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
 
 /* fim */
+// Presentation only: use the existing round and player counters, never alter scores.
+function nhResultCount(v){return Number.isFinite(v)?Math.max(0,Math.floor(v)):0}
+function nhMatchSummary(mine,isSolo,localStats,onlineStats,quick,health){
+  const stats=isSolo?localStats:onlineStats;
+  return {kills:nhResultCount(isSolo?(quick?.kills??mine?.kills):mine?.kills??stats.kills),shots:nhResultCount(stats.shots),hits:nhResultCount(stats.hits),hp:Math.min(MAX_HP,nhResultCount(isSolo?health:(mine?.hp??health)))};
+}
+function nhRenderMatchSummary(mine){
+  const data=nhMatchSummary(mine,solo,soloStats,MS,room.quick,myHp);
+  for(const [id,value] of [['nhResultKills',data.kills],['nhResultShots',data.shots],['nhResultHits',data.hits],['nhResultHp',data.hp+' HP']])$(id).textContent=value;
+  $('nhResultHeading').textContent=room.series?'Seu desempenho na rodada':'Seu desempenho';
+  $('nhRetryQuick').hidden=!(solo&&room.quick);
+}
+function nhResultRows(players,playerId,isSolo,health){
+  return [...players].sort((a,b)=>b.kills-a.kills||b.hp-a.hp).map(p=>{
+    const own=p.id===playerId,hp=Math.min(MAX_HP,nhResultCount(own&&isSolo?health:p.hp)),alive=own&&isSolo?hp>0:!!p.alive;
+    const color=/^#[0-9a-f]{6}$/i.test(p.color)?p.color:'#888888';
+    return '<div class="pl nh-score-row'+(own?' nh-self':'')+'"><span class="dot" style="background:'+color+'"></span><div class="nh-score-person"><span class="nh-score-name notr">'+esc(p.name)+'</span>'+(own?'<small>Você</small>':'')+'</div><span class="nh-score-kills"><b>'+nhResultCount(p.kills)+'</b><small>Abates</small></span><span class="nh-score-hp'+(alive?'':' nh-down')+'">'+(alive?hp+' HP':'caiu')+'</span></div>';
+  }).join('');
+}
 function endGame(m){
   const clipP=window.CLIP&&CLIP.on?CLIP.stop(false):null;
   stopGame();video.style.filter='';show('end');
@@ -1864,7 +1901,8 @@ function endGame(m){
       const tick=()=>{const s=Math.max(0,Math.ceil((S.nextAt-Date.now())/1000));$('endSub').textContent='Melhor de 3 · Placar: '+placar+' · próxima partida em '+s+'s'};tick();nextT=setInterval(tick,500);
       $('bAgain').style.display='none';}
     else $('endSub').textContent='Melhor de 3 · Placar final: '+placar}
-  $('score').innerHTML=[...room.players].sort((a,b)=>b.kills-a.kills||b.hp-a.hp).map(p=>`<div class="pl"><span class="dot" style="background:${esc(p.color)}"></span>${esc(p.name)}<span class="tag">${p.kills} abates · ${p.alive?p.hp+' HP':'caiu'}</span></div>`).join('');
+  nhRenderMatchSummary(mine);
+  $('score').innerHTML=nhResultRows(room.players,me.id,solo,myHp);
   $('bAgain').style.display=solo||(S&&!S.done)?'none':'';
   $('bChallenge').hidden=!solo;
   if(solo&&room.quick)$('endSub').textContent=won?'Você derrubou '+room.quick.kills+' robôs. Agora chame um amigo para um duelo de verdade.':'Desafio contra robôs';
@@ -1889,6 +1927,7 @@ function drawClipTgl(){const b=$('bClipTgl');if(!window.CLIP||!CLIP.supported())
 $('bClipTgl').onclick=()=>{CLIP.setEnabled(!CLIP.enabled());drawClipTgl();if(!CLIP.enabled()&&CLIP.on)CLIP.stop(true);else if(CLIP.enabled()&&running&&!CLIP.on)CLIP.start()};
 drawClipTgl();
 $('bAgain').onclick=()=>{clearInterval(nextT);hideClip();if(isHost){room.state='lobby';room.series=null;room.arMarks={};if(room.wager&&room.wager.locked)room.wager=null;room.players.forEach(p=>{p.hp=MAX_HP;p.alive=true});broadcast({t:'room',room})}else room.state='lobby';enterLobby()};
+$('nhRetryQuick').onclick=()=>{if(!solo||!room.quick||running)return;hideClip();startQuickArena()};
 $('bMenu').onclick=leave;
 
 /* ================= App instalável (PWA) e notificações ================= */
