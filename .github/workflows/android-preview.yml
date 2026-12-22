@@ -21,8 +21,10 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.13'
-      - name: Install Android SDK compile platform
-        run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+      - name: Install Android SDK tools and compile platform
+        uses: android-actions/setup-android@v4.0.4
+        with:
+          packages: "platform-tools platforms;android-36 build-tools;35.0.0"
       - name: Compile offline debug APK
         working-directory: android
         run: gradle --no-daemon :app:assembleDebug :app:lintDebug
