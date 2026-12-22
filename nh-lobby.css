@@ -82,3 +82,38 @@
 @media (orientation:landscape) and (max-height:430px){
   #menu .menu>:is(#bSolo,#bArena){min-height:74px;padding:9px}
 }
+
+/* Local audio and haptic controls, without altering the match state. */
+#menu #nhFeedbackOpen{min-height:50px;justify-content:space-between;padding:10px 14px;gap:12px;background:linear-gradient(115deg,#27251f,#16191f);border-color:#806a455c;color:#f5e1b4}
+#menu #nhFeedbackOpen>span{display:block;min-width:0;white-space:normal;overflow-wrap:anywhere}
+#menu #nhFeedbackOpen>strong{flex:0 0 auto;font-size:23px}
+#menu:not(.authed) #nhFeedbackOpen,#menu.authed #nhFeedbackOpen{order:6;grid-column:1/-1}
+#nhFeedbackDialog{box-sizing:border-box;width:min(520px,calc(100% - 24px));max-width:none;max-height:calc(100dvh - 24px);margin:auto;padding:17px;border-radius:12px;border:1px solid #9a7a3d;background:#131419;color:#f8f6f0;box-shadow:0 12px 64px #000b;font-family:DM,sans-serif;overflow:auto;overscroll-behavior:contain;color-scheme:dark}
+#nhFeedbackDialog::backdrop{background:#050609e8}
+#nhFeedbackDialog *{box-sizing:border-box}
+#nhFeedbackDialog .nh-settings-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+#nhFeedbackDialog h2{color:#ffda79;font:italic 700 28px/1.12 BC,sans-serif;min-width:0;margin:0;overflow-wrap:anywhere}
+#nhFeedbackDialog button{font:700 14px/1.25 DM,sans-serif;color:#f8f5ed;background:#24242a;border:1px solid #665a44;border-radius:8px;min-height:44px;padding:8px 12px;min-width:0;white-space:normal;overflow-wrap:anywhere}
+#nhFeedbackDialog button:disabled{opacity:.42}
+#nhFeedbackDialog #nhFeedbackClose{flex:0 0 44px;font-size:22px;padding:0}
+#nhFeedbackDialog .nh-feedback-list{display:grid;gap:9px}
+#nhFeedbackDialog .nh-feedback-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:11px 12px;background:#1a1b20;border:1px solid #77654755;border-radius:9px;padding:12px}
+#nhFeedbackDialog .nh-setting-label{min-width:0;display:grid;gap:4px;font-size:15px;line-height:1.28;font-weight:700;overflow-wrap:anywhere}
+#nhFeedbackDialog .nh-setting-label small{font-size:12px;line-height:1.35;font-weight:400;color:#c5bfb1}
+#nhFeedbackDialog output{color:#ffda79;font-size:15px;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+#nhFeedbackDialog input[type=range]{grid-column:1/-1;width:100%;margin:0;min-height:26px;accent-color:#ffc85c}
+#nhFeedbackDialog .nh-setting-switch{appearance:none;-webkit-appearance:none;position:relative;width:49px;height:29px;min-width:49px;margin:0;border:1px solid #77736a;border-radius:20px;background:#393a3d;cursor:pointer;transition:background .16s}
+#nhFeedbackDialog .nh-setting-switch::after{content:"";position:absolute;left:3px;top:3px;width:21px;height:21px;background:#f4efe4;border-radius:50%;transition:transform .16s}
+#nhFeedbackDialog .nh-setting-switch:checked{background:#d99932;border-color:#ffc970}
+#nhFeedbackDialog .nh-setting-switch:checked::after{transform:translateX(20px)}
+#nhFeedbackDialog button:focus-visible,#nhFeedbackDialog input:focus-visible{outline:2px solid #ffe4a3;outline-offset:3px}
+#nhFeedbackDialog .nh-feedback-row button{grid-column:1/-1;width:100%}
+#nhFeedbackDialog #nhVibrationInfo{grid-column:1/-1;font-size:12px;line-height:1.4;margin:0;color:#d5c6a9}
+#nhFeedbackDialog .nh-feedback-footer{display:flex;gap:9px;margin-top:12px}
+#nhFeedbackDialog .nh-feedback-footer button{flex:1}
+#nhFeedbackDialog .nh-feedback-done{background:#ffca5c;border-color:#ffda79;color:#221800}
+#nhFeedbackDialog #nhFeedbackStatus{margin:8px 0 0;font-size:12px;line-height:1.4;color:#e5d6b3}
+#nhFeedbackDialog #nhFeedbackStatus:empty{display:none}
+#pausem .card{max-height:calc(100dvh - 24px);overflow-y:auto}
+@media (prefers-reduced-motion:no-preference){#nhFeedbackDialog[open]{animation:nhMenuEnter .19s ease-out both}}
+@media (prefers-reduced-motion:reduce){#nhFeedbackDialog .nh-setting-switch,#nhFeedbackDialog .nh-setting-switch::after{transition:none}}
