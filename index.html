@@ -662,7 +662,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 .arChoice select{color:#eaf1fa;background:#101925;border:1px solid #45566b;border-radius:8px;min-height:44px;padding:8px;width:100%;font:inherit}
 #arConfirm{width:100%;margin-top:8px}
 </style>
-<link rel="stylesheet" href="nh-lobby.css">
+<link rel="stylesheet" href="nh-lobby.css?v=3">
 </head>
 <body>
 <!-- VINHETA: vídeo de abertura, uma vez por abertura do app -->
@@ -772,7 +772,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 <dialog id="nhInspect" aria-labelledby="nhInsHeading">
 <div class="nh-ins-head"><h2 id="nhInsHeading">Central de equipamento</h2><button id="nhInspectClose" type="button" aria-label="Fechar">×</button></div>
 <div class="nh-tabs" role="group" aria-label="Categoria"><button type="button" data-nh-mode="weapon" aria-pressed="true">Arsenal</button><button type="button" data-nh-mode="character" aria-pressed="false">Operadores</button></div>
-<div class="nh-ins-grid"><div><div class="nh-view"><canvas id="nhInspectCanvas" aria-label="Prévia 3D do equipamento"></canvas><img id="nhModelFallback" alt="Prévia do personagem" hidden><div id="nhWeaponFallback" aria-hidden="true" hidden></div><p id="nhViewStatus" class="nh-view-status" role="status"></p></div><div class="nh-controls" role="group" aria-label="Controles da prévia"><button id="nhTurnLeft" type="button" aria-label="Girar para a esquerda">↶</button><button id="nhTurnRight" type="button" aria-label="Girar para a direita">↷</button><button id="nhZoomOut" type="button" aria-label="Diminuir zoom">−</button><button id="nhZoomIn" type="button" aria-label="Aumentar zoom">+</button><button id="nhResetView" type="button" aria-label="Restaurar visualização">↺</button></div></div><div><h3 id="nhInspectTitle" class="notr"></h3><p id="nhInspectDetail" class="nh-detail"></p><div id="nhChoices" class="nh-picks" role="group" aria-label="Selecionar equipamento"></div><div class="nh-apply"><button id="nhEquip" type="button">Equipar</button><button id="nhSkins" type="button">Skins</button></div><p id="nhEquipStatus" role="status"></p></div></div>
+<div class="nh-ins-grid"><div><div class="nh-view"><canvas id="nhInspectCanvas" aria-label="Prévia 3D do equipamento. Arraste para girar."></canvas><img id="nhModelFallback" alt="Prévia do personagem" hidden><div id="nhWeaponFallback" aria-hidden="true" hidden></div><p id="nhViewStatus" class="nh-view-status" role="status"></p></div><div class="nh-controls" role="group" aria-label="Zoom da prévia"><button id="nhZoomOut" type="button" aria-label="Diminuir zoom">−</button><button id="nhZoomIn" type="button" aria-label="Aumentar zoom">+</button></div><p id="nhGestureHint" class="nh-gesture" hidden>Arraste para girar</p></div><div><h3 id="nhInspectTitle" class="notr"></h3><p id="nhInspectDetail" class="nh-detail"></p><div id="nhChoices" class="nh-picks" role="group" aria-label="Selecionar equipamento"></div><div class="nh-apply"><button id="nhEquip" type="button">Equipar</button><button id="nhSkins" type="button">Skins</button></div><p id="nhEquipStatus" role="status"></p></div></div>
 </dialog>
 <!-- SALA -->
 <section class="screen nh" id="lobby"><main><header><div class="marca"><img src="assets/logo.png" alt=""><b>NEEW<span>HONOR</span></b></div><button aria-label="Como jogar" class="ajuda"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button></header><div class="pg">
@@ -2205,5 +2205,5 @@ window.NHLobbyBridge = {
 };
 }
 </script>
-<script type="module" src="nh-lobby.js"></script>
+<script type="module" src="nh-lobby.js?v=3"></script>
 </body>
