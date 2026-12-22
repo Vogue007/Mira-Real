@@ -1,6 +1,6 @@
 // Service worker do Neewhonor: abre rápido, guarda modelos e bibliotecas, e mostra notificações.
-const V = 'nh-v38';
-const CORE = ['./', 'index.html', 'i18n.js', 'intro-landscape.js', 'ar-calibration.js', 'clip.js', 'vm3d.js', 'arena.js', 'maps.js', 'showcase.js', 'holo.js', 'config.js', 'wallet.js', 'assets/vendor/qrcode.js', 'manifest.webmanifest', 'favicon.ico',
+const V = 'nh-v39-lobby';
+const CORE = ['./', 'index.html', 'nh-lobby.css', 'nh-lobby.js', 'i18n.js', 'intro-landscape.js', 'ar-calibration.js', 'clip.js', 'vm3d.js', 'arena.js', 'maps.js', 'showcase.js', 'holo.js', 'config.js', 'wallet.js', 'assets/vendor/qrcode.js', 'manifest.webmanifest', 'favicon.ico',
   'assets/logo.png', 'assets/herois.webp', 'assets/banner.jpg', 'assets/intro-horizontal.jpg', 'assets/sala.webp', 'assets/dm-400.ttf', 'assets/dm-700.ttf', 'assets/bc-700.ttf', 'assets/bc-700i.ttf',
   'icons/icon-192.png', 'icons/icon-96.png', 'icons/badge-96.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
