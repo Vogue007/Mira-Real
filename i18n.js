@@ -3,6 +3,9 @@
 // Cada linha: [português, inglês, espanhol]. Começando com '=' só troca quando é o texto inteiro do elemento.
 (function () {
 const D = [
+["Som ambiente dos mapas","Map ambience","Sonido ambiente de mapas"],
+["Atmosfera sonora da Arena 3D.","Ambient sound for the 3D Arena.","Ambiente sonoro de la Arena 3D."],
+
 ["Testar disparo","Test shot sound","Probar sonido de disparo"],
 ["Testar recarga","Test reload sound","Probar sonido de recarga"],
 ["Teste de disparo reproduzido.","Shot sound test played.","Prueba de disparo reproducida."],
