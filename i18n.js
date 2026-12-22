@@ -3,6 +3,11 @@
 // Cada linha: [português, inglês, espanhol]. Começando com '=' só troca quando é o texto inteiro do elemento.
 (function () {
 const D = [
+["Testar disparo","Test shot sound","Probar sonido de disparo"],
+["Testar recarga","Test reload sound","Probar sonido de recarga"],
+["Teste de disparo reproduzido.","Shot sound test played.","Prueba de disparo reproducida."],
+["Teste de recarga reproduzido.","Reload sound test played.","Prueba de recarga reproducida."],
+
 ["Sensibilidade da mira","Aim sensitivity","Sensibilidad de mira"],
 ["Sensibilidade da câmera","Camera sensitivity","Sensibilidad de cámara"],
 ["Sensibilidade da mira curta","Low-zoom aim sensitivity","Sensibilidad de mira corta"],
