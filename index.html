@@ -662,7 +662,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 .arChoice select{color:#eaf1fa;background:#101925;border:1px solid #45566b;border-radius:8px;min-height:44px;padding:8px;width:100%;font:inherit}
 #arConfirm{width:100%;margin-top:8px}
 </style>
-<link rel="stylesheet" href="nh-lobby.css?v=13">
+<link rel="stylesheet" href="nh-lobby.css?v=14">
 </head>
 <body>
 <!-- VINHETA: vídeo de abertura, uma vez por abertura do app -->
@@ -789,6 +789,10 @@ label{font-weight:600;color:var(--dim);font-size:14px}
     <div class="nh-feedback-row">
       <label class="nh-setting-label" for="nhUiSounds"><span>Sons dos botões</span><small>Feedback sonoro ao tocar nos menus.</small></label>
       <input id="nhUiSounds" class="nh-setting-switch" type="checkbox" role="switch" checked>
+    </div>
+    <div class="nh-feedback-row">
+      <label class="nh-setting-label" for="nhAmbientSounds"><span>Som ambiente dos mapas</span><small>Atmosfera sonora da Arena 3D.</small></label>
+      <input id="nhAmbientSounds" class="nh-setting-switch" type="checkbox" role="switch" checked>
     </div>
     <div class="nh-feedback-row">
       <label class="nh-setting-label" for="nhVibration"><span>Vibração do jogo</span><small>Feedback tátil nos eventos da partida.</small></label>
@@ -958,7 +962,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
   </div>
 </section>
 
-<script src="i18n.js?v=combat13"></script>
+<script src="i18n.js?v=maps14"></script>
 <script src="ar-calibration.js"></script>
 <script src="holo.js"></script>
 <script src="clip.js"></script>
@@ -1410,7 +1414,7 @@ $('bChallenge').onclick=()=>{if(needProf('challenge'))return;leave();setTimeout(
 const isArena=()=>room.world==='arena';
 let MS={kills:0,deaths:0,shots:0,hits:0,snipe:0}; // números desta partida (vão para o ranking)
 async function startGame(){
-  const generation=++gameGeneration;dets=[];detAt=0;pops.length=0;sparks.length=0;nhResetCombat();
+  const generation=++gameGeneration;nhStopAmbience();dets=[];detAt=0;pops.length=0;sparks.length=0;nhResetCombat();
   trainingLoading=solo;
   $('game').classList.toggle('training',solo);
   $('trainingExit').style.display=solo&&!isArena()?'':'none';
@@ -1421,13 +1425,13 @@ async function startGame(){
   $('loading').style.display='flex';
   if(arena){ // Arena 3D: sem câmera e sem detector de pessoas
     $('loadTxt').textContent='Carregando a arena…';$('loadSub').textContent='Na primeira vez pode levar alguns segundos.';
-    try{await load3D();if(!running||generation!==gameGeneration)return;if(solo)requireTrainingArsenal();await import('./arena.js?v=13');if(!running||generation!==gameGeneration)return;
+    try{await load3D();if(!running||generation!==gameGeneration)return;if(solo)requireTrainingArsenal();await import('./arena.js?v=14');if(!running||generation!==gameGeneration)return;
       await ARENA.start({me,room:()=>room,solo,pub:m=>net&&net.pub('s',m),isFoe:id=>{const a=room.players.find(p=>p.id===me.id),b=room.players.find(p=>p.id===id);return solo||!a||!b||a.team!==b.team},
         isAlive:id=>id===me.id?myAlive():!!(room.players.find(p=>p.id===id)||{}).alive,zoom,aiming:()=>aiming,wp:()=>wp,sensitivity:()=>nhArenaSensitivity(aiming,WEAPONS[wp].zoom),
         botAcc:room.botAcc||1,setFiring:on=>{firing=on;fireHeld=false;if(on)tryFire()},setAim:on=>{if(on!==aiming)setAim(on)},sound:sndAt,touchLoot,botHit})}
     catch(e){if(!running||generation!==gameGeneration)return;console.warn(e);if(solo)$('trainingExit').style.display='';$('loadTxt').textContent='Não consegui abrir a arena 3D.';$('loadSub').textContent='Verifique a internet e tente de novo.';return}
     if(!running||generation!==gameGeneration)return;trainingLoading=false;
-    $('loading').style.display='none';
+    nhSyncAmbience();$('loading').style.display='none';
     if(solo&&room.quick){feed('Desafio: derrube '+room.quick.goal+' robôs');setTimeout(()=>running&&solo&&feed('Ande com o dedo esquerdo, mire com o direito'),2500)}
     else if(solo){feed('Treino na Arena: ande com o dedo esquerdo, mire com o direito');setTimeout(()=>running&&solo&&feed('Cuidado: os alvos atiram de volta. Esconda-se atrás das coberturas!'),2500)}else if(innerHeight>innerWidth)feed('Dica: deite o celular para ver mais');
     window.CLIP&&CLIP.start();cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);return}
@@ -1465,7 +1469,7 @@ async function startGame(){
   },cameraMobile()?1600:0);
 }
 function loadScript(src){return new Promise((ok,no)=>{if(document.querySelector(`script[src="${src}"]`))return ok();const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('não carregou '+src));document.head.appendChild(s)})}
-function stopGame(){trainingLoading=false;gameGeneration++;nhReloadToken++;nhResetCombat();$('game').classList.remove('training');if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}video.srcObject=null;dets=[];detAt=0;window.CLIP&&CLIP.on&&CLIP.stop(true);window.ARENA&&ARENA.stop();running=false;talking=false;cancelAnimationFrame(raf);firing=false;aiming=false;video.style.transform='';$('pausem').classList.remove('on');$('scope').classList.remove('on');$('bAim').classList.remove('on')}
+function stopGame(){nhStopAmbience();trainingLoading=false;gameGeneration++;nhReloadToken++;nhResetCombat();$('game').classList.remove('training');if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}video.srcObject=null;dets=[];detAt=0;window.CLIP&&CLIP.on&&CLIP.stop(true);window.ARENA&&ARENA.stop();running=false;talking=false;cancelAnimationFrame(raf);firing=false;aiming=false;video.style.transform='';$('pausem').classList.remove('on');$('scope').classList.remove('on');$('bAim').classList.remove('on')}
 
 async function detectLoop(generation){
   while(running&&generation===gameGeneration){
@@ -1774,11 +1778,11 @@ function alertMsg(t){menuErr(t)}
 /* som sintetizado */
 /* ================= Som (sintetizado em camadas: estalo + corpo + grave + eco) ================= */
 // Local presentation preferences; independent of matchmaking and game rules.
-const NH_FEEDBACK_DEFAULTS=Object.freeze({volume:100,ui:true,vibration:true});
+const NH_FEEDBACK_DEFAULTS=Object.freeze({volume:100,ui:true,vibration:true,ambient:true});
 const NH_FEEDBACK_KEY='nh_feedback_v1';
 function normalizeFeedback(value){
   const v=value&&typeof value==='object'?value:{};
-  return {volume:typeof v.volume==='number'&&Number.isFinite(v.volume)?Math.max(0,Math.min(100,Math.round(v.volume/5)*5)):100,ui:typeof v.ui==='boolean'?v.ui:true,vibration:typeof v.vibration==='boolean'?v.vibration:true};
+  return {volume:typeof v.volume==='number'&&Number.isFinite(v.volume)?Math.max(0,Math.min(100,Math.round(v.volume/5)*5)):100,ui:typeof v.ui==='boolean'?v.ui:true,vibration:typeof v.vibration==='boolean'?v.vibration:true,ambient:typeof v.ambient==='boolean'?v.ambient:true};
 }
 let nhFeedback=(()=>{try{return normalizeFeedback(JSON.parse(localStorage.getItem(NH_FEEDBACK_KEY)||'null'))}catch(e){return {...NH_FEEDBACK_DEFAULTS}}})();
 let ac=null,master=null,fxBus=null,verb=null,noiseBuf=null,acOut=null;
@@ -1786,6 +1790,7 @@ function setFeedback(patch){
   nhFeedback=normalizeFeedback({...nhFeedback,...patch});
   let saved=false;try{localStorage.setItem(NH_FEEDBACK_KEY,JSON.stringify(nhFeedback));saved=true}catch(e){}
   if(fxBus&&ac)fxBus.gain.setTargetAtTime(nhFeedback.volume/100,ac.currentTime,.015);
+  if(running&&window.ARENA?.on)nhSyncAmbience();
   return saved;
 }
 function deviceVibrate(duration){
@@ -1805,6 +1810,36 @@ function audio(){try{if(!ac){ac=new (window.AudioContext||window.webkitAudioCont
   const L=ac.sampleRate*1.6,ir=ac.createBuffer(2,L,ac.sampleRate);for(let c=0;c<2;c++){const x=ir.getChannelData(c);for(let i=0;i<L;i++){const t=i/L;x[i]=(Math.random()*2-1)*Math.pow(1-t,3.2)*(i<ac.sampleRate*.03?.2:1)}}
   verb=ac.createConvolver();verb.buffer=ir;verb.connect(fxBus)}
   if(ac.state==='suspended')ac.resume()}catch(e){}return ac}
+/* Quiet original procedural ambiences. No sound downloads, no gameplay information. */
+const NH_MAP_AMBIENCE={
+  patio:{noise:620,q:.5,noiseGain:.13,tone:63,toneGain:.009,lfo:.19},
+  morro:{noise:1150,q:.55,noiseGain:.09,tone:86,toneGain:.005,lfo:.32},
+  galpao:{noise:310,q:.75,noiseGain:.10,tone:48,toneGain:.016,lfo:.13}
+};
+let nhAmbience=null;
+function nhStopAmbience(){
+  const o=nhAmbience;nhAmbience=null;if(!o)return;
+  try{const t=ac.currentTime; o.out.gain.cancelScheduledValues(t);o.out.gain.setTargetAtTime(0,t,.045);
+    for(const src of o.sources)src.stop(t+.22);
+    // Disconnect even when iOS has suspended the audio context.
+    setTimeout(()=>{for(const n of o.nodes){try{n.disconnect()}catch(e){}}},300);
+  }catch(e){for(const n of o.nodes){try{n.disconnect()}catch(_){}}}
+}
+function nhSyncAmbience(){
+  const key=running&&window.ARENA?.on&&nhFeedback.ambient&&nhFeedback.volume>0&&!document.hidden?okMap(room.map):null;
+  if(nhAmbience?.key===key)return;nhStopAmbience();if(!key)return;
+  const nodes=[],sources=[];try{
+    if(!audio()||!noiseBuf||!fxBus)return;const cfg=NH_MAP_AMBIENCE[key],t=ac.currentTime;
+    const out=ac.createGain();nodes.push(out);out.gain.value=0;out.connect(fxBus);
+    const noise=ac.createBufferSource(),filter=ac.createBiquadFilter(),wind=ac.createGain();
+    nodes.push(noise,filter,wind);sources.push(noise);noise.buffer=noiseBuf;noise.loop=true;filter.type='lowpass';filter.frequency.value=cfg.noise;filter.Q.value=cfg.q;wind.gain.value=cfg.noiseGain;noise.connect(filter).connect(wind).connect(out);
+    const low=ac.createOscillator(),hum=ac.createGain();nodes.push(low,hum);sources.push(low);low.type='sine';low.frequency.value=cfg.tone;hum.gain.value=cfg.toneGain;low.connect(hum).connect(out);
+    const lfo=ac.createOscillator(),mod=ac.createGain();nodes.push(lfo,mod);sources.push(lfo);lfo.frequency.value=cfg.lfo;mod.gain.value=cfg.noiseGain*.25;lfo.connect(mod).connect(wind.gain);
+    for(const src of sources)src.start(t);out.gain.setTargetAtTime(.32,t,.16);nhAmbience={key,out,nodes,sources};
+  }catch(e){for(const src of sources){try{src.stop()}catch(_){}}for(const n of nodes){try{n.disconnect()}catch(_){}}}
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)nhStopAmbience();else nhSyncAmbience()});
+
 let VOL=1;function env(g,t,peak,att,dec){peak=Math.max(.0002,peak*VOL);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+att);g.gain.exponentialRampToValueAtTime(0.0001,t+att+dec)}
 function noise(t,dur,type,freq,q,peak,att,dec,wet){const a=ac,s=a.createBufferSource();s.buffer=noiseBuf;s.playbackRate.value=.9+Math.random()*.2;
   const f=a.createBiquadFilter();f.type=type;f.frequency.value=freq;f.Q.value=q;const g=a.createGain();env(g,t,peak,att,dec);
@@ -1908,7 +1943,7 @@ function feedbackStatus(message){$('nhFeedbackStatus').textContent=message||''}
 function renderFeedback(){
   $('nhFxVolume').value=String(nhFeedback.volume);
   $('nhFxValue').textContent=nhFeedback.volume+'%';
-  $('nhUiSounds').checked=nhFeedback.ui;
+  $('nhUiSounds').checked=nhFeedback.ui;$('nhAmbientSounds').checked=nhFeedback.ambient;
   $('nhVibration').checked=nhFeedback.vibration;
   $('nhTestSound').disabled=$('nhTestShot').disabled=$('nhTestReload').disabled=nhFeedback.volume===0;
   $('nhTestVibration').disabled=!nhFeedback.vibration;
@@ -1924,6 +1959,7 @@ $('nhFeedbackClose').onclick=()=>$('nhFeedbackDialog').close();
 $('nhFeedbackDone').onclick=()=>$('nhFeedbackDialog').close();
 $('nhFxVolume').addEventListener('input',e=>changeFeedback({volume:Number(e.target.value)}));
 $('nhUiSounds').addEventListener('change',e=>changeFeedback({ui:e.target.checked}));
+$('nhAmbientSounds').addEventListener('change',e=>changeFeedback({ambient:e.target.checked}));
 $('nhVibration').addEventListener('change',e=>changeFeedback({vibration:e.target.checked}));
 $('nhFeedbackReset').onclick=()=>changeFeedback(NH_FEEDBACK_DEFAULTS);
 $('nhTestSound').onclick=()=>{try{if(nhFeedback.volume&&audio()&&fxBus){tick(ac.currentTime,2400,.25);feedbackStatus('Teste de áudio reproduzido.')}else feedbackStatus('Áudio indisponível neste dispositivo.')}catch(e){feedbackStatus('Áudio indisponível neste dispositivo.')}};
