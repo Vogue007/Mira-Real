@@ -662,7 +662,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 .arChoice select{color:#eaf1fa;background:#101925;border:1px solid #45566b;border-radius:8px;min-height:44px;padding:8px;width:100%;font:inherit}
 #arConfirm{width:100%;margin-top:8px}
 </style>
-<link rel="stylesheet" href="nh-lobby.css?v=9">
+<link rel="stylesheet" href="nh-lobby.css?v=10">
 </head>
 <body>
 <!-- VINHETA: vídeo de abertura, uma vez por abertura do app -->
@@ -860,10 +860,12 @@ label{font-weight:600;color:var(--dim);font-size:14px}
   <video id="cam" playsinline muted autoplay></video>
   <div id="vm"></div><canvas id="vm3"></canvas><canvas id="fx"></canvas><div id="arenaPad"></div><div id="scope"></div><div id="vign"></div>
   <svg id="cross" viewBox="0 0 46 46"><g stroke="#fff" stroke-width="2" fill="none"><circle cx="23" cy="23" r="12"/><line x1="23" y1="0" x2="23" y2="8"/><line x1="23" y1="38" x2="23" y2="46"/><line x1="0" y1="23" x2="8" y2="23"/><line x1="38" y1="23" x2="46" y2="23"/></g><circle cx="23" cy="23" r="2" fill="#fff"/></svg>
+  <div id="nhImpactMarker" hidden aria-hidden="true"></div>
+  <div id="nhCombatNotice" role="status" hidden></div>
   <div class="hud" id="top"><button id="bPause" class="ctl" style="pointer-events:auto" aria-label="Pausar">II</button><span id="timer">05:00</span><span id="alive"></span></div>
   <div class="hud" id="feed"></div>
   <div class="hud" id="pot"></div>
-  <div class="hud" id="hpw"><span id="hptxt">100</span><div id="hpbar"><div id="hpfill" style="height:100%"></div></div></div>
+  <div class="hud" id="hpw"><span id="hptxt">100</span><div id="hpbar"><div id="hpfill" style="height:100%"></div></div><span id="nhDamageNotice" hidden aria-hidden="true"></span></div>
   <div class="hud" id="ammow"><span id="wname" style="font-size:13px">PISTOLA</span><span id="ammotxt">17</span><div id="mag"></div><span id="reserve" style="font-size:13px;color:#ccd">x3</span></div>
   <div id="status"></div><div id="wbar"></div>
   <button class="ctl" id="bAim">MIRA</button>
@@ -918,7 +920,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
   </div>
 </section>
 
-<script src="i18n.js?v=results9"></script>
+<script src="i18n.js?v=combat10"></script>
 <script src="ar-calibration.js"></script>
 <script src="holo.js"></script>
 <script src="clip.js"></script>
@@ -1369,7 +1371,7 @@ $('bChallenge').onclick=()=>{if(needProf('challenge'))return;leave();setTimeout(
 const isArena=()=>room.world==='arena';
 let MS={kills:0,deaths:0,shots:0,hits:0,snipe:0}; // números desta partida (vão para o ranking)
 async function startGame(){
-  const generation=++gameGeneration;dets=[];detAt=0;pops.length=0;sparks.length=0;
+  const generation=++gameGeneration;dets=[];detAt=0;pops.length=0;sparks.length=0;nhResetCombat();
   trainingLoading=solo;
   $('game').classList.toggle('training',solo);
   $('trainingExit').style.display=solo&&!isArena()?'':'none';
@@ -1424,7 +1426,7 @@ async function startGame(){
   },cameraMobile()?1600:0);
 }
 function loadScript(src){return new Promise((ok,no)=>{if(document.querySelector(`script[src="${src}"]`))return ok();const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('não carregou '+src));document.head.appendChild(s)})}
-function stopGame(){trainingLoading=false;gameGeneration++;$('game').classList.remove('training');if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}video.srcObject=null;dets=[];detAt=0;window.CLIP&&CLIP.on&&CLIP.stop(true);window.ARENA&&ARENA.stop();running=false;talking=false;cancelAnimationFrame(raf);firing=false;aiming=false;video.style.transform='';$('pausem').classList.remove('on');$('scope').classList.remove('on');$('bAim').classList.remove('on')}
+function stopGame(){trainingLoading=false;gameGeneration++;nhResetCombat();$('game').classList.remove('training');if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}video.srcObject=null;dets=[];detAt=0;window.CLIP&&CLIP.on&&CLIP.stop(true);window.ARENA&&ARENA.stop();running=false;talking=false;cancelAnimationFrame(raf);firing=false;aiming=false;video.style.transform='';$('pausem').classList.remove('on');$('scope').classList.remove('on');$('bAim').classList.remove('on')}
 
 async function detectLoop(generation){
   while(running&&generation===gameGeneration){
@@ -1467,7 +1469,7 @@ function frame(){
   // números de dano
   const now=performance.now();g.textAlign='center';
   for(let i=pops.length-1;i>=0;i--){const p=pops[i],k=(now-p.t)/900;if(k>1){pops.splice(i,1);continue}
-    g.globalAlpha=1-k;g.font=`700 ${p.big?40:32}px Rajdhani,sans-serif`;g.fillStyle=p.big?'#ff4d5e':'#fff';g.strokeStyle='rgba(0,0,0,.6)';g.lineWidth=4;
+    g.globalAlpha=1-k;g.font=`700 ${p.big?36:28}px BC,DM,sans-serif`;g.fillStyle=p.big?'#ffce72':'#fff';g.strokeStyle='rgba(12,13,16,.9)';g.lineWidth=4;
     g.strokeText(p.txt,p.x,p.y-k*50);g.fillText(p.txt,p.x,p.y-k*50);g.globalAlpha=1}
   if(nadeLive&&!window.VM3?.ready){const k=(now-nadeLive.t)/NADE_FUSE,cx=innerWidth/2,cy=innerHeight/2;
     if(!nadeLive.boomAt){const r=Math.max(6,40*(1-k)),yy=innerHeight-(innerHeight-cy)*k-Math.sin(k*Math.PI)*innerHeight*.25;
@@ -1496,15 +1498,13 @@ flash();vmAnim('fire',wp==='sniper'?450:W.auto?Math.min(90,W.rate):130);shotFeed
   if(wp==='sniper'&&aiming){video.style.transform=`scale(${W.zoom}) translateY(-1.5%)`;setTimeout(()=>{if(aiming&&wp==='sniper')video.style.transform=`scale(${W.zoom})`},180)}
   soloStats.shots++;if(!solo){prof.stats.shots++;MS.shots++}
   if(window.ARENA&&ARENA.on){const r=ARENA.fire(wp,aiming,W);
-    if(r){const dmg=r.dmg||(r.head?W.head:W.body);pops.push({txt:String(dmg),x:r.sx+(Math.random()*24-12),y:r.sy-10,t:now,big:r.head});hitMark();
-      if(r.dummy){soloStats.hits++;if(r.kill){feed('Alvo derrubado!','kill');quickKill();const id='solo'+Date.now();onBox({id,ax:r.x,az:r.z})}}
+    if(r){const dmg=r.dmg||(r.head?W.head:W.body);
+      if(r.dummy){nhConfirmImpact(r.head,r.kill,dmg,false);pops.push({txt:String(dmg),x:r.sx+(Math.random()*24-12),y:r.sy-10,t:now,big:r.head||r.kill});soloStats.hits++;if(r.kill){feed('Alvo derrubado!','kill');quickKill();const id='solo'+Date.now();onBox({id,ax:r.x,az:r.z})}}
       else{prof.stats.hits++;MS.hits++;sendHost({t:'shot',w:wp,to:r.id,head:r.head,o:r.o,d:r.d})}}
     if(I.ammo===0&&I.mags>0)setTimeout(reload,250);return}
   const t=targetAtCenter();
   if(t){const head=(innerHeight/2-t.y)<t.h*.18;const dmg=head?W.head:W.body;
-    pops.push({txt:String(dmg),x:innerWidth/2+(Math.random()*30-15),y:t.y+20,t:now,big:head});
-    for(let i=0;i<14;i++){const a=Math.random()*6.28,s=120+Math.random()*260;sparks.push({x:innerWidth/2,y:innerHeight/2,vx:Math.cos(a)*s,vy:Math.sin(a)*s-60,t:now,life:180+Math.random()*220})}
-    if(solo){soloStats.hits++}else{prof.stats.hits++;MS.hits++;sendHost({t:'shot',w:wp,head,to:t.to,rgb:t.rgb,...aimInfo(t.h)})}}
+    if(solo){nhConfirmImpact(head,false,dmg,false);pops.push({txt:String(dmg),x:innerWidth/2+(Math.random()*30-15),y:t.y+20,t:now,big:head});nhImpactSparks(now);soloStats.hits++}else{prof.stats.hits++;MS.hits++;sendHost({t:'shot',w:wp,head,to:t.to,rgb:t.rgb,...aimInfo(t.h)})}}
   else tryGrab();
   if(I.ammo===0&&I.mags>0)setTimeout(reload,250);
 }
@@ -1521,14 +1521,14 @@ function throwNade(){
   if(!myAlive()||nadeLive||nades<=0){if(nades<=0)status('Sem granadas',800);return}
   if(window.ARENA&&ARENA.on){const n=nadeSeq++;nades--;$('nadeN').textContent=nades;feed('Granada lançada!');pinSnd();$('vm').classList.add('hide');setTimeout(()=>$('vm').classList.toggle('hide',aiming&&wp==='sniper'),700);
     ARENA.throwNade(n,(hits,p)=>{const now=performance.now();deviceVibrate([80,40,120]);
-      for(const h of hits){const dmg=Math.round(NADE_DMG*h.k);if(h.vis)pops.push({txt:String(dmg),x:h.sx,y:h.sy,t:now,big:true});
-        if(h.dummy){soloStats.hits++;if(h.kill){feed('Alvo derrubado!','kill');quickKill();onBox({id:'solo'+Date.now()+h.id,ax:h.x,az:h.z})}}else if(!solo)sendHost({t:'shot',w:'nade',n,k:h.k,to:h.id,p})}});return}
+      for(const h of hits){const dmg=Math.round(NADE_DMG*h.k);
+        if(h.dummy){nhConfirmImpact(false,h.kill,dmg,false);if(h.vis)pops.push({txt:String(dmg),x:h.sx,y:h.sy,t:now,big:true});soloStats.hits++;if(h.kill){feed('Alvo derrubado!','kill');quickKill();onBox({id:'solo'+Date.now()+h.id,ax:h.x,az:h.z})}}else if(!solo)sendHost({t:'shot',w:'nade',n,k:h.k,to:h.id,p})}});return}
   const n=nadeSeq++;nades--;$('nadeN').textContent=nades;nadeLive={t:performance.now(),n};feed('Granada lançada!');pinSnd();window.VM3?.ready&&VM3.throwNade(NADE_FUSE);$('vm').classList.add('hide');setTimeout(()=>$('vm').classList.toggle('hide',aiming&&wp==='sniper'),900);
   setTimeout(()=>{const R=Math.min(innerWidth,innerHeight)*.42,cx=innerWidth/2,cy=innerHeight/2,now=performance.now();
     boom();flash();deviceVibrate([80,40,120]);nadeLive={t:nadeLive.t,n,boomAt:now};
     if(now-detAt<800)for(const d of dets){const[x,y,w,h]=mapBox(d.bbox),dist=Math.hypot(x+w/2-cx,y+h/2-cy);
-      if(dist<R){const rgb=solo?null:arSample(d),p=solo?null:ARCal.match(room,me.id,rgb);if(!solo&&!p)continue;const k=1-dist/R,dmg=Math.round(NADE_DMG*Math.max(.25,k));pops.push({txt:String(dmg),x:x+w/2,y:y+20,t:now,big:true});
-        if(solo)soloStats.hits++;else sendHost({t:'shot',w:'nade',n,k,to:p.id,rgb,...aimInfo(h)})}}
+      if(dist<R){const rgb=solo?null:arSample(d),p=solo?null:ARCal.match(room,me.id,rgb);if(!solo&&!p)continue;const k=1-dist/R,dmg=Math.round(NADE_DMG*Math.max(.25,k));
+        if(solo){nhConfirmImpact(false,false,dmg,false);pops.push({txt:String(dmg),x:x+w/2,y:y+20,t:now,big:true});soloStats.hits++}else sendHost({t:'shot',w:'nade',n,k,to:p.id,rgb,...aimInfo(h)})}}
     setTimeout(()=>nadeLive=null,600)},NADE_FUSE)}
 function drawWbar(){$('wbar').innerHTML=Object.entries(WEAPONS).map(([k,W])=>`<button data-w="${k}" class="${k===wp?'sel':''}" aria-label="${W.name}">${ICON[k]}<span>${W.short||W.name}</span></button>`).join('');$('nadeN').textContent=nades}
 const NEW_GUNS=['mpistol','smg','carbine'];
@@ -1558,14 +1558,15 @@ $('wbar').addEventListener('pointerdown',e=>{const b=e.target.closest('button');
 function myAlive(){const p=room.players.find(p=>p.id===me.id);return solo?!soloDead:!!(p&&p.alive)}
 /* treino na Arena: os bonecos atiram em você; se cair, volta em 3 s */
 let soloDead=false,soloDeadT=0;
-function botHit(dmg,name){if(!solo||soloDead||!running)return;myHp=Math.max(0,myHp-dmg);drawHp();hurt();
+function botHit(dmg,name){if(!solo||soloDead||!running)return;const previous=myHp;myHp=Math.max(0,myHp-dmg);drawHp();hurt(previous-myHp);
   if(myHp>0)return;soloDead=true;status('VOCÊ CAIU · '+name+' te acertou. Use as coberturas!',3000);$('vm').classList.add('hide');$('game').classList.add('dead');firing=false;
-  clearTimeout(soloDeadT);soloDeadT=setTimeout(()=>{if(!running||!solo)return;soloDead=false;myHp=MAX_HP;drawHp();$('game').classList.remove('dead');$('vm').classList.remove('hide');resetInv();drawAmmo();$('nadeN').textContent=nades;window.ARENA&&ARENA.on&&ARENA.respawn()},3000)}
+  clearTimeout(soloDeadT);soloDeadT=setTimeout(()=>{if(!running||!solo)return;soloDead=false;myHp=MAX_HP;drawHp();nhResetCombat();$('game').classList.remove('dead');$('vm').classList.remove('hide');resetInv();drawAmmo();$('nadeN').textContent=nades;window.ARENA&&ARENA.on&&ARENA.respawn()},3000)}
 
 /* eventos de rede no cliente */
 function onHit(m){
   room=m.room||room;const by=room.players.find(p=>p.id===m.by),to=room.players.find(p=>p.id===m.to);
-  if(m.to===me.id){myHp=m.hp;drawHp();hurt();window.ARENA&&ARENA.on&&ARENA.hurtFrom(m.by);if(m.kill){status('VOCÊ CAIU',99999);$('vm').classList.add('hide');video.style.filter='grayscale(1)';$('game').classList.add('dead')}}
+  if(m.to===me.id){const previous=myHp;myHp=m.hp;drawHp();hurt(previous-myHp);window.ARENA&&ARENA.on&&ARENA.hurtFrom(m.by);if(m.kill){status('VOCÊ CAIU',99999);$('vm').classList.add('hide');video.style.filter='grayscale(1)';$('game').classList.add('dead')}}
+  if(m.by===me.id&&m.to!==me.id&&!solo)nhConfirmImpact(m.head,m.kill,m.dmg,true);
   if(m.kill&&m.by===me.id&&!solo){prof.stats.kills++;saveProf();MS.kills++;if(m.w==='sniper')MS.snipe++}
   if(m.kill&&m.to===me.id&&!solo){prof.stats.deaths++;saveProf();MS.deaths++}
   if(m.kill&&by&&to)feed(`<span style="color:${esc(by.color)}">${esc(by.name)}</span> ${m.w==='nade'?'explodiu':'derrubou'} <span style="color:${esc(to.color)}">${esc(to.name)}</span>`,'kill');
@@ -1721,7 +1722,7 @@ function drawAlive(){if(solo){$('alive').textContent='Treino';return}
   $('alive').innerHTML=(room.series?`<b style="margin-right:6px">P${room.series.round}</b>`:'')+room.players.map(p=>`<span class="dot" style="background:${esc(p.color)};opacity:${p.alive?1:.25}" title="${esc(p.name)}"></span>`).join('')}
 let stT=0;function status(t,ms){const s=$('status');s.textContent=t;s.style.display='block';clearTimeout(stT);stT=setTimeout(()=>s.style.display='none',ms)}
 function feed(html,event){const d=document.createElement('div');if(event==='kill')d.dataset.event='kill';d.innerHTML=html;$('feed').appendChild(d);setTimeout(()=>d.remove(),3600)}
-function hurt(){const v=$('vign');v.style.transition='none';v.style.opacity=1;requestAnimationFrame(()=>{v.style.transition='opacity .9s';v.style.opacity=myHp<30?.55:0});deviceVibrate(120)}
+function hurt(amount){const v=$('vign');v.style.transition='none';v.style.opacity=.8;const generation=gameGeneration;requestAnimationFrame(()=>{if(generation!==gameGeneration||!running)return;v.style.transition='opacity .9s';v.style.opacity=myHp<30?.4:0});nhDamageFeedback(amount);deviceVibrate(120)}
 function flash(){fx.style.background='rgba(255,230,160,.18)';setTimeout(()=>fx.style.background='',50)}
 function alertMsg(t){menuErr(t)}
 
@@ -1783,7 +1784,36 @@ function boom(){if(!audio())return;const t=ac.currentTime+.005;
   noise(t,0,'lowpass',2500,.5,1,.002,.25,.5);noise(t,0,'lowpass',320,.7,1,.01,1.6,.8);thump(t,80,18,1,1.1,.6);
   noise(t+.35,0,'lowpass',600,.5,.25,.05,1.2,.8)} // detritos/eco
 function sndAt(kind,vol){VOL=Math.max(.02,Math.min(1,vol));try{kind==='boom'?boom():bang(kind)}finally{VOL=1}}
-function hitMark(){const c=$('cross');c.classList.remove('hit');void c.offsetWidth;c.classList.add('hit');if(audio())tick(ac.currentTime,5200,.25)}
+// Combat presentation only. Online confirmations come from onHit, not predicted shots.
+let nhImpactT=0,nhNoticeT=0,nhDamageT=0,nhLastCue=-Infinity;
+function nhResetCombat(){
+  clearTimeout(nhImpactT);clearTimeout(nhNoticeT);clearTimeout(nhDamageT);nhLastCue=-Infinity;
+  for(const id of ['nhImpactMarker','nhCombatNotice','nhDamageNotice']){$(id).hidden=true;delete $(id).dataset.kind}
+  delete $('hpw').dataset.nhDamage;
+  $('vign').classList.remove('low');$('vign').style.opacity=0;
+}
+function nhImpactSparks(now){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  for(let i=0;i<8;i++){const a=Math.random()*6.28,v=70+Math.random()*100;sparks.push({x:innerWidth/2,y:innerHeight/2,vx:Math.cos(a)*v,vy:Math.sin(a)*v-25,t:now,life:130+Math.random()*110})}
+}
+function nhConfirmImpact(critical,eliminated,damage,confirmedNumber){
+  if(!running||trainingLoading||!Number.isFinite(damage)||damage<=0)return;
+  const now=performance.now(),kind=eliminated?'kill':critical?'critical':'hit',marker=$('nhImpactMarker'),notice=$('nhCombatNotice');
+  if(marker.hidden||marker.dataset.kind!=='kill'||eliminated)marker.dataset.kind=kind;
+  marker.hidden=false;clearTimeout(nhImpactT);nhImpactT=setTimeout(()=>marker.hidden=true,eliminated?420:190);
+  if(eliminated||(critical&&(notice.hidden||notice.dataset.kind!=='kill'))){
+    notice.dataset.kind=kind;notice.textContent=eliminated?'ELIMINAÇÃO':'ACERTO CRÍTICO';notice.hidden=false;
+    clearTimeout(nhNoticeT);nhNoticeT=setTimeout(()=>notice.hidden=true,eliminated?1450:650);
+  }
+  if(confirmedNumber){pops.push({txt:String(Math.round(damage)),x:innerWidth/2+30,y:innerHeight/2-26,t:now,big:critical||eliminated});nhImpactSparks(now)}
+  if(eliminated||now-nhLastCue>=95){nhLastCue=now;try{if(nhFeedback.volume&&audio()&&fxBus){const t=ac.currentTime;tick(t,eliminated?3400:critical?6100:5200,.22);if(eliminated){tick(t+.09,5100,.2);tick(t+.17,6600,.16)}}}catch(e){}}
+}
+function nhDamageFeedback(amount){
+  if(!Number.isFinite(amount)||amount<=0)return;
+  const n=$('nhDamageNotice'),panel=$('hpw');n.textContent='−'+Math.round(amount)+' HP';n.hidden=false;panel.dataset.nhDamage=myHp<=25?'critical':'hit';
+  clearTimeout(nhDamageT);nhDamageT=setTimeout(()=>{n.hidden=true;delete panel.dataset.nhDamage},900);
+}
+
 function tick(t,f,v){noise(t,0,'bandpass',f,6,v,.0008,.025,0)}
 function click(){if(!audio())return;tick(ac.currentTime,3200,.35)}
 function reloadSnd(w,ms){if(!audio())return;const t=ac.currentTime,k=ms/1000;
