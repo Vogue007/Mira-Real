@@ -3,6 +3,8 @@
 // Cada linha: [português, inglês, espanhol]. Começando com '=' só troca quando é o texto inteiro do elemento.
 (function () {
 const D = [
+["=ELIMINAÇÃO","ELIMINATION","ELIMINACIÓN"],
+["=ACERTO CRÍTICO","CRITICAL HIT","IMPACTO CRÍTICO"],
 ["=Seu desempenho","Your performance","Tu rendimiento"],
 ["=Seu desempenho na rodada","Your round performance","Tu rendimiento en la ronda"],
 ["=Disparos","Shots","Disparos"],
