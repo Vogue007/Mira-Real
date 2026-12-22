@@ -1,5 +1,5 @@
 // Service worker do Neewhonor: abre rápido, guarda modelos e bibliotecas, e mostra notificações.
-const V = 'nh-v40-lobby-v14';
+const V = 'nh-v41-android-beta';
 const CORE = ['./', 'index.html', 'nh-lobby.css', 'nh-lobby.js', 'i18n.js', 'intro-landscape.js', 'ar-calibration.js', 'clip.js', 'vm3d.js', 'arena.js', 'maps.js', 'showcase.js', 'holo.js', 'config.js', 'wallet.js', 'assets/vendor/qrcode.js', 'manifest.webmanifest', 'favicon.ico',
   'assets/logo.png', 'assets/herois.webp', 'assets/banner.jpg', 'assets/intro-horizontal.jpg', 'assets/sala.webp', 'assets/dm-400.ttf', 'assets/dm-700.ttf', 'assets/bc-700.ttf', 'assets/bc-700i.ttf',
   'icons/icon-192.png', 'icons/icon-96.png', 'icons/badge-96.png'];
@@ -9,6 +9,7 @@ const CACHEABLE = /^https:\/\/(cdn\.jsdelivr\.net|storage\.googleapis\.com|tfhub
 self.addEventListener('fetch', e => {
   const r = e.request; if (r.method !== 'GET') return;
   const u = new URL(r.url), same = u.origin === location.origin;
+  if (same && u.pathname.startsWith('/downloads/')) return; // APK direto da rede, sem fallback ou cache do jogo
   if (same && u.pathname.startsWith('/admin')) return; // painel admin: sempre da rede, nunca no cache do jogo
   if (r.mode === 'navigate') { // página: rede primeiro (pega atualizações), cache se estiver sem internet
     e.respondWith(fetch(r).then(res => { const cp = res.clone(); caches.open(V).then(c => c.put('index.html', cp)); return res; })
