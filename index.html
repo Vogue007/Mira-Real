@@ -1480,7 +1480,7 @@ async function startGame(){
   },cameraMobile()?1600:0);
 }
 function loadScript(src){return new Promise((ok,no)=>{if(document.querySelector(`script[src="${src}"]`))return ok();const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('não carregou '+src));document.head.appendChild(s)})}
-function stopGame(){nhStopAmbience();trainingLoading=false;gameGeneration++;nhReloadToken++;nhResetCombat();$('game').classList.remove('training');if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}video.srcObject=null;dets=[];detAt=0;window.CLIP&&CLIP.on&&CLIP.stop(true);window.ARENA&&ARENA.stop();running=false;talking=false;cancelAnimationFrame(raf);firing=false;aiming=false;video.style.transform='';$('pausem').classList.remove('on');$('scope').classList.remove('on');$('bAim').classList.remove('on')}
+function stopGame(){nhStopAmbience();trainingLoading=false;gameGeneration++;nhReloadToken++;nhResetCombat();$('game').classList.remove('training');if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}video.srcObject=null;dets=[];detAt=0;window.CLIP&&CLIP.on&&CLIP.stop(true);window.ARENA&&ARENA.stop();running=false;talking=false;cancelAnimationFrame(raf);firing=false;aiming=false;video.style.transform='';$('pausem').classList.remove('on');$('scope').classList.remove('on');$('bAim').classList.remove('on');$('cross').style.display=''}
 
 async function detectLoop(generation){
   while(running&&generation===gameGeneration){
@@ -1568,7 +1568,7 @@ function setWeapon(k){if(!WEAPONS[k]||k===wp&&running)return;wp=k;try{localStora
   if(running){drawVM();equipSnd()}
   nhReloadToken++;reloading=false;$('bReload').classList.remove('on');lastShot=performance.now()-WEAPONS[k].rate+400; // 0,4 s para sacar
   if(aiming)setAim(true);drawWbar();drawAmmo();drawPick();if(running)status(WEAPONS[k].name,700)}
-function setAim(on){aiming=on;const v=$('vm');v.classList.toggle('ads',on&&wp!=='sniper');v.classList.toggle('hide',on&&wp==='sniper');$('bAim').classList.toggle('on',on);video.style.transform=on?`scale(${zoom()})`:'';$('scope').classList.toggle('on',on&&wp==='sniper');$('cross').style.display=on&&wp==='sniper'?'none':''}
+function setAim(on){aiming=on;const v=$('vm');v.classList.toggle('ads',on&&wp!=='sniper');v.classList.toggle('hide',on&&wp==='sniper');$('bAim').classList.toggle('on',on);video.style.transform=on?`scale(${zoom()})`:'';$('scope').classList.toggle('on',on&&wp==='sniper');$('cross').style.display=on?'none':''} // mirando: some a mira branca do centro (volta ao tirar a mira)
 /* granada: voa até a mira e explode; atinge quem estiver perto do centro da tela */
 function throwNade(){
   if(trainingLoading)return;
