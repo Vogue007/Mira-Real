@@ -341,6 +341,7 @@ function setupRig(g, G) {
   const mixer = new THREE.AnimationMixer(m), idle = mixer.clipAction(clips.Fire); idle.play(); mixer.update(0); m.updateMatrixWorld(true);
   const box = new THREE.Box3().setFromObject(m.getObjectByName('Main_M4_D_0')), size = box.getSize(new THREE.Vector3()), ctr = box.getCenter(new THREE.Vector3());
   const s = G.len / size.z;
+  addSleeves(m, s); // antes de montar na hierarquia (matrizes dos pais ainda não atualizadas)
   RIGSRC = { scene: m, clips, wrapScale: s, wrapPos: ctr.clone().negate() };
   const turn = rigWrap(m);
   turn.userData.muzzleZ = -(size.z * s) / 2; turn.userData.topY = (box.max.y - ctr.y) * s;
@@ -348,6 +349,35 @@ function setupRig(g, G) {
   if (R.mag2) R.mag2.visible = false;
   mixer.addEventListener('finished', e => { if (e.action === R.act && e.action.getClip().name !== 'Fire') rigPlay(R, null); });
   turn.userData.rig = R; rigTint(); return turn;
+}
+// Os braços da M4 terminam logo atrás do cotovelo: quando a arma sobe (balanço, coice, recarga, armas mais curtas)
+// a ponta aberta do braço aparecia "vazada" na tela. Uma manga de tecido presa no osso do antebraço
+// cobre essa ponta e segue para trás até sair da tela, acompanhando todas as animações.
+function addSleeves(m, s) {
+  m.updateMatrixWorld(true);
+  const skin = []; m.traverse(o => { if (o.isSkinnedMesh) { o.skeleton.update(); skin.push(o); } }); // matrizes dos ossos ainda não calculadas (antes do 1º quadro)
+  const mat = new THREE.MeshStandardMaterial({ color: '#2f342b', roughness: 0.92, metalness: 0.02, envMapIntensity: 0.4, bumpMap: clothTex || (clothTex = noiseTex(128, 90, true)), bumpScale: 1.2 });
+  const cuffMat = new THREE.MeshStandardMaterial({ color: '#22261f', roughness: 0.85, envMapIntensity: 0.4 });
+  for (const [fa, hd] of [['RightForeArm_04', 'RightHand_05'], ['LeftForeArm_027', 'LeftHand_028']]) {
+    const bone = m.getObjectByName(fa), hand = m.getObjectByName(hd); if (!bone || !hand) continue;
+    const A = bone.getWorldPosition(new THREE.Vector3()), H = hand.getWorldPosition(new THREE.Vector3());
+    const ax = H.clone().sub(A); const L = ax.length(); ax.normalize();
+    // anel de vértices na ponta de trás do braço (atrás do cotovelo): centro e raio
+    const C = new THREE.Vector3(), v = new THREE.Vector3(), pts = []; let tMin = 0;
+    for (const o of skin) { const P = o.geometry.attributes.position;
+      for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i); o.applyBoneTransform(i, v); o.localToWorld(v);
+        const d = v.clone().sub(A), t = d.dot(ax); if (t > L * 0.08 || d.clone().addScaledVector(ax, -t).length() > L * 0.35) continue;
+        pts.push(v.clone()); C.add(v); tMin = Math.min(tMin, t); } }
+    if (!pts.length) continue; C.divideScalar(pts.length);
+    let r = 0; for (const q of pts) { const d = q.clone().sub(C); r = Math.max(r, d.addScaledVector(ax, -d.dot(ax)).length()); }
+    const len = 0.45 / s; // 45 cm em unidades da cena
+    const start = C.clone().addScaledVector(ax, -C.clone().sub(A).dot(ax)).addScaledVector(ax, tMin + 0.025 / s); // eixo do braço, 2,5 cm à frente da ponta aberta
+    const geo = new THREE.CylinderGeometry(r * 0.92, r * 1.15, len, 18, 1, false); geo.translate(0, -len / 2, 0); // topo na origem, segue para -Y
+    const sl = new THREE.Mesh(geo, mat); sl.userData.sleeve = true; sl.frustumCulled = false;
+    sl.position.copy(start); sl.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), ax); // -Y = para trás
+    const cuff = new THREE.Mesh(new THREE.TorusGeometry(r * 0.92, r * 0.08, 8, 24), cuffMat); cuff.rotation.x = Math.PI / 2; cuff.userData.sleeve = true; sl.add(cuff);
+    sl.updateMatrix(); sl.updateMatrixWorld(true); bone.attach(sl);
+  }
 }
 // toca uma animação uma vez (dur = segundos desejados); null = pose parada
 function rigPlay(R, name, dur) {
@@ -368,7 +398,7 @@ function rigArmsFor(k) {
   const fit = RIGFIT[k], grip = GRIPS[k]; if (!fit || !grip) return null;
   const m = skelClone(RIGSRC.scene); m.position.set(0, 0, 0);
   const mixer = new THREE.AnimationMixer(m); mixer.clipAction(RIGSRC.clips.Fire).play(); mixer.update(0);
-  const rm = []; m.traverse(o => { if (o.isMesh && !o.isSkinnedMesh) rm.push(o); }); rm.forEach(o => o.parent.remove(o));
+  const rm = []; m.traverse(o => { if (o.isMesh && !o.isSkinnedMesh && !o.userData.sleeve) rm.push(o); }); rm.forEach(o => o.parent.remove(o));
   const turn = rigWrap(m); turn.userData.rigArms = true;
   gunHolder.add(turn); turn.updateMatrixWorld(true);
   const local = o => gunHolder.worldToLocal(o.getWorldPosition(new THREE.Vector3())); // GRIPS está no espaço do gunHolder
@@ -639,7 +669,7 @@ let skinCode = null;
 function applySkin() {
   const S = PAINTS[skinCode];
   for (const m of Object.values(models)) m.traverse(o => {
-    if (!o.isMesh || !o.material || o.isSkinnedMesh) return; // braços não recebem a pintura da arma
+    if (!o.isMesh || !o.material || o.isSkinnedMesh || o.userData.sleeve) return; // braços não recebem a pintura da arma
     if (!o.userData.orig) o.userData.orig = o.material;
     if (!S) { o.material = o.userData.orig; return; }
     const mt = o.userData.orig.clone(); mt.color = new THREE.Color(S.color); mt.roughness = S.rough; mt.metalness = S.metal;
@@ -667,7 +697,7 @@ window.VM3 = {
   setWorld(fn) { world = fn || null; }, setGyro(on) { st.gyro = !!on; if (!on) mot.yawV = mot.pitchV = mot.rollV = 0; },
   look(dYawDeg, dPitchDeg) { mot.lx += dYawDeg; mot.ly += dPitchDeg; }, walk(k) { st.walk = k; },
   gunClone(k) { const m = models[k]; if (!m) return null; const g = new THREE.Group(); g.rotation.y = m.rotation.y; const c = m.children[0].clone(); const rm = [];
-    c.traverse(o => { if (o.isSkinnedMesh || o.name === 'Mag2') rm.push(o); else if (o.isMesh && o.userData.orig) o.material = o.userData.orig; }); rm.forEach(o => o.parent.remove(o)); g.add(c); return g; },
+    c.traverse(o => { if (o.isSkinnedMesh || o.userData.sleeve || o.name === 'Mag2') rm.push(o); else if (o.isMesh && o.userData.orig) o.material = o.userData.orig; }); rm.forEach(o => o.parent.remove(o)); g.add(c); return g; },
   setSkin(code) { skinCode = PAINTS[code] ? code : null; if (Object.keys(models).length) applySkin(); },
   nadeClone() { return nadeModel ? nadeModel.clone() : null; }, makeLoot, animLoot, fxTex() { return TX; },
   get renderer() { return renderer; }, get envMap() { return scene && scene.environment; }, hasOrient() { return W3.has; }, setZoom(z) { W3.zoom = z || 1; },
