@@ -1268,7 +1268,7 @@ function onRoom(){
       d.querySelector('.avatar').textContent=Array.from(p.name||'?')[0].toUpperCase();d.querySelector('strong').textContent=p.name;
       d.querySelector('span').textContent=i===0?(p.id===me.id?'Dono (você)':'Dono'):(p.id===me.id?'Você':'');return d}));
     const arena=room.world==='arena';[...$('worlds').children].forEach(b=>{b.setAttribute('aria-pressed',b.dataset.world===(room.world||'ar'));b.disabled=!isHost||!!room.wager});
-    $('worldInfo').textContent=arena?'Mapa 3D, sem câmera: ande com o dedo esquerdo e mire com o direito. Apostas na Arena chegam em breve.':room.wager?'Partidas com aposta usam a câmera.':'';
+    $('worldInfo').textContent=arena?'Mapa 3D, sem câmera: ande com o dedo esquerdo e mire com o direito.':room.wager?'Disputa no modo câmera: confirme as cores dos participantes.':'';
     drawMaps();drawChars();drawArCal();
     [...$('modes').children].forEach(b=>{b.setAttribute('aria-pressed',b.dataset.m===room.mode);b.disabled=!isHost||!!room.wager});
     [...$('times').children].forEach(b=>{b.setAttribute('aria-pressed',+b.dataset.t===room.time);b.disabled=!isHost});
@@ -2519,25 +2519,34 @@ function betText(w){const m=betMath(w.kind,w.amount,w.rake,w.slots),pc=Math.roun
 function wagerSlots(){const w=room.wager;return!w?MAX_PLAYERS:w.kind==='duel'?2:w.kind==='team'?w.slots:MAX_PLAYERS}
 function wagerReady(){const w=room.wager;if(!w)return true;const n=room.players.length;
   return room.players.every(p=>w.paid&&w.paid[p.id])&&(w.kind==='duel'?n===2:w.kind==='team'?n===w.slots:n>=2)}
-function drawBet(){const W=NW(),w=room.wager,box=$('betBox');box.hidden=!W||solo||room.state!=='lobby'||room.world==='arena';if(box.hidden)return;
+// Homologação: a mesma disputa funciona em Arena 3D e câmera, exclusivamente com créditos fictícios.
+function wagerStagingVisible(W,config){return !!(config?.wagerStaging===true&&W&&(!W.user||W.info?.real_money===false))}
+function wagerStagingReady(W,config){return wagerStagingVisible(W,config)&&!!W.user&&W.info?.real_money===false}
+function wagerTestKind(kind){return kind==='duel'||kind==='team'}
+function drawBet(){const W=NW(),w=room.wager,box=$('betBox');box.hidden=!wagerStagingVisible(W,window.NH_CONFIG)||solo||room.state!=='lobby';
+  if(box.hidden){if(w&&room.state==='lobby'){$('bStart').disabled=true;$('bStart').classList.remove('gold');$('startTxt').textContent=' Disputas indisponíveis nesta configuração'}return}
+  if(!w&&betPick==='ffa')betPick='';
+  // FFA por eliminações não corresponde ao formato de vencedor único solicitado.
+  [...$('bets').children].forEach(b=>{b.hidden=b.dataset.b==='ffa'});
   [...$('bets').children].forEach(b=>{b.setAttribute('aria-pressed',(w?w.kind:betPick)===b.dataset.b);b.disabled=!isHost||!!w});
   $('betCfg').hidden=!isHost||!!w||!betPick;
   $('betSize').hidden=w?w.kind!=='team':!isHost||betPick!=='team';
   [...$('betSize').children].forEach(b=>{b.setAttribute('aria-pressed',+b.dataset.s===(w?w.slots:betSize));b.disabled=!isHost||!!w});
   $('betAmt').placeholder=betPick==='ffa'?'Entrada por jogador':'Valor total do pote';
-  $('betTag').textContent=w?(w.locked?'travada':'aberta'):'';
+  $('betTag').textContent='TESTE · sem valor monetário'+(w?(w.locked?' · travada':' · aberta'):'');
   $('betInfo').textContent=w?betText(w):betPick==='ffa'?'Cada jogador vale a entrada. Quem elimina leva.':betPick==='team'?betSize+' jogadores, '+betSize/2+' contra '+betSize/2+', melhor de 3.':betPick==='duel'?'2 jogadores, melhor de 3.':'';
   const paid=w&&w.paid&&w.paid[me.id];$('bBetPay').hidden=!w||isHost||!!paid||!!w.locked;
   if(w)$('bBetPay').textContent='Pagar '+nc(betMath(w.kind,w.amount,w.rake,w.slots).stake)+' NC e participar';
-  if(w&&room.state==='lobby'){const n=room.players.length,ok=isHost&&!arStarting&&n>=2&&wagerReady()&&ARCal.ready(room);$('bStart').disabled=!ok;$('bStart').classList.toggle('gold',ok);
+  if(w&&room.state==='lobby'){const n=room.players.length,ok=isHost&&!arStarting&&n>=2&&wagerStagingReady(W,window.NH_CONFIG)&&wagerTestKind(w.kind)&&wagerReady()&&ARCal.ready(room);$('bStart').disabled=!ok;$('bStart').classList.toggle('gold',ok);
     const falta=room.players.filter(p=>!(w.paid&&w.paid[p.id])).length;
     $('startTxt').textContent=!isHost?(paid?' Pago. Aguardando o dono iniciar':' Pague para participar'):w.kind==='duel'&&n!==2?' Aguardando 2 jogadores':w.kind==='team'&&n!==w.slots?' Aguardando '+w.slots+' jogadores':falta?' Aguardando '+falta+' pagamento'+(falta>1?'s':''):' Iniciar partida'}
   // marca quem já pagou na lista
   if(w)[...$('plist').children].forEach((d,i)=>{const p=room.players[i];if(!p)return;const s=d.querySelector('span');if(s&&!s.dataset.bet){s.dataset.bet=1;s.textContent=(s.textContent?s.textContent+' · ':'')+(w.paid&&w.paid[p.id]?'pago ✓':'falta pagar')}})}
 $('betSize').onclick=e=>{const b=e.target.closest('[data-s]');if(!b||!isHost||room.wager)return;betSize=+b.dataset.s;drawBet()};
-$('bets').onclick=e=>{const b=e.target.closest('[data-b]');if(!b||!isHost||room.wager)return;betPick=b.dataset.b;lobbyErr('');drawBet()};
+$('bets').onclick=e=>{const b=e.target.closest('[data-b]');if(!b||!isHost||room.wager||!wagerStagingVisible(NW(),window.NH_CONFIG)||(b.dataset.b&&!wagerTestKind(b.dataset.b)))return;betPick=b.dataset.b;lobbyErr('');drawBet()};
 function needLogin(txt){nhModal('Entre na carteira',txt,'Abrir carteira',openWallet)}
 $('bBetOpen').onclick=()=>{const W=NW();if(!W)return;if(!W.user){needLogin('Para abrir uma aposta, entre na sua conta NeewCoin.');return}
+  if(!wagerStagingReady(W,window.NH_CONFIG)||!wagerTestKind(betPick)){lobbyErr('Disputas disponíveis apenas em homologação com créditos fictícios.');return}
   const amount=Math.round(parseFloat($('betAmt').value.replace(',','.'))*100)/100,kind=betPick;
   if(!(amount>0)){lobbyErr('Digite o valor da aposta.');return}
   if(kind==='duel'&&room.players.length>2){lobbyErr('X1 é para 2 jogadores, e já tem '+room.players.length+' na sala.');return}
@@ -2547,23 +2556,24 @@ $('bBetOpen').onclick=()=>{const W=NW();if(!W)return;if(!W.user){needLogin('Para
   if(W.balance()<m.stake){nhModal('Saldo insuficiente','Sua parte é '+nc(m.stake)+' NC e seu saldo é '+nc(W.balance())+' NC.','Abrir carteira',openWallet);return}
   nhModal('Abrir aposta?',betText(w0)+' Sua parte ('+nc(m.stake)+' NC) sai da carteira agora e fica guardada até o fim. Se a partida não começar, volta para você.','Pagar e abrir',async()=>{
     $('bBetOpen').disabled=true;lobbyErr('');
-    try{const r=await W.wagerCreate(room.code,kind,amount,me.name,slots);const p0=room.players.find(p=>p.id===me.id);if(p0)p0.uid=W.user.id;
+    try{if(!wagerStagingReady(W,window.NH_CONFIG)||!wagerTestKind(kind))throw new Error('Homologação indisponível.');const r=await W.wagerCreate(room.code,kind,amount,me.name,slots);const p0=room.players.find(p=>p.id===me.id);if(p0)p0.uid=W.user.id;
       room.wager={id:r.id,kind,amount,slots:r.slots,rake:Number(r.rake),locked:false,paid:{[me.id]:true}};
       room.mode=kind==='team'?'team':'ffa';room.arMarks={};room.fmt=kind==='ffa'?'time':'bo3';onRoom();broadcast({t:'room',room});nhToast('Aposta aberta')}
     catch(err){betErr(err)}finally{$('bBetOpen').disabled=false}})};
 $('bBetPay').onclick=()=>{const W=NW(),w=room.wager;if(!W||!w)return;if(!W.user){needLogin('Para participar da aposta, entre na sua conta NeewCoin.');return}
+  if(!wagerStagingReady(W,window.NH_CONFIG)||!wagerTestKind(w.kind)){lobbyErr('Disputas disponíveis apenas em homologação com créditos fictícios.');return}
   const st=betMath(w.kind,w.amount,w.rake,w.slots).stake;
   if(W.balance()<st){nhModal('Saldo insuficiente','Você precisa de '+nc(st)+' NC e tem '+nc(W.balance())+' NC.','Abrir carteira',openWallet);return}
   nhModal('Participar da aposta?',betText(w)+' '+nc(st)+' NC saem da sua carteira agora e ficam guardados até o fim. Se a partida não começar, você recebe de volta.','Pagar '+nc(st)+' NC',async()=>{
     $('bBetPay').disabled=true;lobbyErr('');
-    try{await W.wagerJoin(w.id,me.name);myPaidWager=w.id;sendHost({t:'paid',uid:W.user.id});nhToast('Pago! Aguarde o dono iniciar.')}
+    try{if(!wagerStagingReady(W,window.NH_CONFIG)||!wagerTestKind(w.kind))throw new Error('Homologação indisponível.');await W.wagerJoin(w.id,me.name);myPaidWager=w.id;sendHost({t:'paid',uid:W.user.id});nhToast('Pago! Aguarde o dono iniciar.')}
     catch(err){betErr(err)}finally{$('bBetPay').disabled=false}})};
 function betErr(err){const m=err.message||'';if(/18\+|pausa/.test(m))nhModal(/pausa/.test(m)?'Conta em pausa':'Verificação 18+',m.charAt(0).toUpperCase()+m.slice(1)+'.',/pausa/.test(m)?'Entendi':'Abrir carteira',/pausa/.test(m)?null:openWallet);else lobbyErr(m)}
 // dono confere no servidor quem realmente pagou
 async function wagerPaidMsg(id,d){const w=room.wager,W=NW();if(!w||!W||w.locked)return;const p=room.players.find(x=>x.id===id);if(!p)return;
   const uid=String(d.uid||'').slice(0,40);if(!uid||room.players.some(x=>x.id!==id&&x.uid===uid))return;
   try{const info=await W.wagerInfo(w.id);if(info&&info.players.some(x=>x.uid===uid)){p.uid=uid;w.paid[id]=true;onRoom();broadcast({t:'room',room})}}catch(e){}}
-async function lockWager(){const w=room.wager,W=NW();if(!w||w.locked)return true;if(!W)return false;
+async function lockWager(){const w=room.wager,W=NW();if(!w)return true;if(!wagerStagingReady(W,window.NH_CONFIG)||!wagerTestKind(w.kind)){lobbyErr('Homologação indisponível.');return false}if(w.locked)return true;
   const teams={};room.players.forEach((p,i)=>{teams[p.uid]=room.mode==='team'?i%2:i});
   $('bStart').disabled=true;try{await W.wagerLock(w.id,teams);w.locked=true;return true}catch(err){lobbyErr(err.message);return false}finally{onRoom()}}
 function wagerLeaveIfOpen(){const w=room.wager,W=NW();if(!w||!W||!W.user||w.locked)return;if(isHost||(w.paid&&w.paid[me.id])||myPaidWager===w.id)W.wagerLeave(w.id).catch(()=>{});myPaidWager=null}
