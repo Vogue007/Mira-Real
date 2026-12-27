@@ -7,11 +7,11 @@ import { PUBLIC_MAP } from './public-map.js?v=3';
 
 const FILES = { luna: 'lunar', raven: 'shadow', atlas: 'obsidian', maya: 'ember', kaio: 'neon' };
 let current = null;
-export function showReplay(clip, npc, honor) {
+export function showReplay(clip, npc, honor, text) {
   if (!clip?.frames?.length) return;
   current?.close();
   const wrap = document.createElement('div'); wrap.id = 'pubReplay';
-  const note = document.createElement('p'); note.textContent = npc ? 'Quem te eliminou foi um NPC, que não tem tela para gravar. Esta é uma reconstrução aproximada, sem som.' : 'A gravação não chegou. Esta é uma reconstrução aproximada, sem som.';
+  const note = document.createElement('p'); note.textContent = text || (npc ? 'Quem te eliminou foi um NPC, que não tem tela para gravar. Esta é uma reconstrução aproximada, sem som.' : 'A gravação não chegou. Esta é uma reconstrução aproximada, sem som.');
   const canvas = document.createElement('canvas'), bar = document.createElement('div');
   const replayButton = document.createElement('button'), closeButton = document.createElement('button'); replayButton.type = closeButton.type = 'button'; replayButton.textContent = 'Rever'; closeButton.textContent = 'Fechar';
   bar.append(replayButton, closeButton); wrap.append(canvas, note, bar); document.getElementById('pub').appendChild(wrap);
