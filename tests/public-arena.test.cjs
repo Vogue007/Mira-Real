@@ -22,5 +22,7 @@ assert.match(html, /id="qmFilas" type="button" hidden/); assert.doesNotMatch(rea
 // Sobrevivência (Etapa 03): só com a permissão do servidor, só nas salas de teste e sem carteira
 assert.match(pub, /if \(fila && m\.survival\) loadSurvival\(\)/); assert(sw.includes("'public-survival.js'")); assert.doesNotMatch(read('public-survival.js'), /NHW\b|supabase|wallet\.js|fetch\(/i);
 assert.doesNotMatch(read('config.js'), /surviv|sobreviv/i, 'desligada no site oficial');
+// Carteira de teste (Etapa 04): só no pacote de testes, nunca no site oficial, sem a carteira de verdade e sem serviços de pagamento
+assert.doesNotMatch(read('config.js'), /carteiraTeste/, 'desligada no site oficial'); assert.match(pub, /line && TESTE && !CT/); assert.match(read('public-wallet.js'), /const on = !!API && !OFFICIAL/); assert.doesNotMatch(read('public-wallet.js'), /NHW\b|supabase|wallet\.js|stripe|peach|https?:/i); assert.doesNotMatch(read('public-wallet.js'), /Saque realizado/i); for (const f of ['public-wallet.js', 'public-wallet.css']) assert(sw.includes(`'${f}'`), f);
 assert.equal(new Set([...(pub + read('public-survival.js')).matchAll(/public-result\.js(\?v=\d+)/g)].map(m => m[1])).size, 1, 'public-result.js com versões diferentes');
 console.log('PASS: arena pública (cache, armas, versões, ranking e loja)');
