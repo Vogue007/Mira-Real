@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/meshopt_decoder.module.js';
 import { MAPS, MAP_KEYS, boxGeo } from './maps.js?v=14';
+import { prepare as prepareLight, detail } from './light-models.js?v=1';
 import { PRONE_LIFT } from './prone-ground.js?v=2';
 import * as SkeletonUtils from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/utils/SkeletonUtils.js';
 
@@ -632,7 +633,7 @@ function peer(id) {
   let P = peers.get(id); if (P) return P;
   const p = roomPlayers().find(q => q.id === id); if (!p) return null;
   const ally = ctx.room().mode === 'team' && !ctx.isFoe(id);
-  const A = makeAvatar(p, ally); setAvatarGun(A, 'pistol'); scene.add(A.root);
+  const A = makeAvatar(p, ally); setAvatarGun(A, 'pistol'); scene.add(A.root); if (ctx.link) A.root.traverse(o => { if (o.isMesh) o.castShadow = false; });
   const sp = spawnFor(p, roomPlayers());
   P = { A, s: [{ t: performance.now() - 200, x: sp.x, z: sp.z, y: sp.yaw, q: 0, w: 0, h: 0, st: 0 }], cur: { x: sp.x, z: sp.z }, fall: 0, speed: 0 };
   peers.set(id, P); return P;
@@ -662,7 +663,10 @@ function covered(P, id, S, dist) {
   return P.cov = ![[0, 1.6], [0, .5], [1.1, 1.1], [-1.1, 1.1], [0, 2.1]].some(([k, y]) => { const d = [S.x + sx * k - o[0], h + y - o[1], S.z + sz * k - o[2]], L = Math.hypot(...d); return rayMap(o, d.map(v => v / L), L).t >= L - .6; });
 }
 let viewT = 0; // instante em que os outros jogadores estão sendo mostrados
+const _view = new THREE.Frustum(), _ball = new THREE.Sphere(new THREE.Vector3(), 2.3), _m4 = new THREE.Matrix4();
+function show(A, v) { A.root.visible = v; if (v !== !!A.root.parent) v ? scene.add(A.root) : scene.remove(A.root); } // fora da cena não custa nada
 function stepPeers(dt) {
+  if (ctx.link) { cam.updateMatrixWorld(); _view.setFromProjectionMatrix(_m4.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); }
   const t = viewT = performance.now() - (ctx.link ? ctx.link.delay : 130);
   for (const [id, P] of peers) {
     if (!roomPlayers().some(p => p.id === id)) { scene.remove(P.A.root); P.A.tag.material.map?.dispose(); P.A.tag.material.dispose(); peers.delete(id); continue; }
@@ -671,9 +675,11 @@ function stepPeers(dt) {
     const sp = Math.hypot(S.x - px, S.z - pz) / Math.max(dt, 1e-3); P.speed += (sp - P.speed) * Math.min(1, dt * 8);
     const A = P.A, dist = Math.hypot(S.x - me.x, S.z - me.z); stepSound(P, id, dist, Math.hypot(S.x - px, S.z - pz), S);
     A.root.position.set(S.x, S.h || 0, S.z); A.root.rotation.y = S.y;
-    if (ctx.link) { // arena com muita gente: quem está atrás da câmera ou longe gasta menos
-      const front = -Math.sin(me.yaw) * (S.x - me.x) - Math.cos(me.yaw) * (S.z - me.z); A.root.visible = (front > -4 || dist < 6) && !covered(P, id, S, dist);
-      P.lag = (P.lag || 0) + dt; if (ctx.isAlive(id) && (!A.root.visible || (dist > 45 && P.lag < .1))) continue; }
+    if (ctx.link) { // arena com muita gente: só entra na cena quem cabe na tela, e quem está longe usa o modelo leve
+      _ball.center.set(S.x, (S.h || 0) + 1, S.z); show(A, (dist < 4 || _view.intersectsSphere(_ball)) && !covered(P, id, S, dist));
+      const zoom = ctx.zoom() || 1, far = dist / zoom, n = P.det === 0 ? (far > 9 ? 1 : 0) : far < 7 ? 0 : P.det === 2 ? (far < 30 ? 1 : 2) : far > 34 ? 2 : 1;
+      if (n !== P.det || A.gun !== P.detGun) { P.det = n; P.detGun = A.gun; detail(A.model, n); detail(A.gun, Math.max(1, n)); }
+      P.lag = (P.lag || 0) + dt; if (ctx.isAlive(id) && (!A.root.visible || P.lag < (far > 45 ? .1 : far > 20 ? .045 : 0))) continue; }
     const step = ctx.link ? Math.min(.2, P.lag) : dt; P.lag = 0; poseAvatar(A, ctx.isAlive(id) ? S.st | 0 : 0); A.up.rotation.x = S.q * .7; A.aimQ = S.q; if (!A.legs && !A.bones) A.gunAt.rotation.x = S.q; setAvatarGun(A, WKEYS[S.w] || 'pistol');
     const alive = ctx.isAlive(id);
     if (!alive) { if (!charDie(A, step)) { P.fall = Math.min(1, P.fall + dt * 2.5); A.root.rotation.x = -P.fall * Math.PI / 2; } A.tag.visible = false; }
@@ -761,7 +767,18 @@ function update(dt) {
   if (now - histT > 60) { histT = now; pushHist(myId(), me.x, me.z, me.y, me.st, me.yaw); }
   stepPeers(dt); stepDummies(dt); stepNades(dt); stepParts(dt); stepLoot(dt);
 }
+// Ritmo da imagem na arena pública: se o celular não acompanha, baixa a nitidez aos poucos e, por último, desliga a gravação.
+const pace = { t: 0, n: 0, from: 0, hitch: 0, step: 0, all: 0, since: 0 }, SHARP = [1.5, 1.2, 1, .8];
+function resetPace(lite) { Object.assign(pace, { t: 0, n: 0, from: 0, hitch: 0, all: 0, since: performance.now(), step: lite ? lite + 1 : 0 }); }
+function keepPace() {
+  const now = performance.now(), gap = now - pace.t; pace.t = now; if (gap > 1500) { pace.from = now; pace.n = 0; return; } // tela estava parada ou escondida
+  pace.n++; pace.all++; if (gap > 120) pace.hitch++;
+  if (now - pace.from > 4000) { const fps = pace.n * 1000 / (now - pace.from); pace.from = now; pace.n = 0;
+    if (fps < 34 && now - pace.since > 5000) { if (pace.step < SHARP.length - 1) { pace.step++; if (SHARP[pace.step] < V.renderer.getPixelRatio()) V.renderer.setPixelRatio(SHARP[pace.step]); } else if (fps < 26) ctx.link.slow?.(); } }
+  if (now - pace.since > 45000) { ctx.link.pace?.({ fps: Math.round(pace.all * 1000 / (now - pace.since)), hitch: pace.hitch, step: pace.step }); pace.since = now; pace.all = pace.hitch = 0; }
+}
 function render(dt) {
+  if (ctx?.link) keepPace();
   update(dt);
   V.renderer.render(scene, cam);
 }
@@ -887,6 +904,29 @@ function place(x, y, z, yaw) { Object.assign(me, { x, y, z, vx: 0, vy: 0, vz: 0,
 function nudge(dx, dz) { const p = { x: me.x + dx, z: me.z + dz }; collide(p, RAD, me.y, STANCE[me.st].h + .2); me.x = p.x; me.z = p.z; }
 
 // ================= Início e fim =================
+// Arena pública: desenha uma vez, ainda na tela de carregamento, tudo o que pode aparecer (personagens, armas, granada, caixa e efeitos).
+// Sem isso o celular prepara cada modelo na primeira vez que ele surge, e o jogo trava por um instante no meio da partida.
+let warmed = null;
+async function warm() {
+  const wait = () => new Promise(ok => setTimeout(ok, 0)), r = V.renderer;
+  try {
+    for (const k in CHAR_MODELS) { await prepareLight(CHAR_MODELS[k].scene); await wait(); }
+    cam.position.set(me.x, EYE, me.z); cam.rotation.set(0, me.yaw, 0); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix();
+    for (const P of peers.values()) { P.A.root.traverse(o => { if (o.isMesh) o.castShadow = false; }); P.A.root.position.set(P.cur.x, 0, P.cur.z); show(P.A, true); } // a sombra do mapa é fixa: personagem não entra nela
+    if (warmed) { warmed.visible = true; scene.add(warmed); } else {
+      const g = warmed = new THREE.Group();
+      for (const k in CHARS) { const A = makeAvatar({ name: '', color: '#fff', char: k }, false); g.add(A.root); }
+      for (const k of WKEYS) { const h = { gunAt: new THREE.Group() }; setAvatarGun(h, k); if (h.gun) { await prepareLight(h.gun); g.add(h.gunAt); } await wait(); }
+      const n = V.nadeClone(); if (n) g.add(n); if (V.makeLoot) g.add(V.makeLoot('warm'));
+      const TX = V.fxTex(); if (TX) for (const k of ['smoke', 'spark']) g.add(new THREE.Sprite(new THREE.SpriteMaterial({ map: TX[k], transparent: true, depthWrite: false, blending: k === 'smoke' ? THREE.NormalBlending : THREE.AdditiveBlending })));
+      g.add(new THREE.Mesh(new THREE.CylinderGeometry(.006, .012, 1, 5, 1, true), tracerMat()), new THREE.Mesh(new THREE.PlaneGeometry(.09, .09), new THREE.MeshBasicMaterial({ map: TEX.hole, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 })));
+      g.traverse(o => { o.frustumCulled = false; if (o.isMesh) o.castShadow = false; }); scene.add(g);
+    }
+    warmed.position.set(me.x - Math.sin(me.yaw) * 6, 0, me.z - Math.cos(me.yaw) * 6);
+    for (let i = 0; i < 2; i++) { r.render(scene, cam); await wait(); }
+  } catch (e) { console.warn('preparo da arena', e); }
+  if (warmed) scene.remove(warmed); // fica guardado: assim nada do que foi preparado é descartado
+}
 async function start(c) {
   ctx = c; if (!built) build(); await loadChars();
   const r = V.renderer; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; r.shadowMap.autoUpdate = false; r.shadowMap.needsUpdate = true;
@@ -905,7 +945,8 @@ async function start(c) {
   for (const p of players) if (p.id !== myId()) peer(p.id);
   if (ctx.solo) makeDummies();
   lastSent = null; sendT = 0; pushHist(myId(), me.x, me.z);
-  V.setGyro(false); V.setWorld(render); on = true;
+  if (ctx.link) await warm();
+  resetPace(lite); V.setGyro(false); V.setWorld(render); on = true;
   if (!ctx.solo) ctx.pub({ t: 's', i: myId(), p: [+me.x.toFixed(2), +me.z.toFixed(2)], y: +me.yaw.toFixed(2), q: 0, w: Math.max(0, WKEYS.indexOf(ctx.wp())) });
 }
 function clearWorldFX(){for(const P of parts){P.s.parent?.remove(P.s);P.s.material.dispose()}parts.length=0;for(const T of tracers){T.m.parent?.remove(T.m);T.m.geometry.dispose();T.m.material.dispose()}tracers.length=0;for(const o of decals){o.parent?.remove(o);o.geometry.dispose();o.material.dispose()}decals=[];}
