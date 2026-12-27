@@ -1,4 +1,4 @@
-// Arena pública (Desafio modo Treino): até 70 pessoas e 30 NPCs no mapa Vale Verde. O servidor (wss) decide movimento, acertos e pontos.
+// Arena pública (Desafio modo Treino): até 90 pessoas e 10 NPCs no mapa Vale Verde. O servidor (wss) decide movimento, acertos e pontos.
 // Os pontos são de demonstração: não são NeewCoins e não passam pela carteira.
 // O acesso ao jogo é por window.NHG (index.html); ARENA chama o objeto "link" durante a partida.
 const G = window.NHG, $ = id => document.getElementById(id);
@@ -11,7 +11,7 @@ let real = false; const REAL_SERVER = window.NH_CONFIG?.arenaReal || null, W = (
 const unit = () => real ? 'NC' : 'pontos', address = () => real ? REAL_SERVER : SERVER;
 const DELAY = 150, KEY = 'nh_pub';
 const pts = n => Number(n).toLocaleString(window.NHI18N?.locale || 'pt-BR', { maximumFractionDigits: 2 });
-const ERRORS = { full: 'Essa arena está cheia. Escolha outra.', ending: 'Essa rodada está terminando. Tente de novo em alguns segundos.', no_points: 'Seus pontos de demonstração não bastam para essa entrada.', busy: 'O servidor está cheio agora. Tente de novo daqui a pouco.', invalid: 'Não consegui entrar. Tente de novo.' };
+const ERRORS = { full: 'Essa arena está cheia. Escolha outra.', ending: 'Essa rodada está terminando. Tente de novo em alguns segundos.', no_points: 'Seus pontos de demonstração não bastam para essa entrada.', busy: 'O servidor está cheio agora. Tente de novo daqui a pouco.', old_page: 'Saiu uma versão nova do jogo. Feche o jogo e abra de novo.', invalid: 'Não consegui entrar. Tente de novo.' };
 const REAL_ERRORS = { no_points: 'Seu saldo em NC não basta para esse desafio.', country: 'O Desafio modo Real ainda não está liberado no seu país.', bonus: 'Moedas de bônus não entram no Desafio modo Real. Use NC comprados ou ganhos.', kyc: 'Para desafios valendo NC, verifique sua conta (18+) na carteira.', paused: 'Sua conta está em pausa. Você pode voltar quando a pausa terminar.', closed: 'O Desafio modo Real está fechado agora.', login: 'Entre na sua conta de novo para jogar valendo NC.', nick: 'Escolha um apelido no seu perfil antes de entrar.', elsewhere: 'Sua conta abriu o jogo em outro aparelho.', busy: 'Não consegui confirmar com a carteira. Se algo foi descontado, volta sozinho em alguns minutos.', already_in: 'Você já está em um desafio.' };
 
 let ws = null, wanted = false, retry = 0, retryT = 0, listT = 0;
@@ -47,7 +47,7 @@ function build() {
   s.innerHTML = `<main><header><div class="marca"><img src="assets/logo.png" alt=""><b>NEEW<span>HONOR</span></b></div><button type="button" class="ajuda" id="pubBack" aria-label="Voltar"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg></button></header><div class="pg">
 <h1 id="pubT">Desafio modo Treino</h1>
 <p id="pubP">Treine no Vale Verde em rodadas de 10 minutos. Quem elimina fica com os pontos do adversário.</p>
-<p id="pubNpc" hidden>Junto com os jogadores há 30 NPCs, adversários controlados pelo computador, que caçam quem está jogando.</p>
+<p id="pubNpc" hidden>Junto com os jogadores há 10 NPCs, adversários controlados pelo computador, que caçam quem está jogando.</p>
 <div class="ficha pubBal"><p id="pubBalP">Pontos de demonstração: não valem dinheiro e não saem da sua carteira.</p><strong id="pubPts">10.000</strong></div>
 <p id="pubNote" hidden>O jogo fechou sozinho neste celular. Deixei o gráfico mais leve para a arena abrir.</p>
 <p id="pubMsg" role="status">Conectando…</p>
@@ -74,7 +74,7 @@ function cards() {
   arenas.forEach((a, i) => { const c = box.children[i], b = c.querySelector('button'), full = a.players >= a.capacity;
     c.querySelector('p').textContent = `${a.players} / ${a.capacity} jogadores` + (a.npcs ? ` + ${a.npcs} NPCs` : '') + (a.left != null ? ` · ${Math.ceil(a.left / 60000)} min restantes` : '');
     b.disabled = full || a.expired || want !== null || active !== null; b.textContent = full ? 'Cheia' : a.expired ? 'Encerrando' : 'Entrar'; });
-  $('pubNpc').hidden = !arenas.some(a => a.npcs); if (H) $('pubNpc').textContent = 'Junto com os jogadores há NPCs, adversários controlados pelo computador, que caçam quem está jogando.'; // no mapa novo a quantidade varia $('pubResume').hidden = active === null || inGame;
+  $('pubNpc').hidden = !arenas.some(a => a.npcs); $('pubResume').hidden = active === null || inGame;
 }
 export function open(mode) { const next = mode === true && !!REAL_SERVER; if (next !== real) { drop(); id = active = want = points = null; arenas = []; keep(); } real = next; if (real) { id = null; points = W()?.info ? W().balance() : null; } build(); dress(); wanted = true; clip = null; $('pubClip').hidden = true; G.show('pub'); $('pub').scrollTop = 0; message(ws?.readyState === 1 ? '' : 'Conectando…'); connect(); cards(); }
 function close() { hideResult(); wanted = false; want = null; drop(); G.show('menu'); }
@@ -97,7 +97,6 @@ function confirmEntry(entry) {
 }
 function confirmReal(entry) {
   if (points == null) return message('Conectando…'); if (blocked) return fail(blocked);
-  if (needMap && !H) { honor({ map: 'honra' }); return message('Baixando o mapa da arena. Tente de novo em alguns segundos.'); } // sem o mapa certo ninguém paga entrada if (points < entry) return fail('no_points', entry);
   G.nhModal('Confirmar entrada?', `Vamos descontar ${pts(entry)} NC da sua carteira. Você tem ${pts(points)} NC e fica com ${pts(points - entry)} NC. Se for eliminado, você perde esse valor. Saindo antes de eliminar alguém, ele volta.`, 'Confirmar e entrar', () => { hideResult(); enter(entry); });
 }
 let blocked = null;
@@ -130,10 +129,10 @@ function waitFilm(key, by) { const n = asked = performance.now(); film = null; c
 let got = null;
 function enter(entry) {
   want = entry; clip = film = mine = null; asked = 0; $('pubClip').hidden = true; message('Entrando na arena…'); cards();
-  if (id) send({ t: 'enter', entry }); else if (real) return; else send({ t: 'join', name: G.name(), char: G.myChar() });
+  if (id) ask(entry); else if (real) return; else send({ t: 'join', name: G.name(), char: G.myChar() });
 }
 const on = {
-  hello(m) { v2 = false; server = m.v | 0; needMap = m.map === 'honra'; honor(m); heals = m.heals ? { n: m.heals, on: 0, wait: 0 } : null; drawHeals(); if (reported) { send(reported); reported = null; } retry = 0; minOff = null; if (real) joinReal(); else if (id) send({ t: 'resume', ...id, name: G.name(), char: G.myChar() }); else { message('Escolha uma arena para entrar.'); }
+  hello(m) { v2 = false; server = m.v | 0; honor(m); heals = m.heals ? { n: m.heals, on: 0, wait: 0 } : null; drawHeals(); if (reported) { send(reported); reported = null; } retry = 0; minOff = null; if (real) joinReal(); else if (id) send({ t: 'resume', ...id, name: G.name(), char: G.myChar() }); else { message('Escolha uma arena para entrar.'); }
     send({ t: 'list' }); clearInterval(listT); listT = setInterval(() => { if (!inGame && !document.hidden) send({ t: 'list' }); }, 2000); },
   list(m) { arenas = m.arenas; cards(); },
   joined(m) {
@@ -141,14 +140,14 @@ const on = {
       id = { id: m.id }; blocked = m.blocked || null; balance(m.balance); active = m.active; track = [];
       if (active !== null) { if (inGame) G.status('Conexão restabelecida', 1500); else message('Você ainda está em uma partida.'); cards(); return; }
       if (inGame) over('A rodada terminou enquanto você estava desconectado.'); else if (points < 10 && !blocked && !$('pubResult')) return store(10 - points); else message('Escolha uma arena para entrar.');
-      cards(); if (want !== null) send({ t: 'enter', entry: want }); return;
+      cards(); if (want !== null) ask(want); return;
     }
-    id = { id: m.id, token: m.token }; keep(); balance(m.balance); if (want !== null) send({ t: 'enter', entry: want }); },
+    id = { id: m.id, token: m.token }; keep(); balance(m.balance); if (want !== null) ask(want); },
   resumed(m) {
     id = { id: m.id, token: m.token }; keep(); balance(m.balance); active = m.active; track = [];
     if (active !== null) { if (inGame) G.status('Conexão restabelecida', 1500); else message('Você ainda está em uma partida.'); cards(); return; }
     if (inGame) finish(); message(m.missed === 'eliminated_while_disconnected' ? 'Você foi eliminado enquanto estava desconectado.' : m.missed ? 'A rodada terminou enquanto você estava desconectado.' : 'Escolha uma arena para entrar.');
-    cards(); if (want !== null) send({ t: 'enter', entry: want });
+    cards(); if (want !== null) ask(want);
   },
   heals(m) { if (!heals) return; heals.n = m.n; heals.wait = performance.now() + (m.wait || 0); drawHeals(); },
   heal(m) { if (!inGame) return; if (window.ARENA?.on) ARENA.heal(m.i, true); if (m.i !== id.id || !heals) return; heals.n--; heals.on = performance.now() + m.ms; healSound(true); $('game').classList.add('healing'); drawHeals(); },
@@ -200,7 +199,16 @@ function over(text) { finish(); $('pubClip').hidden = !clip; message(text); card
 let endT = 0;
 // Servidor com o mapa novo: baixa os arquivos dele. O mapa antigo continua valendo para o servidor antigo.
 let honorLoad = null, needMap = false;
-function honor(m) { if (m.map !== 'honra') { H = null; return; } honorLoad ||= import('./honor-play.js?v=1').then(h => { H = h; build(); if (!$('pub').querySelector('.honorGfx')) h.qualityPicker($('pub').querySelector('.pg')); return h; }); honorLoad.then(h => { H = h; if (m.dev && !/^(www\.)?neewhonor\.com$/.test(location.hostname)) import('./honor-dev.js').then(d => d.panel({ send, H, G, enter })).catch(() => {}); }).catch(() => { honorLoad = null; }); }
+function loadHonor() { return honorLoad ||= import('./honor-play.js?v=1').then(h => { H = h; build(); if (!$('pub').querySelector('.honorGfx')) h.qualityPicker($('pub').querySelector('.pg')); return h; }).catch(e => { honorLoad = null; throw e; }); }
+function honor(m) {
+  needMap = m.map === 'honra'; if (!needMap) { H = null; return; }
+  loadHonor().then(h => { if (!needMap) return; H = h; if (m.dev && !/^(www\.)?neewhonor\.com$/.test(location.hostname)) import('./honor-dev.js').then(d => d.panel({ send, H, G, enter })).catch(() => {}); }).catch(() => {});
+}
+// Só entra com o mapa certo carregado: sem ele, a tela mostraria paredes que não existem no servidor.
+async function ask(entry) {
+  if (needMap) try { H = await loadHonor(); } catch (e) { if (want === entry) { want = null; message('Não consegui baixar o mapa. Confira sua internet e tente de novo.'); cards(); } return; }
+  if (want === entry) send({ t: 'enter', entry, map: 'honra' });
+}
 function finish() { ending = false; $('game').classList.remove('healing'); if (heals) heals.on = 0; if (!inGame) return; inGame = false; clearTimeout(endT); field = null; H?.finish(); hideMap(); saveKill(); mark(false); G.stop(); G.show('pub'); }
 function abandon() { finish(); close(); }
 
@@ -271,7 +279,7 @@ const link = {
   nade(a, p, o, m) { send({ t: 'nade', a, p, o, m }); },
   lost() { if (!inGame || leaving) return; leaving = true; stage = stage || 'play'; mark(true); clearInterval(beat); try { sessionStorage.setItem('nh_pub_gpu', '1'); } catch (e) {} location.reload(); }, // o celular derrubou o 3D: abre de novo mais leve
   async prepare() { const [maps, vale] = await Promise.all([import('./maps.js?v=14'), import('./public-map.js?v=3')]); maps.MAPS.vale = vale.PUBLIC_MAP; if (H) await H.prepare(maps.MAPS, k => { if ($('loadSub')) $('loadSub').textContent = Math.round(k * 100) + '%'; }); },
-  push(me, h, dt) { if (!ending) H?.link.push(me, h, dt); }, frame(dt, cam) { H?.link.frame(dt, cam); H?.view?.(cam, dt); },
+  push(me, h, dt) { if (!ending) H?.link.push(me, h, dt); }, frame(dt, cam) { H?.info.view?.(cam, dt); H?.link.frame(dt, cam); },
   input(c, me) {
     const now = performance.now(); if (ending || now - lastInput < 50 || ws?.readyState !== 1) return; lastInput = now;
     const r = (v, n) => Math.round(v * n) / n; send({ t: 'input', q: ++q, x: r(c.x, 100), y: r(c.y, 100), a: r(c.a, 1000), p: r(c.p, 1000), s: c.s, i: c.i, r: c.r || undefined, w: c.w, j: jumped || undefined }); jumped = false;
