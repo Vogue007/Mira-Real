@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { SHAFT, PLAZA_Y } from './honor-layout.js?v=1';
 import { OBELISK } from './honor-config.js?v=1';
 import { at, rockGeometry } from './public-map.js?v=3';
+import { createMagic } from './honor-magic.js?v=1';
 
 const GOLD = 0xffc45a, mix = (a, b, k) => a + (b - a) * k, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), smooth = (a, b, v) => { const k = clamp((v - a) / (b - a)); return k * k * (3 - 2 * k); };
 function rng(s) { return () => (s = s * 16807 % 2147483647) / 2147483647; }
@@ -35,10 +36,11 @@ export function createFx(scene, { tier, T, TEX, SUN, HAZE, clock, surface, heigh
   const mesh = (geo, mat, cast = true) => { const m = new THREE.Mesh(geo, mat); m.castShadow = cast; m.receiveShadow = true; group.add(m); return m; };
   // ---------- Materiais ----------
   // Linhas acesas correm da base ao topo; a intensidade tem teto para nunca cegar quem luta em volta.
-  const energy = (m, lines, k = 1) => { m.emissive = new THREE.Color(1, .6, .17); m.emissiveMap = lines; const before = m.onBeforeCompile; m.onBeforeCompile = s => { before?.(s); Object.assign(s.uniforms, { uTime: clock, uGlow: U.glow, uPulse: U.pulse, uBeat: U.beat }); s.vertexShader = 'varying float vUp;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\n vUp = (modelMatrix * vec4(position, 1.)).y - ${PLAZA_Y.toFixed(2)};`); s.fragmentShader = 'varying float vUp; uniform float uTime, uGlow, uPulse, uBeat;\n' + s.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n float run = pow(.5 + .5 * sin(vUp * 1.15 - uTime * 1.7), 6.); totalEmissiveRadiance *= (uGlow * 2.6 + run * (.35 + uPulse * 3.2) + uBeat * uPulse * 2.) * ${k.toFixed(2)};`).replace('#include <map_fragment>', '#include <map_fragment>\n float cut = texture2D(emissiveMap, vEmissiveMapUv).r; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.62, .38, .12), cut * .8);').replace('float roughnessFactor = roughness * texture2D( normalMap, vNormalMapUv ).b;', 'float roughnessFactor = roughness * texture2D( normalMap, vNormalMapUv ).b * mix(1., .5, texture2D(emissiveMap, vEmissiveMapUv).r);'); }; m.customProgramCacheKey = () => 'nh-energy' + k + tier; return m; };
+  const energy = (m, lines, k = 1) => { m.emissive = new THREE.Color(1, .6, .17); m.emissiveMap = lines; const before = m.onBeforeCompile; m.onBeforeCompile = s => { before?.(s); Object.assign(s.uniforms, { uTime: clock, uGlow: U.glow, uPulse: U.pulse, uBeat: U.beat }); s.vertexShader = 'varying float vUp;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\n vUp = (modelMatrix * vec4(position, 1.)).y - ${PLAZA_Y.toFixed(2)};`); s.fragmentShader = 'varying float vUp; uniform float uTime, uGlow, uPulse, uBeat;\n' + s.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n float run = pow(.5 + .5 * sin(vUp * 1.15 - uTime * 1.7), 6.); totalEmissiveRadiance *= (uGlow * 2. + run * (.3 + uPulse * 2.6) + uBeat * uPulse * 2.) * ${k.toFixed(2)};`).replace('#include <map_fragment>', '#include <map_fragment>\n float cut = texture2D(emissiveMap, vEmissiveMapUv).r; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.62, .38, .12), cut * .8);').replace('float roughnessFactor = roughness * texture2D( normalMap, vNormalMapUv ).b;', 'float roughnessFactor = roughness * texture2D( normalMap, vNormalMapUv ).b * mix(1., .5, texture2D(emissiveMap, vEmissiveMapUv).r);'); }; m.customProgramCacheKey = () => 'nh-energy' + k + tier; return m; };
   const texScale = high ? 2 : 1, faces = faceLines(texScale), bands = [bandLines(texScale / (high ? 1 : 2) || .5, 0), bandLines(texScale / (high ? 1 : 2) || .5, 3)]; own.push(faces, ...bands);
-  const obs = o => surface(tier, 'obsidian', { color: pbr ? 0x6d6a70 : 0x55525a, rough: .62, metalness: .05, envMapIntensity: 1.25, bump: .3, ...o }), plain = obs(), lit = energy(obs(), faces), gold = surface(tier, 'gold', { color: pbr ? 0xe6a53c : 0xd9a24a, rough: .95, metalness: 1, bump: .5, envMapIntensity: 1.55 });
+  const obs = o => surface(tier, 'obsidian', { color: pbr ? 0x7d7a80 : 0xffffff, rough: .62, metalness: .05, envMapIntensity: 1.25, bump: .3, ...o }), plain = obs(), lit = energy(obs(), faces), gold = surface(tier, 'gold', { color: pbr ? 0xe6a53c : 0xd9a24a, rough: .95, metalness: 1, bump: .5, envMapIntensity: 1.55 });
   if (!pbr) { gold.emissive = new THREE.Color(0x3a2408); }
+  if (!pbr) for (const m of [plain, lit]) m.color.setScalar(2.6);
   const tint = (g, c) => { const n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const v = typeof c === 'function' ? c(g.attributes.position.getY(i)) : c; a.set([v, v, v], i * 3); } g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g; };
   // ---------- Base em degraus: o mesmo contorno recortado das caixas de colisão ----------
   const notch = (a, b, c) => [[a, -b], [c, -b], [c, -c], [b, -c], [b, -a]]; // um canto; repetido 4 vezes
@@ -47,7 +49,7 @@ export function createFx(scene, { tier, T, TEX, SUN, HAZE, clock, surface, heigh
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.computeVertexNormals(); return mesh(tint(g, y => mix(.55, 1, smooth(0, .8, y))), mat); }
   plinth(5, 3.6, 4.4, -.3, .5, .05, plain); plinth(5, 3.6, 4.4, .5, .58, .02, gold, .04); plinth(5, 3.6, 4.4, .58, 1.6, .05, plain, .1); plinth(5, 3.6, 4.4, 1.58, 1.7, .04, gold, .05);
   plinth(3.7, 2.7, 3.3, 1.7, 2.62, .05, plain, .03); plinth(3.7, 2.7, 3.3, 2.6, 2.72, .04, gold, .02); plinth(3.7, 2.7, 3.3, 2.7, 2.8, .06, plain, .3);
-  const bandMat = bands.map(b => energy(obs({ rough: .42 }), b, .8)); for (let i = 0; i < 4; i++) { const r = i * Math.PI / 2; for (const [w, h, y, z, k] of [[3.3, .78, 1.08, 2.425, 0], [2.4, .6, 2.14, 1.835, 1]]) { const g = new THREE.PlaneGeometry(w, h); g.applyMatrix4(at(0, y, 0, 0, r).multiply(new THREE.Matrix4().makeTranslation(0, 0, z))); mesh(tint(g, 1), bandMat[k], false); } }
+  const bandMat = bands.map(b => energy(obs({ rough: .42 }), b, .8)); if (!pbr) bandMat.forEach(m => m.color.setScalar(2.6)); for (let i = 0; i < 4; i++) { const r = i * Math.PI / 2; for (const [w, h, y, z, k] of [[3.3, .78, 1.08, 2.425, 0], [2.4, .6, 2.14, 1.835, 1]]) { const g = new THREE.PlaneGeometry(w, h); g.applyMatrix4(at(0, y, 0, 0, r).multiply(new THREE.Matrix4().makeTranslation(0, 0, z))); mesh(tint(g, 1), bandMat[k], false); } }
   // ---------- Fuste afinado, com cantos chanfrados em ouro ----------
   const Y0 = 2.8, Y1 = 10, side = y => SHAFT(y) / 2; { const cut = .17, quad = (m, a, b, c, d, uv = [0, 0, 1, 0, 0, 1, 1, 1]) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([...a, ...b, ...c, ...b, ...d, ...c], 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute([uv[0], uv[1], uv[2], uv[3], uv[4], uv[5], uv[2], uv[3], uv[6], uv[7], uv[4], uv[5]], 2)); g.computeVertexNormals(); return [tint(g, y => mix(.72, 1.05, smooth(2.8, 4, y))), m]; };
     const a = side(Y0), b = side(Y1); for (let i = 0; i < 4; i++) { const r = at(0, 0, 0, 0, i * Math.PI / 2), add = q => { q[0].applyMatrix4(r); mesh(...q); }; add(quad(lit, [-a + cut, Y0, a], [a - cut, Y0, a], [-b + cut, Y1, b], [b - cut, Y1, b])); add(quad(plain, [a - cut, Y0, a], [a, Y0, a - cut], [b - cut, Y1, b], [b, Y1, b - cut], [0, 0, .15, 0, 0, 4, .15, 4]));
@@ -66,13 +68,13 @@ export function createFx(scene, { tier, T, TEX, SUN, HAZE, clock, surface, heigh
     const m = surface(tier, 'paving', { color: 0xd8d2c6, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, rough: .92, metalness: 0, envMapIntensity: .8, patch: s => { Object.assign(s.uniforms, { uMask: { value: mask }, uTime: clock, uGlow: U.glow, uPulse: U.pulse, uBeat: U.beat, uObs: { value: TEX.obsidian } }); s.vertexShader = 'varying vec2 vAt;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vAt = position.xz;');
       s.fragmentShader = 'varying vec2 vAt; uniform sampler2D uMask, uObs; uniform float uTime, uGlow, uPulse, uBeat;\n' + s.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
         float rr = length(vAt); vec3 pm = texture2D(uMask, vec2(vAt.x, -vAt.y) / ${(2 * (OBELISK.plaza + .8)).toFixed(2)} + .5).rgb; float grain = texture2D(map, vAt / 9.7).g, worn = smoothstep(.02, .2, grain);
-        vec3 slab = mix(diffuseColor.rgb * 1.15, texture2D(uObs, vAt / 2.7).rgb * .75, step(6.6, rr) * step(rr, 8.6) * .75 + step(rr, 4.2) * .6); slab *= 1. - pm.b * .62; float metal = pm.r * mix(.55, 1., worn);
+        vec3 slab = mix(diffuseColor.rgb * 1.15, texture2D(uObs, vAt / 2.7).rgb * ${pbr ? '.75' : '1.5'}, step(6.6, rr) * step(rr, 8.6) * .75 + step(rr, 4.2) * .6); slab *= 1. - pm.b * .62; float metal = pm.r * mix(.55, 1., worn);
         diffuseColor.rgb = mix(slab, vec3(.86, .56, .17) * mix(.55, 1.1, worn), metal); diffuseColor.rgb *= mix(.45, 1., smoothstep(2.3, 3.8, rr)); diffuseColor.a = 1. - smoothstep(12.7, 14.4, rr + (grain - .12) * 5. + pm.b * .8);`)
         .replace('float roughnessFactor = roughness * texture2D( normalMap, vNormalMapUv ).b;', 'float roughnessFactor = mix(roughness * texture2D( normalMap, vNormalMapUv ).b, .3, metal);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = metal;')
         .replace('#include <emissivemap_fragment>', 'float go = pow(.5 + .5 * sin(rr * 1.1 - uTime * 2.1), 5.); totalEmissiveRadiance += vec3(1., .62, .2) * pm.g * (uGlow * 1.9 + go * (.5 + uPulse * 2.4) + uBeat * uPulse * 1.4); totalEmissiveRadiance += vec3(1., .6, .2) * uGlow * .05 * exp(-abs(rr - 11.8) * 1.6);'); } });
-    const p = new THREE.Mesh(g, m); p.position.y = .02; p.receiveShadow = true; p.renderOrder = 1; group.add(p); }
+    tint(g, 1); const p = new THREE.Mesh(g, m); p.position.y = .02; p.receiveShadow = true; p.renderOrder = 1; group.add(p); }
   // ---------- Lascas soltas na borda da praça ----------
-  { const R = rng(5); for (let i = 0; i < 26; i++) { const a = R() * 6.283, r = 13 + R() * 1.4, s = .06 + R() * .13; const g = rockGeometry(s * 2, s * 1.6, s * .8, i); g.applyMatrix4(at(Math.cos(a) * r, 0, Math.sin(a) * r, 0, R() * 3)); mesh(tint(g, .5), plain, false); } }
+  { const R = rng(5); for (let i = 0; i < 26; i++) { const a = R() * 6.283, r = 13 + R() * 1.4, s = .03 + R() * .07; const g = rockGeometry(s * 2, s * 1.6, s * .8, i); g.applyMatrix4(at(Math.cos(a) * r, 0, Math.sin(a) * r, 0, R() * 3)); mesh(tint(g, 1.5), plain, false); } }
 
   // ================= Cúpula =================
   const add = { transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor };
@@ -91,25 +93,25 @@ export function createFx(scene, { tier, T, TEX, SUN, HAZE, clock, surface, heigh
         #endif
         float f = pow(1. - abs(dot(N, V)), 3.);
         // favos: o número de colunas é inteiro; duas escalas se misturam enquanto a cúpula encolhe
-        float want = log2(max(uR * 6.2831853 / 1.5, 8.)), k0 = exp2(floor(want)), t = fract(want); vec2 b = vec2(az / 6.2831853, arc / (uR * 6.2831853)); float px = fwidth(arc) / (uR * 6.2831853) + 1e-7, c0, c1; float cone = 1. - smoothstep(.55, .85, el);
+        float want = log2(max(uR * 6.2831853 / 1.75, 8.)), k0 = exp2(floor(want)), t = fract(want); vec2 b = vec2(az / 6.2831853, arc / (uR * 6.2831853)); float px = fwidth(arc) / (uR * 6.2831853) + 1e-7, c0, c1; float cone = 1. - smoothstep(.55, .85, el);
         float hx = comb(b * k0 + ripple * .05, px * k0, c0); float cell = c0;
         #if LEVEL > 0
-        hx = mix(hx, comb(b * k0 * 2. + ripple * .05, px * k0 * 2., c1), smoothstep(.35, .65, t)); cell = mix(c0, c1, step(.5, t));
+        hx = mix(hx, comb(b * k0 * 2. + ripple * .05, px * k0 * 2., c1), smoothstep(.44, .56, t)); cell = mix(c0, c1, step(.5, t));
         #endif
         hx *= cone; float lit = pow(.5 + .5 * sin(uTime * .9 + cell * 40.), 10.) * cone;
         // ondas a partir do ponto em que alguém encosta
         float touch = distance(W, uNear.xyz), hit = exp(-uNear.w * 1.6) * exp(-touch * .28) * pow(.5 + .5 * cos(touch * 3.2 - uNear.w * 11.), 3.);
         float sweep = pow(.5 + .5 * sin(arc * .35 - uTime * 1.3 + ripple * 3.), 14.);
         vec3 amber = vec3(1., .58, .14), goldc = vec3(1., .76, .34), white = vec3(1., .95, .82); vec3 c = vec3(0.);
-        c += amber * f * (.09 + .15 * mid); c += mix(amber, goldc, close) * hx * (.006 + .04 * mid + .26 * close) * (.35 + ripple * 1.1); c += goldc * lit * (.008 + .045 * close); c += amber * sweep * (.018 + .07 * close); c += white * hit * (.5 + hx * 1.4);
+        c += amber * f * (.09 + .15 * mid) * ${high ? '1.' : '.22'}; c += mix(amber, goldc, close) * hx * (.006 + .035 * mid + .19 * close) * (.35 + ripple * 1.1); c += goldc * lit * (.008 + .045 * close); c += amber * sweep * (.018 + .07 * close); c += white * hit * (.5 + hx * 1.4)${high ? '' : ' * .4'};
         #if LEVEL > 1
         float bolt = abs(ns(vec2(az * uR * .55, arc * .55 + floor(uTime * 9.) * 7.)) - .5), when = step(.965, h1(vec2(floor(uTime * 3.), floor(az * uR / 9.)))); c += white * (1. - smoothstep(0., .02, bolt)) * when * close * exp(-up * .35) * .8;
         #endif
         c += goldc * pow(max(dot(reflect(-sun, N), V), 0.), 160.) * .22 * mid;
         // linha de luz no encontro com o chão
         float line = exp(-up * 16.), foot = exp(-up * 1.9); c += mix(goldc, white, .35) * line * (.6 + .3 * ripple) + amber * foot * (.13 + .08 * uClose + .14 * ripple);
-        c *= (1. + uBeat * (.25 + uSync * .5)); c *= uShow; float a = clamp((f * .05 + close * (.03 + hx * .1) + line * .3 + foot * .05) * uShow, 0., .42);
-        gl_FragColor = vec4(min(c, vec3(1.6)), a);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}` });
+        c *= (1. + uBeat * (.25 + uSync * .5)); c *= uShow${high ? '' : ' * .72'}; float a = clamp((f * ${high ? '.05' : '.12'} + close * (.03 + hx * .1) + line * .3 + foot * .05) * uShow, 0., .42);
+        gl_FragColor = vec4(min(c, vec3(${high ? '1.6' : '.62'})), a);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}` });
   { const cols = high ? 160 : 96, rows = high ? 40 : 24, p = [], idx = [], w = cols + 1, E = [-1, -.45]; for (let j = 0; j <= rows; j++) E.push(Math.pow(j / rows, 1.25) * Math.PI / 2); E.forEach((e, j) => { for (let i = 0; i <= cols; i++) { const a = i / cols * 6.2831853 - Math.PI; j < 2 ? p.push(Math.cos(a), e, Math.sin(a)) : p.push(Math.cos(a) * Math.cos(e), Math.sin(e), Math.sin(a) * Math.cos(e)); } }); for (let j = 0; j < E.length - 1; j++) for (let i = 0; i < cols; i++) { const a = j * w + i; idx.push(a, a + 1, a + w, a + 1, a + w + 1, a + w); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setIndex(idx); const m = new THREE.Mesh(g, dome); m.frustumCulled = false; m.renderOrder = 6; scene.add(m); own.dome = m; }
   // Partículas junto do trecho da cúpula mais perto de quem joga
@@ -124,6 +126,7 @@ export function createFx(scene, { tier, T, TEX, SUN, HAZE, clock, surface, heigh
   // Onda final da comemoração
   const wave = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 20, 0, 6.2832, 0, Math.PI / 2 + .12), new THREE.ShaderMaterial({ ...add, side: THREE.DoubleSide, uniforms: { uK: { value: 0 } }, vertexShader: 'varying vec3 vN, vW; varying float vY; void main(){ vY = position.y; vec4 w = modelMatrix * vec4(position, 1.); vW = w.xyz; vN = normalize(position); gl_Position = projectionMatrix * viewMatrix * w; }', fragmentShader: 'varying vec3 vN, vW; varying float vY; uniform float uK; void main(){ float f = pow(1. - abs(dot(vN, normalize(cameraPosition - vW))), 2.), k = (f * .7 + exp(-max(vY, 0.) * 9.) * .5) * (1. - uK) * smoothstep(0., .08, uK); gl_FragColor = vec4(vec3(1., .74, .32) * k, k * .3);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}' })); wave.position.y = PLAZA_Y; wave.visible = false; wave.renderOrder = 9; wave.frustumCulled = false; scene.add(wave);
 
+  const magic = createMagic(scene, { T, clock, rune, paint, core: U.core, beat: U.beat }); own.push(magic);
   let shown = 0, burst = -1, R = 400, touched = -1e9;
   return {
     field: U.field, ring: U.ring, get radius() { return shown > .01 ? R : 0; }, get show() { return shown; }, near: U.near, lights: U,
@@ -135,7 +138,7 @@ export function createFx(scene, { tier, T, TEX, SUN, HAZE, clock, surface, heigh
       U.beat.value = beat * (s.pulse > .05 ? 1 : .3); U.sync.value = s.sync; U.glow.value += (s.glow - U.glow.value) * Math.min(1, dt * 1.5); U.pulse.value += (s.pulse - U.pulse.value) * Math.min(1, dt * 1.5); U.core.value += (s.core - U.core.value) * Math.min(1, dt * 1.5);
       U.near.value.w = (performance.now() - touched) / 1000; U.field.value.set(R, 0); U.ring.value = shown * (.8 + .25 * beat * s.sync); own.dome.visible = shown > .01; const D = dome.uniforms; D.uR.value = R; D.uShow.value = shown; D.uClose.value = Math.min(1, speed); D.eye.value.copy(cam.position);
       const px = innerHeight * .9; for (const m of [sparks, dust, orbit]) m.material.uniforms.uSize.value = px; const S = sparks.material.uniforms; S.uAngle.value = Math.atan2(cam.position.z, cam.position.x); S.uShow.value = shown * smooth(34, 14, Math.abs(R - Math.hypot(cam.position.x, cam.position.z))); sparks.visible = S.uShow.value > .01; dust.material.uniforms.uEye.value.copy(cam.position);
-      const O = orbit.material.uniforms.uShow; O.value += (s.orbit * shown - O.value) * Math.min(1, dt); orbit.visible = O.value > .01; const B = beam.material.uniforms.uShow; B.value += (s.beam * shown - B.value) * Math.min(1, dt * .8); beam.visible = B.value > .01; crystal.rotation.y = t * .35; crystal.position.y = 11.24 + Math.sin(t * .9) * .025;
+      const O = orbit.material.uniforms.uShow; O.value += (s.orbit * shown - O.value) * Math.min(1, dt); orbit.visible = O.value > .01; const B = beam.material.uniforms.uShow; B.value += (s.beam * shown - B.value) * Math.min(1, dt * .8); beam.visible = B.value > .01; magic.step(cam, s, shown, dt); crystal.rotation.y = t * .35; crystal.position.y = 11.24 + Math.sin(t * .9) * .025;
       if (burst > 0) { const k = (performance.now() - burst) / 3200; wave.visible = k < 1; if (k < 1) { wave.scale.setScalar(2 + 70 * (1 - (1 - k) ** 2)); wave.material.uniforms.uK.value = k; U.glow.value = Math.max(U.glow.value, 1.1 * (1 - k)); } else burst = -1; }
     },
     settle(cam, st) { for (let i = 0; i < 8; i++) this.step(cam, st, 1); }, // painel de testes: mostra a fase já estabilizada

@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { PLAZA_Y } from './honor-layout.js?v=1';
 
 export function createPost(renderer) {
-  const size = new THREE.Vector2(), cam2 = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)), scene2 = new THREE.Scene(); quad.frustumCulled = false; scene2.add(quad);
+  const size = new THREE.Vector2(), cam2 = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)), scene2 = new THREE.Scene(), empty = new THREE.Scene(); quad.frustumCulled = false; scene2.add(quad);
   const vs = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }', shader = (uniforms, fragmentShader, o) => new THREE.ShaderMaterial({ uniforms, vertexShader: vs, fragmentShader, depthTest: false, depthWrite: false, ...o });
   const main = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 }); main.depthTexture = new THREE.DepthTexture(4, 4, THREE.UnsignedIntType);
   const half = Array.from({ length: 5 }, () => new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, depthBuffer: false }));
@@ -27,7 +27,9 @@ export function createPost(renderer) {
     target: main,
     draw(scene, cam, overlay, fx, time) {
       renderer.getDrawingBufferSize(size); if (main.width !== size.x || main.height !== size.y) { main.setSize(size.x, size.y); half.forEach((r, i) => r.setSize(Math.max(2, size.x >> i + 1), Math.max(2, size.y >> i + 1))); }
-      const auto = renderer.autoClear; renderer.setRenderTarget(main); renderer.autoClear = true; renderer.render(scene, cam); overlay?.(renderer, cam); renderer.autoClear = false;
+      const auto = renderer.autoClear; renderer.setRenderTarget(main); renderer.autoClear = true; renderer.render(scene, cam); renderer.autoClear = false;
+      // Os efeitos de combate desenham depois que a imagem já foi resolvida: uma passada vazia resolve de novo, agora com eles.
+      if (overlay && (renderer.setRenderTarget(main), overlay(renderer, cam))) { renderer.setRenderTarget(null); renderer.setRenderTarget(main); renderer.render(empty, cam); }
       let from = main; half.forEach((r, i) => { down.uniforms.t.value = from.texture; down.uniforms.px.value.set(.5 / r.width, .5 / r.height); down.uniforms.first.value = i ? 0 : 1; pass(down, r); from = r; });
       for (let i = half.length - 1; i > 0; i--) { up.uniforms.t.value = half[i].texture; up.uniforms.px.value.set(1 / half[i].width, 1 / half[i].height); pass(up, half[i - 1]); }
       const U = last.uniforms, e = cam.projectionMatrix.elements; U.proj.value.set(1 / e[0], 1 / e[5], e[14], e[10]); U.inv.value.copy(cam.matrixWorld); U.eye.value.copy(cam.position); U.uR.value = fx?.radius || 0; U.uShow.value = fx?.radius ? fx.show : 0; U.uTime.value = time; U.px.value.set(1 / size.x, 1 / size.y); pass(last, null); renderer.autoClear = auto;
