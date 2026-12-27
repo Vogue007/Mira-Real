@@ -17,9 +17,10 @@ let shut = null;
 export function play(c) {
   shut?.(); const wrap = document.createElement('div'), note = document.createElement('p'), v = document.createElement('video'), bar = document.createElement('div'), again = document.createElement('button'), close = document.createElement('button');
   wrap.id = 'pubReplay'; const label = document.createElement('span'); label.textContent = c.note.trim(); note.append(label); if (c.name) note.append(' ' + c.name);
-  v.playsInline = true; v.preload = 'auto'; v.src = URL.createObjectURL(c.blob); again.type = close.type = 'button'; again.textContent = 'Rever'; close.textContent = 'Fechar'; bar.append(again, close); wrap.append(v, note, bar); document.getElementById('pub').appendChild(wrap);
+  v.playsInline = true; v.preload = 'auto'; v.src = URL.createObjectURL(c.blob); again.type = close.type = 'button'; const en = window.NHI18N?.lang; again.textContent = c.save && { en: 'Watch again', es: 'Ver otra vez' }[en] || 'Rever'; close.textContent = c.save && { en: 'Close', es: 'Cerrar' }[en] || 'Fechar'; bar.append(again, close); wrap.append(v, note, bar); document.getElementById('pub').appendChild(wrap);
   let from = 0; // o vídeo tem de 10 a 20 s: começa nos 10 finais
   const go = () => { try { v.currentTime = from; } catch (e) {} v.play().catch(() => {}); };
+  if (c.save) { const keep = document.createElement('button'); keep.type = 'button'; keep.className = 'gold'; keep.textContent = c.save; keep.onclick = () => window.CLIP.share(c, 'NEEWHONOR'); bar.prepend(keep); wrap.classList.add('notr'); } // celular: abre o menu do aparelho com Salvar vídeo; computador: baixa o arquivo
   v.onloadedmetadata = () => { const d = Number.isFinite(v.duration) && v.duration > 0 ? v.duration : c.secs; from = Math.max(0, d - SHOW); if (from) go(); };
   v.onerror = () => { label.textContent = 'Este aparelho não conseguiu abrir a gravação.'; };
   again.onclick = go; close.onclick = shut = () => { shut = null; v.pause(); URL.revokeObjectURL(v.src); v.removeAttribute('src'); wrap.remove(); };

@@ -704,8 +704,9 @@ window.VM3 = {
   // ---- ganchos do modo Arena 3D (sem câmera) ----
   setWorld(fn) { world = fn || null; }, setGyro(on) { st.gyro = !!on; if (!on) mot.yawV = mot.pitchV = mot.rollV = 0; },
   look(dYawDeg, dPitchDeg) { mot.lx += dYawDeg; mot.ly += dPitchDeg; }, walk(k) { st.walk = k; },
-  gunClone(k) { const m = models[k]; if (!m) return null; const g = new THREE.Group(); g.rotation.y = m.rotation.y; const c = m.children[0].clone(); const rm = [];
-    c.traverse(o => { if (o.isSkinnedMesh || o.userData.sleeve || o.name === 'Mag2') rm.push(o); else if (o.isMesh && o.userData.orig) o.material = o.userData.orig; }); rm.forEach(o => o.parent.remove(o)); g.add(c); return g; },
+  gunClone(k) { const m = models[k]; if (!m) return null; const g = new THREE.Group(); g.rotation.y = m.rotation.y; const src = [], c = m.children[0].clone(); const rm = []; let i = 0;
+    m.children[0].traverse(o => src.push(o)); // clone() copia userData como JSON: o material original só existe na peça de origem
+    c.traverse(o => { const from = src[i++]; if (o.isSkinnedMesh || o.userData.sleeve || o.name === 'Mag2') rm.push(o); else if (o.isMesh && from.userData.orig) o.material = from.userData.orig; }); rm.forEach(o => o.parent.remove(o)); g.add(c); return g; },
   setSkin(code) { skinCode = PAINTS[code] ? code : null; if (Object.keys(models).length) applySkin(); },
   nadeClone() { return nadeModel ? nadeModel.clone() : null; }, makeLoot, animLoot, slim, fxTex() { return TX; },
   get renderer() { return renderer; }, get envMap() { return scene && scene.environment; }, hasOrient() { return W3.has; }, setZoom(z) { W3.zoom = z || 1; },

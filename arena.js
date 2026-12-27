@@ -450,6 +450,8 @@ function onFireUp(e) { if (input.fireLook && e.pointerId === input.fireLook.id) 
 function onMouseMove(e) { if (input.locked) { input.dx += e.movementX; input.dy += e.movementY; } }
 function onMouseDown(e) { if (!input.locked) return; if (e.button === 0) { ctx.setFiring(true); input.mouseFire = true; } if (e.button === 2) ctx.setAim(true); }
 function onMouseUp(e) { if (e.button === 0 && input.mouseFire) { ctx.setFiring(false); input.mouseFire = false; } if (e.button === 2 && input.locked) ctx.setAim(false); }
+// Dedo ou tecla que ficou "preso" (ligação, troca de app, giro do celular, conexão que caiu): para de andar e de atirar.
+function release() { input.joy = input.look = input.fireLook = null; input.keys = {}; input.dx = input.dy = 0; input.mouseFire = false; if (on) ctx.setFiring(false); }
 function onLock() { input.locked = document.pointerLockElement === pad; }
 function onKey(e) { const d = e.type === 'keydown'; const k = e.code; if(d && document.querySelector('dialog[open]')) return; if (/^(Key[WASD]|Arrow(Up|Down|Left|Right)|ShiftLeft)$/.test(k)) { input.keys[k] = d; e.preventDefault(); }
   if (on && d && !e.repeat) { if (k === 'Space') { jump(); e.preventDefault(); } if (k === 'KeyC') stance(); } }
@@ -474,6 +476,7 @@ function bindInput() {
   pad.addEventListener('pointerdown', onPadDown); addEventListener('pointermove', onPadMove); addEventListener('pointerup', onPadUp); addEventListener('pointercancel', onPadUp);
   fire.addEventListener('pointerdown', onFireDown); fire.addEventListener('pointermove', onFireMove); fire.addEventListener('pointerup', onFireUp); fire.addEventListener('pointercancel', onFireUp);
   addEventListener('mousemove', onMouseMove); addEventListener('mousedown', onMouseDown); addEventListener('mouseup', onMouseUp);
+  addEventListener('blur', release); addEventListener('orientationchange', release); document.addEventListener('visibilitychange', () => document.hidden && release());
   document.addEventListener('pointerlockchange', onLock); addEventListener('keydown', onKey); addEventListener('keyup', onKey);
   const tap = (id, f) => { const b = document.getElementById(id); if (b) b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); f(); }); };
   tap('bJump', jump); tap('bStance', stance);
@@ -923,7 +926,7 @@ function draw2d(g) {
   if (near) { _v.set(near.position.x, near.position.y + .6, near.position.z).project(cam); const behind = _v.z > 1, onS = !behind && Math.abs(_v.x) < .92 && Math.abs(_v.y) < .92;
     let x = (_v.x + 1) / 2 * W, y = (1 - _v.y) / 2 * H; if (behind) { x = W - x; y = H - y; }
     g.save(); g.font = '700 12px system-ui'; g.textAlign = 'center'; g.fillStyle = 'rgba(120,240,255,.95)';
-    if (onS) g.fillText('📦 ' + Math.round(nd) + ' m', x, y - 30);
+    if (onS) g.fillText('◆ ' + Math.round(nd) + ' m', x, y - 30);
     else { const m = 34, cx = W / 2, cy = H / 2, dx = x - cx, dy = y - cy, kk = Math.min((W / 2 - m) / Math.abs(dx || 1e-3), (H / 2 - m) / Math.abs(dy || 1e-3)), ax = cx + dx * kk, ay = cy + dy * kk, an = Math.atan2(dy, dx);
       g.translate(ax, ay); g.fillText(Math.round(nd) + ' m', 0, an > 0 ? -16 : 24); g.rotate(an); g.beginPath(); g.moveTo(14, 0); g.lineTo(-8, -10); g.lineTo(-3, 0); g.lineTo(-8, 10); g.closePath(); g.fill(); }
     g.restore(); }
@@ -993,7 +996,7 @@ function stop() {
 function onNet(d) { if (!on || !d) return; if (d.t === 's') onState(d); else if (d.t === 'f') onRemoteFire(d); else if (d.t === 'n') onRemoteNade(d); }
 
 window.ARENA = {
-  start, stop, onNet, fire, throwNade, aimLock, draw2d, hurtFrom, respawn, place, nudge, heal, remake, forget(k) { delete SCENES[k]; }, get cam() { return cam; }, get world() { return WORLD; }, get me() { return me; },
+  start, stop, onNet, fire, throwNade, aimLock, draw2d, release, hurtFrom, respawn, place, nudge, heal, remake, forget(k) { delete SCENES[k]; }, get cam() { return cam; }, get world() { return WORLD; }, get me() { return me; },
   checkShot, checkNade, near, posOf, jump, stance, get stanceNow() { return me.st; }, addLoot, removeLoot, clearLoot,
   get on() { return on; }, MAPS: MAP_KEYS, get map() { return MAPKEY; }, CHARS: Object.keys(CHARS), loadChars,
   _debug: { me, peers, hist, get BOXES() { return BOXES; }, get SOLID() { return SOLID; }, get SPAWN_F() { return SPAWN_F; }, get SPAWN_A() { return SPAWN_A; }, get PATROL() { return PATROL; }, rayMap, rayPlayer, collide, dummies, pose: poseAvatar, set botsOff(v) { botsOff = !!v; } },

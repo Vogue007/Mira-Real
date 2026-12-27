@@ -14,7 +14,8 @@
     matchMedia('(pointer: coarse)').matches;
   const ios = /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
     (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  const duration = 4000;
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches; // sem animação: só a imagem, por pouco tempo
+  const duration = still ? 900 : 4000;
   let elapsed = 0, last = null, frame = 0, finished = false, started = false, playing = false, ready = false, fallbackAt = 0, playAttempt = 0;
   window.nhIntroActive = true;
   const blocked = () => mobile && portrait.matches;
@@ -52,6 +53,7 @@
     frame = requestAnimationFrame(tick);
   }
   async function play() {
+    if (still) { ready = true; return; }
     if (!canRun() || playing || video.ended) return;
     const attempt = ++playAttempt;
     playing = true;
@@ -63,6 +65,7 @@
       try { await video.play(); } catch (_) { if (attempt === playAttempt) ready = true; }
     } finally { if (attempt === playAttempt) playing = false; }
   }
+  intro.addEventListener('click', () => { if (canRun() && ready) finish(); }); // um toque pula
   video.addEventListener('playing', () => { if (canRun()) ready = true; else video.pause(); });
   video.addEventListener('error', () => { ready = true; });
   function sync() {
