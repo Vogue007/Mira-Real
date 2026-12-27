@@ -47,7 +47,7 @@ const send = m => { if (ws?.readyState === 1) ws.send(JSON.stringify(m)); };
 function build() {
   if ($('pub')) return;
   const s = document.createElement('section'); s.className = 'screen nh'; s.id = 'pub';
-  s.innerHTML = `<main><header><div class="marca"><img src="assets/logo.png" alt=""><b>NEEW<span>HONOR</span></b></div><button type="button" class="ajuda" id="pubBack" aria-label="Voltar"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg></button></header><div class="pg">
+  s.innerHTML = `<main><header><div class="marca"><img src="assets/logo.png" alt=""><b>NEEW<span>HONOR</span></b></div><div class="pubHd"><span id="pubChip"></span></div><button type="button" class="ajuda" id="pubGear" aria-label="Qualidade gráfica" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7h-9"/><path d="M14 17H5"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/></svg></button><button type="button" class="ajuda" id="pubBack" aria-label="Voltar"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg></button></header><div class="pg">
 <h1 id="pubT">Desafio modo Treino</h1>
 <p id="pubP">Treine no Vale Verde em rodadas de 10 minutos. Quem elimina fica com os pontos do adversário.</p>
 <p id="pubNpc" hidden>Junto com os jogadores há 10 NPCs, adversários controlados pelo computador, que caçam quem está jogando.</p>
@@ -58,11 +58,15 @@ function build() {
 <button type="button" id="pubClip" hidden>Ver como você caiu</button>
 <div id="pubCards"></div></div></main>`;
   document.body.insertBefore(s, $('game'));
+  const cfg = document.createElement('dialog'); cfg.id = 'pubCfg'; cfg.setAttribute('aria-label', 'Qualidade gráfica'); cfg.innerHTML = '<button type="button" class="gold">Pronto</button>'; ($('nhLayer') || document.body).append(cfg);
+  cfg.onclick = e => { if (e.target === cfg || e.target.closest('.gold')) cfg.close(); }; $('pubGear').onclick = () => { cfg.showModal(); loadHonor().catch(() => { cfg.close(); G.nhToast('Não consegui abrir os ajustes. Verifique a internet.'); }); };
   $('pubBack').onclick = close; $('pubResume').onclick = () => begin(); $('pubClip').onclick = () => clip && import('./public-replay.js?v=5').then(m => m.showReplay(clip, byNpc, H)).catch(() => message('Não consegui abrir o replay.'));
   $('pubCards').onclick = e => { const b = e.target.closest('[data-entry]'); if (b && !b.disabled) confirmEntry(+b.dataset.entry); };
 }
 function dress() { // textos de cada modo
-  $('pub').classList.toggle('filas', fila); if (fila) { $('pubT').textContent = FQ.texts.title(); $('pubP').textContent = FQ.texts.intro(); $('pubBalP').textContent = FQ.texts.test(); $('pubPts').textContent = pts(points ?? 10000) + ' NC'; return; }
+  $('pub').classList.toggle('filas', fila); const hd = $('pub').querySelector('.pubHd'), bal = $('pub').querySelector('.pubBal'); // nas salas públicas, título e saldo de teste ficam na barra do alto
+  if (fila) { hd.prepend($('pubT')); hd.after(bal); } else { $('pubP').before($('pubT')); $('pubNote').before(bal); }
+  if (fila) { $('pubT').textContent = FQ.texts.title(); $('pubChip').textContent = FQ.texts.test(); $('pubBalP').textContent = FQ.texts.balance(); $('pubPts').textContent = pts(points ?? 10000) + ' NC'; return; }
   $('pubT').textContent = real ? 'Desafio modo Real' : 'Desafio modo Treino';
   $('pubP').textContent = real ? 'Só jogadores de verdade, em rodadas de 10 minutos. Quem elimina fica com o valor do adversário. No fim, a NEEWHONOR fica com 20% do seu ganho.' : 'Treine no Vale Verde em rodadas de 10 minutos. Quem elimina fica com os pontos do adversário.';
   $('pubBalP').textContent = !real ? 'Pontos de demonstração: não valem dinheiro e não saem da sua carteira.' : W()?.info?.real_money ? 'Saldo da sua carteira NeewCoin.' : 'NC de teste: sem valor em dinheiro.';
@@ -82,7 +86,7 @@ function cards() {
   $('pubNpc').hidden = !arenas.some(a => a.npcs); $('pubResume').hidden = active === null || inGame;
 }
 export async function open(mode) {
-  const line = mode === 'filas' && !!FILAS; if (line) FQ ||= await import('./public-queue.js?v=1'); if (inGame) return;
+  const line = mode === 'filas' && !!FILAS; if (line) FQ ||= await import('./public-queue.js?v=2'); if (inGame) return;
   const next = mode === true && !!REAL_SERVER; if (line !== fila) { drop(); board?.hide(); id = active = want = points = match = null; arenas = []; if (line) board?.room(null); }
   if (next !== real) { drop(); id = active = want = points = null; arenas = []; keep(); } real = next; fila = line; if (real) { id = null; points = W()?.info ? W().balance() : null; } build(); if (fila) { board ||= FQ.createBoard($('pubCards'), { enter: confirmEntry, cancel: () => send({ t: 'cancel' }), training: () => { send({ t: 'cancel' }); board.room(null); open(); } }); board.open(); } dress(); wanted = true; clip = null; $('pubClip').hidden = true; G.show('pub'); $('pub').scrollTop = 0; message(ws?.readyState === 1 ? '' : 'Conectando…'); connect(); cards(); }
 function close() { hideResult(); if (fila && board?.mine) { send({ t: 'cancel' }); board.room(null); } wanted = false; want = null; drop(); G.show('menu'); }
@@ -93,7 +97,7 @@ function connect() {
   if (ws || !wanted) return; clearTimeout(retryT);
   const w = ws = new WebSocket(address());
   w.onmessage = e => { if (w !== ws) return; let m; try { m = JSON.parse(e.data); } catch (_) { return; } on[m.t]?.(m); };
-  w.onclose = () => { if (w !== ws) return; ws = null; clearInterval(listT); if (!wanted) return;
+  w.onclose = () => { if (w !== ws) return; ws = null; clearInterval(listT); if (!wanted) return; if (fila) board?.stale();
     if (inGame) G.status('Conexão perdida. Reconectando…', 4000); else message('Conexão perdida. Tentando de novo…');
     retryT = setTimeout(connect, Math.min(8000, 800 * 2 ** retry++)); };
 }
@@ -230,7 +234,7 @@ function over(text) { finish(); $('pubClip').hidden = !clip; message(text); card
 let endT = 0;
 // Servidor com o mapa novo: baixa os arquivos dele. O mapa antigo continua valendo para o servidor antigo.
 let honorLoad = null, needMap = false;
-function loadHonor() { return honorLoad ||= import('./honor-play.js?v=1').then(h => { H = h; build(); if (!$('pub').querySelector('.honorGfx')) h.qualityPicker($('pub').querySelector('.pg')); return h; }).catch(e => { honorLoad = null; throw e; }); }
+function loadHonor() { return honorLoad ||= import('./honor-play.js?v=1').then(h => { H = h; build(); if (!$('pubCfg').querySelector('.honorGfx')) { h.qualityPicker($('pubCfg')); $('pubCfg').prepend($('pubCfg').querySelector('.honorGfx')); } return h; }).catch(e => { honorLoad = null; throw e; }); }
 function honor(m) {
   needMap = m.map === 'honra'; if (!needMap) { H = null; return; }
   loadHonor().then(h => { if (!needMap) return; H = h; if (m.dev && !/^(www\.)?neewhonor\.com$/.test(location.hostname)) import('./honor-dev.js').then(d => d.panel({ send, H, G, enter })).catch(() => {}); }).catch(() => {});

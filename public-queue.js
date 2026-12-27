@@ -11,7 +11,8 @@ export const profile = m => `${m.players} ${people()} · ${m.diameter} m · ${m.
 export const texts = {
   title: () => L('Arenas públicas', 'Public arenas', 'Arenas públicas'),
   intro: () => L('Escolha a categoria. O servidor encontra uma sala ou abre a próxima, só com pessoas.', 'Pick a category. The server finds a room or opens the next one, people only.', 'Elige la categoría. El servidor encuentra una sala o abre la siguiente, solo con personas.'),
-  test: () => L('Teste — sem valor real', 'Test — no real value', 'Prueba — sin valor real'),
+  balance: () => L('Saldo de teste', 'Test balance', 'Saldo de prueba'),
+  test: () => L('Teste · sem valor real', 'Test · no real value', 'Prueba · sin valor real'),
   pick: () => L('Escolha uma categoria.', 'Pick a category.', 'Elige una categoría.'),
   wait: () => L('Você está na fila. Deixe o jogo aberto.', 'You are in line. Keep the game open.', 'Estás en la fila. Deja el juego abierto.'),
   moved: () => L('Você foi para o começo da próxima sala.', 'You moved to the front of the next room.', 'Pasaste al inicio de la próxima sala.'),
@@ -33,31 +34,44 @@ function status(m, left) {
   if (m.state === 'waiting_server') return `${n} · ${L('Aguardando servidor', 'Waiting for a server', 'Esperando servidor')}`; if (m.state === 'preparing') return `${n} · ${texts.preparing()}`;
   return `${n} · ${miss} ${L('para iniciar a contagem', 'to start the countdown', 'para iniciar la cuenta')}`;
 }
+// Emblemas das categorias: cobre com um galão, aço com dois, ouro com a coroa.
+const METAL = { 10: ['#f0b48a', '#b4683a', '#5a2c14'], 20: ['#f1f6fb', '#8fa2b5', '#34414f'], 50: ['#fff0b5', '#e9ae38', '#7a4d08'] };
+const MARK = { 10: '<path d="m14 27 10 7 10-7"/>', 20: '<path d="m14 21 10 7 10-7"/><path d="m14 29 10 7 10-7"/>', 50: '<path d="M14 32V19l5.5 5L24 16l4.5 8 5.5-5v13Z"/>' };
+const emblem = e => `<svg class="emb" aria-hidden="true" viewBox="0 0 48 52"><defs><linearGradient id="emb${e}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${METAL[e][0]}"/><stop offset=".55" stop-color="${METAL[e][1]}"/><stop offset="1" stop-color="${METAL[e][2]}"/></linearGradient></defs><path d="M24 2 44 9v17c0 12-8.5 19.5-20 24C12.5 45.5 4 38 4 26V9Z" fill="#0b0c10" stroke="url(#emb${e})" stroke-width="4"/><g fill="none" stroke="url(#emb${e})" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">${MARK[e]}</g></svg>`;
+// Situação da próxima sala de uma categoria, sem repetir quantos estão na fila.
+function stage(m, left) {
+  if (m.state === 'countdown') return left > 0 ? `${L('Início em', 'Starts in', 'Inicio en')} ${clock(left)}` : L('Fechando a lista', 'Closing the list', 'Cerrando la lista');
+  if (m.state === 'waiting_server') return L('Aguardando servidor', 'Waiting for a server', 'Esperando servidor'); if (m.state === 'preparing') return texts.preparing();
+  return m.missing === 1 ? L('Falta 1 para a contagem', '1 more to start the countdown', 'Falta 1 para la cuenta') : L(`Faltam ${m.missing} para a contagem`, `${m.missing} more to start the countdown`, `Faltan ${m.missing} para la cuenta`);
+}
 // box: onde desenhar; act: { enter(entry), cancel(), training() }
 export function createBoard(box, act) {
-  let cats = [], mine = null, busy = false, at = 0, mineAt = 0, asked = 0, timer = 0, shape = '';
+  let cats = [], mine = null, busy = false, at = 0, mineAt = 0, asked = 0, timer = 0, shape = '', old = false;
   box.classList.add('notr', 'fila'); box.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.disabled) return; if (b.dataset.entry) act.enter(+b.dataset.entry); else if (b.dataset.do === 'stay') { asked = performance.now(); draw(); } else if (b.dataset.do) act[b.dataset.do](); });
   const set = (el, text) => { if (el && el.textContent !== text) el.textContent = text; };
   function build() {
-    const key = [cats.length, !!mine, window.NHI18N?.lang].join(); if (key === shape) return; shape = key;
+    const key = [!!mine, window.NHI18N?.lang].join(); if (key === shape) return; shape = key;
     const rows = FIELD.tiers.map((t, i) => `<li><b>${i ? FIELD.tiers[i - 1].players + 1 : 10}–${t.players}</b> ${t.diameter} m · ${t.ms / 60000} min</li>`).join('');
     box.innerHTML = (mine ? `<section class="ficha minha" aria-live="polite"><small>${L('Sua sala', 'Your room', 'Tu sala')}</small><h2></h2><p class="est"></p><div class="barra" aria-hidden="true"><i></i><u></u></div><p class="dica"></p><div class="longa" hidden><p>${L('A espera está longa. O que você prefere?', 'This is taking long. What do you prefer?', 'La espera es larga. ¿Qué prefieres?')}</p><button type="button" data-do="stay">${L('Continuar esperando', 'Keep waiting', 'Seguir esperando')}</button><button type="button" data-do="training">${L('Ir para o treino', 'Go to training', 'Ir al entrenamiento')}</button></div><button type="button" data-do="cancel">${L('Sair da fila', 'Leave the line', 'Salir de la fila')}</button></section>` : '')
-      + cats.map(c => `<div class="ficha cat" data-cat="${c.entry}"><b></b><p class="est"></p><p class="mais"></p><button type="button" data-entry="${c.entry}"></button></div>`).join('')
-      + `<details class="ficha"><summary>${L('Tamanho e duração da arena', 'Arena size and duration', 'Tamaño y duración de la arena')}</summary><p>${L('Dependem do total de jogadores quando a lista fecha:', 'They depend on the number of players when the list closes:', 'Dependen del total de jugadores cuando la lista cierra:')}</p><ul>${rows}</ul></details>`;
+      + `<div class="cats">${Object.keys(NAMES).map(e => `<section class="cat c${e}" data-cat="${e}" aria-labelledby="cat${e}"><div class="ct">${emblem(e)}<div><h2 id="cat${e}">${NAMES[e]()}</h2><strong>${price(e)}</strong></div></div><p class="nf"></p><p class="est"></p><div class="min"><div class="barra" aria-hidden="true"><i></i></div><small></small></div><button type="button" data-entry="${e}"></button></section>`).join('')}</div>`
+      + `<details class="ficha"><summary>${L('Como funciona', 'How it works', 'Cómo funciona')}</summary><p>${texts.intro()}</p><p class="agora"></p><p>${L('O tamanho e a duração da arena dependem do total de jogadores quando a lista fecha:', 'Arena size and duration depend on the number of players when the list closes:', 'El tamaño y la duración de la arena dependen del total de jugadores cuando la lista cierra:')}</p><ul>${rows}</ul></details>`;
   }
   function draw() {
     build(); const now = performance.now();
     if (mine) { const s = box.querySelector('.minha'), left = mine.left === null ? 0 : mine.left - (now - mineAt), forming = mine.state === 'forming'; set(s.querySelector('h2'), title(mine)); set(s.querySelector('.est'), status(mine, left)); s.querySelector('i').style.width = Math.min(100, mine.n / mine.max * 100) + '%'; s.querySelector('u').style.left = mine.min / mine.max * 100 + '%';
       set(s.querySelector('.dica'), mine.profile ? `${L('Arena confirmada', 'Arena confirmed', 'Arena confirmada')}: ${profile(mine.profile)}` : L('O tamanho e a duração da arena dependem do total final.', 'Arena size and duration depend on the final total.', 'El tamaño y la duración dependen del total final.')); s.querySelector('.longa').hidden = !(now - asked > LONG_WAIT && (forming || mine.state === 'waiting_server')); }
-    for (const c of cats) { const el = box.querySelector(`[data-cat="${c.entry}"]`); if (!el) continue; const here = mine?.entry === c.entry, m = here ? mine : c, left = (m.left ?? 0) - (now - (here ? mineAt : at)), b = el.querySelector('button'), waiting = (here && !mine.profile ? mine.n : c.n) + c.held;
-      set(el.querySelector('b'), `${NAMES[c.entry]()} · ${price(c.entry)}`); set(el.querySelector('.est'), (m.number && !here ? `#${esc(m.number).padStart(3, '0')} · ` : '') + status(m, left));
-      set(el.querySelector('.mais'), `${L('Aguardando', 'Waiting', 'Esperando')}: ${waiting} · ${L('Em combate', 'In combat', 'En combate')}: ${c.fighting}` + (c.games ? ` (${c.games} ${c.games === 1 ? L('partida', 'match', 'partida') : L('partidas', 'matches', 'partidas')})` : ''));
-      el.classList.toggle('on', here); b.disabled = !!mine || busy; set(b, here ? L('Na fila', 'In line', 'En la fila') : L('Entrar', 'Join', 'Entrar')); }
+    for (const el of box.querySelectorAll('[data-cat]')) { const entry = +el.dataset.cat, here = mine?.entry === entry, c = old ? null : cats.find(x => x.entry === entry), m = here ? mine : c, b = el.querySelector('button'), bar = el.querySelector('.min');
+      el.classList.toggle('on', here); b.disabled = !c || !!mine || busy; set(b, here ? L('Na fila', 'In line', 'En la fila') : L('Ver entrada', 'See entry', 'Ver entrada')); b.setAttribute('aria-label', b.textContent + ': ' + NAMES[entry]());
+      if (!m) { set(el.querySelector('.nf'), L('Atualizando…', 'Updating…', 'Actualizando…')); set(el.querySelector('.est'), ''); bar.hidden = true; continue; } // sem dado do servidor, nenhum número
+      const left = (m.left ?? 0) - (now - (here ? mineAt : at)), forming = m.state === 'forming' || m.state === 'empty';
+      set(el.querySelector('.nf'), L(`${m.n} de ${m.max} na fila`, `${m.n} of ${m.max} in line`, `${m.n} de ${m.max} en la fila`)); set(el.querySelector('.est'), stage(m, left));
+      bar.hidden = !forming; el.querySelector('i').style.width = Math.min(100, m.n / m.min * 100) + '%'; set(bar.querySelector('small'), L(`Mínimo para a contagem: ${m.min}`, `Minimum for the countdown: ${m.min}`, `Mínimo para la cuenta: ${m.min}`)); }
+    const live = old ? [] : cats.filter(c => c.fighting || c.held); set(box.querySelector('.agora'), live.map(c => `${NAMES[c.entry]()}: ` + [c.fighting && `${c.fighting} ${L('em combate', 'in combat', 'en combate')}`, c.held && `${c.held} ${L('em salas já fechadas, esperando servidor', 'in closed rooms, waiting for a server', 'en salas ya cerradas, esperando servidor')}`].filter(Boolean).join(', ')).join(' · '));
   }
   addEventListener('nhlang', () => box.isConnected && box.classList.contains('fila') && draw());
   return {
-    cats(list) { cats = list; at = performance.now(); draw(); }, busy(v) { busy = v; draw(); }, get mine() { return mine; },
+    stale() { old = true; draw(); }, cats(list) { cats = list; old = false; at = performance.now(); draw(); }, busy(v) { busy = v; draw(); }, get mine() { return mine; },
     room(m) { if (m && (!mine || mine.entry !== m.entry)) asked = performance.now(); mine = m; mineAt = performance.now(); draw(); clearInterval(timer); if (m) timer = setInterval(() => box.isConnected && draw(), 250); },
-    show() { clearInterval(timer); timer = setInterval(() => box.isConnected && draw(), 500); shape = ''; draw(); }, hide() { clearInterval(timer); shape = ''; box.classList.remove('notr', 'fila'); box.textContent = ''; }, open() { box.classList.add('notr', 'fila'); this.show(); },
+    show() { clearInterval(timer); timer = setInterval(() => box.isConnected && draw(), 500); shape = ''; draw(); }, hide() { clearInterval(timer); shape = ''; box.classList.remove('notr', 'fila'); box.textContent = ''; }, open() { old = true; box.classList.add('notr', 'fila'); this.show(); },
   };
 }

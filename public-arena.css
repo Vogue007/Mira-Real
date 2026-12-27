@@ -68,14 +68,8 @@
 .honorGfx div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.honorGfx button{min-height:44px;padding:0 4px;font-size:14px;background:#1b2536;color:#dbe4f0;border:1px solid #ffffff24}
 .honorGfx button[aria-pressed=true]{background:linear-gradient(135deg,#ffe39a,#ffca5c);color:#241900;border-color:transparent}.honorGfx small{color:var(--muted)}
 /* Salas públicas automáticas */
-#pub.filas #pubBalP{color:#ffdf8d;font-weight:700}
 #pubCards.fila .ficha{border:1px solid #d9a44155;background:#0b0c10d9}
-#pubCards.fila .cat b{font-size:21px;color:#ffdf8d}
-#pubCards.fila .cat{grid-template-columns:minmax(0,1fr) auto}
-#pubCards.fila .cat button{grid-row:1/4;min-height:48px;min-width:92px}
-#pubCards.fila .cat.on{border-color:#ffca5c}
 #pubCards.fila .est{color:#fff!important;font-weight:700;font-variant-numeric:tabular-nums}
-#pubCards.fila .mais{font-size:14px;font-variant-numeric:tabular-nums}
 #pubCards.fila .minha{grid-template-columns:minmax(0,1fr);gap:8px;padding:16px 14px;border:2px solid #ffca5c;background:linear-gradient(160deg,#2a1f08,#0b0c10 60%)}
 #pubCards.fila .minha h2{margin:0;font:italic 700 34px/1 BC,sans-serif;color:#ffdf8d}
 #pubCards.fila .minha .est{font-size:18px}
@@ -86,4 +80,4 @@
 #pubCards.fila .longa{display:grid;gap:8px;padding:10px;border-radius:10px;background:#3a2c08}
 #pubCards.fila details.ficha{display:block}#pubCards.fila summary{min-height:32px;cursor:pointer;color:#dbe4f0;font-weight:700}
 #pubCards.fila ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:4px;color:#dbe4f0}#pubCards.fila li b{display:inline-block;min-width:70px;font:700 15px DM,sans-serif;color:#ffdf8d}
-@media(orientation:landscape) and (min-width:560px){#pubCards.fila .minha{grid-template-columns:minmax(0,1fr) auto;gap:5px 16px;padding:12px 14px}#pubCards.fila .minha>*{grid-column:1}#pubCards.fila .minha>small{display:none}#pubCards.fila .minha>button{grid-column:2;grid-row:1/3;align-self:start;margin:0;padding:0 18px}#pubCards.fila .minha>.barra,#pubCards.fila .minha>.dica,#pubCards.fila .minha>.longa{grid-column:1/-1}#pubCards.fila .longa{grid-template-columns:1fr 1fr}#pubCards.fila .longa p{grid-column:1/-1}#pubCards.fila .cat b{font-size:19px}#pubCards.fila .minha,#pubCards.fila details.ficha{grid-column:1/-1}#pubCards.fila .cat{grid-template-columns:1fr;align-content:start}#pubCards.fila .cat button{grid-row:auto}}
+@media(orientation:landscape) and (min-width:560px){#pubCards.fila .minha{grid-template-columns:minmax(0,1fr) auto;gap:5px 16px;padding:12px 14px}#pubCards.fila .minha>*{grid-column:1}#pubCards.fila .minha>small{display:none}#pubCards.fila .minha>button{grid-column:2;grid-row:1/3;align-self:start;margin:0;padding:0 18px}#pubCards.fila .minha>.barra,#pubCards.fila .minha>.dica,#pubCards.fila .minha>.longa{grid-column:1/-1}#pubCards.fila .longa{grid-template-columns:1fr 1fr}#pubCards.fila .longa p{grid-column:1/-1}#pubCards.fila .minha,#pubCards.fila details.ficha{grid-column:1/-1}}
