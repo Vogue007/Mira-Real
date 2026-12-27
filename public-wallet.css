@@ -1,0 +1,56 @@
+/* Carteira e compra de teste (Etapa 04). Só carregado no ambiente de teste. */
+#cart{background:radial-gradient(120% 60% at 50% 0,#2a1f08,#08090c 62%)}
+#cart .pg{display:grid;gap:12px;align-content:start;padding-top:calc(76px + env(safe-area-inset-top));padding-bottom:max(28px,env(safe-area-inset-bottom))}
+#cart main{background:none}#cart small{letter-spacing:0;text-transform:none}
+#cart p{margin:0;font-size:15px;line-height:1.45;color:#d5dbe5}
+#cart .ctSim{padding:8px 12px;border:1px solid #d9a441;border-radius:10px;background:#0b0c10;color:#ffdf8d;font-weight:700;text-align:center}
+#cart h1{margin:0;font:italic 700 clamp(30px,8vw,40px)/1.05 BC,sans-serif;text-transform:uppercase;letter-spacing:0;color:#fff}
+#cart button{min-height:48px;padding:0 14px;border:1px solid #ffffff3d;background:#15171d;color:#fff;font-size:16px;justify-content:center}
+#cart header button{padding:0}
+#cart nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#cart nav button{padding:0 4px;font-size:14px;line-height:1.15}
+#cart nav button[aria-current],#cart .ctTabs button[aria-pressed=true]{background:#ffca5c;border-color:#ffca5c;color:#1a1206}
+.ctBody,.ctCol{display:grid;gap:12px;align-content:start}.ctRows dt{min-width:0}.ctRows dd{flex:none}
+#cart .ctGo{min-height:54px;border:0;background:linear-gradient(105deg,#ffe39a,#ffb636);color:#161308;font-size:18px;font-weight:700}
+#cart button:disabled{opacity:.6;cursor:default}
+#cart .ctNote{padding:10px 12px;border-radius:10px;background:#3a2c08;color:#ffdf8d}
+#cart .ctStrong{color:#fff;font-weight:700}
+#cart .ctMsg{min-height:1.4em;color:#fff;font-weight:700}#cart .ctMsg:empty{display:none}
+#cart .ctClock{color:#ffdf8d;font-variant-numeric:tabular-nums}
+.ctPacks{display:grid;gap:8px}
+#cart .ctPack{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;align-items:baseline;padding:12px 14px;border-color:#d9a44180;background:#0b0c10;text-align:left}
+.ctPack b{font:italic 700 24px BC,sans-serif;color:#ffdf8d}.ctPack strong{font:700 22px DM,sans-serif;text-align:right;font-variant-numeric:tabular-nums}.ctPack small{grid-column:1/-1;text-align:right;color:#c3cad6;font-size:14px;font-weight:400}
+.ctRows{display:grid;margin:0;border:1px solid #ffffff24;border-radius:12px;background:#0b0c10;overflow:hidden}
+.ctRows div{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:10px 14px}.ctRows div+div{border-top:1px solid #ffffff14}
+.ctRows dt{color:#c3cad6;font-size:15px}.ctRows dd{margin:0;color:#fff;font:700 16px DM,sans-serif;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ctRows .big dd{font-size:21px;color:#ffdf8d}.ctRows .sum{background:#2a1f08}.ctRows .sum dt,.ctRows .sum dd{color:#ffdf8d;font-weight:700}.ctRows .sum dd{font-size:20px}
+.ctRows .ref{display:grid;gap:2px}.ctRows .ref dd{font:500 13px/1.3 ui-monospace,monospace;color:#c3cad6;text-align:left;white-space:normal;overflow-wrap:anywhere}
+#cart .ctState{padding:12px 14px;border-radius:10px;background:#15171d;color:#fff;font-weight:700}#cart .ctState.aprovado{background:#0d3a24}#cart .ctState.recusado,#cart .ctState.expirado,#cart .ctState.cancelado{background:#3a1018}
+.ctFour{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ctFour div{display:grid;gap:2px;align-content:start;padding:12px;border:1px solid #ffffff24;border-radius:12px;background:#0b0c10}.ctFour .disponivel{border-color:#ffca5c;background:#2a1f08}
+.ctFour span{color:#fff;font-weight:700}.ctFour strong{font:italic 700 28px BC,sans-serif;color:#ffdf8d;font-variant-numeric:tabular-nums}.ctFour small{font-size:13px;color:#c3cad6;line-height:1.3}
+.ctTabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}#cart .ctTabs button{flex:none;min-height:44px;font-size:14px}
+.ctList{display:grid;gap:8px;margin:0;padding:0;list-style:none}.ctList li{border:1px solid #ffffff24;border-radius:12px;background:#0b0c10;overflow:hidden}.ctList .none{padding:16px;color:#c3cad6;text-align:center}
+.ctList summary{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:56px;padding:8px 14px;cursor:pointer;list-style:none}.ctList summary::-webkit-details-marker{display:none}.ctList summary span{display:grid;min-width:0}.ctList summary strong{color:#fff;font-size:16px}.ctList summary small{color:#c3cad6;font-size:13px}.ctList summary b{font:700 17px DM,sans-serif;color:#c3cad6;white-space:nowrap;font-variant-numeric:tabular-nums}.ctList .up{color:#6dffb8!important}.ctList .down{color:#ff9aa4!important}
+.ctList .ctRows{margin:0 10px 10px}
+.ctForm{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}.ctForm label{grid-column:1/-1;color:#fff;font-weight:700}#cart .ctForm input{min-width:0;min-height:54px;padding:0 14px;border:1px solid #ffffff5c;border-radius:10px;background:#0b0c10;color:#fff;font:700 20px DM,sans-serif;user-select:text;-webkit-user-select:text}
+.ctStrip{flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px;align-items:center}#pub .pubBal:has(.ctStrip:not([hidden])){flex-wrap:wrap}#pub .pubBal:has(.ctStrip:not([hidden]))>p{flex:1;min-width:0}.ctStrip[hidden]{display:none}.ctStrip span{flex-basis:100%;font-size:14px;color:#fff;font-weight:700}.ctStrip span:empty{display:none}#pub .ctStrip button{flex:1;min-height:44px;padding:0 10px;border:1px solid #d9a441;background:#15171d;color:#ffdf8d;justify-content:center}
+#cart :focus-visible,.ctStrip :focus-visible{outline:3px solid #fff;outline-offset:2px}
+/* Painel de desempenho */
+#cart[data-v=desempenho] nav{display:none}
+.ctMonth{display:grid;grid-template-columns:48px minmax(0,1fr) 48px auto;gap:6px;align-items:center}.ctMonth b{color:#fff;font-size:16px;text-align:center}.ctMonth b{display:grid;line-height:1.25}#cart .ctMonth small{justify-self:center;font:500 13px/1.25 DM,sans-serif;color:#c3cad6}#cart .ctMonth button{min-height:44px;font-size:20px}#cart .ctMonth button:last-child{font-size:14px}#cart .ctMonth button[aria-pressed=true]{background:#ffca5c;border-color:#ffca5c;color:#1a1206}
+#cart .ctNet{display:flex;justify-content:space-between;align-items:baseline;gap:12px;color:#fff}.ctNet strong{font:700 24px DM,sans-serif;white-space:nowrap}.ctNet .up,.ctRows .up dd{color:#5ce8a4}.ctNet .down,.ctRows .down dd{color:#ff9aa4}
+.ctChart{display:flex;height:230px;border:1px solid #ffffff24;border-radius:12px;background:#0b0c10;overflow:hidden}.ctChart .none{margin:auto!important;padding:16px;text-align:center}.ctRoll{flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}.ctRoll::-webkit-scrollbar{display:none}
+.ctChart svg{display:block;flex:none;max-width:none}.ctChart text{fill:#c3cad6;font:500 12px DM,sans-serif;font-variant-numeric:tabular-nums}.ctChart .grid{stroke:#ffffff1a}.ctChart .band{fill:#ffffff17}
+.ctChart g line{stroke-width:2}.ctChart .up line{stroke:#5ce8a4}.ctChart .up rect{fill:#5ce8a4}.ctChart .down line{stroke:#e0485a}.ctChart .down rect{fill:#e0485a}.ctChart .even line{stroke:#9aa3b2}.ctChart .even rect{fill:#9aa3b2}.ctChart .mark line{stroke:#ffca5c;stroke-dasharray:3 3}.ctChart .mark path{fill:#ffca5c}.ctChart .sign{font-size:10px}
+.ctPick{display:grid;gap:8px}.ctPick[hidden]{display:none}.ctPickHead{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;gap:6px;align-items:center;text-align:center}.ctPickHead span{display:grid}.ctPickHead strong{color:#fff;font-size:16px}#cart .ctPickHead small{color:#c3cad6;font:500 13px/1.3 DM,sans-serif;justify-self:center}#cart .ctPickHead button{min-height:44px;font-size:20px}
+/* Celular deitado, que é como o jogo é usado: valores à esquerda; explicação e botões à direita, tudo à vista */
+@media(orientation:landscape) and (min-width:560px){
+#cart main{max-width:860px}#cart .pg{gap:8px;padding-top:calc(58px + env(safe-area-inset-top))}#cart h1{font-size:26px}
+#cart .ctSim{padding:4px 12px;font-size:13px}#cart nav button{min-height:44px}
+.ctPacks{grid-template-columns:repeat(5,minmax(0,1fr))}#cart .ctPack{grid-template-columns:1fr;padding:10px 8px;text-align:center;align-content:center}.ctPack strong,.ctPack small{text-align:center}.ctPack strong{font-size:19px}.ctPack small{font-size:13px}
+.ctFour{grid-template-columns:repeat(4,minmax(0,1fr))}
+#cart:is([data-v=resumo],[data-v=compra],[data-v=saque],[data-v=desempenho]) .ctBody{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:8px 14px;align-items:start}
+#cart:is([data-v=resumo],[data-v=compra],[data-v=saque],[data-v=desempenho]) .ctBody>:not(.ctCol){grid-column:1/-1}
+#cart:is([data-v=resumo],[data-v=saque],[data-v=desempenho]) h1{display:none}#cart .ctCol{gap:8px}.ctChart{height:190px}#cart[data-v=desempenho] .ctBody{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}#cart .ctCol .ctRows div{padding:6px 12px}#cart .ctCol>p{font-size:13px;line-height:1.35}#cart .ctCol .ctGo{min-height:50px}
+}
+@media(orientation:landscape) and (max-width:700px){#cart .ctPack{padding:8px 3px}.ctPack b{font-size:20px}.ctPack strong{font-size:15px;white-space:nowrap}#cart .ctPack small{font-size:12px}#cart .ctCol dt{font-size:13px;line-height:1.25}#cart .ctCol dd{font-size:14px}#cart .ctCol .big dd,#cart .ctCol .sum dd{font-size:17px}#cart .ctCol .ctRows div{padding:5px 10px;gap:8px}#cart .ctCol .ctGo{font-size:16px}.ctFour strong{font-size:22px}.ctFour div{padding:9px}}

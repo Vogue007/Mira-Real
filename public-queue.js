@@ -52,11 +52,11 @@ export function openEntry(o, act) {
   const rules = o.one ? [L('Uma vida. Sem reentrada nesta partida.', 'One life. No re-entry in this match.', 'Una vida. Sin reingreso en esta partida.'), L('Ao eliminar, você recebe o acumulado do adversário.', 'When you eliminate someone, you receive everything they held.', 'Al eliminar, recibes lo acumulado del rival.'), L('Se for eliminado, perde o acumulado, incluindo a entrada.', 'If you are eliminated, you lose what you hold, including the entry.', 'Si te eliminan, pierdes lo acumulado, incluida la entrada.'), L('Ao fim do tempo, cada sobrevivente mantém o que acumulou.', 'When time runs out, each survivor keeps what they hold.', 'Al acabar el tiempo, cada sobreviviente conserva lo acumulado.')] : [];
   sheet.innerHTML = `<div class="peH">${emblem(entry)}<div><h2 id="peT">Vale Verde · ${NAMES[entry]()}</h2><span class="simC">${L('Simulação — sem valor real', 'Simulation — no real value', 'Simulación — sin valor real')}</span></div></div>
 <div class="peB"><dl>${row(L('Entrada', 'Entry', 'Entrada'), price(entry))}${row(L('Disponível', 'Available', 'Disponible'), nc(have))}${short ? row(L('Falta', 'Missing', 'Falta'), `<em>${nc(entry - have)}</em>`) : row(L('Após a reserva', 'After reserving', 'Después de la reserva'), nc(have - entry))}</dl>
-${short ? `<p class="peN">${L('Seu saldo de teste não cobre esta entrada. Nada foi reservado, e nenhuma compra é feita sozinha.', 'Your test balance does not cover this entry. Nothing was reserved, and nothing is bought automatically.', 'Tu saldo de prueba no cubre esta entrada. No se reservó nada y no se compra nada automáticamente.')}</p>` : `<ul>${rules.map(r => `<li>${r}</li>`).join('')}<li>${texts.charge(entry)}</li></ul>`}</div>
-<div class="peA"><button type="button" class="gold" data-a="${short ? 'train' : 'ok'}">${short ? L('Treinar sem entrada', 'Train with no entry', 'Entrenar sin entrada') : `${L('Confirmar entrada', 'Confirm entry', 'Confirmar entrada')} · ${entry} NC`}</button><button type="button" data-a="back">${L('Voltar', 'Back', 'Volver')}</button></div>`;
+${short ? `<p class="peN">${L('Seu saldo de teste não cobre esta entrada. Nada foi reservado, e nenhuma compra é feita sozinha.', 'Your test balance does not cover this entry. Nothing was reserved, and nothing is bought automatically.', 'Tu saldo de prueba no cubre esta entrada. No se reservó nada y no se compra nada automáticamente.')}</p>` : `<ul>${rules.map(r => `<li>${r}</li>`).join('')}<li>${o.charge || texts.charge(entry)}</li></ul>`}</div>
+<div class="peA"><button type="button" class="gold" data-a="${short ? 'train' : 'ok'}">${short ? L('Treinar sem entrada', 'Train with no entry', 'Entrenar sin entrada') : `${L('Confirmar entrada', 'Confirm entry', 'Confirmar entrada')} · ${entry} NC`}</button>${short && o.add ? `<button type="button" data-a="add">${o.add}</button>` : ''}<button type="button" data-a="back">${L('Voltar', 'Back', 'Volver')}</button></div>`;
   const back = () => { act.back(sending); sheet.close(); };
   sheet.oncancel = e => { e.preventDefault(); back(); };
-  sheet.onclick = e => { const b = e.target.closest('[data-a]'); if (!b || b.disabled) return; if (b.dataset.a === 'back') return back(); if (b.dataset.a === 'train') { sheet.close(); return act.training(); }
+  sheet.onclick = e => { const b = e.target.closest('[data-a]'); if (!b || b.disabled) return; if (b.dataset.a === 'back') return back(); if (b.dataset.a === 'add') { sheet.close(); return act.add(); } if (b.dataset.a === 'train') { sheet.close(); return act.training(); }
     if (sending) return; sending = b.disabled = true; b.textContent = L('Enviando…', 'Sending…', 'Enviando…'); act.ok(); };
   sheet.showModal();
 }
@@ -64,7 +64,7 @@ ${short ? `<p class="peN">${L('Seu saldo de teste não cobre esta entrada. Nada 
 const ARC = 'M 34.5 105.5 A 48 48 0 1 1 85.5 105.5', arc = `<div class="arco" aria-hidden="true"><svg viewBox="0 0 120 120"><path class="fundo" d="${ARC}" pathLength="100"/><path class="cheio" d="${ARC}" pathLength="100"/></svg><strong></strong><small></small></div>`, COUNT = 45_000;
 // box: onde desenhar; act: { enter(entry), cancel(), training() }
 export function createBoard(box, act) {
-  let cats = [], mine = null, busy = false, at = 0, mineAt = 0, asked = 0, timer = 0, shape = '', old = false;
+  let cats = [], mine = null, kept = null, busy = false, at = 0, mineAt = 0, asked = 0, timer = 0, shape = '', old = false;
   box.classList.add('notr', 'fila'); box.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.disabled) return; if (b.dataset.entry) act.enter(+b.dataset.entry); else if (b.dataset.do === 'stay') { asked = performance.now(); draw(); } else if (b.dataset.do) act[b.dataset.do](); });
   const set = (el, text) => { if (el && el.textContent !== text) el.textContent = text; };
   function build() {
@@ -83,7 +83,7 @@ export function createBoard(box, act) {
       set(s.querySelector('.arco strong'), old ? '—' : count ? clock(left) : String(mine.n)); set(s.querySelector('.arco small'), old ? '' : count ? L('para começar', 'to start', 'para empezar') : L('na fila', 'in line', 'en la fila'));
       s.querySelector('.cheio').style.strokeDashoffset = 100 - 100 * (old ? 0 : count ? Math.min(1, left / COUNT) : forming ? Math.min(1, mine.n / mine.min) : 1);
       set(s.querySelector('.dica'), mine.profile ? `${L('Arena confirmada', 'Arena confirmed', 'Arena confirmada')}: ${profile(mine.profile)}` : L('A partida dura de 5 a 10 minutos. O tamanho e a duração dependem do total final.', 'The match lasts 5 to 10 minutes. Size and duration depend on the final total.', 'La partida dura de 5 a 10 minutos. El tamaño y la duración dependen del total final.'));
-      set(s.querySelector('.res'), `${L('Entrada', 'Entry', 'Entrada')}: ${price(mine.entry)}. ${L('Se você sair antes de a lista fechar, nada é descontado.', 'If you leave before the list closes, nothing is charged.', 'Si sales antes de que cierre la lista, no se descuenta nada.')}`);
+      set(s.querySelector('.res'), kept ? L(`Reserva de ${price(mine.entry)} confirmada. Sair antes de a lista fechar libera tudo.`, `${price(mine.entry)} reserved. Leaving before the list closes releases everything.`, `Reserva de ${price(mine.entry)} confirmada. Salir antes de que cierre la lista libera todo.`) : `${L('Entrada', 'Entry', 'Entrada')}: ${price(mine.entry)}. ${L('Se você sair antes de a lista fechar, nada é descontado.', 'If you leave before the list closes, nothing is charged.', 'Si sales antes de que cierre la lista, no se descuenta nada.')}`);
       s.querySelector('.sair').hidden = mine.state === 'preparing'; s.querySelector('.longa').hidden = !(now - asked > LONG_WAIT && (forming || mine.state === 'waiting_server'));
     }
     for (const el of box.querySelectorAll('[data-cat]')) { const entry = +el.dataset.cat, here = mine?.entry === entry, c = old ? null : cats.find(x => x.entry === entry), m = here ? mine : c, b = el.querySelector('button'), bar = el.querySelector('.min');
@@ -96,6 +96,7 @@ export function createBoard(box, act) {
   }
   addEventListener('nhlang', () => box.isConnected && box.classList.contains('fila') && draw());
   return {
+    held(n) { kept = n; draw(); }, // carteira de teste: quanto o servidor diz que está reservado
     stale() { old = true; draw(); }, cats(list) { cats = list; old = false; at = performance.now(); draw(); }, busy(v) { busy = v; draw(); }, get mine() { return mine; },
     room(m) { if (m) old = false; if (m && (!mine || mine.entry !== m.entry)) asked = performance.now(); mine = m; mineAt = performance.now(); draw(); clearInterval(timer); if (m) timer = setInterval(() => box.isConnected && draw(), 250); },
     show() { clearInterval(timer); timer = setInterval(() => box.isConnected && draw(), 500); shape = ''; draw(); }, hide() { clearInterval(timer); shape = ''; box.classList.remove('notr', 'fila'); box.textContent = ''; }, open() { old = true; box.classList.add('notr', 'fila'); this.show(); },

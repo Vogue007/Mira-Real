@@ -75,7 +75,7 @@
   #game.public #bPause{position:absolute;left:calc(var(--sl) + var(--mp) + 10px);top:0;width:44px;height:44px;min-width:44px}
   #game.public #timer{min-height:38px;font-size:20px;letter-spacing:0;font-variant-numeric:tabular-nums}
   #game.public.sv #alive{display:none}
-  #game.public #feed{left:calc(var(--sl) + var(--mp) + 10px);right:auto;top:calc(var(--st) + 52px);transform:none;justify-items:start;max-width:min(300px,34vw);text-align:left;font-size:12px}
+  #game.public #feed{left:calc(var(--sl) + 190px);right:auto;top:calc(var(--st) + 52px);transform:none;justify-items:start;max-width:min(250px,30vw);text-align:left;font-size:12px}
   #game.public #status{bottom:calc(var(--sb) + 48px);max-width:38vw;font-size:14px}
   /* direita: vivos, abates e acumulado; logo abaixo, as armas */
   #game.public #pubHud{left:auto;right:var(--sr);top:var(--st);transform:none;max-width:44vw;padding:4px 10px;border-right:3px solid #ffc557;border-radius:7px 0 0 7px;background:#0b0c10cc;text-align:right;white-space:normal;font-variant-numeric:tabular-nums}
@@ -108,6 +108,43 @@
 #pubResult.sv dd{font-size:17px;font-variant-numeric:tabular-nums}#pubResult.sv dt{color:#b7c3d2}
 @media (orientation:landscape) and (min-width:560px){
   #pubResult.sv .prBody{gap:5px;padding:8px 16px}#pubResult.sv h1{font-size:clamp(28px,10.5dvh,56px)}
-  #pubResult.sv .prPrize{grid-template-columns:auto auto;align-items:baseline;gap:0 10px}#pubResult.sv .prPrize span{font-size:15px;color:#e6ebf1}#pubResult.sv .prPrize strong{font-size:clamp(30px,10dvh,54px)}#pubResult.sv #prUnit{grid-column:1/-1;text-align:center}
+  #pubResult.sv .prPrize{display:flex;align-items:baseline;gap:0 9px}#pubResult.sv .prActs{display:flex;flex-wrap:wrap}#pubResult.sv .prActs>*{flex:1 1 120px}#pubResult.sv #prAgain{flex-basis:100%}#pubResult.sv .prPrize span{font-size:15px;color:#e6ebf1}#pubResult.sv .prPrize strong{font-size:clamp(30px,10dvh,54px)}#pubResult.sv #prUnit{font:700 15px DM,sans-serif;letter-spacing:0;text-transform:none;color:#e6ebf1}
 }
 @media (prefers-reduced-motion:reduce){#pubResult.sv.win:before,#pubResult.sv.win:after{display:none}.arco .cheio{transition:none}}
+@media (orientation:landscape) and (max-width:759px){#game.public #feed{top:calc(var(--st) + 100px)}}
+
+/* ===== Pausa: a mesma pedra escura, tudo à vista no celular deitado ===== */
+#game #pausem{z-index:30;background:#080d14d9}
+#game #pausem .card{width:min(620px,calc(100% - 24px));max-width:none;max-height:calc(100dvh - 16px);overflow:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:16px 20px;border:1px solid #d9a4418c;border-radius:0;background:#10151df5;clip-path:polygon(16px 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%,0 16px)}
+#game #pausem .card>:is(h2,p,.main){grid-column:1/-1;margin:0}#game #pausem h2{font:italic 700 28px/1 BC,sans-serif;color:#fff}#game #pausem p{color:#b7c3d2;font-size:14px}
+#game #pausem button{width:auto;min-height:48px;margin:0;padding:6px 12px;border:1px solid #ffffff3d;border-radius:8px;background:#1b2431;color:#fff;font:700 15px/1.2 DM,sans-serif}
+#game #pausem .main{border:0;background:linear-gradient(105deg,#ffe39a,#ffb636);color:#11151a;font:italic 700 21px BC,sans-serif}#game #pausem #bQuit{border-color:#ff797980;color:#ffc9c9}
+
+/* ===== Carteira de teste (Etapa 04) com a mesma pedra, linhas e botões ===== */
+#pubRow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 14px}#pubRow #pubMsg{flex:1 1 220px}
+#pubRow .ctStrip{flex:0 1 auto;flex-wrap:nowrap;gap:8px}#pubRow .ctStrip span{flex:none;font:700 13px DM,sans-serif;color:#ffdc91}#pubRow .ctStrip span:empty{display:none}
+#pubRow .ctStrip button{flex:none;min-height:44px;padding:0 14px;border:1px solid #ffca5c8c;border-radius:9px;background:#0b0c10d9;color:#ffe3a3;font:700 14px DM,sans-serif}
+#cart.nh{background:radial-gradient(90% 60% at 50% 0,#241b0a,#080d14 62%)}
+#cart.nh>main{max-width:none;min-height:0}
+#cart.nh header{position:sticky;top:0;left:auto;right:auto;z-index:5;display:flex;align-items:center;gap:12px;width:auto;height:auto;margin:0;padding:max(5px,env(safe-area-inset-top)) var(--r) 0 var(--l);border-bottom:1px solid var(--line);background:#0b0c10f5}
+#cart.nh header .ajuda{flex:none;width:44px;height:44px;margin-bottom:5px}
+#cart.nh nav{display:flex;flex:1;gap:0;align-self:stretch;min-width:0;overflow-x:auto;scrollbar-width:none}
+#cart.nh nav button{flex:1 1 auto;min-height:49px;padding:0 10px;border:0;border-bottom:3px solid transparent;border-radius:0;background:none;color:#d5dbe5;font:700 15px DM,sans-serif;white-space:nowrap}
+#cart.nh nav button[aria-current]{border-color:#ffc557;background:none;color:#ffdc91}
+#cart.nh .pg{min-height:0;max-width:900px;margin:0 auto;padding:10px var(--r) max(24px,env(safe-area-inset-bottom)) var(--l)}
+#cart.nh .ctSim{justify-self:start;padding:4px 10px;border:0;border-radius:6px;background:#1b5b78;color:#eaf7ff;font:700 12px/1.35 DM,sans-serif;text-align:left}
+#cart.nh :is(.ctRows,.ctFour div,.ctList li,.ctChart){border-color:#ffffff24;border-radius:0;background:#141d29}
+#cart.nh .ctRows{clip-path:polygon(0 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%)}
+#cart.nh .ctFour .disponivel{border-color:#ffc557;background:#2a2110}#cart.nh .ctFour strong{color:#fff;font:700 25px DM,sans-serif}#cart.nh .ctFour .disponivel strong{color:#ffdc91}
+#cart.nh .ctFour small{font-weight:500}
+#cart.nh .ctPack{border:1px solid #d9a4418c;border-radius:0;background:#141d29;clip-path:polygon(0 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%)}
+#cart.nh .ctGo{font:italic 700 20px BC,sans-serif;text-transform:none}#cart.nh .ctStrong{font-size:14px}
+@media (orientation:landscape) and (min-width:560px){
+  #cart.nh .pg{gap:9px}#cart.nh:not([data-v=compra]) h1{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%)}
+  #cart.nh[data-v=carteira] .ctBody{grid-template-columns:repeat(3,minmax(0,1fr))}#cart.nh[data-v=carteira] .ctBody>:not(button){grid-column:1/-1}
+  #cart.nh .ctCol .ctRows div{padding:7px 12px}#cart.nh .ctCol p{font-size:13px;line-height:1.4}
+  #cart.nh .ctPack{min-height:118px}
+}
+@media (orientation:portrait){#cart.nh nav button{font-size:14px;padding:0 8px}}
+#pubEntry .peA:has(>:nth-child(3)){grid-template-columns:minmax(0,1fr) auto auto}#pubRow .ctStrip button{min-width:max-content;white-space:nowrap}
+@media (max-width:420px){#pubEntry .peA:has(>:nth-child(3)){grid-template-columns:1fr}}
