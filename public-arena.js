@@ -15,7 +15,7 @@ const account = v => { try { if (v) localStorage.setItem(CONTA, JSON.stringify(v
 let SV = null, svLoad = null; const LAST = 'nh_sv_match', was = v => { try { if (v === undefined) return sessionStorage.getItem(LAST) || undefined; v ? sessionStorage.setItem(LAST, v) : sessionStorage.removeItem(LAST); v ? localStorage.setItem('nh_sv_live', Date.now()) : localStorage.removeItem('nh_sv_live'); } catch (e) {} };
 // Carteira de teste (Etapa 04): só com carteiraTeste no config.js do pacote de testes e com o servidor avisando. CT: public-wallet.js
 let CT = null, purse = false; const TESTE = window.NH_CONFIG?.carteiraTeste, start = () => TESTE ? 0 : 10000;
-const loadSurvival = () => svLoad ||= import('./public-survival.js?v=5').then(m => SV = m).catch(e => { svLoad = null; throw e; });
+const loadSurvival = () => svLoad ||= import('./public-survival.js?v=6').then(m => SV = m).catch(e => { svLoad = null; throw e; });
 const unit = () => real ? 'NC' : fila ? 'NC de teste' : 'pontos', address = () => real ? REAL_SERVER : fila ? FILAS : SERVER;
 const DELAY = 150, KEY = 'nh_pub';
 const pts = n => Number(n).toLocaleString(window.NHI18N?.locale || 'pt-BR', { maximumFractionDigits: 2 });
