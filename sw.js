@@ -1,9 +1,9 @@
 // Service worker do Neewhonor: abre rápido, guarda modelos e bibliotecas, e mostra notificações.
-const V = 'nh-v45-arena-publica';
-const CORE = ['./', 'index.html', 'nh-lobby.css', 'nh-lobby.js', 'i18n.js', 'intro-landscape.js', 'ar-calibration.js', 'clip.js', 'vm3d.js', 'arena.js', 'maps.js', 'prone-ground.js', 'public-arena.js', 'public-arena.css', 'public-replay.js', 'public-map.js', 'public-map-layout.js', 'showcase.js', 'holo.js', 'config.js', 'wallet.js', 'assets/vendor/qrcode.js', 'manifest.webmanifest', 'favicon.ico',
+const V = 'nh-v46-corrida-caixa';
+const CORE = ['./', 'index.html', 'nh-lobby.css', 'nh-lobby.js', 'i18n.js', 'intro-landscape.js', 'ar-calibration.js', 'clip.js', 'vm3d.js', 'arena.js', 'maps.js', 'prone-ground.js', 'public-arena.js', 'public-arena.css', 'public-replay.js', 'public-map.js', 'public-map-layout.js', 'showcase.js', 'slim-textures.js', 'holo.js', 'config.js', 'wallet.js', 'assets/vendor/qrcode.js', 'manifest.webmanifest', 'favicon.ico',
   'assets/logo.png', 'assets/herois.webp', 'assets/banner.jpg', 'assets/intro-horizontal.jpg', 'assets/sala.webp', 'assets/dm-400.ttf', 'assets/dm-700.ttf', 'assets/bc-700.ttf', 'assets/bc-700i.ttf',
   'icons/icon-192.png', 'icons/icon-96.png', 'icons/badge-96.png'];
-self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
+self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(CORE.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 const CACHEABLE = /^https:\/\/(cdn\.jsdelivr\.net|storage\.googleapis\.com|tfhub\.dev|www\.kaggle\.com|fonts\.(googleapis|gstatic)\.com)\//;
 self.addEventListener('fetch', e => {
@@ -12,14 +12,15 @@ self.addEventListener('fetch', e => {
   if (same && u.pathname.startsWith('/downloads/')) return; // APK direto da rede, sem fallback ou cache do jogo
   if (same && u.pathname.startsWith('/admin')) return; // painel admin: sempre da rede, nunca no cache do jogo
   if (r.mode === 'navigate') { // página: rede primeiro (pega atualizações), cache se estiver sem internet
-    e.respondWith(fetch(r).then(res => { const cp = res.clone(); caches.open(V).then(c => c.put('index.html', cp)); return res; })
+    // 'no-cache' confere com o site: sem isso o navegador podia reabrir uma página antiga depois de fechar sozinho
+    e.respondWith(fetch(r.url, { cache: 'no-cache', credentials: 'same-origin', redirect: 'manual' }).then(res => { if (res.ok && /^\/(index\.html)?$/.test(u.pathname)) { const cp = res.clone(); caches.open(V).then(c => c.put('index.html', cp)); } return res; })
       .catch(() => caches.match('index.html')));
     return;
   }
   if (same && /\.(mp4|webm)$/.test(u.pathname)) return; // vídeo: direto da rede (o navegador pede por partes)
   if (!same && !CACHEABLE.test(r.url)) return;
-  if (same && /\.(js|webmanifest)$/.test(u.pathname)) { // código do jogo: rede primeiro, para nunca misturar versões
-    e.respondWith(fetch(r).then(res => { if (res.ok) { const cp = res.clone(); caches.open(V).then(c => c.put(r, cp)); } return res; }).catch(() => caches.match(r, { ignoreSearch: true })));
+  if (same && /\.(js|css|webmanifest)$/.test(u.pathname)) { // código do jogo: rede primeiro, para nunca misturar versões
+    e.respondWith(fetch(r, { cache: 'no-cache' }).then(res => { if (res.ok) { const cp = res.clone(); caches.open(V).then(c => c.put(r, cp)); } return res; }).catch(() => caches.match(r, { ignoreSearch: true })));
     return;
   }
   // arquivos: usa o que está guardado e atualiza por trás

@@ -1,6 +1,7 @@
 // Vitrine da sala: as armas 3D do jogo girando devagar nos cartões de escolha.
 // Um único renderer WebGL fora da tela desenha cada arma e copia para o <canvas> do cartão.
 import * as THREE from 'three';
+import { slim, mobile } from './slim-textures.js?v=1';
 import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/meshopt_decoder.module.js';
 import { RoomEnvironment } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/environments/RoomEnvironment.js';
@@ -25,8 +26,9 @@ function init() {
   const rim = new THREE.DirectionalLight(0xbfd8ff, 1.2); rim.position.set(-2, 1, -2); scene.add(rim);
   camera = new THREE.PerspectiveCamera(32, 1.5, 0.05, 20); camera.position.set(0, 0.42, 1.7); camera.lookAt(0, 0, 0);
   const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
+  let wait = Promise.resolve(); // no celular, um modelo de cada vez
   for (const [k, f] of Object.entries(FILES)) {
-    loader.loadAsync(BASE + f).then(g => {
+    const get = () => loader.loadAsync(BASE + f).then(g => slim(g)); (mobile ? wait = wait.then(get, get) : get()).then(g => {
       const m = g.scene;
       if (f === 'arms_m4.glb') { // fuzil: o arquivo traz braços e um pente reserva; na vitrine fica só a arma, cano para -X
         const rm = []; m.traverse(o => { if (o.isSkinnedMesh || o.name === 'Mag2') rm.push(o); }); rm.forEach(o => o.parent.remove(o));

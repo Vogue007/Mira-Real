@@ -10,7 +10,7 @@ import { proneGroundOffset } from './prone-ground.js?v=1';
 import * as SkeletonUtils from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/utils/SkeletonUtils.js';
 
 const V = window.VM3;
-const EYE = 1.6, RAD = 0.34, SPEED = 4.6, ADS_SPEED = 2.4, G = 9.8;
+const EYE = 1.6, RAD = 0.34, SPEED = 4.6, ADS_SPEED = 2.4, RUN_SPEED = 7, G = 9.8; // RUN_SPEED: igual no servidor da arena pública
 const NADE_R = 6, NADE_FUSE = 2000;
 const BODY_H = 1.45, BODY_W = 0.3, HEAD_Y = 1.67, HEAD_R = 0.17;
 // Posturas: em pé, agachado e deitado (altura do corpo, da cabeça e do olho; fator de velocidade)
@@ -147,15 +147,16 @@ let charsLoading = null;
 function loadChars() {
   if (charsLoading) return charsLoading;
   const L = new GLTFLoader(); L.setMeshoptDecoder(MeshoptDecoder);
-  charsLoading = Promise.all(Object.entries(CHARS).map(async ([k, f]) => {
-    try { const g = await L.loadAsync(new URL('./models/chars/' + f, import.meta.url).href); const m = g.scene;
+  const one = async ([k, f]) => {
+    try { const g = await V.slim(await L.loadAsync(new URL('./models/chars/' + f, import.meta.url).href)); const m = g.scene;
       const bb = new THREE.Box3().setFromObject(m), sc = 1.78 / (bb.max.y - bb.min.y);
       let hand = null; m.traverse(o => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; if (o.material) o.material.envMapIntensity = .6; } if (o.isBone && !hand && /(right.?hand|hand_r)$/i.test(o.name)) hand = o.name; });
       for (const c of g.animations) if (!/death/i.test(c.name)) for (const t of c.tracks) if (/(hips|pelvis)\.position$/i.test(t.name)) { // tira o deslocamento do quadril (a animação fica no lugar)
         const v = t.values, x0 = v[0], z0 = v[2]; for (let i = 0; i < v.length; i += 3) { v[i] = x0; v[i + 2] = z0; } }
       CHAR_MODELS[k] = { scene: m, anims: g.animations, scale: sc, y0: -bb.min.y * sc, hand, rigged: g.animations.length > 0 };
     } catch (e) { console.warn('personagem', k, e); }
-  }));
+  };
+  charsLoading = Promise.all(Object.entries(CHARS).map(one));
   return charsLoading;
 }
 function makeCharAvatar(p, ally) {
@@ -354,7 +355,7 @@ function gunMat(m) { let c = GUN_MATS.get(m); if (!c) { c = m.clone(); c.transpa
 
 // ================= Estado =================
 let ctx = null, on = false;
-const me = { x: 0, z: 0, y: 0, vy: 0, st: 0, eyeH: EYE, air: false, yaw: 0, pitch: 0, vx: 0, vz: 0, eye: EYE, kick: 0, kickYaw: 0, bob: 0, shake: 0, deadT: 0 };
+const me = { x: 0, z: 0, y: 0, vy: 0, st: 0, eyeH: EYE, air: false, yaw: 0, pitch: 0, vx: 0, vz: 0, eye: EYE, kick: 0, kickYaw: 0, bob: 0, shake: 0, deadT: 0, run: false, runK: 0, shotT: -1e9, foot: 0 };
 const peers = new Map();   // id -> { A, s:[amostras], ... }
 const hist = new Map();    // id -> [{t,x,z,y,s,a}] (validação no dono da sala)
 const loots = new Map(), nadesLive = [], parts = [], tracers = [];
@@ -649,8 +650,8 @@ function onRemoteNade(d) {
 }
 
 // ================= Caixas de munição =================
-function addLoot(id, x, z) {
-  if (loots.has(id) || !V.makeLoot) return; const r = V.makeLoot(id); r.position.set(x, 0, z); scene.add(r); loots.set(id, r);
+function addLoot(id, x, z, y = 0) {
+  if (loots.has(id) || !V.makeLoot) return; const r = V.makeLoot(id); r.position.set(x, y, z); scene.add(r); loots.set(id, r);
 }
 function removeLoot(id, grabbed) { const r = loots.get(id); if (!r) return; if (grabbed) r.userData.grab = 0; else { scene.remove(r); loots.delete(id); } }
 function clearLoot() { for (const r of loots.values()) scene.remove(r); loots.clear(); lootAsk = {}; }
@@ -670,23 +671,28 @@ function update(dt) {
   const s = sens(), dx = input.dx, dy = input.dy; input.dx = input.dy = 0;
   if (alive) { me.yaw -= dx * s; me.pitch = Math.max(-1.45, Math.min(1.45, me.pitch - dy * s)); V.look(THREE.MathUtils.radToDeg(dx * s) * -1, THREE.MathUtils.radToDeg(dy * s) * -1); }
   // andar
-  let mx = 0, my = 0;
-  if (input.joy) { const jx = input.joy.x - input.joy.x0, jy = input.joy.y - input.joy.y0, L = Math.hypot(jx, jy), R = 55; if (L > 6) { const k = Math.min(1, L / R); mx = jx / L * k; my = -jy / L * k; } }
+  let mx = 0, my = 0, push = false;
+  if (input.joy) { const jx = input.joy.x - input.joy.x0, jy = input.joy.y - input.joy.y0, L = Math.hypot(jx, jy), R = 55; push = L >= R; if (L > 6) { const k = Math.min(1, L / R); mx = jx / L * k; my = -jy / L * k; } }
   const K = input.keys; if (K.KeyW || K.ArrowUp) my += 1; if (K.KeyS || K.ArrowDown) my -= 1; if (K.KeyD || K.ArrowRight) mx += 1; if (K.KeyA || K.ArrowLeft) mx -= 1;
   const ml = Math.hypot(mx, my); if (ml > 1) { mx /= ml; my /= ml; }
   if (!alive) { mx = my = 0; }
-  if (alive) ctx.link?.input({ x: mx, y: my, a: me.yaw, p: me.pitch, s: me.st, i: ctx.aiming(), w: Math.max(0, WKEYS.indexOf(ctx.wp())) }, me);
-  const sp = (ctx.aiming() ? ADS_SPEED : SPEED) * STANCE[me.st].sp, fx = -Math.sin(me.yaw), fz = -Math.cos(me.yaw), rx = Math.cos(me.yaw), rz = -Math.sin(me.yaw);
+  // correr: dedo até a borda do círculo (ou Shift), para a frente, em pé, sem mirar nem atirar
+  me.run = alive && (!ctx.link || ctx.link.canRun) && (push || !!K.ShiftLeft) && my > .5 && me.st === 0 && !ctx.aiming() && performance.now() - me.shotT > 350;
+  if (alive) ctx.link?.input({ r: me.run, x: mx, y: my, a: me.yaw, p: me.pitch, s: me.st, i: ctx.aiming(), w: Math.max(0, WKEYS.indexOf(ctx.wp())) }, me);
+  const sp = (ctx.aiming() ? ADS_SPEED : me.run ? RUN_SPEED : SPEED) * STANCE[me.st].sp, fx = -Math.sin(me.yaw), fz = -Math.cos(me.yaw), rx = Math.cos(me.yaw), rz = -Math.sin(me.yaw);
   const tvx = (rx * mx + fx * my) * sp, tvz = (rz * mx + fz * my) * sp, a = Math.min(1, dt * 12);
   me.vx += (tvx - me.vx) * a; me.vz += (tvz - me.vz) * a;
-  const p = { x: me.x + me.vx * dt, z: me.z + me.vz * dt }; collide(p, RAD, me.y, STANCE[me.st].h + .2); me.x = p.x; me.z = p.z;
+  const p = { x: me.x, z: me.z }, steps = Math.max(1, Math.ceil(Math.hypot(me.vx, me.vz) * dt / .3)); // passos curtos: correndo não atravessa cerca fina
+  for (let i = 0; i < steps; i++) { p.x += me.vx * dt / steps; p.z += me.vz * dt / steps; collide(p, RAD, me.y, STANCE[me.st].h + .2); } me.x = p.x; me.z = p.z;
   // pulo e gravidade (dá para subir em caixotes e muretas baixas)
   const gnd = groundAt(me.x, me.z, me.y);
   if (me.vy > 0 || me.y > gnd + .01) { me.vy -= G * 1.25 * dt; me.y += me.vy * dt; if (me.y <= gnd) { if (me.air && me.vy < -3) me.shake = Math.max(me.shake, .25); me.y = gnd; me.vy = 0; me.air = false; } else me.air = true; }
   else { me.y = gnd; me.vy = 0; me.air = false; }
   if (!alive && me.st) me.st = 0;
   me.eyeH += (STANCE[me.st].eye - me.eyeH) * Math.min(1, dt * 10);
-  const speed = Math.hypot(me.vx, me.vz); V.walk(Math.min(1, speed / SPEED));
+  const speed = Math.hypot(me.vx, me.vz); V.walk(Math.min(1.5, speed / SPEED));
+  me.runK += ((me.run && speed > SPEED ? 1 : 0) - me.runK) * Math.min(1, dt * 7);
+  if (me.run && !me.air) { me.foot += speed * dt; if (me.foot > 2.1) { me.foot = 0; ctx.sound('step', .16); } } else me.foot = 0; // o próprio passo, só correndo
   me.bob += dt * speed * 2.1;
   // morto: câmera cai no chão
   if (!alive) me.deadT = Math.min(1, me.deadT + dt * 1.6); else me.deadT = 0;
@@ -696,7 +702,7 @@ function update(dt) {
   const sh = me.shake * me.shake * .06;
   cam.position.set(me.x, me.eye + (me.air ? 0 : Math.abs(Math.sin(me.bob)) * .035 * Math.min(1, speed / SPEED)) + (Math.random() - .5) * sh, me.z);
   cam.rotation.set(me.pitch + me.kick + (Math.random() - .5) * sh, me.yaw + me.kickYaw + (Math.random() - .5) * sh, me.deadT * .5);
-  const z = ctx.zoom() || 1; cam.aspect = innerWidth / innerHeight; cam.fov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(baseFov()) / 2) / z)); cam.updateProjectionMatrix();
+  const z = ctx.zoom() || 1; cam.aspect = innerWidth / innerHeight; cam.fov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(baseFov() + me.runK * 6) / 2) / z)); cam.updateProjectionMatrix();
   // rede: meu estado
   const now = performance.now(); sendT -= dt;
   const st = { t: 's', i: myId(), p: [+me.x.toFixed(2), +me.z.toFixed(2)], y: +me.yaw.toFixed(2), q: +me.pitch.toFixed(2), w: Math.max(0, WKEYS.indexOf(ctx.wp())), v: +me.y.toFixed(2), s: me.st };
@@ -726,6 +732,7 @@ function castHit(o, d) {
 }
 function fire(w, aiming, W) {
   if (!on) return null;
+  me.shotT = performance.now();
   const { o, d } = aimRay(w, aiming), { wall, best } = castHit(o, d);
   me.kick += KICK[w] * (aiming ? .6 : 1); me.kickYaw += (Math.random() - .5) * KICK[w] * .6;
   const T = best ? best.t : Math.min(wall.t, 200), e = o.map((v, i) => v + d[i] * T);
@@ -803,7 +810,9 @@ function hurtFrom(id) { const p = posOf(id); if (!p) return; hurtArc.push({ x: p
 function draw2d(g) {
   if (!on) return; const W = innerWidth, H = innerHeight, now = performance.now();
   if (input.joy) { const j = input.joy, R = 55, dx = j.x - j.x0, dy = j.y - j.y0, L = Math.hypot(dx, dy), k = L > R ? R / L : 1;
-    g.fillStyle = 'rgba(10,16,32,.28)'; g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 2; g.beginPath(); g.arc(j.x0, j.y0, R, 0, 7); g.fill(); g.stroke();
+    const tr = window.NHI18N ? NHI18N.tr : s => s;
+    g.fillStyle = 'rgba(255,255,255,.75)'; if (me.run) g.fillStyle = '#ffd76b'; g.font = '700 11px system-ui'; g.textAlign = 'center'; g.fillText(ctx.link && !ctx.link.canRun ? '' : tr(me.run ? 'CORRENDO' : 'ATÉ A BORDA: CORRER'), j.x0, j.y0 - R - 10);
+    g.fillStyle = 'rgba(10,16,32,.28)'; g.strokeStyle = me.run ? '#ffd76b' : 'rgba(255,255,255,.55)'; g.lineWidth = 2; g.beginPath(); g.arc(j.x0, j.y0, R, 0, 7); g.fill(); g.stroke();
     g.fillStyle = 'rgba(255,255,255,.55)'; g.beginPath(); g.arc(j.x0 + dx * k, j.y0 + dy * k, 22, 0, 7); g.fill(); }
   else if (matchMedia('(pointer:coarse)').matches) { const x = 110, y = H - 120; g.strokeStyle = 'rgba(255,255,255,.22)'; g.lineWidth = 2; g.setLineDash([6, 6]); g.beginPath(); g.arc(x, y, 50, 0, 7); g.stroke(); g.setLineDash([]);
     g.fillStyle = 'rgba(255,255,255,.35)'; g.font = '700 11px system-ui'; g.textAlign = 'center'; g.fillText((window.NHI18N ? NHI18N.tr : s => s)('ANDAR'), x, y + 4); }
@@ -813,7 +822,7 @@ function draw2d(g) {
     g.beginPath(); g.arc(0, 0, Math.min(W, H) * .28, -Math.PI / 2 - .35, -Math.PI / 2 + .35); g.stroke(); g.restore(); }
   // caixa de munição fora da tela: seta indicando
   let near = null, nd = 1e9; for (const r of loots.values()) { if (r.userData.grab >= 0) continue; const d = Math.hypot(r.position.x - me.x, r.position.z - me.z); if (d < nd) { nd = d; near = r; } }
-  if (near) { _v.set(near.position.x, .6, near.position.z).project(cam); const behind = _v.z > 1, onS = !behind && Math.abs(_v.x) < .92 && Math.abs(_v.y) < .92;
+  if (near) { _v.set(near.position.x, near.position.y + .6, near.position.z).project(cam); const behind = _v.z > 1, onS = !behind && Math.abs(_v.x) < .92 && Math.abs(_v.y) < .92;
     let x = (_v.x + 1) / 2 * W, y = (1 - _v.y) / 2 * H; if (behind) { x = W - x; y = H - y; }
     g.save(); g.font = '700 12px system-ui'; g.textAlign = 'center'; g.fillStyle = 'rgba(120,240,255,.95)';
     if (onS) g.fillText('📦 ' + Math.round(nd) + ' m', x, y - 30);
@@ -830,7 +839,8 @@ function nudge(dx, dz) { const p = { x: me.x + dx, z: me.z + dz }; collide(p, RA
 async function start(c) {
   ctx = c; if (!built) build(); await loadChars();
   const r = V.renderer; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; r.shadowMap.autoUpdate = false; r.shadowMap.needsUpdate = true;
-  r.setPixelRatio(Math.min(1.5, devicePixelRatio));
+  const lite = ctx.link?.lite | 0; if (lite) r.shadowMap.enabled = false; // celular em que a arena já fechou sozinha
+  r.setPixelRatio(Math.min([1.5, 1, .8][lite], devicePixelRatio));
   if (!bound) { bindInput(); bound = true; }
   // limpa a rodada anterior
   for (const P of peers.values()) scene.remove(P.A.root); peers.clear(); hist.clear(); clearLoot(); clearDummies();
@@ -840,7 +850,7 @@ async function start(c) {
   useMap(ctx.room().map || 'patio'); sceneFor(MAPKEY);
   const players = roomPlayers(), mine = players.find(p => p.id === myId());
   const sp = ctx.solo ? { x: SPAWN_A[0][0], z: SPAWN_A[0][1], yaw: yawTo(SPAWN_A[0][0], SPAWN_A[0][1]) } : spawnFor(mine || players[0], players);
-  Object.assign(me, { x: sp.x, z: sp.z, y: 0, vy: 0, st: 0, eyeH: EYE, air: false, yaw: sp.yaw, pitch: 0, vx: 0, vz: 0, kick: 0, kickYaw: 0, shake: 0, deadT: 0, eye: EYE }); stanceUI();
+  Object.assign(me, { x: sp.x, z: sp.z, y: 0, vy: 0, st: 0, eyeH: EYE, air: false, yaw: sp.yaw, pitch: 0, vx: 0, vz: 0, kick: 0, kickYaw: 0, shake: 0, deadT: 0, eye: EYE, run: false, runK: 0, foot: 0 }); stanceUI();
   for (const p of players) if (p.id !== myId()) peer(p.id);
   if (ctx.solo) makeDummies();
   lastSent = null; sendT = 0; pushHist(myId(), me.x, me.z);

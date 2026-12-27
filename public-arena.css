@@ -18,3 +18,4 @@
 #pubReplay{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:14px;background:#04080ef0}
 #pubReplay canvas{display:block;width:min(100%,calc((100dvh - 130px)*16/9));aspect-ratio:16/9;background:#000;border-radius:10px}
 #pubReplay div{display:flex;gap:10px}#pubReplay button{padding:0 20px}
+#pubNote{padding:10px 12px;border-radius:10px;background:#3a2c08;color:#ffdf8d!important}
