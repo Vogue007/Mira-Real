@@ -677,7 +677,7 @@ function update(dt) {
   const ml = Math.hypot(mx, my); if (ml > 1) { mx /= ml; my /= ml; }
   if (!alive) { mx = my = 0; }
   // correr: dedo até a borda do círculo (ou Shift), para a frente, em pé, sem mirar nem atirar
-  me.run = alive && (push || !!K.ShiftLeft) && my > .5 && me.st === 0 && !ctx.aiming() && performance.now() - me.shotT > 350;
+  me.run = alive && (!ctx.link || ctx.link.canRun) && (push || !!K.ShiftLeft) && my > .5 && me.st === 0 && !ctx.aiming() && performance.now() - me.shotT > 350;
   if (alive) ctx.link?.input({ r: me.run, x: mx, y: my, a: me.yaw, p: me.pitch, s: me.st, i: ctx.aiming(), w: Math.max(0, WKEYS.indexOf(ctx.wp())) }, me);
   const sp = (ctx.aiming() ? ADS_SPEED : me.run ? RUN_SPEED : SPEED) * STANCE[me.st].sp, fx = -Math.sin(me.yaw), fz = -Math.cos(me.yaw), rx = Math.cos(me.yaw), rz = -Math.sin(me.yaw);
   const tvx = (rx * mx + fx * my) * sp, tvz = (rz * mx + fz * my) * sp, a = Math.min(1, dt * 12);
@@ -811,7 +811,7 @@ function draw2d(g) {
   if (!on) return; const W = innerWidth, H = innerHeight, now = performance.now();
   if (input.joy) { const j = input.joy, R = 55, dx = j.x - j.x0, dy = j.y - j.y0, L = Math.hypot(dx, dy), k = L > R ? R / L : 1;
     const tr = window.NHI18N ? NHI18N.tr : s => s;
-    g.fillStyle = 'rgba(255,255,255,.75)'; if (me.run) g.fillStyle = '#ffd76b'; g.font = '700 11px system-ui'; g.textAlign = 'center'; g.fillText(tr(me.run ? 'CORRENDO' : 'ATÉ A BORDA: CORRER'), j.x0, j.y0 - R - 10);
+    g.fillStyle = 'rgba(255,255,255,.75)'; if (me.run) g.fillStyle = '#ffd76b'; g.font = '700 11px system-ui'; g.textAlign = 'center'; g.fillText(ctx.link && !ctx.link.canRun ? '' : tr(me.run ? 'CORRENDO' : 'ATÉ A BORDA: CORRER'), j.x0, j.y0 - R - 10);
     g.fillStyle = 'rgba(10,16,32,.28)'; g.strokeStyle = me.run ? '#ffd76b' : 'rgba(255,255,255,.55)'; g.lineWidth = 2; g.beginPath(); g.arc(j.x0, j.y0, R, 0, 7); g.fill(); g.stroke();
     g.fillStyle = 'rgba(255,255,255,.55)'; g.beginPath(); g.arc(j.x0 + dx * k, j.y0 + dy * k, 22, 0, 7); g.fill(); }
   else if (matchMedia('(pointer:coarse)').matches) { const x = 110, y = H - 120; g.strokeStyle = 'rgba(255,255,255,.22)'; g.lineWidth = 2; g.setLineDash([6, 6]); g.beginPath(); g.arc(x, y, 50, 0, 7); g.stroke(); g.setLineDash([]);
