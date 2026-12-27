@@ -19,8 +19,10 @@ W.refresh = async () => {
   if (!W.user) { W.info = null; emit(); return null; }
   try {
     if (profiled !== W.user.id) {
-      let p = null; try { p = JSON.parse(localStorage.getItem('mr_profile') || 'null') } catch (e) {}
-      W.info = await rpc('ensure_profile', { p_nick: p?.name || null, p_color: p?.color || null });
+      // o apelido é da conta: o do cadastro (ou o deste aparelho) só entra se a conta ainda não tem um e ele está livre
+      let p = null, sg = null; try { p = JSON.parse(localStorage.getItem('mr_profile') || 'null'); sg = JSON.parse(localStorage.getItem('nh_signup') || 'null') } catch (e) {}
+      if (p?.uid && p.uid !== W.user.id) p = null; // perfil de outra conta neste aparelho
+      W.info = await rpc('ensure_profile', { p_nick: sg?.nick || p?.name || null, p_color: p?.color || null });
       profiled = W.user.id;
       // convite: quem chegou por neewhonor.com/?c=CODIGO registra quem chamou (uma vez por aparelho)
       try { const c = localStorage.getItem('nh_ref'); if (c && !localStorage.getItem('nh_ref_done')) { await rpc('ref_claim', { p_code: c }); localStorage.setItem('nh_ref_done', '1'); } } catch (e) { console.warn('convite', e) }
@@ -60,13 +62,27 @@ W.contest = async (match, note, clip) => {
 W.tournJoin = id => rpc('tourn_join', { p_tid: id });
 W.tournLeave = id => rpc('tourn_leave', { p_tid: id });
 W.refProgress = async () => { const r = await rpc('ref_progress'); if (r && r.rewarded) W.refresh(); return r; };
-W.sendCode = async email => {
-  const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + location.pathname } });
-  if (error) throw new Error(error.message);
+// Mensagens do login em português (o Supabase responde em inglês).
+function authErr(e) {
+  const m = String(e.message || ''), c = e.code || '';
+  if (/signups? not allowed|user not found/i.test(m) || c === 'otp_disabled') return new Error('Não existe conta com este e-mail. Toque em Criar conta.');
+  if (c === 'over_email_send_rate_limit' && !/seconds/i.test(m) || /email rate limit/i.test(m)) return new Error('Muitos cadastros agora. Tente de novo em alguns minutos.');
+  if (/only request this after|rate limit/i.test(m) || e.status === 429) return new Error('Espere um minuto para pedir outro código.');
+  if (/expired|invalid/i.test(m) && /token|otp/i.test(m + c)) return new Error('Código errado ou vencido. Confira ou peça outro.');
+  if (/email/i.test(m) && /invalid/i.test(m)) return new Error('Digite um e-mail válido.');
+  if (/fetch|network/i.test(m)) return new Error('Sem conexão. Verifique a internet e tente de novo.');
+  return new Error(m || 'Erro no servidor.');
+}
+// nick vai junto com o cadastro: vale mesmo se o link do e-mail abrir em outro navegador.
+W.sendCode = async (email, { nick, create = true } = {}) => {
+  const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + location.pathname, shouldCreateUser: create, ...(nick ? { data: { nick } } : {}) } });
+  if (error) throw authErr(error);
 };
+W.nickCheck = nick => rpc('nick_check', { p_nick: nick }); // 'ok' | 'taken' | 'invalid'
+W.nickSet = async nick => { W.info = await rpc('nick_set', { p_nick: nick }); emit(); return W.info; };
 W.verify = async (email, token) => {
   const { error } = await sb.auth.verifyOtp({ email, token, type: 'email' });
-  if (error) throw new Error(error.message);
+  if (error) throw authErr(error);
 };
 W.logout = async () => { await sb.auth.signOut(); };
 W.daily = async () => { W.info = await rpc('claim_daily'); emit(); return W.info; };
@@ -110,7 +126,7 @@ if (W.configured) {
     W.user = data.session?.user || null;
     sb.auth.onAuthStateChange((_ev, session) => {
       const u = session?.user || null;
-      if ((u && u.id) !== (W.user && W.user.id)) { W.user = u; W.refresh(); }
+      if ((u && u.id) !== (W.user && W.user.id)) { W.user = u; W.info = null; W.refresh(); }
     });
     W.ready = true; emit(); W.refresh();
     // depósitos chegam pelo servidor: atualiza o saldo de tempos em tempos
