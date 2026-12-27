@@ -12,7 +12,7 @@ const unit = () => real ? 'NC' : 'pontos', address = () => real ? REAL_SERVER : 
 const DELAY = 150, KEY = 'nh_pub';
 const pts = n => Number(n).toLocaleString(window.NHI18N?.locale || 'pt-BR', { maximumFractionDigits: 2 });
 const ERRORS = { full: 'Essa arena está cheia. Escolha outra.', ending: 'Essa rodada está terminando. Tente de novo em alguns segundos.', no_points: 'Seus pontos de demonstração não bastam para essa entrada.', busy: 'O servidor está cheio agora. Tente de novo daqui a pouco.', old_page: 'Saiu uma versão nova do jogo. Feche o jogo e abra de novo.', invalid: 'Não consegui entrar. Tente de novo.' };
-const REAL_ERRORS = { no_points: 'Seu saldo em NC não basta para esse desafio.', country: 'O Desafio modo Real ainda não está liberado no seu país.', bonus: 'Moedas de bônus não entram no Desafio modo Real. Use NC comprados ou ganhos.', kyc: 'Para desafios valendo NC, verifique sua conta (18+) na carteira.', paused: 'Sua conta está em pausa. Você pode voltar quando a pausa terminar.', closed: 'O Desafio modo Real está fechado agora.', login: 'Entre na sua conta de novo para jogar valendo NC.', nick: 'Escolha um apelido no seu perfil antes de entrar.', elsewhere: 'Sua conta abriu o jogo em outro aparelho.', busy: 'Não consegui confirmar com a carteira. Se algo foi descontado, volta sozinho em alguns minutos.', already_in: 'Você já está em um desafio.' };
+const REAL_ERRORS = { no_points: 'Seu saldo em NC não basta para esse desafio.', guest: 'O Desafio modo Real está abrindo aos poucos e ainda não chegou à sua conta.', country: 'O Desafio modo Real ainda não está liberado no seu país.', bonus: 'Moedas de bônus não entram no Desafio modo Real. Use NC comprados ou ganhos.', kyc: 'Para desafios valendo NC, verifique sua conta (18+) na carteira.', paused: 'Sua conta está em pausa. Você pode voltar quando a pausa terminar.', closed: 'O Desafio modo Real está fechado agora.', login: 'Entre na sua conta de novo para jogar valendo NC.', nick: 'Escolha um apelido no seu perfil antes de entrar.', elsewhere: 'Sua conta abriu o jogo em outro aparelho.', busy: 'Não consegui confirmar com a carteira. Se algo foi descontado, volta sozinho em alguns minutos.', already_in: 'Você já está em um desafio.' };
 
 let ws = null, wanted = false, retry = 0, retryT = 0, listT = 0;
 let id = null, want = null, active = null, inGame = false, ending = false, clip = null, arenas = [];
@@ -139,7 +139,7 @@ const on = {
     if (real) { // a conta é o que vale: o servidor já devolve o lugar de quem caiu da conexão
       id = { id: m.id }; blocked = m.blocked || null; balance(m.balance); active = m.active; track = [];
       if (active !== null) { if (inGame) G.status('Conexão restabelecida', 1500); else message('Você ainda está em uma partida.'); cards(); return; }
-      if (inGame) over('A rodada terminou enquanto você estava desconectado.'); else if (points < 10 && !blocked && !$('pubResult')) return store(10 - points); else message('Escolha uma arena para entrar.');
+      if (inGame) over('A rodada terminou enquanto você estava desconectado.'); else if (points < 10 && !blocked && !$('pubResult')) return store(10 - points); else message(blocked === 'guest' ? REAL_ERRORS.guest : 'Escolha uma arena para entrar.');
       cards(); if (want !== null) ask(want); return;
     }
     id = { id: m.id, token: m.token }; keep(); balance(m.balance); if (want !== null) ask(want); },
