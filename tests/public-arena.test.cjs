@@ -19,4 +19,8 @@ assert.match(pub, /heals = m\.heals \?/, 'recarga de vida só aparece quando o s
 assert.match(read('config.js'), /arenaFilas: 'wss:\/\/arena\.neewhonor\.com\/filas-ws'/, 'salas públicas no servidor oficial delas');
 assert.match(read('public-arena.js'), /fila && m\.login\) joinFila\(\)/, 'no site oficial a vaga pertence à conta');
 assert.match(html, /id="qmFilas" type="button" hidden/); assert.doesNotMatch(read('public-queue.js'), /NHW\b|supabase|wallet\.js|fetch\(/i);
+// Sobrevivência (Etapa 03): só com a permissão do servidor, só nas salas de teste e sem carteira
+assert.match(pub, /if \(fila && m\.survival\) loadSurvival\(\)/); assert(sw.includes("'public-survival.js'")); assert.doesNotMatch(read('public-survival.js'), /NHW\b|supabase|wallet\.js|fetch\(/i);
+assert.doesNotMatch(read('config.js'), /surviv|sobreviv/i, 'desligada no site oficial');
+assert.equal(new Set([...(pub + read('public-survival.js')).matchAll(/public-result\.js(\?v=\d+)/g)].map(m => m[1])).size, 1, 'public-result.js com versões diferentes');
 console.log('PASS: arena pública (cache, armas, versões, ranking e loja)');
