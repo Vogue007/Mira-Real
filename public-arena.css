@@ -90,5 +90,10 @@
 /* Sobrevivência das arenas públicas de teste (Etapa 03) */
 #game.public.sv #pubHud{text-align:center}#pubHud b,#pubHud small{display:block}#pubHud small{font:600 11px/1.2 DM,sans-serif;color:#d5deea}
 #game.sv #honorHud{top:calc(92px + env(safe-area-inset-top))}
-#pubResult.sv h1{font-size:clamp(30px,9vw,54px)}#pubResult .svSim{margin:0;font-size:13px;color:#ffdf8d}
-@media(orientation:landscape) and (min-width:560px){#pubResult.sv h1{font-size:clamp(28px,11dvh,52px)}#pubResult.sv .prPrize strong{font-size:clamp(34px,13dvh,60px)}}
+#pubHold{position:fixed;inset:0;z-index:58;display:grid;place-items:center;padding:16px;background:#050a12d9;color:#fff;touch-action:none}
+#pubHold>div{display:grid;justify-items:center;gap:8px;max-width:460px;text-align:center}#pubHold h2{margin:0;font:700 clamp(24px,6vw,34px)/1.1 BC,sans-serif;color:#ffd76b}#pubHold p{margin:0;font:500 15px/1.4 DM,sans-serif;color:#d5deea}#pubHold strong{font:700 30px/1 DM,sans-serif;font-variant-numeric:tabular-nums}#pubHold.go strong{font-size:64px}
+#pubHold i{width:34px;height:34px;border-radius:50%;border:3px solid #ffffff30;border-top-color:#ffd76b;animation:phSpin 1s linear infinite}#pubHold.go i{display:none}#pubHold button{min-height:44px;padding:0 20px;width:auto}#pubHold [hidden]{display:none}
+@keyframes phSpin{to{transform:rotate(1turn)}}@media(prefers-reduced-motion:reduce){#pubHold i{animation:none}}
+#prVideo:disabled{opacity:.7}#pubResult.sv h1{font-size:clamp(30px,9vw,54px)}#pubResult .svSim{margin:0;font-size:13px;color:#ffdf8d}
+@media(orientation:landscape) and (min-width:560px){#pubResult.sv h1{font-size:clamp(28px,11dvh,52px)}#pubResult.sv .prPrize strong{font-size:clamp(34px,13dvh,60px)}#pubResult.sv .prActs{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}#pubResult.sv #prAgain{grid-column:1/-1}#pubResult.sv .prActs button{padding-inline:8px}}
+#pubResult.sv #prVideo:not(:disabled){border-color:#ffd76b;color:#ffd76b}
