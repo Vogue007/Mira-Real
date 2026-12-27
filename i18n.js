@@ -20,6 +20,7 @@ const D = [
 ["Moedas de bônus não entram no Desafio modo Real. Use NC comprados ou ganhos.","Bonus coins cannot be used in the Real Challenge. Use NC you bought or won.","Las monedas de bono no entran en el Desafío modo Real. Usa NC comprados o ganados."],
 ["O Desafio modo Real ainda não está liberado no seu país.","The Real Challenge is not available in your country yet.","El Desafío modo Real aún no está disponible en tu país."],
 ["O Desafio modo Real está abrindo aos poucos e ainda não chegou à sua conta.","The Real Challenge is opening gradually and has not reached your account yet.","El Desafío modo Real se está abriendo poco a poco y aún no llegó a tu cuenta."],
+["Dados enviados. A equipe vai conferir e liberar.","Details sent. Our team will review and approve them.","Datos enviados. El equipo los revisará y aprobará."],
 ["O Desafio modo Real está fechado agora.","The Real Challenge is closed right now.","El Desafío modo Real está cerrado ahora."],
 ["Entre na sua conta de novo para jogar valendo NC.","Sign in again to play for NC.","Inicia sesión de nuevo para jugar por NC."],
 ["Escolha um apelido no seu perfil antes de entrar.","Choose a nickname in your profile before joining.","Elige un apodo en tu perfil antes de entrar."],

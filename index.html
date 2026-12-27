@@ -1015,7 +1015,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
   </div>
 </section>
 
-<script src="i18n.js?v=maps22"></script>
+<script src="i18n.js?v=maps23"></script>
 <script src="ar-calibration.js"></script>
 <script src="holo.js"></script>
 <script src="clip.js?v=2"></script>
@@ -1564,7 +1564,7 @@ $('bQuick').onclick=()=>{if(!needAcc('bQuick'))openQuickModes()};
 $('qmClose').onclick=closeQuickModes;
 $('qmArena').onclick=()=>{closeQuickModes();askSensors();startQuickArena()};
 $('qmPublic').onclick=()=>{closeQuickModes();askSensors();if(typeof needAcc==='function'&&needAcc('qmPublic'))return;import('./public-arena.js?v=9').then(m=>m.open()).catch(e=>{console.warn('arena pública',e);nhToast('Não consegui abrir a arena pública. Verifique a internet.')})};
-/* Desafio modo Real: só aparece onde o config.js tem arenaReal (homologação). No site oficial não tem. */
+/* Desafio modo Real: só aparece onde o config.js tem arenaReal. O banco decide quem entra. */
 $('qmReal').hidden=!(window.NH_CONFIG&&NH_CONFIG.arenaReal);
 $('qmReal').onclick=()=>{closeQuickModes();askSensors();if(needAcc('qmReal'))return;import('./public-arena.js?v=9').then(m=>m.open(true)).catch(e=>{console.warn('modo real',e);nhToast('Não consegui abrir o Desafio modo Real. Verifique a internet.')})};
 /* Arena pública: a rede e a tela ficam em public-arena.js; aqui só o acesso ao jogo */
@@ -2609,7 +2609,7 @@ async function drawWd(){const W=NW(),box=$('wWdBody');if(!W||!W.user||!W.wdInfo)
     if(i.kyc&&i.kyc.note)f.prepend(el('<p class="note"></p>')),f.firstChild.textContent='Verificação recusada: '+i.kyc.note;
     f.onsubmit=async e=>{e.preventDefault();const b=f.querySelector('button');b.disabled=true;$('wErr3').textContent='';
       try{if(!$('kOk').checked)throw new Error('Confirme que tem 18 anos ou mais.');
-        await W.kyc($('kName').value,$('kCpf').value,$('kPhone').value,$('kBirth').value||null);nhToast('Conta verificada');drawWd()}
+        await W.kyc($('kName').value,$('kCpf').value,$('kPhone').value,$('kBirth').value||null);nhToast('Dados enviados. A equipe vai conferir e liberar.');drawWd()}
       catch(err){$('wErr3').textContent=err.message}finally{b.disabled=false}};
     box.append(f);return}
   const who=el('<p class="note"></p>');who.textContent='Titular: '+i.kyc.name+' · CPF '+i.kyc.cpf;box.append(who);
