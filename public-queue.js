@@ -17,6 +17,7 @@ export const texts = {
   moved: () => L('Você foi para o começo da próxima sala.', 'You moved to the front of the next room.', 'Pasaste al inicio de la próxima sala.'),
   left: () => L('Você saiu da fila. Nada foi descontado.', 'You left the line. Nothing was charged.', 'Saliste de la fila. No se descontó nada.'),
   closed: () => L('A lista já fechou: a partida está sendo preparada.', 'The list is closed: the match is being prepared.', 'La lista ya cerró: la partida se está preparando.'),
+  login: () => L('Entre na sua conta de novo para jogar nas arenas públicas.', 'Sign in again to play in the public arenas.', 'Entra en tu cuenta de nuevo para jugar en las arenas públicas.'),
   confirm: () => L('Entrar na fila?', 'Join the line?', '¿Entrar en la fila?'),
   confirmText: (entry, have) => L(`Quando a partida for formada, saem ${entry} NC de teste do seu saldo de teste (${have}). Não valem dinheiro, e sua carteira não é usada.`, `When the match is formed, ${entry} test NC leave your test balance (${have}). They have no cash value, and your wallet is not used.`, `Cuando se forme la partida, salen ${entry} NC de prueba de tu saldo de prueba (${have}). No valen dinero, y tu cartera no se usa.`),
   confirmYes: () => L('Entrar na fila', 'Join the line', 'Entrar en la fila'),
