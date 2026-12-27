@@ -123,6 +123,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:#1c2846}
       <button data-t="depositos">Depósitos</button>
       <button data-t="partidas">Partidas<span class="pill" id="pPartidas" hidden></span></button>
       <button data-t="contestacoes">Contestações<span class="pill" id="pCont" hidden></span></button>
+      <button data-t="salas" id="tSalas" hidden>Salas Real<span class="pill" id="pSalas" hidden></span></button>
       <button data-t="torneios">Torneios</button>
       <button data-t="regras">Regras e preços</button>
       <button data-t="registro">Registro</button>
@@ -173,7 +174,7 @@ const PROV = { stripe: 'Cartão', pix: 'Pix', usdt: 'USDT' };
 const MKIND = { duel: 'X1', team: 'Equipes', ffa: 'Todos contra todos' };
 const KEYT = { cpf: 'CPF', email: 'E-mail', phone: 'Celular', random: 'Aleatória', usdt_trc20: 'USDT TRC20' };
 const ACT = { saque_pago: 'Saque marcado como pago', saque_usdt_enviado: 'Saque USDT enviado à CoinPayments', saque_recusado: 'Saque recusado', verificacao_approved: 'Verificação aprovada', verificacao_rejected: 'Verificação recusada',
-  verificacao_submitted: 'Verificação reaberta', partida_resolvida: 'Partida resolvida', ajuste_saldo: 'Ajuste de saldo', configuracao: 'Regras alteradas', preco_item: 'Preço alterado' };
+  verificacao_submitted: 'Verificação reaberta', partida_resolvida: 'Partida resolvida', ajuste_saldo: 'Ajuste de saldo', configuracao: 'Regras alteradas', preco_item: 'Preço alterado', sala_real_decidir: 'Sala Real decidida', sala_real_fotos: 'Fotos de sala Real vistas' };
 
 // ---------------------------------------------------------------- janela (em vez de alert/prompt)
 function ask({ title, html = '', fields = [], ok = 'Confirmar', danger = false, wide = false, noButtons = false }) {
@@ -547,6 +548,28 @@ async function mResolve(m, r) {
   if (ok) { toast('Partida resolvida'); render(); }
 }
 view.addEventListener('click', e => { const a = e.target.closest('a[data-user]'); if (a) { e.preventDefault(); openUser(a.dataset.user); } });
+
+// ---------------------------------------------------------------- Salas do Desafio modo Real (só onde o config.js tem salasReal)
+$('tSalas').hidden = !window.NH_CONFIG?.salasReal;
+const SALA_ST = { open: 'Aberta', playing: 'Em jogo', held: 'Em conferência', settled: 'Paga', refunded: 'Devolvida' }, SALA_FLAG = { foto_repetida: 'foto repetida', pontaria_fora_do_comum: 'pontaria fora do comum' };
+TABS.salas = async () => {
+  const o = await rpc('adm_room_real'), waits = m => m.status === 'held' && (m.review || (m.seats || []).some(s => s.answer === 'contest')), n = o.matches.filter(waits).length;
+  $('pSalas').hidden = !n; $('pSalas').textContent = n;
+  view.innerHTML = `<div class="panel dim" style="font-size:15px">Na câmera, o prêmio fica guardado por ${o.control.hold_minutes} minutos. Se alguém contestar ou o servidor desconfiar, ele só sai com a sua decisão. As fotos são apagadas assim que a partida é resolvida.</div>
+  ${o.problems.length ? `<div class="panel err">A conferência do livro-caixa achou ${o.problems.length} diferença(s). Desligue o modo Real e verifique.</div>` : ''}
+  <div class="cards">${o.matches.map(m => { const team = t => (m.seats || []).filter(s => s.team === t).map(s => esc(s.nick || '–')).join(', ') || '–';
+    return `<div class="card"><div class="top"><h3 style="margin:0">Sala ${esc(m.code)}</h3><span class="dim">${m.world === 'camera' ? 'Câmera' : 'Arena 3D'} · ${nc(m.stake)} por jogador · ${new Date(m.created_at).toLocaleString('pt-BR')}</span><b>${waits(m) ? 'Precisa de decisão' : SALA_ST[m.status] || esc(m.status)}</b></div>
+    <p>Equipe 1: ${team(0)}<br>Equipe 2: ${team(1)}</p>${m.winner == null ? '' : `<p class="dim">Venceu: Equipe ${m.winner + 1}${m.detail?.score ? ` (${esc(m.detail.score.join(' x '))})` : ''}</p>`}
+    ${m.detail?.flags?.length ? `<p class="err">Aviso do servidor: ${m.detail.flags.map(f => SALA_FLAG[f] || esc(f)).join(', ')}</p>` : ''}
+    ${(m.seats || []).filter(s => s.answer === 'contest').map(s => `<p><b>${esc(s.nick || '–')}</b> contestou: ${esc(s.note)}</p>`).join('')}
+    ${m.detail?.decision_note ? `<p class="dim">Decisão: ${esc(m.detail.decision_note)}</p>` : ''}
+    ${m.status === 'held' ? `<div class="acts">${m.photos ? `<button data-sf="${m.id}">Ver ${m.photos} foto(s)</button>` : ''}<button class="ok" data-sd="${m.id}" data-a="pay">Manter o resultado</button><button data-sd="${m.id}" data-a="swap">A outra equipe venceu</button><button class="bad" data-sd="${m.id}" data-a="refund">Devolver a todos</button></div>` : ''}</div>`; }).join('') || '<p class="empty">Nenhuma sala ainda.</p>'}</div>`;
+  view.querySelectorAll('[data-sf]').forEach(b => b.onclick = async () => { try { const l = await rpc('adm_room_real_photos', { p_match: b.dataset.sf });
+    ask({ title: 'Fotos dos acertos', html: `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;max-height:65vh;overflow:auto">${l.map(f => `<figure style="margin:0;font-size:12px"><img alt="" style="width:100%" src="data:image/jpeg;base64,${esc(f.jpeg)}"><figcaption>Rodada ${+f.round}: ${esc(f.shooter)} acertou ${esc(f.victim)}${f.kill ? ' (eliminou)' : ''}</figcaption></figure>`).join('')}</div>`, noButtons: true }); } catch (e) { toast(e.message, true); } });
+  const T = { pay: ['Manter o resultado', 'O prêmio vai para a equipe que venceu.'], swap: ['A outra equipe venceu', 'O prêmio vai para a equipe que tinha perdido.'], refund: ['Devolver a todos', 'Cada jogador recebe a própria entrada de volta.'] };
+  view.querySelectorAll('[data-sd]').forEach(b => b.onclick = async () => { const [title, text] = T[b.dataset.a];
+    if (await act({ title, html: `<p>${text} Isto não pode ser desfeito.</p>`, ok: 'Confirmar', fields: [{ name: 'note', label: 'Motivo da decisão', type: 'textarea' }] }, v => rpc('adm_room_real_decide', { p_match: b.dataset.sd, p_action: b.dataset.a, p_note: v.note }))) { toast('Feito'); render(); } });
+};
 
 // ---------------------------------------------------------------- Contestações
 let cStatus = 'open';
