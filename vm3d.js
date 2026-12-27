@@ -10,15 +10,16 @@ const BASE = new URL('./models/', import.meta.url).href;
 
 // Cada arma: arquivo, comprimento na cena, pose no quadril e na mira.
 // O cano dos modelos aponta para -X; giramos -90° em Y para ele apontar para a frente (-Z).
+// sight/sightX: altura e desvio lateral do centro da alça/retículo no modelo. Ao mirar, esse ponto vai para o centro da tela, onde fica a mira branca e para onde vai o tiro.
 const GUNS = {
-  pistol: { file: 'pistol.glb', len: 0.21, my: 0.033, port: 0.0, hip: [0.09, -0.09, -0.38], ads: [0, -0.052, -0.3], yaw: 0.06, kick: 0.05, rise: 0.11 },
+  pistol: { file: 'pistol.glb', len: 0.21, sight: 0.073, my: 0.033, port: 0.0, hip: [0.09, -0.09, -0.38], ads: [0, -0.052, -0.3], yaw: 0.06, kick: 0.05, rise: 0.11 },
   // fuzil: M4 com braços e animações próprias (tiro, recarga, sacar). Os braços dele também seguram as outras armas.
-  rifle:  { file: 'arms_m4.glb', rig: true, len: 0.72, sight: 0.088, my: 0.018, port: 0.05, hip: [0.12, -0.1, -0.42],  ads: [0, -0.065, -0.3], yaw: 0.04, kick: 0.012, rise: 0.015 },
+  rifle:  { file: 'arms_m4.glb', rig: true, len: 0.72, sight: 0.0943, sightX: -0.0028, my: 0.018, port: 0.05, hip: [0.12, -0.1, -0.42],  ads: [0, -0.065, -0.3], yaw: 0.04, kick: 0.012, rise: 0.015 },
   sniper: { file: 'rifle.glb',  len: 0.72, my: 0.008, port: 0.07, hip: [0.125, -0.085, -0.42], ads: [0, -0.04, -0.26], yaw: 0.05, kick: 0.07, rise: 0.12 },
   // metralhadoras (tiro rápido): coice menor por disparo
-  mpistol: { file: 'mpistol.glb', len: 0.21, my: 0.037, port: 0.0, hip: [0.09, -0.09, -0.38], ads: [0, -0.052, -0.3], yaw: 0.06, kick: 0.028, rise: 0.05 },
-  smg:     { file: 'smg.glb',     len: 0.58, sight: 0.117, my: 0.048, port: 0.05, hip: [0.12, -0.1, -0.38], ads: [0, -0.06, -0.28], yaw: 0.05, kick: 0.016, rise: 0.022 },
-  carbine: { file: 'carbine.glb', len: 0.6, sight: 0.14, my: 0.063, port: 0.06, hip: [0.125, -0.105, -0.4], ads: [0, -0.06, -0.3], yaw: 0.05, kick: 0.018, rise: 0.025 },
+  mpistol: { file: 'mpistol.glb', len: 0.21, sight: 0.0745, my: 0.037, port: 0.0, hip: [0.09, -0.09, -0.38], ads: [0, -0.052, -0.3], yaw: 0.06, kick: 0.028, rise: 0.05 },
+  smg:     { file: 'smg.glb',     len: 0.58, sight: 0.117, sightX: -0.0054, my: 0.048, port: 0.05, hip: [0.12, -0.1, -0.38], ads: [0, -0.06, -0.28], yaw: 0.05, kick: 0.016, rise: 0.022 },
+  carbine: { file: 'carbine.glb', len: 0.6, sight: 0.138, sightX: -0.0042, my: 0.063, port: 0.06, hip: [0.125, -0.105, -0.4], ads: [0, -0.06, -0.3], yaw: 0.05, kick: 0.018, rise: 0.025 },
 };
 
 let world = null, renderer, scene, camera, rig, gunHolder, flash, flashLight, cur = null, models = {}, last = performance.now();
@@ -159,11 +160,12 @@ function loop(now) {
   if (anim.reload > 0) anim.reload = Math.max(0, anim.reload - dt / anim.reloadDur);
 
   const a = anim.adsK, sw = 1 - a * 0.8;
-  const hip = G.hip, ads = [0, G.sight != null ? -G.sight : -cur.userData.topY + 0.008, G.ads[2]]; // sight: altura da mira holográfica // topo da arma alinhado com a mira
+  const hip = G.hip, ads = [-(G.sightX || 0), G.sight != null ? -G.sight : -cur.userData.topY + 0.008, G.ads[2]]; // sem sight: topo da arma alinhado com a mira
   let x = lerp(hip[0], ads[0], a), y = lerp(hip[1], ads[1], a), z = lerp(hip[2], ads[2], a);
   let rx = 0, ry = lerp(G.yaw, 0, a), rz = 0;
   // balanço parado/andando
-  x += Math.sin(mot.bob) * bobA * sw; y += Math.abs(Math.cos(mot.bob)) * bobA * sw;
+  const bobK = bobA * (1 - a * 0.95); // mirando, quase não balança: a alça não sai de trás da mira branca
+  x += Math.sin(mot.bob) * bobK; y += Math.abs(Math.cos(mot.bob)) * bobK;
   // inércia do giro do celular
   x += mot.swayX * sw; y += mot.swayY * sw; ry += mot.swayX * 2.2 * sw; rx += mot.swayY * 2 * sw; rz += mot.roll * sw;
   // coice
