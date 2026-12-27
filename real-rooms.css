@@ -1,0 +1,34 @@
+/* Salas privadas do Desafio modo Real */
+#salas .pg{padding-top:calc(76px + env(safe-area-inset-top));gap:14px}
+#salas h1{margin:0;font:italic 700 clamp(30px,8vw,40px)/1.05 BC,sans-serif;text-transform:uppercase}
+#salas h2{margin:4px 0 0;font-size:15px}
+#salas p{margin:0;color:var(--muted);line-height:1.4}
+#salas [hidden],#srChoose [hidden]{display:none!important}
+#srMsg{min-height:1.4em;color:#fff!important;font-weight:700}
+#srNew,#srRoom,#srMine,#srMineL,#srColors,#srMapBox{display:grid;gap:10px}
+.srBal{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 14px}
+.srBal strong{font:italic 700 26px BC,sans-serif;color:var(--gold);white-space:nowrap}
+.srSum{display:grid;gap:8px;padding:14px}.srSum p{font-size:13px}.srSum dl{display:grid;gap:6px;margin:0}
+.srSum dl div{display:flex;justify-content:space-between;gap:12px}.srSum dt{color:var(--muted)}.srSum dd{margin:0;font-weight:700;color:#fff;white-space:nowrap}
+.srSum dl div:last-child dd{color:var(--gold);font:italic 700 22px/1 BC,sans-serif}.srWhat{font:italic 700 20px BC,sans-serif;color:#fff}
+.srFine{font-size:13px}
+.srCode{display:flex;justify-content:space-between;align-items:center;gap:12px}.srCode small{display:block;color:var(--muted)}
+.srCode strong{font:italic 700 38px/1 BC,sans-serif;letter-spacing:.12em;color:var(--gold)}.srCode button{padding:0 20px;min-height:46px}
+.srTeams{display:grid;grid-template-columns:1fr 1fr;gap:10px}.srTeams .ficha{display:grid;align-content:start;gap:8px;padding:12px}.srTeams .my{border-color:var(--gold)}
+.srP{display:grid;min-height:38px;align-content:center}.srP b{color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.srP .own::after{content:" ★";color:var(--gold)}
+.srP span{font-size:12px;color:#ffcf7a}.srP span.ok{color:#67e4a0}.srP.free{color:#8291a6;font-size:13px}
+.srCol{display:grid;gap:6px}.srDots{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+#salas .srDots button{min-height:44px;padding:0;border-radius:10px;background:var(--c);border:2px solid #ffffff40}#salas .srDots button[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 3px var(--gold)}#salas .srDots button:disabled:not([aria-pressed=true]){opacity:.3}
+.srHeld{display:grid;gap:8px;padding:12px 14px}.srHeld b{color:#fff}.srHeld textarea{width:100%;min-height:84px;box-sizing:border-box;padding:10px;border-radius:10px;border:1px solid #43536b;background:#0b1422;color:#fff;font:16px DM,sans-serif}
+.srAct{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#salas button:disabled{opacity:.55}
+#srChoose{margin:auto;width:min(420px,calc(100vw - 32px));max-height:calc(100dvh - 24px);box-sizing:border-box;padding:20px;border:1px solid #3a4a63;border-radius:16px;background:#0d1626;color:#fff}
+#srChoose[open]{display:grid;gap:12px}#srChoose::backdrop{background:#04080ec9}#srChoose h2{margin:0;font:italic 700 28px BC,sans-serif}
+#srChoose button:not(.link){display:grid;gap:4px;height:auto;padding:14px 16px;text-align:left;border-radius:12px;white-space:normal}#srChoose b{font:italic 700 21px BC,sans-serif}#srChoose span{font-weight:400;font-size:14px;color:#c3cedd}
+#srChoose .real{border-color:var(--gold,#ffca5c);background:linear-gradient(112deg,#3f321f,#211f21)}#srChoose .real b{color:var(--gold,#ffca5c)}
+@media(orientation:landscape) and (min-width:560px){#salas main{max-width:820px}#salas .pg{padding-top:calc(64px + env(safe-area-inset-top))}.srDots{gap:6px}
+#srNew,#srRoom{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 18px;align-items:start}#srNew>*,#srRoom>*{grid-column:1}
+#srNewSum{grid-column:2!important;grid-row:1/7}#srCreate{grid-column:2!important;grid-row:7}#srNew>.srFine{grid-column:2!important;grid-row:8}#srMine{grid-column:1/-1!important}
+.srCode{grid-column:1/-1!important}#srSum{grid-row:2/9}#srRoom>:not(.srCode,#srSum){grid-column:2}
+#srChoose{width:min(640px,calc(100vw - 32px))}#srChoose[open]{grid-template-columns:1fr 1fr}#srChoose h2,#srChoose .link{grid-column:1/-1}}
+#game.public #feed{margin-top:30px}
