@@ -12,6 +12,8 @@ const ERRORS = { full: 'Essa arena está cheia. Escolha outra.', ending: 'Essa r
 
 let ws = null, wanted = false, retry = 0, retryT = 0, listT = 0;
 let id = null, want = null, active = null, inGame = false, ending = false, clip = null, arenas = [];
+import { showResult, hideResult } from './public-result.js?v=1';
+let server = 0, points = null, entryNow = 0; // server >= 3: granada e números da rodada
 let v2 = false; // servidor com corrida e caixa de munição (avisa mandando 'boxes' na entrada)
 let boxes = new Map(), stage = '', beat = 0, leaving = false, reported = null;
 let q = 0, lastInput = 0, jumped = false, track = [], minOff = null, offAt = 0, latest = null, pots = new Map(), roster = new Map(), inflight = {};
@@ -44,10 +46,10 @@ function build() {
 <div id="pubCards"></div></div></main>`;
   document.body.insertBefore(s, $('game'));
   $('pubBack').onclick = close; $('pubResume').onclick = () => begin(); $('pubClip').onclick = () => clip && import('./public-replay.js?v=2').then(m => m.showReplay(clip)).catch(() => message('Não consegui abrir o replay.'));
-  $('pubCards').onclick = e => { const b = e.target.closest('[data-entry]'); if (b && !b.disabled) enter(+b.dataset.entry); };
+  $('pubCards').onclick = e => { const b = e.target.closest('[data-entry]'); if (b && !b.disabled) confirmEntry(+b.dataset.entry); };
 }
 const message = t => { if ($('pubMsg')) $('pubMsg').textContent = t; };
-function balance(n) { if (n != null && $('pubPts')) $('pubPts').textContent = pts(n); }
+function balance(n) { if (n != null) points = n; if (n != null && $('pubPts')) $('pubPts').textContent = pts(n); }
 function cards() {
   const box = $('pubCards'); if (!box) return;
   if (box.children.length !== arenas.length) box.innerHTML = arenas.map(a => `<div class="ficha"><b>Entrada: ${a.entry}</b><p></p><button type="button" data-entry="${a.entry}">Entrar</button></div>`).join('');
@@ -57,7 +59,7 @@ function cards() {
   $('pubResume').hidden = active === null || inGame;
 }
 export function open() { build(); wanted = true; clip = null; $('pubClip').hidden = true; G.show('pub'); $('pub').scrollTop = 0; message(ws?.readyState === 1 ? '' : 'Conectando…'); connect(); cards(); }
-function close() { wanted = false; want = null; drop(); G.show('menu'); }
+function close() { hideResult(); wanted = false; want = null; drop(); G.show('menu'); }
 function drop() { clearTimeout(retryT); clearInterval(listT); const w = ws; ws = null; w?.close(); }
 
 // ================= Conexão =================
@@ -69,12 +71,19 @@ function connect() {
     if (inGame) G.status('Conexão perdida. Reconectando…', 4000); else message('Conexão perdida. Tentando de novo…');
     retryT = setTimeout(connect, Math.min(8000, 800 * 2 ** retry++)); };
 }
+// Toda entrada mostra antes quanto sai do saldo.
+function confirmEntry(entry) {
+  const have = points ?? 10000; if (have < entry) return message(ERRORS.no_points);
+  G.nhModal('Confirmar entrada?', `Vamos descontar ${pts(entry)} pontos do seu saldo de demonstração. Você tem ${pts(have)} e fica com ${pts(have - entry)}. Sua carteira NeewCoin não é usada.`, 'Confirmar e entrar', () => { hideResult(); enter(entry); });
+}
+function result(r) { finish(); message('Escolha uma arena para entrar.'); cards();
+  showResult({ balance: points, ...r, entry: r.entry ?? (entryNow || 10) }, { again: () => confirmEntry(r.entry || entryNow || 10), close: hideResult, clip: () => clip && import('./public-replay.js?v=2').then(m => m.showReplay(clip)).catch(() => message('Não consegui abrir o replay.')) }, G.sfx, G.myFile()); }
 function enter(entry) {
   want = entry; clip = null; $('pubClip').hidden = true; message('Entrando na arena…'); cards();
   if (id) send({ t: 'enter', entry }); else send({ t: 'join', name: G.name(), char: G.myChar() });
 }
 const on = {
-  hello() { v2 = false; if (reported) { send(reported); reported = null; } retry = 0; minOff = null; if (id) send({ t: 'resume', ...id, name: G.name(), char: G.myChar() }); else { message('Escolha uma arena para entrar.'); }
+  hello(m) { v2 = false; server = m.v | 0; if (reported) { send(reported); reported = null; } retry = 0; minOff = null; if (id) send({ t: 'resume', ...id, name: G.name(), char: G.myChar() }); else { message('Escolha uma arena para entrar.'); }
     send({ t: 'list' }); clearInterval(listT); listT = setInterval(() => { if (!inGame && !document.hidden) send({ t: 'list' }); }, 2000); },
   list(m) { arenas = m.arenas; cards(); },
   joined(m) { id = { id: m.id, token: m.token }; keep(); balance(m.balance); if (want !== null) send({ t: 'enter', entry: want }); },
@@ -87,8 +96,12 @@ const on = {
   boxes(m) { v2 = true; boxes = new Map(m.b.map(b => [b[0], b])); if (inGame) showBoxes(); },
   box(m) { boxes.set(m.b[0], m.b); if (!inGame) return; showBoxes(); if (window.ARENA?.on && Math.hypot(m.b[1] - ARENA.me.x, m.b[2] - ARENA.me.z) < 40) G.feed('📦 Caixa de munição no chão — vá até ela!'); },
   unbox(m) { boxes.delete(m.id); if (window.ARENA?.on) ARENA.removeLoot(m.id, !!m.by); },
-  loot(m) { if (inGame) G.loot(Object.fromEntries(WEAPONS.map((k, i) => [k, m.mags[i]]))); },
-  entered(m) { active = m.entry; want = null; balance(m.balance); q = 0; track = []; latest = null; pots.clear(); boxes.clear(); if (wanted) begin(m); },
+  loot(m) { if (inGame) { G.loot(Object.fromEntries(WEAPONS.map((k, i) => [k, m.mags[i]]))); if (m.n != null) G.nades(m.n); } },
+  nade(m) { if (window.ARENA?.on) ARENA.onNet({ t: 'n', i: m.i, o: m.o, v: m.v, f: 2000 }); },
+  nades(m) { if (inGame) G.nades(m.n); },
+  fell(m) { const v = inGame && G.room.players.find(p => p.id === m.id); if (v) fall(v); },
+  blast(m) { if (inGame) for (const h of m.hits) G.confirm(false, h.kill, h.dmg); },
+  entered(m) { active = entryNow = m.entry; want = null; balance(m.balance); q = 0; track = []; latest = null; pots.clear(); boxes.clear(); if (wanted) begin(m); },
   roster(m) { roster = new Map(m.p.map(([i, name, char]) => [i, { name, char }])); if (inGame) players(); },
   state(m) { state(m); },
   shot(m) {
@@ -103,9 +116,10 @@ const on = {
   feed(m) { if (inGame) G.feed(`<span class="nm">${G.esc(m.by)}</span> derrubou <span class="nm">${G.esc(m.victim)}</span>`, 'kill'); },
   out(m) {
     active = null; balance(m.balance); clip = m.clip; if (!inGame) return over('Você foi eliminado.');
-    ending = true; G.down(m.by); setTimeout(() => { if (!ending) return; over('Você foi eliminado. Pode entrar de novo quando quiser.'); }, 2000);
+    const lost = { kind: 'lose', prize: m.lost ?? entryNow, entry: m.entry, kills: m.kills, by: m.by, nade: m.nade, clip: !!m.clip };
+    ending = true; G.down(m.by); setTimeout(() => { if (ending) result(lost); }, 2000);
   },
-  end(m) { active = null; balance(m.balance); clip = null; over(`Rodada encerrada. Você recebeu ${pts(m.received)} pontos` + (m.fee ? `, já com a taxa de 20% sobre o ganho.` : '.')); },
+  end(m) { active = null; balance(m.balance); clip = null; if (inGame) return result({ kind: m.received > entryNow ? 'win' : 'safe', prize: m.received, entry: m.entry, kills: m.kills, fee: m.fee, last: m.last }); over(`Rodada encerrada. Você recebeu ${pts(m.received)} pontos` + (m.fee ? `, já com a taxa de 20% sobre o ganho.` : '.')); },
   left(m) { active = null; balance(m.balance); clip = null; over('Você saiu e recebeu sua entrada de volta.'); },
   error(m) {
     if (m.error === 'unknown_session') { id = null; keep(); active = null; if (inGame) over('O servidor reiniciou e a partida terminou.'); else message('Escolha uma arena para entrar.'); if (want !== null) enter(want); else cards(); return; }
@@ -127,9 +141,10 @@ function players() { // junta quem está na arena com quem acabou de cair (a que
 }
 function fall(p) { if (!p.alive || p.id === id.id) return; p.alive = false; p.hp = 0; p.fellAt = performance.now(); setTimeout(() => { if (inGame) players(); }, 3100); }
 function begin(at) {
-  if (active === null || inGame) return; inGame = true; ending = false; inflight = {}; stage = 'load'; mark(true); $('pubNote').hidden = true; $('pubHud').textContent = '';
+  if (active === null || inGame) return; hideResult(); inGame = true; ending = false; inflight = {}; stage = 'load'; mark(true); $('pubNote').hidden = true; $('pubHud').textContent = '';
   if (!roster.has(id.id)) roster.set(id.id, { name: G.name(), char: G.myChar() });
   let n = 0; const room = { code: '', world: 'arena', map: 'vale', mode: 'ffa', time: 600, state: 'playing', endAt: Date.now() + 600000, players: [...roster].map(([i, r]) => mk(i, r, n++)) };
+  $('game').classList.toggle('nonade', server < 3);
   G.start(id.id, room, link).then(() => { if (!inGame || !window.ARENA?.on) return; stage = 'play'; showBoxes(); if (at) ARENA.place(at.x, 0, at.z, at.yaw); track = []; if (latest) { const m = latest.p.find(p => p[0] === id.id); if (m) ARENA.place(m[1], m[2], m[3], at ? at.yaw : m[4]); G.hp(latest.hp); }
     G.feed('Todos contra todos: ande com o dedo esquerdo, mire com o direito'); });
 }
@@ -156,7 +171,8 @@ function reconcile(p, seq) {
 function ammo(m) { const k = WEAPONS[m.w]; inflight[k] = Math.max(0, (inflight[k] || 0) - 1); if (inGame) G.ammo(k, m.ammo - inflight[k]); }
 
 const link = {
-  delay: DELAY, get lite() { return lite(); }, get canRun() { return v2; },
+  delay: DELAY, get lite() { return lite(); }, get canRun() { return v2; }, get canNade() { return server >= 3; },
+  nade(a, p, o, m) { send({ t: 'nade', a, p, o, m }); },
   lost() { if (!inGame || leaving) return; leaving = true; stage = stage || 'play'; mark(true); clearInterval(beat); try { sessionStorage.setItem('nh_pub_gpu', '1'); } catch (e) {} location.reload(); }, // o celular derrubou o 3D: abre de novo mais leve
   async prepare() { const [maps, vale] = await Promise.all([import('./maps.js?v=14'), import('./public-map.js?v=2')]); maps.MAPS.vale = vale.PUBLIC_MAP; },
   input(c, me) {
@@ -174,7 +190,7 @@ const link = {
   },
   leave() { // devolve true quando a saída é tratada aqui
     if (!inGame) return false;
-    if (ending) over('Você foi eliminado. Pode entrar de novo quando quiser.'); else if (ws?.readyState === 1 && active !== null) { $('pausem').classList.remove('on'); send({ t: 'leave' }); } else abandon();
+    if (ending) return true; if (ws?.readyState === 1 && active !== null) { $('pausem').classList.remove('on'); send({ t: 'leave' }); } else abandon();
     return true;
   },
 };
