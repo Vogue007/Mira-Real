@@ -1,7 +1,7 @@
 // Salas privadas do Desafio modo Real: Arena 3D ou câmera, de 1x1 a 5x5, melhor de 3, valendo NC da carteira.
 // O servidor decide rodadas, acertos e prêmio; esta página só mostra e envia comandos. O endereço vem do config.js
 // (salasReal) e só existe na homologação. O acesso ao jogo é por window.NHG, como na arena pública.
-import { showResult, hideResult } from './public-result.js?v=4';
+import { showResult, hideResult } from './public-result.js?v=5';
 const G = window.NHG, $ = id => document.getElementById(id), W = () => window.NHW, SERVER = window.NH_CONFIG?.salasReal;
 const WEAPONS = ['pistol', 'rifle', 'sniper', 'mpistol', 'smg', 'carbine'], MAPS = [['patio', 'Pátio 7'], ['morro', 'Morro do Sol'], ['galpao', 'Galpão 07']], STAKES = [1, 5, 10, 20, 50];
 const nc = n => Number(n).toLocaleString(window.NHI18N?.locale || 'pt-BR', { maximumFractionDigits: 2 }) + ' NC', tr = s => window.NHI18N ? NHI18N.tr(s) : s;
@@ -68,7 +68,7 @@ function drawRoom() {
   $('srCodeT').textContent = room.code; summary($('srSum'), room);
   $('srSum').prepend(el('b', 'srWhat', camera ? `${tr('Câmera')} · ${room.size}x${room.size}` : `${tr('Arena 3D')} · ${MAPS.find(m => m[0] === room.map)?.[1]} · ${room.size}x${room.size}`));
   $('srTeams').replaceChildren(...[0, 1].map(t => { const box = el('div', 'ficha' + (my?.team === t ? ' my' : '')); box.append(el('h2', '', t ? 'Equipe 2' : 'Equipe 1'));
-    const list = room.players.filter(p => p.team === t); for (const p of list) { const d = el('div', 'srP'); d.append(el('b', 'notr', p.name), el('span', p.paid ? 'ok' : '', !p.here ? 'Sem conexão' : p.paid ? camera && !p.marked ? 'Falta confirmar as cores' : 'Pronto' : 'Falta pagar')); if (p.id === room.owner) d.firstChild.classList.add('own'); box.append(d); }
+    const list = room.players.filter(p => p.team === t); for (const p of list) { const d = el('div', 'srP'); d.append(el('b', 'notr', p.name), el('span', p.paid ? 'ok' : '', !p.here ? 'Sem conexão' : p.paid ? camera && !p.marked ? 'Falta confirmar as cores' : 'Entrada paga' : 'Falta pagar')); if (p.id === room.owner) d.firstChild.classList.add('own'); box.append(d); }
     for (let i = list.length; i < room.size; i++) box.append(el('div', 'srP free', 'Vaga livre')); return box; }));
   $('srPay').hidden = !lobby || !my || my.paid; $('srPay').disabled = paying; $('srPay').textContent = paying ? 'Confirmando…' : tr('Pagar entrada') + ': ' + nc(room.stake);
   $('srStart').hidden = room.owner !== me.id || !lobby; $('srStart').disabled = !room.ready; $('srTeam').hidden = !lobby || !my || my.paid || paying || room.size * 2 === 2 && full;

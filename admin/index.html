@@ -126,6 +126,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:#1c2846}
       <button data-t="salas" id="tSalas" hidden>Salas Real<span class="pill" id="pSalas" hidden></span></button>
       <button data-t="torneios">Torneios</button>
       <button data-t="regras">Regras e preços</button>
+      <button data-t="residuos">Resíduos</button>
       <button data-t="registro">Registro</button>
     </nav>
   </div></header>
@@ -690,6 +691,29 @@ TABS.regras = async () => {
   });
 };
 
+// ---------------------------------------------------------------- Resíduos
+// O que sobra quando um empate não divide certo. Vem do servidor das salas públicas; hoje são NC de teste, sem valor.
+async function residueWallet() {
+  if (!C.arenaFilas) throw new Error('As salas públicas estão desligadas.');
+  const { data } = await sb.auth.getSession(), auth = data.session?.access_token; if (!auth) throw new Error('Entre de novo para ver esta carteira.');
+  return new Promise((ok, no) => {
+    const ws = new WebSocket(C.arenaFilas), end = (f, v) => { clearTimeout(limit); f(v); try { ws.close(); } catch (e) {} };
+    const limit = setTimeout(() => end(no, new Error('O servidor das salas não respondeu. Tente de novo.')), 12000);
+    ws.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch (x) { return; }
+      if (m.t === 'hello') { if (m.survival) ws.send(JSON.stringify({ t: 'residue', auth })); else end(no, new Error('O servidor das salas ainda não tem a carteira de resíduos.')); }
+      else if (m.t === 'residue') end(ok, m); else if (m.t === 'error') end(no, new Error(m.error === 'login' ? 'Entre de novo com a conta de administrador.' : 'O servidor não conseguiu mostrar a carteira agora. Tente de novo.')); };
+    ws.onerror = ws.onclose = () => end(no, new Error('Sem conexão com o servidor das salas. Tente de novo.'));
+  });
+}
+TABS.residuos = async () => {
+  const r = await residueWallet(); if (cur !== 'residuos') return;
+  const int = v => Number(v || 0).toLocaleString('pt-BR');
+  view.innerHTML = `<p class="dim">Caixa da empresa com o que sobra quando um empate não divide certo. <b>São NC de teste das salas públicas, sem valor em dinheiro.</b> Não entra no caixa nem nos saldos reais.</p>
+  <div class="panel"><div class="dim">Saldo da carteira de resíduos</div><div style="font-size:34px;font-weight:700">${int(r.balance)} NC de teste</div><div class="dim">${int(r.count)} ${r.count === 1 ? 'entrada' : 'entradas'}${r.count > r.entries.length ? `, as ${int(r.entries.length)} mais novas abaixo` : ''}</div></div>
+  <div class="panel scroll" style="padding:4px"><table><tr><th>Quando</th><th>Partida</th><th>Entrada</th><th>Jogadores</th><th>Sobra</th></tr>
+    ${r.entries.map(l => `<tr><td>${dt(l.at)}</td><td style="font-size:12px">${esc(short(l.match))}</td><td>${int(l.entry)} NC</td><td>${int(l.players)}</td><td>+${int(l.amount)} NC</td></tr>`).join('') || '<tr><td colspan=5 class="empty">Nenhuma sobra até agora</td></tr>'}
+  </table></div>`;
+};
 // ---------------------------------------------------------------- Registro
 TABS.registro = async () => {
   const list = await rpc('adm_log', { p_limit: 300 });

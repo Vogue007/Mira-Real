@@ -27,10 +27,11 @@ export function showResult(r, act, sfx, char) {
   for (const [k, i] of [['title', 'prTitle'], ['sub', 'prSub'], ['label', 'prLabel'], ['again', 'prAgain'], ['close', 'prClose']]) if (r.text?.[k]) $(i).textContent = r.text[k];
   clipButton(r.clip); $('prClip').onclick = act.clip; $('prClose').onclick = act.close; $('prAgain').onclick = act.again;
   $('prAgain').disabled = r.balance < r.entry;
-  const value = $('prValue'), sign = win ? '+' : lose ? '−' : '', end = t => value.textContent = sign + pts(t);
-  if (calm()) end(r.prize); else { const t0 = performance.now(), g = win && canvas(box.querySelector('canvas'));
+  const value = $('prValue'), sign = r.sign ?? (win ? '+' : lose ? '−' : ''), end = t => value.textContent = sign + pts(t);
+  if (calm()) end(r.prize); else { const t0 = performance.now(), g = win && !r.wave && canvas(box.querySelector('canvas'));
     const step = now => { if (!box.isConnected) return; const k = Math.min(1, Math.max(0, now - t0 - 500) / 1300), e = 1 - (1 - k) ** 3; end(k === 1 ? r.prize : Math.round(r.prize * e)); const more = g && g(now - t0); if (k < 1 || more) raf = requestAnimationFrame(step); };
     end(0); raf = requestAnimationFrame(step); }
+  box.addEventListener('click', e => { if (e.target.closest('button') || box.classList.contains('still')) return; box.classList.add('still'); cancelAnimationFrame(raf); raf = 0; box.querySelector('canvas').hidden = true; end(r.prize); }); // um toque pula a animação
   try { const s = sfx(); if (s?.ac) stopMusic = win ? fanfare(s) : lose ? lament(s) : ease(s); } catch (e) { console.warn('música', e); }
   setTimeout(() => $('prAgain')?.focus({ preventScroll: true }), 50);
 }
