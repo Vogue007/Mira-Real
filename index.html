@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#090f19">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="favicon.ico" sizes="any">
@@ -662,11 +662,12 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 <link rel="stylesheet" href="nh-lobby.css?v=14.1">
 <link rel="stylesheet" href="public-arena.css?v=11">
 <link rel="stylesheet" href="nh-screens.css?v=2">
+<link rel="stylesheet" href="nh-game.css?v=1">
 </head>
 <body>
 <!-- VINHETA: vídeo de abertura, uma vez por abertura do app -->
 <dialog class="nh" id="rotOv" aria-labelledby="rotT"><div class="ph" aria-hidden="true"></div><h2 id="rotT">Vire o celular de lado</h2><p id="rotTxt">Para continuar, coloque o celular na horizontal.</p><button class="gold" id="rotGo" type="button" hidden>Virar a tela</button></dialog>
-<div id="intro"><video playsinline preload="auto" poster="assets/intro-horizontal.jpg" src="assets/intro-horizontal.mp4" aria-hidden="true"></video><div id="introLoad"><div class="introMeta"><span>Carregando…</span><strong id="introPct" class="notr">0%</strong></div><div id="introProgress" role="progressbar" aria-label="Carregando…" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="introFill"></div></div></div></div>
+<div id="intro"><video playsinline preload="auto" poster="assets/intro-horizontal.jpg" src="assets/intro-horizontal.mp4" aria-hidden="true"></video><div id="introLoad"><div class="introMeta"><span>Toque para pular</span><strong id="introPct" class="notr">0%</strong></div><div id="introProgress" role="progressbar" aria-label="Abertura" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="introFill"></div></div></div></div>
 <script src="intro-landscape.js"></script>
 
 <!-- CONTA -->
@@ -685,9 +686,9 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 <div><label for="name">Apelido</label><div class="field"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg><input id="name" maxlength="12" placeholder="Ex.: Lobo" autocomplete="nickname" required></div><p id="nameMsg" class="nkMsg" role="status"></p><div role="alert" id="accErr"></div></div>
 <div><label for="city">Cidade <small>(para o ranking da sua cidade)</small></label><div class="field"><input id="city" maxlength="40" placeholder="Ex.: Recife" autocomplete="address-level2"></div></div>
 <div id="ctcRow" hidden><h2>País, cidade e telefone</h2><p>Só você e a equipe NEEWHONOR veem esses dados.</p><button id="bCtc" type="button">Editar meus dados</button></div>
-<div><h2>Cor do perfil <span id="cor"></span></h2>
-<p>Escolha uma cor para seu perfil. A identificação na câmera será configurada na sala.</p>
-<div id="colors" class="swatches" role="group" aria-label="Cor do perfil"></div></div>
+<div><h2>Cor da camiseta <span id="cor"></span></h2>
+<p>Escolha a cor que você está vestindo. No modo câmera, os outros jogadores confirmam essa cor na sala, e a câmera a usa para reconhecer os acertos.</p>
+<div id="colors" class="swatches" role="group" aria-label="Cor da camiseta"></div></div>
 <div><h2>Braços do personagem</h2>
 <div id="sexPick" class="options" role="group" aria-label="Braços do personagem"><button type="button" data-s="m"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5"/><path d="m21 3-6.75 6.75"/><circle cx="10" cy="14" r="6"/></svg> Masculino</button><button type="button" data-s="f"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15v7"/><path d="M9 19h6"/><circle cx="12" cy="9" r="6"/></svg> Feminino</button></div></div>
 <div><h2>Tom de pele dos braços</h2><div id="skinPick" class="swatches" role="group" aria-label="Tom de pele"></div></div>
@@ -742,6 +743,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 <p><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 21a8 8 0 0 0-16 0"/><circle cx="10" cy="8" r="5"/><path d="M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3"/></svg> 2 a 10 jogadores</p>
 </div>
 <div class="menu">
+<button type="button" id="bRejoin" class="gold" hidden><b>Reconectar</b><small>Você ainda tem uma partida em andamento</small></button>
 <button id="bQuick" class="gold" type="button" aria-haspopup="dialog" aria-controls="quickModeDlg"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg><span><b>JOGAR AGORA</b><small id="quickSub">Crie sua conta grátis e jogue</small></span></button>
 <a id="nhAndroidDownload" href="downloads/NEEWHONOR-Android-0.1.0-beta.apk" download="NEEWHONOR-Android-0.1.0-beta.apk" hidden><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></svg><span><b>Baixar app para Android</b><small>APK beta · ambiente de testes</small></span></a>
 <button id="nhArsenalBtn" type="button" aria-haspopup="dialog" aria-controls="nhInspect"><span><b>Arsenal e operadores</b><small>Trocar arma, operador e skin</small></span><strong aria-hidden="true">›</strong></button>
@@ -1183,11 +1185,12 @@ $('phFile').onchange=async()=>{const f=$('phFile').files[0];$('phFile').value=''
   try{accPhoto=await readPhoto(f);drawPhPick()}catch(e){$('accErr').textContent='Não foi possível abrir essa imagem. Tente outra foto.'}};
 $('phDel').onclick=()=>{accPhoto='';drawPhPick()};
 $('name').addEventListener('input',()=>{if(!accPhoto)drawPhPick()});
-function drawColors(){if(!$('colors').children.length)$('colors').innerHTML=COLORS.map(([n,c])=>`<button type="button" data-c="${c}" aria-label="${n}"></button>`).join('');
+function drawColors(){if(!$('colors').children.length)$('colors').innerHTML=COLORS.map(([n,c])=>`<button type="button" data-c="${c}"><span>${n}</span></button>`).join('');
   [...$('colors').children].forEach(b=>{tintEl(b,b.dataset.c);b.setAttribute('aria-pressed',b.dataset.c===me.color)});$('cor').textContent=colorName(me.color)}
 drawColors();
 $('colors').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){me.color=b.dataset.c;drawColors();drawPhPick()}});
-function show(id){if(window.nhRot)nhRot(id==='game'||id==='end');document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));document.querySelectorAll('video.banner').forEach(v=>{if(v.closest('.screen.on')&&!window.nhIntroActive){if(!v.hasAttribute('src'))v.src=v.dataset.src;v.play().catch(()=>{})}else{v.pause();if(v.hasAttribute('src')){v.removeAttribute('src');v.load()}}}); // vídeo escondido não fica rodando durante a partida
+const VIEW=document.querySelector('meta[name=viewport]'),FREE=VIEW.content; // os menus aceitam zoom; a partida não, para dois dedos não ampliarem a tela
+function show(id){VIEW.content=FREE+(id==='game'?',maximum-scale=1,user-scalable=no':'');if(id==='menu')drawRejoin();if(window.nhRot)nhRot(id==='game'||id==='end');document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));document.querySelectorAll('video.banner').forEach(v=>{if(v.closest('.screen.on')&&!window.nhIntroActive){if(!v.hasAttribute('src'))v.src=v.dataset.src;v.play().catch(()=>{})}else{v.pause();if(v.hasAttribute('src')){v.removeAttribute('src');v.load()}}}); // vídeo escondido não fica rodando durante a partida
 if(window.SHOW)id==='lobby'?SHOW.play():SHOW.pause();else if(id==='lobby')loadShow();if(id==='lobby'&&window.carTo){carUser=false;carIdle=performance.now();requestAnimationFrame(()=>carTo(wp,true))}}
 document.addEventListener('nh:intro-done',()=>{const active=document.querySelector('.screen.on');if(active)show(active.id)});
 function readName(){if(prof){me.name=prof.name;me.color=prof.color}else me.name=me.name||'Recruta'}
@@ -1545,6 +1548,9 @@ $('qmPublic').onclick=()=>{closeQuickModes();askSensors();if(typeof needAcc==='f
 $('qmReal').hidden=!(window.NH_CONFIG&&NH_CONFIG.arenaReal);
 $('qmReal').onclick=()=>{closeQuickModes();askSensors();if(needAcc('qmReal'))return;import('./public-arena.js?v=13').then(m=>m.open(true)).catch(e=>{console.warn('modo real',e);nhToast('Não consegui abrir o Desafio modo Real. Verifique a internet.')})};
 /* Salas públicas automáticas (Etapa 02): só aparece onde o config.js tem arenaFilas. Sempre com créditos de teste. */
+/* Partida que ainda pode ser recuperada: o servidor confere e devolve o mesmo lugar, sem entrada nova. */
+function drawRejoin(){let on=false;try{on=!!(window.NH_CONFIG&&NH_CONFIG.arenaFilas)&&Date.now()-(localStorage.getItem('nh_sv_live')||0)<12e5}catch(e){}$('bRejoin').hidden=!on;$('menu').classList.toggle('live',on)}
+$('bRejoin').onclick=()=>$('qmFilas').click();drawRejoin();
 $('qmFilas').hidden=!(window.NH_CONFIG&&NH_CONFIG.arenaFilas);
 $('qmFilas').onclick=()=>{closeQuickModes();askSensors();if(needAcc('qmFilas'))return;import('./public-arena.js?v=13').then(m=>m.open('filas')).catch(e=>{console.warn('salas públicas',e);nhToast('Não consegui abrir a arena pública. Verifique a internet.')})};
 /* Arena pública: a rede e a tela ficam em public-arena.js; aqui só o acesso ao jogo */
