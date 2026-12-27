@@ -690,7 +690,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 .nh .nkMsg{margin:6px 0 0;min-height:1.4em;font-size:13px;color:#aab6c8}.nh .nkMsg.nkOk{color:#3ddc84!important}.nh .nkMsg.nkBad{color:#ff8d8d!important}
 </style>
 <link rel="stylesheet" href="nh-lobby.css?v=14.1">
-<link rel="stylesheet" href="public-arena.css?v=1">
+<link rel="stylesheet" href="public-arena.css?v=2">
 </head>
 <body>
 <!-- VINHETA: vídeo de abertura, uma vez por abertura do app -->
@@ -1004,7 +1004,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
   </div>
 </section>
 
-<script src="i18n.js?v=maps15"></script>
+<script src="i18n.js?v=maps16"></script>
 <script src="ar-calibration.js"></script>
 <script src="holo.js"></script>
 <script src="clip.js"></script>
@@ -1185,7 +1185,7 @@ function drawColors(){if(!$('colors').children.length)$('colors').innerHTML=COLO
 drawColors();
 $('colors').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){me.color=b.dataset.c;drawColors();drawPhPick()}});
 function show(id){if(window.nhRot)nhRot(id==='game'||id==='end');document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));document.querySelectorAll('video.banner').forEach(v=>{if(v.closest('.screen.on')&&!window.nhIntroActive){if(!v.hasAttribute('src'))v.src=v.dataset.src;v.play().catch(()=>{})}else{v.pause();if(v.hasAttribute('src')){v.removeAttribute('src');v.load()}}}); // vídeo escondido não fica rodando durante a partida
-if(window.SHOW)id==='lobby'?SHOW.play():SHOW.pause();if(id==='lobby'&&window.carTo){carUser=false;carIdle=performance.now();requestAnimationFrame(()=>carTo(wp,true))}}
+if(window.SHOW)id==='lobby'?SHOW.play():SHOW.pause();else if(id==='lobby')loadShow();if(id==='lobby'&&window.carTo){carUser=false;carIdle=performance.now();requestAnimationFrame(()=>carTo(wp,true))}}
 document.addEventListener('nh:intro-done',()=>{const active=document.querySelector('.screen.on');if(active)show(active.id)});
 function readName(){if(prof){me.name=prof.name;me.color=prof.color}else me.name=me.name||'Recruta'}
 function menuErr(t){$('menuErr').textContent=t}
@@ -1527,7 +1527,7 @@ quickModeDlg.addEventListener('click',e=>{if(e.target!==quickModeDlg)return;cons
 $('bQuick').onclick=()=>{if(!needAcc('bQuick'))openQuickModes()};
 $('qmClose').onclick=closeQuickModes;
 $('qmArena').onclick=()=>{closeQuickModes();askSensors();startQuickArena()};
-$('qmPublic').onclick=()=>{closeQuickModes();askSensors();if(typeof needAcc==='function'&&needAcc('qmPublic'))return;import('./public-arena.js?v=1').then(m=>m.open()).catch(e=>{console.warn('arena pública',e);nhToast('Não consegui abrir a arena pública. Verifique a internet.')})};
+$('qmPublic').onclick=()=>{closeQuickModes();askSensors();if(typeof needAcc==='function'&&needAcc('qmPublic'))return;import('./public-arena.js?v=2').then(m=>m.open()).catch(e=>{console.warn('arena pública',e);nhToast('Não consegui abrir a arena pública. Verifique a internet.')})};
 /* Arena pública: a rede e a tela ficam em public-arena.js; aqui só o acesso ao jogo */
 window.NHG={get room(){return room},get running(){return running},show,status,feed,esc,nhModal,nhToast,mkPlayer,myChar,
   name:()=>(window.NHW&&NHW.info&&NHW.info.nick)||(prof&&prof.name)||me.name||'Recruta',
@@ -1536,8 +1536,15 @@ window.NHG={get room(){return room},get running(){return running},show,status,fe
   hp(v,by){const was=myHp;if(v===was)return;myHp=v;drawHp();if(v<was){hurt(was-v);by&&window.ARENA&&ARENA.on&&ARENA.hurtFrom(by)}},
   down(by){myHp=0;drawHp();firing=false;const p=room.players.find(x=>x.id===me.id);if(p)p.alive=false;status(by?'VOCÊ CAIU · '+by+' te acertou':'VOCÊ CAIU',4000);$('vm').classList.add('hide');$('game').classList.add('dead')},
   ammo(k,n){const I=inv[k];if(!I||reloading&&k===wp||I.ammo===n)return;I.ammo=Math.max(0,Math.min(WEAPONS[k].mag,n));drawAmmo()},
-  bonusMags(){for(const k in inv)inv[k].mags++;drawAmmo()},
+  loot(mags){let c=0;for(const k in inv){const n=mags[k]|0;inv[k].mags+=n;c+=n}drawAmmo();drawWbar();status('+'+c+' carregadores',1600);lootSnd();deviceVibrate([30,30,60])},
   confirm:(head,kill,dmg)=>nhConfirmImpact(head,kill,dmg,true),drawAlive};
+/* Arena pública que fechou sozinha (memória ou vídeo do celular): volta para ela com o gráfico mais leve */
+window.NH_LITE=0;(()=>{let c=null,L=null;const get=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
+  L=get('nh_lite');if(L&&Date.now()-L.at<12096e5)NH_LITE=L.n;c=get('nh_pub_run');if(!c)return;
+  let here=false,gpu=false;try{here=!!sessionStorage.getItem('nh_pub');gpu=!!sessionStorage.getItem('nh_pub_gpu');sessionStorage.removeItem('nh_pub_gpu')}catch(e){}
+  const back=()=>{try{localStorage.removeItem('nh_pub_run');if(Date.now()-c.at>12e5)return;NH_LITE=Math.min(2,NH_LITE+1);localStorage.setItem('nh_lite',JSON.stringify({n:NH_LITE,at:Date.now()}))}catch(e){}
+    afterIntro(()=>{if(!running&&$('menu').classList.contains('on'))import('./public-arena.js?v=2').then(m=>m.recover(c,gpu?'gpu':'crash')).catch(()=>{})})};
+  if(here)back();else setTimeout(()=>{const n=get('nh_pub_run');if(n&&n.at===c.at)back()},5000)})(); // sem a marca desta aba, pode ser outra aba jogando: a marca dela continua mudando
 $('qmCamera').onclick=()=>{if(!quickModeDlg.open||running)return;closeQuickModes();$('bSolo').click()};
 
 function quickKill(){const q=room.quick;if(!q||!running||q.done)return;q.kills++;if(room.players[0])room.players[0].kills=q.kills;status('ALVOS '+q.kills+' / '+q.goal,1500);
@@ -1558,7 +1565,7 @@ async function startGame(){
   $('loading').style.display='flex';
   if(arena){ // Arena 3D: sem câmera e sem detector de pessoas
     $('loadTxt').textContent='Carregando a arena…';$('loadSub').textContent='Na primeira vez pode levar alguns segundos.';
-    try{await load3D();if(!running||generation!==gameGeneration)return;if(solo)requireTrainingArsenal();await import('./arena.js?v=15');if(pubLink)await pubLink.prepare();if(!running||generation!==gameGeneration)return;
+    try{await load3D();if(!running||generation!==gameGeneration)return;if(solo)requireTrainingArsenal();await import('./arena.js?v=16');if(pubLink)await pubLink.prepare();if(!running||generation!==gameGeneration)return;
       await ARENA.start({me,link:pubLink,room:()=>room,solo,pub:m=>net&&net.pub('s',m),isFoe:id=>{const a=room.players.find(p=>p.id===me.id),b=room.players.find(p=>p.id===id);return solo||!a||!b||a.team!==b.team},
         isAlive:id=>id===me.id?myAlive():!!(room.players.find(p=>p.id===id)||{}).alive,zoom,aiming:()=>aiming,wp:()=>wp,sensitivity:()=>nhArenaSensitivity(aiming,WEAPONS[wp].zoom),
         botAcc:room.botAcc||1,setFiring:on=>{firing=on;fireHeld=false;if(on)tryFire()},setAim:on=>{if(on!==aiming)setAim(on)},sound:sndAt,touchLoot,botHit})}
@@ -1709,10 +1716,11 @@ function throwNade(){
     setTimeout(()=>nadeLive=null,600)},NADE_FUSE)}
 function drawWbar(){$('wbar').innerHTML=Object.entries(WEAPONS).map(([k,W])=>`<button data-w="${k}" class="${k===wp?'sel':''}" aria-label="${W.name}">${ICON[k]}<span>${W.short||W.name}</span></button>`).join('');$('nadeN').textContent=nades}
 const NEW_GUNS=['mpistol','smg','carbine'];
+/* vitrine das armas: só carrega ao entrar numa sala (no menu ela gastava uns 300 MB sem aparecer) */
+let showLoading=null;function loadShow(){showLoading||=import('./showcase.js?v=2').then(()=>{SHOW.mount([...$('wpick').querySelectorAll('canvas')]);$('lobby').classList.contains('on')?SHOW.play():SHOW.pause();SHOW.select(wp)}).catch(e=>{showLoading=null;console.warn('vitrine 3D',e)})}
 function drawPick(){const box=$('wpick');
   if(!box.children.length){box.innerHTML=Object.entries(WEAPONS).map(([k,W])=>`<button type="button" data-w="${k}">${NEW_GUNS.includes(k)?'<span class="novo">NOVA</span>':''}<span class="foto-arma"><canvas data-g="${k}"></canvas></span>${W.name}<small>${W.auto?'Auto':'Semi'} · ${Math.round(60000/W.rate)} tiros/min</small></button>`).join('');
     $('wdots').innerHTML=Object.keys(WEAPONS).map(()=>'<i></i>').join('');
-    if(!window.SHOW)import('./showcase.js').then(()=>{SHOW.mount([...box.querySelectorAll('canvas')]);$('lobby').classList.contains('on')?SHOW.play():SHOW.pause();SHOW.select(wp)}).catch(e=>console.warn('vitrine 3D',e));
     requestAnimationFrame(()=>carTo(wp,true))}
   [...box.children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.w===wp));const W=WEAPONS[wp];
   $('fatos').innerHTML=esc(W.info)+'  ·  Dano <b>'+W.body+'/'+W.head+'</b>  ·  Pente <b>'+W.mag+'</b>  ·  <b>'+Math.round(60000/W.rate)+'</b> tiros/min';window.SHOW&&SHOW.select(wp)}
@@ -1855,10 +1863,10 @@ function trainingFailure(){
   $('loadSub').textContent='Volte ao menu e tente novamente. Se necessário, recarregue a página.';
 }
 $('trainingExit').onclick=leave;
-$('vm3').addEventListener('webglcontextlost',()=>{if(solo&&running)trainingFailure()});
+$('vm3').addEventListener('webglcontextlost',()=>{if(solo&&running)trainingFailure();else if(pubLink&&running)pubLink.lost()});
 let vm3Loading=null;
 function load3D(){if(window.VM3?.ready)return Promise.resolve();if(vm3Loading)return vm3Loading;
-  vm3Loading=import('./vm3d.js?v=13').then(()=>{try{VM3.setSkin(localStorage.getItem('nh_skin')||null)}catch(e){}return window.VM3.start($('vm3'))}).then(()=>{$('vm').style.visibility='hidden';window.VM3.setWeapon(wp);VM3.setArms(armsCfg());flushBoxes()})
+  vm3Loading=import('./vm3d.js?v=14').then(()=>{try{VM3.setSkin(localStorage.getItem('nh_skin')||null)}catch(e){}return window.VM3.start($('vm3'))}).then(()=>{$('vm').style.visibility='hidden';window.VM3.setWeapon(wp);VM3.setArms(armsCfg());flushBoxes()})
   .catch(e=>{console.warn('3D indisponível',e);vm3Loading=null;throw e});return vm3Loading}
 function askSensors(){try{const a=[window.DeviceOrientationEvent,window.DeviceMotionEvent];for(const E of a)if(E&&E.requestPermission)E.requestPermission().catch(()=>{})}catch(e){}}
 ['bCreate','bJoin','bSolo','bArena'].forEach(id=>$(id).addEventListener('click',askSensors));
@@ -2344,7 +2352,13 @@ $('bMenu').onclick=leave;
 
 /* ================= App instalável (PWA) e notificações ================= */
 let swReg=null,installEv=null;
-if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').then(r=>swReg=r).catch(e=>console.warn('sw',e));
+if('serviceWorker' in navigator&&location.protocol==='https:'){
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>swReg=r).catch(e=>console.warn('sw',e));
+  /* versão nova publicada com o jogo aberto: recarrega sozinho, só no menu e sem nada aberto */
+  let fresh=false,had=!!navigator.serviceWorker.controller;const swap=()=>{if(fresh&&!running&&!room.code&&!document.hidden&&!window.nhIntroActive&&$('menu').classList.contains('on')&&!document.querySelector('dialog[open]')){fresh=false;location.reload()}};
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had){fresh=true;swap()}had=true});setInterval(swap,3000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&swReg)swReg.update().catch(()=>{})});
+}
 const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone;
 const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const isAndroid=/android/i.test(navigator.userAgent);

@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/meshopt_decoder.module.js';
 import { clone as cloneModel } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/utils/SkeletonUtils.js';
-import { PUBLIC_MAP } from './public-map.js?v=1';
+import { PUBLIC_MAP } from './public-map.js?v=2';
 
 const FILES = { luna: 'lunar', raven: 'shadow', atlas: 'obsidian', maya: 'ember', kaio: 'neon' };
 let current = null;

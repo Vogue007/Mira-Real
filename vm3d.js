@@ -2,6 +2,7 @@
 // coice, clarão, recarga, troca de arma e mira (ADS).
 // A página principal chama window.VM3.* e, a cada quadro, VM3.sync({...}).
 import * as THREE from 'three'; // mapeado no importmap da página
+import { slim, mobile } from './slim-textures.js?v=1';
 import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/meshopt_decoder.module.js';
 import { RoomEnvironment } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/environments/RoomEnvironment.js';
@@ -75,7 +76,7 @@ async function init(canvas, onProgress) {
   const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
   let done = 0;
   const loadGun=async ([k, G]) => {
-    const g = await loader.loadAsync(BASE + G.file);
+    const g = await loader.loadAsync(BASE + G.file); if (g.parser.json.images?.length > 4) await slim(g); // armas de poucas texturas ficam inteiras
     if (G.rig) { models[k] = setupRig(g, G); if (skinCode) applySkin(); done++; onProgress && onProgress(done / Object.keys(GUNS).length); return; }
     const m = g.scene;
     m.traverse(o => { if (o.isMesh) { o.frustumCulled = false; if (o.material) { o.material.envMapIntensity = 0.8; } } });
@@ -87,9 +88,8 @@ async function init(canvas, onProgress) {
     turn.userData.muzzleZ = -(size.x * s) / 2; turn.userData.topY = (box.max.y - ctr.y) * s;
     models[k] = turn; if (skinCode) applySkin(); done++; onProgress && onProgress(done / Object.keys(GUNS).length);
   };
-  // Em celulares, evite os picos de memória ao decodificar seis GLBs de uma vez.
-  const mobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-  if(mobile&& !document.getElementById('game')?.classList.contains('arena')){for(const entry of Object.entries(GUNS))await loadGun(entry)}else await Promise.all(Object.entries(GUNS).map(loadGun));
+  // Em celulares, evite os picos de memória ao decodificar seis GLBs de uma vez: dois por vez.
+  if(mobile){const queue=Object.entries(GUNS),lane=async()=>{while(queue.length)await loadGun(queue.shift())};await Promise.all([lane(),lane()])}else await Promise.all(Object.entries(GUNS).map(loadGun));
   try { // granada 3D
     const g = await loader.loadAsync(BASE + 'grenade.glb'); const m = g.scene; const box = new THREE.Box3().setFromObject(m), size = box.getSize(new THREE.Vector3()), ctr = box.getCenter(new THREE.Vector3());
     m.position.sub(ctr); nadeModel = new THREE.Group(); nadeModel.add(m); nadeModel.scale.setScalar(0.11 / Math.max(size.x, size.y, size.z));
@@ -555,7 +555,7 @@ async function lootInit(loader) {
   W3.scene.add(new THREE.HemisphereLight(0xeaf2ff, 0x40362a, 1.1)); const k = new THREE.DirectionalLight(0xffffff, 1.4); k.position.set(2, 5, 3); W3.scene.add(k);
   W3.cam = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 200);
   makeLootTex();
-  try { const g = await loader.loadAsync(BASE + 'ammobox.glb'); const m = g.scene; const b = new THREE.Box3().setFromObject(m), s = b.getSize(new THREE.Vector3()), c = b.getCenter(new THREE.Vector3());
+  try { const g = await slim(await loader.loadAsync(BASE + 'ammobox.glb')); const m = g.scene; const b = new THREE.Box3().setFromObject(m), s = b.getSize(new THREE.Vector3()), c = b.getCenter(new THREE.Vector3());
     m.position.set(-c.x, -b.min.y, -c.z); W3.box = new THREE.Group(); W3.box.add(m); W3.box.scale.setScalar(0.5 / Math.max(s.x, s.y, s.z)); W3.box.userData.h = s.y * 0.5 / Math.max(s.x, s.y, s.z);
   } catch (e) { console.warn('caixa 3D', e); W3.box = new THREE.Mesh(new THREE.BoxGeometry(.5, .3, .32), new THREE.MeshStandardMaterial({ color: 0x4b5a32, roughness: .7 })); W3.box.geometry.translate(0, .15, 0); W3.box.userData.h = .3; }
   addEventListener('deviceorientationabsolute', worldOrient); addEventListener('deviceorientation', worldOrient);
@@ -701,6 +701,6 @@ window.VM3 = {
   gunClone(k) { const m = models[k]; if (!m) return null; const g = new THREE.Group(); g.rotation.y = m.rotation.y; const c = m.children[0].clone(); const rm = [];
     c.traverse(o => { if (o.isSkinnedMesh || o.userData.sleeve || o.name === 'Mag2') rm.push(o); else if (o.isMesh && o.userData.orig) o.material = o.userData.orig; }); rm.forEach(o => o.parent.remove(o)); g.add(c); return g; },
   setSkin(code) { skinCode = PAINTS[code] ? code : null; if (Object.keys(models).length) applySkin(); },
-  nadeClone() { return nadeModel ? nadeModel.clone() : null; }, makeLoot, animLoot, fxTex() { return TX; },
+  nadeClone() { return nadeModel ? nadeModel.clone() : null; }, makeLoot, animLoot, slim, fxTex() { return TX; },
   get renderer() { return renderer; }, get envMap() { return scene && scene.environment; }, hasOrient() { return W3.has; }, setZoom(z) { W3.zoom = z || 1; },
 };

@@ -329,14 +329,14 @@ function addObstacles(scene, rock) {
 export const PUBLIC_MAP = {
   ...PUBLIC_MAP_LAYOUT,
   build() {
-    const scene = new THREE.Scene(), clock = { value: 0 }, lite = phone(), still = calm();
+    const scene = new THREE.Scene(), clock = { value: 0 }, low = window.NH_LITE | 0, lite = low > 0 || phone(), still = low > 0 || calm();
     scene.background = new THREE.Color(HAZE); scene.fog = new THREE.Fog(HAZE, 45, 330); addSky(scene);
     scene.add(new THREE.HemisphereLight(0xd8ebff, 0x7b7a4c, 1.55));
     const sun = new THREE.DirectionalLight(0xffe2b0, 3.1), c = sun.shadow.camera; sun.position.set(...SUN).multiplyScalar(1.6); sun.castShadow = true; // shadows are baked once per match by the game
-    sun.shadow.mapSize.setScalar(lite ? 2048 : 4096); c.left = c.bottom = -100; c.right = c.top = 100; c.near = 10; c.far = 290; sun.shadow.bias = -.0006; sun.shadow.normalBias = .09; scene.add(sun, sun.target);
+    sun.shadow.mapSize.setScalar(low ? 512 : lite ? 2048 : 4096); c.left = c.bottom = -100; c.right = c.top = 100; c.near = 10; c.far = 290; sun.shadow.bias = -.0006; sun.shadow.normalBias = .09; scene.add(sun, sun.target);
     const floor = new THREE.Mesh(new THREE.PlaneGeometry(PUBLIC_MAP_SIZE + 2, PUBLIC_MAP_SIZE + 2), groundMaterial()); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
     const rock = solid(TEX.rock()); addSurroundings(scene, rock); addObstacles(scene, rock); addTrees(scene, clock); addWater(scene, clock);
-    const cull = addGrass(scene, clock, lite);
+    const cull = low > 1 ? () => {} : addGrass(scene, clock, lite);
     scene.onBeforeRender = (_r, _s, camera) => { if (!still) clock.value = performance.now() / 1000 % 3600; cull(camera.position); };
     return { scene, sun };
   },
