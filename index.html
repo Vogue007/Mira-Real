@@ -669,6 +669,24 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 .arDot{width:24px;height:24px;border:1px solid #748293;border-radius:50%;flex:none}
 .arChoice select{color:#eaf1fa;background:#101925;border:1px solid #45566b;border-radius:8px;min-height:44px;padding:8px;width:100%;font:inherit}
 #arConfirm{width:100%;margin-top:8px}
+/* cadastro: apelido exclusivo (verde livre, vermelho em uso) */
+#signDlg{box-sizing:border-box;width:min(420px,calc(100% - 24px));max-width:none;max-height:calc(100dvh - 24px);overflow:auto;padding:20px;margin:auto;background:#0b1422;color:#f6f8fc;border:1px solid #354256;border-radius:16px}
+#signDlg::backdrop{background:#030810df;backdrop-filter:blur(5px)}
+#signDlg .sgHead{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#signDlg h2{margin:0;font:italic 700 clamp(25px,7vw,32px)/1.1 BC,sans-serif;text-transform:uppercase}
+#signDlg #sgX{width:44px;min-height:44px;flex:none;padding:0;font-size:26px;line-height:1}
+#signDlg p{margin:6px 0 0;color:#aab6c8;font-size:14px;line-height:1.4}
+#signDlg form{display:grid;gap:14px;margin-top:16px}
+#signDlg label{display:block;margin-bottom:6px;font-size:14px}
+#signDlg .field input{flex:1;min-width:0;width:100%;background:none;border:0;outline:0;color:#fff;font:inherit;font-size:16px;min-height:46px}
+#signDlg [hidden]{display:none!important}
+#signDlg button:disabled{opacity:.55}
+#signDlg #sgGo{width:100%}
+#signDlg #sgErr:not(:empty){color:#ff8d8d;font-size:14px}
+#signDlg .sgLinks{display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:center}
+.nh .field.nkOk{border-color:#3ddc84;box-shadow:0 0 0 1px #3ddc84}.nh .field.nkBad{border-color:#ff5d5d;box-shadow:0 0 0 1px #ff5d5d}
+.nh .field[class*=nk]::after{flex:none;font-weight:700;font-size:18px}.nh .field.nkOk::after{content:'✓';color:#3ddc84}.nh .field.nkBad::after{content:'✕';color:#ff5d5d}
+.nh .nkMsg{margin:6px 0 0;min-height:1.4em;font-size:13px;color:#aab6c8}.nh .nkMsg.nkOk{color:#3ddc84!important}.nh .nkMsg.nkBad{color:#ff8d8d!important}
 </style>
 <link rel="stylesheet" href="nh-lobby.css?v=14.1">
 </head>
@@ -690,7 +708,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 <div class="fotobox"><button type="button" id="phPrev" class="phprev" aria-label="Escolher foto do perfil"><span id="phL"></span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg></button>
 <div><h2>Foto do perfil</h2><p id="phTxt">Aparece no seu perfil. Fica salva só neste celular.</p>
 <div class="phbtns"><label class="phpick" for="phFile"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg> <span id="phPickT">Escolher foto</span></label><input type="file" id="phFile" accept="image/*" hidden><button type="button" id="phDel" class="link" hidden>Remover</button></div></div></div>
-<div><label for="nick">Apelido</label><div class="field"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg><input id="name" maxlength="12" placeholder="Ex.: Lobo" autocomplete="nickname" required></div><div role="alert" id="accErr"></div></div>
+<div><label for="name">Apelido</label><div class="field"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg><input id="name" maxlength="12" placeholder="Ex.: Lobo" autocomplete="nickname" required></div><p id="nameMsg" class="nkMsg" role="status"></p><div role="alert" id="accErr"></div></div>
 <div><label for="city">Cidade <small>(para o ranking da sua cidade)</small></label><div class="field"><input id="city" maxlength="40" placeholder="Ex.: Recife" autocomplete="address-level2"></div></div>
 <div><h2>Cor do perfil <span id="cor"></span></h2>
 <p>Escolha uma cor para seu perfil. A identificação na câmera será configurada na sala.</p>
@@ -700,7 +718,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 <div><h2>Tom de pele dos braços</h2><div id="skinPick" class="swatches" role="group" aria-label="Tom de pele"></div></div>
 <div><button class="gold" type="submit" id="bSaveAcc"><span id="salvar">Criar perfil</span> <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button>
 <button id="bCancelAcc" type="button" class="link" hidden>Cancelar</button>
-<p class="priv"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg> Perfil salvo neste celular</p></div>
+<p class="priv"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg> Foto e cores ficam salvas neste celular</p></div>
 </form></div></main></section>
 <!-- CARTEIRA -->
 <section class="screen nh" id="prog"><main><header><div class="marca"><img src="assets/logo.png" alt=""><b>NEEW<span>HONOR</span></b></div><button aria-label="Voltar" class="ajuda" id="pgBack"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg></button></header><div class="pg">
@@ -755,10 +773,10 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 <p><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 21a8 8 0 0 0-16 0"/><circle cx="10" cy="8" r="5"/><path d="M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3"/></svg> 2 a 10 jogadores</p>
 </div>
 <div class="menu">
-<button id="bQuick" class="gold" type="button" aria-haspopup="dialog" aria-controls="quickModeDlg"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg><span><b>JOGAR AGORA</b><small id="quickSub">Escolha seu modo · sem criar conta</small></span></button>
+<button id="bQuick" class="gold" type="button" aria-haspopup="dialog" aria-controls="quickModeDlg"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg><span><b>JOGAR AGORA</b><small id="quickSub">Crie sua conta grátis e jogue</small></span></button>
 <a id="nhAndroidDownload" href="downloads/NEEWHONOR-Android-0.1.0-beta.apk" download="NEEWHONOR-Android-0.1.0-beta.apk" hidden><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></svg><span><b>Baixar app para Android</b><small>APK beta · ambiente de testes</small></span></a>
 <button id="nhArsenalBtn" type="button" aria-haspopup="dialog" aria-controls="nhInspect"><span><b>Arsenal e operadores</b><small id="nhArsenalSummary">Escolher equipamento e personagem</small></span><strong aria-hidden="true">›</strong></button>
-<p id="guestTip" class="guesttip" hidden>Primeira vez aqui? Toque em <b>JOGAR AGORA</b> e escolha como jogar. O apelido você cria depois. <button id="bGuestAcc" type="button" class="link">Criar perfil</button></p>
+<p id="guestTip" class="guesttip" hidden>Primeira vez aqui? Toque em <b>JOGAR AGORA</b> e crie sua conta grátis com um apelido só seu. <button id="bGuestAcc" type="button" class="link">Já tenho conta</button></p>
 <div class="ficha">
 <div class="line" id="pLine"><div class="avatar" id="pAv"></div><div class="id"><strong id="pName"></strong><p id="pTag"></p></div><button id="bEdit" aria-label="Editar perfil"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg> Editar</button></div>
 <div class="stats" id="pStats"><div><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" x2="10" y1="11" y2="11"/><line x1="8" x2="8" y1="9" y2="13"/><line x1="15" x2="15.01" y1="12" y2="12"/><line x1="18" x2="18.01" y1="10" y2="10"/><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"/></svg><b>0</b><span>Partidas</span></div><div><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14.66v1.626a2 2 0 0 1-.976 1.696A5 5 0 0 0 7 21.978"/><path d="M14 14.66v1.626a2 2 0 0 0 .976 1.696A5 5 0 0 1 17 21.978"/><path d="M18 9h1.5a1 1 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z"/><path d="M6 9H4.5a1 1 0 0 1 0-5H6"/></svg><b>0</b><span>Vitórias</span></div><div><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="22" x2="18" y1="12" y2="12"/><line x1="6" x2="2" y1="12" y2="12"/><line x1="12" x2="12" y1="6" y2="2"/><line x1="12" x2="12" y1="22" y2="18"/></svg><b>0</b><span>Abates</span></div><div><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/></svg><b>–</b><span>Precisão</span></div></div>
@@ -906,7 +924,15 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 <button class="qmCard" id="qmCamera" type="button">
 <img src="assets/modos/camera-real.jpg" alt="" aria-hidden="true"><video muted loop playsinline preload="none" data-src="assets/modos/camera-real.mp4?v=trim4" poster="assets/modos/camera-real.jpg" aria-hidden="true" disablepictureinpicture></video>
 <span class="qmCopy"><strong>Câmera do celular</strong><small>Realidade aumentada no mundo real</small><span class="qmGo">Jogar</span></span></button>
-</div></dialog><dialog id="nhDlg"><h2></h2><p></p><button class="gold" id="nhOk">Entendi</button><button id="nhClose" class="link">Cancelar</button></dialog><div id="nhToast" role="status"></div></div>
+</div></dialog><dialog id="signDlg" aria-labelledby="sgT"><div class="sgHead"><h2 id="sgT">Crie sua conta</h2><button id="sgX" type="button" aria-label="Fechar">×</button></div><p id="sgP"></p>
+<form id="sgForm" novalidate>
+<div id="sgNickBox"><label for="sgNick">Apelido</label><div class="field"><input id="sgNick" maxlength="12" placeholder="Ex.: Lobo" autocomplete="nickname" autocapitalize="words" spellcheck="false" aria-describedby="sgNickMsg"></div><p id="sgNickMsg" class="nkMsg" role="status"></p></div>
+<div id="sgMailBox"><label for="sgMail">E-mail</label><div class="field"><input id="sgMail" type="email" autocomplete="email" inputmode="email" placeholder="voce@email.com"></div></div>
+<div id="sgCodeBox"><label for="sgCode">Código do e-mail</label><div class="field"><input id="sgCode" inputmode="numeric" maxlength="10" autocomplete="one-time-code" placeholder="123456"></div></div>
+<div id="sgErr" role="alert"></div>
+<button id="sgGo" class="gold" type="submit">Criar conta</button>
+<div class="sgLinks"><button id="sgResend" type="button" class="link">Reenviar código</button><button id="sgSwap" type="button" class="link">Já tenho conta</button></div>
+</form></dialog><dialog id="nhDlg"><h2></h2><p></p><button class="gold" id="nhOk">Entendi</button><button id="nhClose" class="link">Cancelar</button></dialog><div id="nhToast" role="status"></div></div>
 
 <!-- JOGO -->
 <section class="screen" id="game">
@@ -1018,7 +1044,7 @@ try{prof=JSON.parse(localStorage.getItem('mr_profile')||'null')}catch(e){}
 if(!prof){let n='',c=null;try{n=localStorage.getItem('mr_name')||'';c=localStorage.getItem('mr_color')}catch(e){}
   if(n)prof={name:n,color:c||COLORS[0][1],tag:String(Math.floor(Math.random()*9000+1000)),created:Date.now(),stats:NEWSTATS()}} // migra quem já jogou
 function saveProf(){try{localStorage.setItem('mr_profile',JSON.stringify(prof))}catch(e){}}
-function guestMenu(){me.name='Recruta';$('menu').classList.add('guest');$('menu').classList.remove('authed');$('guestTip').hidden=false;$('quickSub').textContent='Escolha seu modo · sem criar conta';show('menu')}
+function guestMenu(){me.name='Recruta';$('menu').classList.add('guest');$('menu').classList.remove('authed');$('guestTip').hidden=false;$('quickSub').textContent='Crie sua conta grátis e jogue';show('menu')}
 function useProf(){if(!prof)return;$('menu').classList.remove('guest');$('menu').classList.add('authed');$('quickSub').textContent='Escolha seu modo de jogo';$('guestTip').hidden=true;prof.stats=Object.assign(NEWSTATS(),prof.stats||{});me.name=prof.name;me.color=prof.color;drawProf()}
 function tintEl(el,c){el.style.setProperty('--c',c);const n=parseInt(c.slice(1),16),l=(0.299*(n>>16&255)+0.587*(n>>8&255)+0.114*(n&255));el.style.setProperty('--ink',l>150?'#111622':'white')}
 function colorName(c){return(COLORS.find(x=>x[1]===c)||['Cor'])[0]}
@@ -1034,11 +1060,12 @@ function drawHub(){if(!prof)return;const s=prof.stats,xp=s.games*10+s.wins*40+s.
   $('hubTag').textContent='#'+prof.tag+(prof.city?' · '+prof.city:'');$('hubLvl').textContent='Nível '+(i+1);$('hubRank').textContent=RANKS[i];
   const top=i===RANKS.length-1,a=rankXp(i),b=rankXp(i+1);$('hubXp').textContent=top?xp+' XP':(xp-a)+' / '+(b-a)+' XP';$('hubBar').style.width=(top?100:Math.round(100*(xp-a)/(b-a)))+'%';drawHubAcc()}
 function drawHubAcc(){const W=window.NHW&&window.NHW.configured?window.NHW:null,on=!!(W&&W.user),em=on&&W.user.email||'';
+  $('quickSub').textContent=on||!W?'Escolha seu modo de jogo':'Crie sua conta grátis e jogue';
   $('hubAcc').textContent=on?'Conta conectada'+(em?' · '+em.replace(/^(.{2}).*(@.*)$/,'$1•••$2'):''):'Perfil salvo neste celular';$('hubAcc').classList.toggle('on',on);$('hubDot').classList.toggle('on',on)}
 $('hubAv').onclick=$('hubEdit').onclick=()=>openAcc(true);
 function openAcc(edit){$('acao').textContent=edit?'Editar':'Criar';$('salvar').textContent=edit?'Salvar alterações':'Criar perfil';
   $('bCancelAcc').hidden=!edit&&!!prof;$('accErr').textContent='';
-  $('name').value=prof?prof.name:'';$('city').value=prof&&prof.city||'';me.color=prof?prof.color:COLORS[0][1];accSex=prof&&prof.sex||'m';accPhoto=prof&&prof.photo||'';drawPhPick();accSkin=prof&&prof.skin!=null?prof.skin:1;drawColors();drawArmsPick();show('account');$('account').scrollTop=0}
+  $('name').value=prof?prof.name:'';$('city').value=prof&&prof.city||'';me.color=prof?prof.color:COLORS[0][1];accSex=prof&&prof.sex||'m';accPhoto=prof&&prof.photo||'';drawPhPick();accSkin=prof&&prof.skin!=null?prof.skin:1;drawColors();drawArmsPick();drawNameLock();show('account');$('account').scrollTop=0}
 let accSex='m',accSkin=1;const SKINS=['#e3b48f','#c08156','#9a5f3b','#5e3922'];
 function drawArmsPick(){[...$('sexPick').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===accSex));
   if(!$('skinPick').children.length)$('skinPick').innerHTML=SKINS.map((c,i)=>`<button type="button" data-k="${i}" aria-label="Tom ${i+1}"></button>`).join('');
@@ -1047,14 +1074,92 @@ $('sexPick').addEventListener('click',e=>{const b=e.target.closest('[data-s]');i
 $('skinPick').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){accSkin=+b.dataset.k;drawArmsPick()}});
 function armsCfg(){return{female:prof&&prof.sex==='f',skin:prof&&prof.skin!=null?prof.skin:1}}
 $('bEdit').onclick=()=>openAcc(true);
-$('bCancelAcc').onclick=()=>{pendingAct='';show(running?'game':'menu')};
-$('bGuestAcc').onclick=()=>openAcc(false);
-let pendingAct='';function needProf(a){if(prof)return false;pendingAct=a;openAcc(false);$('inviteNote').textContent='Crie seu apelido para jogar com amigos.';$('inviteNote').hidden=false;return true}
-$('dados').onsubmit=e=>{e.preventDefault();const n=$('name').value.trim().replace(/\s+/g,' ').slice(0,12);
-  if(n.length<2){$('accErr').textContent=n?'O apelido precisa ter pelo menos 2 letras.':'Digite seu apelido.';$('name').focus();return}
-  if(!prof)prof={tag:String(Math.floor(Math.random()*9000+1000)),created:Date.now(),stats:NEWSTATS()};
-  prof.name=n;prof.color=me.color;prof.sex=accSex;if(accPhoto)prof.photo=accPhoto;else delete prof.photo;prof.skin=accSkin;prof.city=$('city').value.trim().replace(/\s+/g,' ').slice(0,40);saveProf();window.VM3?.ready&&VM3.setArms(armsCfg());useProf();show('menu');$('inviteNote').hidden=true;autoJoin();
-  if(pendingAct){const a=pendingAct;pendingAct='';setTimeout(()=>$(a==='create'?'bCreate':a==='join'?'bJoin':'bChallenge').click(),120)}};
+$('bCancelAcc').onclick=()=>{show(running?'game':'menu')};
+$('bGuestAcc').onclick=()=>openSign('','login');
+/* ---- conta obrigatória para jogar: apelido exclusivo + e-mail ----
+   needAcc(id) devolve true e abre o cadastro se falta conta; depois do login clica de novo no botão `id`. */
+const NICK_RX=/^(?=.*[A-Za-z0-9À-ÖØ-öø-ÿ])[A-Za-z0-9ÁÀÂÃÄÅÉÈÊËÍÌÎÏÓÒÔÕÖÚÙÛÜÇÑÝáàâãäåéèêëíìîïóòôõöúùûüçñýÿ ._-]{2,12}$/;
+const nickClean=v=>v.trim().replace(/\s+/g,' ');
+/* campo de apelido com verde/vermelho; mine() é o apelido atual, que não precisa de consulta */
+function nickField(input,msg,mine=()=>''){const box=input.closest('.field');let seq=0,timer=0,state='';
+  const paint=(st,t='')=>{state=st;box.classList.toggle('nkOk',st==='ok');box.classList.toggle('nkBad',st==='bad');msg.className='nkMsg'+(st==='ok'?' nkOk':st==='bad'?' nkBad':'');msg.textContent=t;input.setAttribute('aria-invalid',st==='bad')};
+  async function check(){clearTimeout(timer);const my=++seq,v=nickClean(input.value);
+    if(!v||v===mine()){paint('',f.hint);return state}
+    if(v.length<2){paint('bad','O apelido precisa ter pelo menos 2 letras.');return state}
+    if(!NICK_RX.test(v)){paint('bad','Use só letras, números, espaço, ponto, hífen e _.');return state}
+    paint('wait','Verificando…');let r;try{r=await NW().nickCheck(v)}catch(e){r='err'}
+    if(my!==seq)return state;
+    if(r==='ok')paint('ok','Apelido disponível');else if(r==='taken')paint('bad','Este apelido já existe. Escolha outro.');else if(r==='invalid')paint('bad','Este apelido não pode ser usado.');else paint('err','Não foi possível verificar. Confira a internet.');
+    return state}
+  const f={hint:'',check,reset(){seq++;clearTimeout(timer);paint('',f.hint)}};
+  input.addEventListener('input',()=>{seq++;clearTimeout(timer);paint('',f.hint);timer=setTimeout(check,350)});return f}
+const SG_KEY='nh_signup',SG={mode:'new',step:'form',act:'',email:'',nick:'',busy:false,resendAt:0};
+const sgNick=nickField($('sgNick'),$('sgNickMsg'));
+function sgSave(){try{localStorage.setItem(SG_KEY,JSON.stringify({mode:SG.mode,nick:SG.nick,email:SG.email,act:SG.act,join:$('joinCode').value,at:Date.now()}))}catch(e){}}
+function sgClear(){try{localStorage.removeItem(SG_KEY)}catch(e){}}
+function sgSaved(){try{const d=JSON.parse(localStorage.getItem(SG_KEY)||'null');if(d&&Date.now()-d.at<36e5)return d;if(d)sgClear()}catch(e){}return null}
+const accReady=W=>!!(W&&W.user&&W.info&&W.info.nick!==null); // info.nick nulo = conta sem apelido
+function needAcc(act){const W=NW();
+  if(prof&&W&&W.user&&(!W.info||W.info.nick!==null))return false;
+  if(prof&&prof.uid&&!(W&&W.ready))return false; // aparelho já ligado a uma conta, sem internet agora
+  openSign(act);return true}
+function openSign(act,mode='new',note=''){const W=NW(),semNome=!!(W&&W.user&&W.info&&W.info.nick===null),d=W&&W.user?null:sgSaved();Object.assign(SG,{act,mode,step:semNome?'nick':'form',nick:'',email:'',note});
+  if(d&&d.email){SG.mode=d.mode;SG.step='code';SG.nick=d.nick;SG.email=d.email;$('sgMail').value=d.email}
+  $('sgNick').value=SG.nick||(prof&&!prof.uid?prof.name:'');$('sgCode').value='';$('sgErr').textContent='';sgNick.reset();
+  drawSign();if(!$('signDlg').open)$('signDlg').showModal();if(SG.step!=='code'&&SG.mode==='new'&&$('sgNick').value&&W?.ready)sgNick.check()}
+function drawSign(){const W=NW(),code=SG.step==='code',nick=SG.step==='nick',login=SG.mode==='login'&&!nick,on=!!(W&&W.ready),load=on&&!!W.user&&!W.info;
+  $('sgT').textContent=nick?'Escolha seu apelido':code?'Confira seu e-mail':login?'Entrar na conta':'Crie sua conta';
+  $('sgP').textContent=nick?'O apelido é só seu: ninguém mais no jogo pode usar o mesmo.':code?'Digite o código que enviamos para '+SG.email+' ou toque no link do e-mail.':login?'Digite o e-mail da sua conta. Você recebe um código para entrar, sem senha.':(SG.note?SG.note+' ':'')+'O apelido é só seu e fica guardado na conta. Você pode trocar uma vez depois.';
+  $('sgNickBox').hidden=code||login;$('sgMailBox').hidden=code||nick;$('sgCodeBox').hidden=!code;
+  $('sgGo').disabled=SG.busy||!on||load;$('sgGo').textContent=!W?'Sem conexão':!on||load?'Conectando…':SG.busy?'Aguarde…':code?'Entrar':nick?'Salvar apelido':login?'Receber código':'Criar conta';
+  $('sgResend').hidden=!code;$('sgSwap').hidden=nick;$('sgSwap').textContent=code?'Usar outro e-mail':login?'Criar conta':'Já tenho conta';
+  if(!W)$('sgErr').textContent='Não foi possível conectar ao servidor de contas. Verifique a internet e abra o jogo de novo.';
+  const left=Math.ceil((SG.resendAt-Date.now())/1000);$('sgResend').disabled=SG.busy||left>0;$('sgResend').textContent='Reenviar código'+(left>0?' ('+left+')':'');clearTimeout(SG.t);if(code&&left>0&&$('signDlg').open)SG.t=setTimeout(drawSign,1000)}
+async function sgSend(){await NW().sendCode(SG.email,{nick:SG.mode==='new'?SG.nick:'',create:SG.mode==='new'});SG.resendAt=Date.now()+60000;SG.step='code';sgSave()}
+async function sgRun(fn){if(SG.busy)return;SG.busy=true;$('sgErr').textContent='';drawSign();try{await fn()}catch(e){$('sgErr').textContent=e.message}finally{SG.busy=false;drawSign();sgFinish()}}
+$('sgForm').onsubmit=e=>{e.preventDefault();sgRun(async()=>{const W=NW();
+  if(SG.step==='code'){const c=$('sgCode').value.replace(/\D/g,'');if(c.length<6)throw new Error('Digite o código que chegou no e-mail.');await W.verify(SG.email,c);return}
+  const nick=nickClean($('sgNick').value);
+  if(SG.step==='nick'||SG.mode==='new'){if(!nick){$('sgNick').focus();throw new Error('Digite seu apelido.')}
+    const st=await sgNick.check();if(st==='bad'){$('sgNick').focus();return}if(st!=='ok')throw new Error('Não foi possível verificar o apelido. Tente de novo.')}
+  if(SG.step==='nick'){try{await W.nickSet(nick)}catch(err){sgNick.check();throw err}return}
+  const em=$('sgMail').value.trim().toLowerCase();if(!/^\S+@\S+\.\S+$/.test(em)){$('sgMail').focus();throw new Error('Digite um e-mail válido.')}
+  SG.nick=SG.mode==='new'?nick:'';SG.email=em;await sgSend()})};
+$('sgResend').onclick=()=>sgRun(sgSend);
+$('sgSwap').onclick=()=>{if(SG.step==='code'){SG.step='form';SG.email='';sgClear()}else SG.mode=SG.mode==='login'?'new':'login';$('sgErr').textContent='';drawSign();if(SG.step==='form'&&SG.mode==='new'&&$('sgNick').value)sgNick.check()};
+$('sgX').onclick=()=>$('signDlg').close();
+/* o apelido e a cor da conta mandam no perfil deste aparelho; cada conta guarda o seu */
+function syncAcc(){const W=NW();if(!W||!W.user||!W.info||!W.info.nick)return;const id=W.user.id,n=W.info.nick;
+  if(prof&&prof.uid&&prof.uid!==id){try{localStorage.setItem('mr_profile_'+prof.uid,JSON.stringify(prof));prof=JSON.parse(localStorage.getItem('mr_profile_'+id)||'null')}catch(e){prof=null}}
+  if(prof&&prof.uid===id&&prof.name===n&&me.name===n)return;
+  if(!prof)prof={tag:String(Math.floor(Math.random()*9000+1000)),created:Date.now(),stats:NEWSTATS(),color:COLORS.some(c=>c[1]===W.info.color)?W.info.color:COLORS[0][1]};
+  prof.name=n;prof.uid=id;saveProf();useProf()}
+function afterIntro(fn){if(window.nhIntroActive)document.addEventListener('nh:intro-done',()=>setTimeout(fn,0),{once:true});else fn()}
+/* espera a conta responder antes de decidir (no máximo 6 s) */
+function whenAcc(fn){let done=false;const go=()=>{if(done)return;done=true;removeEventListener('nhw',chk);afterIntro(fn)},chk=()=>{const W=window.NHW;if(W&&(!W.configured||W.ready&&(!W.user||W.info)))go()};addEventListener('nhw',chk);setTimeout(go,6000);chk()}
+let nickAsked=false;
+function sgFinish(){const W=NW(),d=$('signDlg');if(SG.busy)return;if(!W||!W.user||!W.info){if(d.open)drawSign();
+    // voltou do e-mail e o celular recarregou a página: reabre no código
+    else if(W&&W.ready&&!W.user&&!sgFinish.back){sgFinish.back=1;const s=sgSaved();if(s&&Date.now()-s.at<9e5)afterIntro(()=>{if(!d.open&&!running&&!NW()?.user)openSign(s.act)})}
+    return}
+  if(!accReady(W)){ // entrou, mas a conta não tem apelido (ou o escolhido foi pego antes)
+    if(d.open&&SG.step==='nick'){drawSign();return}
+    if(!d.open&&(nickAsked||running||room.code))return;nickAsked=true;const s=sgSaved();sgClear();
+    afterIntro(()=>{if(!d.open)SG.act=s?s.act:'';if(s&&s.join)$('joinCode').value=s.join;SG.step='nick';$('sgErr').textContent='';$('sgNick').value=s&&s.nick||'';drawSign();if(!d.open)d.showModal();if($('sgNick').value)sgNick.check()});return}
+  const s=sgSaved();if(!d.open&&!s)return;sgClear();syncAcc();
+  const act=d.open?SG.act:s.act,want=s&&s.mode==='new'&&s.nick,n=W.info.nick;if(s&&s.join&&!$('joinCode').value)$('joinCode').value=s.join;if(d.open)d.close();
+  nhToast(want&&want!==n?'Este e-mail já tinha conta. Você entrou como '+n:'Tudo certo, '+n+'!');
+  if(act&&$(act)&&!running)afterIntro(()=>setTimeout(()=>$(act).click(),120))}
+const nameNick=nickField($('name'),$('nameMsg'),()=>NW()?.info?.nick||'');
+function drawNameLock(){const W=NW(),i=W&&W.user&&W.info,left=i?i.nick_left:0;$('name').disabled=!i||left<1;
+  nameNick.hint=!i?'O apelido é escolhido ao criar a conta.':left<1?'Você já trocou o apelido. Para mudar de novo, fale com o suporte.':'Você pode trocar o apelido mais 1 vez.';nameNick.reset()}
+$('dados').onsubmit=async e=>{e.preventDefault();if(!prof)return;const W=NW(),n=nickClean($('name').value),old=W&&W.info&&W.info.nick;
+  if(!$('name').disabled&&n!==old){if(!n){$('accErr').textContent='Digite seu apelido.';return}
+    const st=await nameNick.check();if(st==='bad'){$('name').focus();return}if(st!=='ok'){$('accErr').textContent='Não foi possível verificar o apelido. Tente de novo.';return}
+    nhModal('Trocar apelido?','Você só pode trocar o apelido uma vez. O nome antigo fica livre para outros jogadores.','Trocar',async()=>{const b=$('bSaveAcc');b.disabled=true;
+      try{await W.nickSet(n);syncAcc();saveAcc()}catch(err){$('accErr').textContent=err.message;nameNick.check()}finally{b.disabled=false}});return}
+  saveAcc()};
+function saveAcc(){prof.color=me.color;prof.sex=accSex;if(accPhoto)prof.photo=accPhoto;else delete prof.photo;prof.skin=accSkin;prof.city=$('city').value.trim().replace(/\s+/g,' ').slice(0,40);saveProf();window.VM3?.ready&&VM3.setArms(armsCfg());useProf();show('menu');$('inviteNote').hidden=true;autoJoin()}
 $('name').oninput=()=>$('accErr').textContent='';
 /* foto do perfil: recorta no centro, reduz para 256 px e guarda no aparelho */
 let accPhoto='';
@@ -1083,7 +1188,7 @@ function nhModal(t,txt,cta='Entendi',yes=null){const d=$('nhDlg');d.querySelecto
   $('nhOk').onclick=()=>{d.close();yes&&yes()};$('nhClose').onclick=()=>d.close();d.showModal()}
 let toastT=0;function nhToast(t){$('nhToast').textContent=t;clearTimeout(toastT);toastT=setTimeout(()=>$('nhToast').textContent='',3000)}
 /* tutoriais em vídeo (botão ? e item do menu) */
-const TUTS=[['01-jogar-agora','Jogue agora','Primeira partida em 1 minuto, sem conta'],['02-perfil','Crie seu perfil','Apelido, cidade e cor do perfil'],['03-criar-sala','Crie uma sala','Código, WhatsApp e regras da partida'],['04-modo-camera','Modo câmera','Realidade aumentada: mire em pessoas'],['05-arena-3d','Arena 3D','Controles, posturas e pulo'],['06-aposta','Partida com aposta','X1 valendo NeewCoins, do pote ao prêmio']];
+const TUTS=[['01-jogar-agora','Jogue agora','Sua primeira partida'],['02-perfil','Crie seu perfil','Apelido, cidade e cor do perfil'],['03-criar-sala','Crie uma sala','Código, WhatsApp e regras da partida'],['04-modo-camera','Modo câmera','Realidade aumentada: mire em pessoas'],['05-arena-3d','Arena 3D','Controles, posturas e pulo'],['06-aposta','Partida com aposta','X1 valendo NeewCoins, do pote ao prêmio']];
 const TUT_DUR={'01-jogar-agora':'0:51','02-perfil':'0:47','03-criar-sala':'1:03','04-modo-camera':'1:13','05-arena-3d':'1:03','06-aposta':'1:08'};let tutI=-1;
 $('tutTxt').textContent='Aponte a câmera para o adversário e atire. Na sala, escolha a cor da camiseta dos outros jogadores. Todos devem confirmar antes de jogar. Use camisetas de cores diferentes e boa iluminação.\n\nCrie uma sala e mande o código, ou entre com o código de um amigo. De 2 a 10 jogadores.\n\nArena 3D: jogue sem câmera, num mapa virtual. Dedo esquerdo anda, dedo direito mira (arrastar o FOGO também mira). No computador: WASD, mouse e clique.';
 function tutOpen(){$('tutList').innerHTML=TUTS.map(([k,t,d],i)=>`<button type="button" data-i="${i}"><img src="assets/tutoriais/${k}.jpg" alt="" loading="lazy"><span><b>${i+1}. ${t}</b><small>${d}</small></span><em>${TUT_DUR[k]||''}</em></button>`).join('');$('tutSheet').classList.add('on')}
@@ -1122,7 +1227,7 @@ function netConnect(code,onMsg,onUp){
 function broadcast(m){net&&net.pub('a',m)}
 function sendHost(m){m.from=me.id;if(isHost)hostRecv(m);else net&&net.pub('h',m)}
 
-$('bCreate').onclick=()=>{if(needProf('create'))return;readName();if(!needNet())return;menuErr('Criando sala…');
+$('bCreate').onclick=()=>{if(needAcc('bCreate'))return;readName();if(!needNet())return;menuErr('Criando sala…');
   isHost=true;me.id='p'+uid();const code=rnd();room={code,players:[mkPlayer(me.id,me.name,me.color,myChar())],mode:'ffa',time:300,state:'lobby',world:'ar',arVersion:2,arMarks:{}};
   netConnect(code,(ch,d)=>{if(ch==='h')hostRecv(d)},()=>{menuErr('');if(!$('lobby').classList.contains('on')&&room.state==='lobby')enterLobby();broadcast({t:'room',room})});
   clearInterval(beatTimer);beatTimer=setInterval(()=>{ // batimento: avisa que a sala existe e remove quem sumiu
@@ -1171,7 +1276,7 @@ function hostRecv(d){
 }
 let hostBoxes={};
 
-$('bJoin').onclick=()=>{if(needProf('join'))return;readName();const code=$('joinCode').value.trim().toUpperCase().replace(/0/g,'O').replace(/1/g,'I');if(code.length!==4){menuErr('Digite o código de 4 letras.');return}
+$('bJoin').onclick=()=>{if(needAcc('bJoin'))return;readName();const code=$('joinCode').value.trim().toUpperCase().replace(/0/g,'O').replace(/1/g,'I');if(code.length!==4){menuErr('Digite o código de 4 letras.');return}
   if(!needNet())return;isHost=false;net&&net.end();me.id='p'+uid();room={code:'',players:[],mode:'ffa',time:300,state:'lobby'};
   let tries=0;menuErr('Procurando a sala '+code+'…');$('bJoin').disabled=true;
   const ask=()=>{if(room.code)return;tries++;
@@ -1182,11 +1287,11 @@ $('bJoin').onclick=()=>{if(needProf('join'))return;readName();const code=$('join
     if(Date.now()-hostSeen>20000&&room.state!=='ended'){menuErr('A conexão com o dono da sala caiu.');leave()}},3000);
 };
 function lobbyErr(t){$('lobbyErr').textContent=t}
-// convite por link: .../#FX5L entra direto na sala (quem ainda não tem perfil cria o apelido antes)
+// convite por link: .../#FX5L entra direto na sala (quem ainda não tem conta cria antes)
 let pendingJoin='';
 function autoJoin(){if(!pendingJoin||!prof)return;const c=pendingJoin;pendingJoin='';$('joinCode').value=c;setTimeout(()=>{if(!room.code&&!$('bJoin').disabled)$('bJoin').click()},150)}
 {const h=location.hash.slice(1).toUpperCase();if(/^[A-Z0-9]{4}$/.test(h)){$('joinCode').value=h;pendingJoin=h;
-  if(prof)autoJoin();else{openAcc(false);const n=$('inviteNote');n.textContent='Você foi chamado para a sala '+h+'. Escolha um apelido para entrar.';n.hidden=false}}}
+  whenAcc(()=>{if(prof)autoJoin();else{pendingJoin='';openSign('bJoin','new','Você foi chamado para a sala '+h+'.')}})}}
 function inviteUrl(){return location.origin+location.pathname+'#'+room.code}
 function clientRecv(d){
   if(isHost)return;
@@ -1399,7 +1504,7 @@ const LVL=[.5,1,1.35];
 function botLvl(){try{const v=+localStorage.getItem('nh_lvl');return v>=0&&v<=2?v:1}catch(e){return 1}}
 function drawLvl(){[...$('lvlPick').children].forEach(b=>b.setAttribute('aria-pressed',+b.dataset.l===botLvl()))}
 $('lvlPick').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;try{localStorage.setItem('nh_lvl',b.dataset.l)}catch(_){}drawLvl()});drawLvl();
-/* JOGAR AGORA: desafio rápido na Arena contra robôs fáceis, sem precisar de perfil */
+/* JOGAR AGORA: desafio rápido na Arena contra robôs fáceis (exige conta, ver needAcc) */
 const QUICK_GOAL=5;
 function startQuickArena(){readName();solo=true;isHost=false;me.id='solo';const maps=MAPLIST.map(m=>m[0]);
   room={code:'',players:[mkPlayer('solo',me.name,me.color,myChar())],mode:'ffa',time:300,state:'playing',endAt:Date.now()+300000,world:'arena',map:maps[Math.floor(Math.random()*maps.length)],botAcc:.45,quick:{goal:QUICK_GOAL,kills:0}};startGame()}
@@ -1413,14 +1518,14 @@ for(const v of quickPreviews){v.addEventListener('playing',()=>{if(quickModeDlg.
 function closeQuickModes(){stopQuickPreviews();if(quickModeDlg.open)quickModeDlg.close()}
 quickModeDlg.addEventListener('close',()=>{if(!quickModeDlg.open){stopQuickPreviews();const v=document.querySelector('.screen.on video.banner');if(v&&!v.hasAttribute('src')){v.src=v.dataset.src;v.play().catch(()=>{})}}});
 quickModeDlg.addEventListener('click',e=>{if(e.target!==quickModeDlg)return;const r=quickModeDlg.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeQuickModes()});
-$('bQuick').onclick=openQuickModes;
+$('bQuick').onclick=()=>{if(!needAcc('bQuick'))openQuickModes()};
 $('qmClose').onclick=closeQuickModes;
 $('qmArena').onclick=()=>{closeQuickModes();askSensors();startQuickArena()};
 $('qmCamera').onclick=()=>{if(!quickModeDlg.open||running)return;closeQuickModes();$('bSolo').click()};
 
 function quickKill(){const q=room.quick;if(!q||!running||q.done)return;q.kills++;if(room.players[0])room.players[0].kills=q.kills;status('ALVOS '+q.kills+' / '+q.goal,1500);
   if(q.kills>=q.goal){q.done=1;status('DESAFIO COMPLETO!',2000);setTimeout(()=>{if(running&&solo&&room.quick)endGame({win:0})},1600)}}
-$('bChallenge').onclick=()=>{if(needProf('challenge'))return;leave();setTimeout(()=>$('bCreate').click(),80)};
+$('bChallenge').onclick=()=>{if(needAcc('bChallenge'))return;leave();setTimeout(()=>$('bCreate').click(),80)};
 
 const isArena=()=>room.world==='arena';
 let MS={kills:0,deaths:0,shots:0,hits:0,snipe:0}; // números desta partida (vão para o ranking)
@@ -2381,7 +2486,7 @@ async function drawRef(){const W=NW(),uid=W&&W.user&&W.user.id;
 $('bRefCopy').onclick=async()=>{try{await navigator.clipboard.writeText(refUrl());nhToast('Link copiado')}catch(e){nhModal('Seu link',refUrl())}};
 $('bRefWa').onclick=()=>{const tr=window.NHI18N?NHI18N.tr:x=>x;window.open('https://wa.me/?text='+encodeURIComponent(tr('Bora jogar NEEWHONOR comigo? Tiro de verdade pela câmera do celular:')+' '+refUrl()),'_blank','noopener')};
 drawRef();
-addEventListener('nhw',()=>{const W=NW();drawWalletRow();drawRef();if(!drawPaid.done&&W&&W.paidWeek){drawPaid.done=1;drawPaid()}syncSkin();if(W&&W.user&&!progDot.done){progDot.done=1;progDot()}if($('wallet').classList.contains('on'))drawWallet();if($('lobby').classList.contains('on'))drawBet();drawShop();
+addEventListener('nhw',()=>{const W=NW();syncAcc();sgFinish();drawWalletRow();drawRef();if(!drawPaid.done&&W&&W.paidWeek){drawPaid.done=1;drawPaid()}syncSkin();if(W&&W.user&&!progDot.done){progDot.done=1;progDot()}if($('wallet').classList.contains('on'))drawWallet();if($('lobby').classList.contains('on'))drawBet();drawShop();
   if(W&&W.ready&&!pricesLoaded){pricesLoaded=true;W.prices().then(p=>{Object.assign(prices,p);drawShop()}).catch(()=>{})}});
 drawWalletRow();
 

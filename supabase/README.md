@@ -20,6 +20,10 @@ Supabase CLI (`supabase functions deploy`).
 Em **Authentication → URL Configuration**, coloque `https://neewhonor.com` em Site URL e Redirect URLs.
 Em **Authentication → Email Templates → Magic Link**, inclua `{{ .Token }}` no texto para o código de 6 dígitos funcionar.
 
+**Apelido e conta:** jogar pelo "Jogar agora" e entrar em salas exige conta (e-mail + código). O apelido fica em `profiles.nick`,
+é único (sem diferenciar maiúsculas, acentos e espaços) e o jogador troca uma vez sozinho. Outras trocas: painel admin, em Jogador > Trocar apelido.
+O limite de e-mails por hora fica em **Authentication → Rate Limits**.
+
 ## 4. Pagamentos em modo de teste
 Nada recebe dinheiro de verdade enquanto `settings.real_money = false` (padrão): as funções recusam chaves de produção.
 
