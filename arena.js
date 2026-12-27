@@ -7,6 +7,7 @@ import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/
 import { MeshoptDecoder } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/meshopt_decoder.module.js';
 import { MAPS, MAP_KEYS, boxGeo } from './maps.js?v=14';
 import { prepare as prepareLight, detail } from './light-models.js?v=1';
+import { FX } from './combat-fx.js?v=1';
 import { PRONE_LIFT } from './prone-ground.js?v=2';
 import * as SkeletonUtils from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/utils/SkeletonUtils.js';
 
@@ -502,20 +503,29 @@ function tracer(a, b, gap = 1.2) { // gap: distância do cano onde o risco come�
 }
 function impact(p, n, onPlayer) {
   const P = new THREE.Vector3(...p), N = new THREE.Vector3(...n);
-  if(onPlayer){for(let i=0;i<(reducedWorldFX()?3:8);i++)sprite('spark',P,new THREE.Vector3((Math.random()-.5)*1.6,Math.random()*.9,(Math.random()-.5)*1.6),.14+Math.random()*.18,.05,.009,0xffd17c,.8);return;}
-  for (let i = 0; i < (reducedWorldFX()?3:9); i++) sprite('spark', P, N.clone().multiplyScalar(1 + Math.random() * 2).add(new THREE.Vector3((Math.random() - .5) * 2, Math.random() * 1.5, (Math.random() - .5) * 2)), .12 + Math.random() * .15, .03, .005, 0xffd27a);
-  if(!reducedWorldFX())sprite('smoke', P.clone().addScaledVector(N, .05), N.clone().multiplyScalar(.4).add(new THREE.Vector3(0, .2, 0)), .65, .07, .42, 0xbab3a6, .45);
+  const done = FX.play(onPlayer ? 'hit' : 'impact', onPlayer ? P : P.clone().addScaledVector(N, .02), onPlayer ? null : N, onPlayer ? 1.2 : 1.3);
+  if(done){if(onPlayer)return;}
+  else if(onPlayer){for(let i=0;i<(reducedWorldFX()?3:8);i++)sprite('spark',P,new THREE.Vector3((Math.random()-.5)*1.6,Math.random()*.9,(Math.random()-.5)*1.6),.14+Math.random()*.18,.05,.009,0xffd17c,.8);return;}
+  if (!done) for (let i = 0; i < (reducedWorldFX()?3:9); i++) sprite('spark', P, N.clone().multiplyScalar(1 + Math.random() * 2).add(new THREE.Vector3((Math.random() - .5) * 2, Math.random() * 1.5, (Math.random() - .5) * 2)), .12 + Math.random() * .15, .03, .005, 0xffd27a);
+  if(!done&&!reducedWorldFX())sprite('smoke', P.clone().addScaledVector(N, .05), N.clone().multiplyScalar(.4).add(new THREE.Vector3(0, .2, 0)), .65, .07, .42, 0xbab3a6, .45);
   const dm = new THREE.Mesh(new THREE.PlaneGeometry(.09, .09), new THREE.MeshBasicMaterial({ map: TEX.hole, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 }));
   dm.position.copy(P).addScaledVector(N, .005); dm.lookAt(P.clone().add(N)); dm.rotation.z = Math.random() * 6.28; fxRoot.add(dm); decals.push(dm);
   if (decals.length > 80) { const o = decals.shift(); fxRoot.remove(o); o.geometry.dispose(); o.material.dispose(); }
 }
-function explosion(p) {
-  const P = new THREE.Vector3(p[0], Math.max(.1, p[1]), p[2]);
+// Reserva, para quando o Effekseer não está disponível.
+function oldExplosion(P) {
   sprite('fire', P, new THREE.Vector3(0, .6, 0), .45, 1, 5, 0xffb24a); sprite('fire', P, new THREE.Vector3(0, 1, 0), .6, .6, 3.5, 0xff6a1a);
   for (let i = 0; i < 40; i++) sprite('spark', P, new THREE.Vector3(Math.random() - .5, Math.random() * .9 + .1, Math.random() - .5).normalize().multiplyScalar(5 + Math.random() * 9), .25 + Math.random() * .35, .08, .01, 0xffc46a);
   for (let i = 0; i < 18; i++) sprite('smoke', P.clone().add(new THREE.Vector3((Math.random() - .5) * 1.2, Math.random() * .6, (Math.random() - .5) * 1.2)), new THREE.Vector3((Math.random() - .5) * 2, .6 + Math.random(), (Math.random() - .5) * 2), 3 + Math.random() * 2, 1, 4.5, 0x5a5a5a, .8);
+  if (window.NH_LITE | 0) return; // luz nova faz o celular refazer todos os materiais
   const L = new THREE.PointLight(0xff9a40, 80, 18, 1.6); L.position.copy(P).add(new THREE.Vector3(0, 1, 0)); scene.add(L); let t = .5; const f = () => { t -= .016; L.intensity = Math.max(0, t / .5) * 80; if (t > 0) requestAnimationFrame(f); else scene.remove(L); }; requestAnimationFrame(f);
-  if (P.y < .3) { const s = new THREE.Mesh(new THREE.PlaneGeometry(3, 3), new THREE.MeshBasicMaterial({ map: TEX.scorch, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 })); s.rotation.x = -Math.PI / 2; s.position.set(P.x, .012, P.z); fxRoot.add(s); decals.push(s); }
+}
+function explosion(p) {
+  const P = new THREE.Vector3(p[0], Math.max(.1, p[1]), p[2]);
+  const floor = P.y + .3 - rayMap([P.x, P.y + .3, P.z], [0, -1, 0]).t, low = P.y - floor < 1.2; // altura do chão (ou do objeto) embaixo da explosão
+  if (low) FX.play('ground', new THREE.Vector3(P.x, floor + .02, P.z));
+  if (!FX.play('explosion', P)) oldExplosion(P);
+  if (low) { const s = new THREE.Mesh(new THREE.PlaneGeometry(3, 3), new THREE.MeshBasicMaterial({ map: TEX.scorch, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 })); s.rotation.x = -Math.PI / 2; s.position.set(P.x, floor + .012, P.z); fxRoot.add(s); decals.push(s); }
   const d = Math.hypot(P.x - me.x, P.z - me.z); me.shake = Math.max(me.shake, Math.max(0, 1 - d / 14));
   ctx.sound('boom', Math.max(.06, Math.min(1, 6 / Math.max(1, d))));
 }
@@ -581,7 +591,7 @@ function botFire(D, seen) {
   let e; if (hit) e = aim; else { const w = rayMap(o, d, 80); e = o.map((v, i) => v + d[i] * Math.min(w.t, 80)); if (w.box) impact(e, boxNormal(w.box, e), false); else if (w.t < 80) impact(e, [0, 1, 0], false); }
   // risco da bala saindo da arma do boneco
   const mz = muzzleOf(D.A) || new THREE.Vector3(o[0] + d[0] * .5, o[1] - .25, o[2] + d[2] * .5);
-  tracer(mz, new THREE.Vector3(...e), .1); sprite('spark', mz, new THREE.Vector3(0, .3, 0), .06, .3, .08, 0xffd27a);
+  tracer(mz, new THREE.Vector3(...e), .1); if (!FX.play('muzzle', mz, new THREE.Vector3(...d))) sprite('spark', mz, new THREE.Vector3(0, .3, 0), .06, .3, .08, 0xffd27a);
   ctx.sound(D.wp, Math.max(.05, Math.min(.7, 5 / Math.max(1, dist))));
   if (!hit) return;
   hurtArc.push({ x: D.x, z: D.z, t: performance.now() });
@@ -696,7 +706,7 @@ function onRemoteFire(d) {
   const o = d.o, e = d.e; if (!Array.isArray(o) || !Array.isArray(e)) return;
   const a = (P.A.root.visible && muzzleOf(P.A)) || new THREE.Vector3(+o[0], +o[1] - .2, +o[2]), b = new THREE.Vector3(+e[0], +e[1], +e[2]);
   tracer(a, b, .1); if (d.n) impact(e, d.n, false);
-  sprite('spark', a, new THREE.Vector3(0, .3, 0), .06, .35, .1, 0xffd27a);
+  if (!FX.play('muzzle', a, b.clone().sub(a))) sprite('spark', a, new THREE.Vector3(0, .3, 0), .06, .35, .1, 0xffd27a);
   const dist = Math.hypot(a.x - me.x, a.z - me.z); if (ctx.link && dist > 80) return; ctx.sound(WKEYS.includes(d.w) ? d.w : 'pistol', Math.max(.05, Math.min(.8, 5 / Math.max(1, dist))));
 }
 function onRemoteNade(d) {
@@ -779,7 +789,7 @@ function keepPace() {
 function render(dt) {
   if (ctx?.link) keepPace();
   update(dt);
-  V.renderer.render(scene, cam);
+  V.renderer.render(scene, cam); FX.overlay(V.renderer, cam);
 }
 
 // ================= Tiro =================
@@ -922,6 +932,7 @@ async function warm() {
       g.traverse(o => { o.frustumCulled = false; if (o.isMesh) o.castShadow = false; }); scene.add(g);
     }
     warmed.position.set(me.x - Math.sin(me.yaw) * 6, 0, me.z - Math.cos(me.yaw) * 6);
+    await Promise.race([FX.load(r), new Promise(ok => setTimeout(ok, 6000))]); // internet lenta: entra com os efeitos antigos e troca quando chegar
     for (let i = 0; i < 2; i++) { r.render(scene, cam); await wait(); }
   } catch (e) { console.warn('preparo da arena', e); }
   if (warmed) scene.remove(warmed); // fica guardado: assim nada do que foi preparado é descartado
@@ -948,7 +959,7 @@ async function start(c) {
   resetPace(lite); V.setGyro(false); V.setWorld(render); on = true;
   if (!ctx.solo) ctx.pub({ t: 's', i: myId(), p: [+me.x.toFixed(2), +me.z.toFixed(2)], y: +me.yaw.toFixed(2), q: 0, w: Math.max(0, WKEYS.indexOf(ctx.wp())) });
 }
-function clearWorldFX(){for(const P of parts){P.s.parent?.remove(P.s);P.s.material.dispose()}parts.length=0;for(const T of tracers){T.m.parent?.remove(T.m);T.m.geometry.dispose();T.m.material.dispose()}tracers.length=0;for(const o of decals){o.parent?.remove(o);o.geometry.dispose();o.material.dispose()}decals=[];}
+function clearWorldFX(){FX.clear();for(const P of parts){P.s.parent?.remove(P.s);P.s.material.dispose()}parts.length=0;for(const T of tracers){T.m.parent?.remove(T.m);T.m.geometry.dispose();T.m.material.dispose()}tracers.length=0;for(const o of decals){o.parent?.remove(o);o.geometry.dispose();o.material.dispose()}decals=[];}
 function stop() {
   if (!on) return; clearWorldFX(); on = false; V.setWorld(null); V.setGyro(true); V.walk(0);
   const r = V.renderer; if (r) { r.shadowMap.enabled = false; r.setPixelRatio(Math.min(2, devicePixelRatio)); }
