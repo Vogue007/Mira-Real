@@ -639,12 +639,13 @@ label{font-weight:600;color:var(--dim);font-size:14px}
   #menu .menu .guesttip{font-size:12px;padding:7px 10px}
 }
 /* Seletor de modo da partida rápida */
-#quickModeDlg{box-sizing:border-box;width:min(560px,calc(100% - 24px));max-width:none;max-height:calc(100% - 24px);max-height:calc(100dvh - 24px);padding:16px;margin:auto;background:#0b1422;border:1px solid #354256;border-radius:16px;overflow:auto;box-shadow:0 12px 64px #000b}
+#quickModeDlg{box-sizing:border-box;width:min(780px,calc(100% - 24px));max-width:none;max-height:calc(100% - 24px);max-height:calc(100dvh - 24px);padding:16px;margin:auto;background:#0b1422;border:1px solid #354256;border-radius:16px;overflow:auto;box-shadow:0 12px 64px #000b}
 #quickModeDlg::backdrop{background:#030810df;backdrop-filter:blur(5px)}
 #quickModeDlg .qmHead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
 #quickModeDlg .qmHead h2{margin:0;color:#f6f8fc;font:italic 700 clamp(23px,6vw,32px)/1.1 BC,sans-serif;letter-spacing:.3px;text-transform:uppercase}
 #quickModeDlg .qmClose{width:44px;min-height:44px;flex-shrink:0;padding:0;border:1px solid #354256;background:#172335;color:#fff;font-size:26px;line-height:1}
-#quickModeDlg .qmGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#quickModeDlg .qmGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:560px){#quickModeDlg .qmGrid{grid-template-columns:repeat(2,minmax(0,1fr))}#quickModeDlg #qmPublic{grid-column:1/-1;aspect-ratio:16/9}}
 #quickModeDlg .qmCard{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:flex-end;text-align:left;justify-content:flex-start;min-height:0;aspect-ratio:3/4;padding:12px;border:1px solid #46566b;border-radius:12px;background:#101b2c;color:#fff;gap:0;box-shadow:0 6px 16px #0005}
 #quickModeDlg .qmCard video,#quickModeDlg .qmCard img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 55%;pointer-events:none;z-index:-3}
 #quickModeDlg .qmCard img{z-index:-2}
@@ -658,7 +659,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 #quickModeDlg .qmCard:hover,#quickModeDlg .qmCard:focus-visible{border-color:#ffca5c;filter:none}
 #quickModeDlg .qmCard:focus-visible,#quickModeDlg .qmClose:focus-visible{outline:2px solid #ffca5c;outline-offset:2px}
 @media(max-width:370px){#quickModeDlg{padding:10px}#quickModeDlg .qmGrid{gap:7px}#quickModeDlg .qmCard{padding:9px;min-height:190px}#quickModeDlg .qmCopy strong{font-size:20px}}
-@media(max-height:500px) and (orientation:landscape){#quickModeDlg .qmCard{aspect-ratio:4/3}}
+@media(max-height:500px) and (orientation:landscape){#quickModeDlg .qmCard{aspect-ratio:4/3;min-height:184px;width:100%}#quickModeDlg .qmHead{margin-bottom:10px}#quickModeDlg .qmCopy strong{font-size:clamp(18px,2.8vw,25px)}}
 @media(prefers-reduced-motion:reduce){#quickModeDlg .qmCard{transition:none}#quickModeDlg .qmCard video{display:none}}
 
 #arCalBox{border:1px solid #48505c;border-radius:12px;padding:14px;background:#151e2b}
@@ -671,6 +672,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 #arConfirm{width:100%;margin-top:8px}
 </style>
 <link rel="stylesheet" href="nh-lobby.css?v=14.1">
+<link rel="stylesheet" href="public-arena.css?v=1">
 </head>
 <body>
 <!-- VINHETA: vídeo de abertura, uma vez por abertura do app -->
@@ -900,6 +902,9 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 <div class="nh" id="nhLayer"><dialog id="quickModeDlg" aria-labelledby="qmTitle">
 <div class="qmHead"><h2 id="qmTitle">Escolha como jogar</h2><button class="qmClose" id="qmClose" type="button" aria-label="Fechar" autofocus>×</button></div>
 <div class="qmGrid">
+<button class="qmCard" id="qmPublic" type="button">
+<img src="assets/modos/publica.jpg" alt="" aria-hidden="true">
+<span class="qmCopy"><strong>Arena pública</strong><small>Online, até 100 jogadores no Vale Verde</small><span class="qmGo">Jogar</span></span></button>
 <button class="qmCard" id="qmArena" type="button">
 <img src="assets/modos/arena.jpg" alt="" aria-hidden="true"><video muted loop playsinline preload="none" data-src="assets/modos/arena.mp4" poster="assets/modos/arena.jpg" aria-hidden="true" disablepictureinpicture></video>
 <span class="qmCopy"><strong>Arena 3D</strong><small>Combate virtual contra robôs</small><span class="qmGo">Jogar</span></span></button>
@@ -917,7 +922,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
   <div id="nhCombatNotice" role="status" hidden></div>
   <div class="hud" id="top"><button id="bPause" class="ctl" style="pointer-events:auto" aria-label="Pausar">II</button><span id="timer">05:00</span><span id="alive"></span></div>
   <div class="hud" id="feed"></div>
-  <div class="hud" id="pot"></div>
+  <div class="hud" id="pot"></div><div class="hud" id="pubHud"></div>
   <div class="hud" id="hpw"><span id="hptxt">100</span><div id="hpbar"><div id="hpfill" style="height:100%"></div></div><span id="nhDamageNotice" hidden aria-hidden="true"></span></div>
   <div class="hud" id="ammow"><span id="wname" style="font-size:13px">PISTOLA</span><span id="ammotxt">17</span><div id="mag"></div><span id="reserve" style="font-size:13px;color:#ccd">x3</span></div>
   <div id="status"></div><div id="wbar"></div>
@@ -973,7 +978,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
   </div>
 </section>
 
-<script src="i18n.js?v=maps14"></script>
+<script src="i18n.js?v=maps15"></script>
 <script src="ar-calibration.js"></script>
 <script src="holo.js"></script>
 <script src="clip.js"></script>
@@ -1007,6 +1012,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const me={id:null,name:'',color:COLORS[0][1]};
 let room={code:'',players:[],mode:'ffa',time:300,state:'lobby'}; // players:{id,name,color,team,hp,alive,kills}
 let solo=false;
+let pubLink=null; // ligação com o servidor da arena pública (public-arena.js); null nos outros modos
 
 /* ================= UI: menu ================= */
 /* convite pessoal: neewhonor.com/?c=CODIGO guarda quem chamou (a carteira registra no login) */
@@ -1290,7 +1296,7 @@ function startPopCheck(){const pop=$('startPop'),n=room.players.length;
   spSeen=n}
 $('spGo').onclick=()=>{$('startPop').classList.remove('on');if(!$('bStart').disabled)$('bStart').click()};
 $('spLater').onclick=()=>$('startPop').classList.remove('on');
-const MAPLIST=[['patio','Pátio 7'],['morro','Morro do Sol'],['galpao','Galpão 07']],okMap=k=>MAPLIST.some(m=>m[0]===k)?k:'patio';
+const MAPLIST=[['patio','Pátio 7'],['morro','Morro do Sol'],['galpao','Galpão 07']],okMap=k=>MAPLIST.some(m=>m[0]===k)||(k==='vale'&&pubLink)?k:'patio';
 function mapButtons(box){if(!box.children.length)box.innerHTML=MAPLIST.map(([k,n])=>`<button type="button" data-map="${k}"><img src="assets/maps/thumb_${k}.webp" alt="" loading="lazy"><span class="notr">${n}</span></button>`).join('')}
 function drawMaps(){const box=$('mpick');$('mapBox').hidden=room.world!=='arena';mapButtons(box);const k=okMap(room.map);
   [...box.children].forEach(b=>{b.setAttribute('aria-pressed',b.dataset.map===k);b.disabled=!isHost});$('mapName').textContent=(MAPLIST.find(m=>m[0]===k)||[])[1]}
@@ -1324,7 +1330,7 @@ function beginRound(){
   broadcast({t:'start',room});startGame();
 };
 $('bLeave').onclick=()=>{if(arStarting)return;nhModal('Sair da sala?',isHost?'Ao sair, você encerra a sala.':'Você vai voltar ao início.','Sair da sala',leave)};
-function leave(){wagerLeaveIfOpen();hideClip();$('game').classList.remove('arena','dead');stopGame();if(net){if(!isHost&&room.code)sendHost({t:'bye'});const n=net;setTimeout(()=>n.end(),300)}net=null;clearInterval(joinTimer);clearInterval(beatTimer);$('bJoin').disabled=false;isHost=false;solo=false;room={code:'',players:[],mode:'ffa',time:300,state:'lobby'};show('menu')}
+function leave(){if(pubLink&&pubLink.leave())return;wagerLeaveIfOpen();hideClip();$('game').classList.remove('arena','dead');stopGame();if(net){if(!isHost&&room.code)sendHost({t:'bye'});const n=net;setTimeout(()=>n.end(),300)}net=null;clearInterval(joinTimer);clearInterval(beatTimer);$('bJoin').disabled=false;isHost=false;solo=false;room={code:'',players:[],mode:'ffa',time:300,state:'lobby'};show('menu')}
 
 /* ================= Regras (host) ================= */
 function applyShot(shooterId,d){
@@ -1416,6 +1422,17 @@ quickModeDlg.addEventListener('click',e=>{if(e.target!==quickModeDlg)return;cons
 $('bQuick').onclick=openQuickModes;
 $('qmClose').onclick=closeQuickModes;
 $('qmArena').onclick=()=>{closeQuickModes();askSensors();startQuickArena()};
+$('qmPublic').onclick=()=>{closeQuickModes();askSensors();if(typeof needAcc==='function'&&needAcc('qmPublic'))return;import('./public-arena.js?v=1').then(m=>m.open()).catch(e=>{console.warn('arena pública',e);nhToast('Não consegui abrir a arena pública. Verifique a internet.')})};
+/* Arena pública: a rede e a tela ficam em public-arena.js; aqui só o acesso ao jogo */
+window.NHG={get room(){return room},get running(){return running},show,status,feed,esc,nhModal,nhToast,mkPlayer,myChar,
+  name:()=>(window.NHW&&NHW.info&&NHW.info.nick)||(prof&&prof.name)||me.name||'Recruta',
+  start(id,r,link){solo=false;isHost=false;me.id=id;me.name=NHG.name();net=null;room=r;pubLink=link;return startGame()},
+  stop(){pubLink=null;$('game').classList.remove('arena','dead','public');stopGame();$('vm').classList.remove('hide');isHost=false;solo=false;room={code:'',players:[],mode:'ffa',time:300,state:'lobby'}},
+  hp(v,by){const was=myHp;if(v===was)return;myHp=v;drawHp();if(v<was){hurt(was-v);by&&window.ARENA&&ARENA.on&&ARENA.hurtFrom(by)}},
+  down(by){myHp=0;drawHp();firing=false;const p=room.players.find(x=>x.id===me.id);if(p)p.alive=false;status(by?'VOCÊ CAIU · '+by+' te acertou':'VOCÊ CAIU',4000);$('vm').classList.add('hide');$('game').classList.add('dead')},
+  ammo(k,n){const I=inv[k];if(!I||reloading&&k===wp||I.ammo===n)return;I.ammo=Math.max(0,Math.min(WEAPONS[k].mag,n));drawAmmo()},
+  bonusMags(){for(const k in inv)inv[k].mags++;drawAmmo()},
+  confirm:(head,kill,dmg)=>nhConfirmImpact(head,kill,dmg,true),drawAlive};
 $('qmCamera').onclick=()=>{if(!quickModeDlg.open||running)return;closeQuickModes();$('bSolo').click()};
 
 function quickKill(){const q=room.quick;if(!q||!running||q.done)return;q.kills++;if(room.players[0])room.players[0].kills=q.kills;status('ALVOS '+q.kills+' / '+q.goal,1500);
@@ -1432,20 +1449,20 @@ async function startGame(){
   $('vm3').style.visibility='';$('vm').style.visibility=window.VM3?.ready?'hidden':'';
   hideClip();MS={kills:0,deaths:0,shots:0,hits:0,snipe:0};
   const arena=isArena();$('game').classList.toggle('arena',arena);$('game').classList.remove('dead');
-  soloDead=false;clearTimeout(soloDeadT);show('game');$('bTalk').style.display=solo?'none':'';video.style.filter='';running=true;resetInv();reloading=false;drawWbar();drawVM();myHp=MAX_HP;soloStats={hits:0,shots:0};drawAmmo();drawHp();drawAlive();drawPot();drawShop();nhApplyControls();
+  soloDead=false;clearTimeout(soloDeadT);show('game');$('game').classList.toggle('public',!!pubLink);$('bTalk').style.display=solo||pubLink?'none':'';video.style.filter='';running=true;resetInv();reloading=false;drawWbar();drawVM();myHp=MAX_HP;soloStats={hits:0,shots:0};drawAmmo();drawHp();drawAlive();drawPot();drawShop();nhApplyControls();
   $('loading').style.display='flex';
   if(arena){ // Arena 3D: sem câmera e sem detector de pessoas
     $('loadTxt').textContent='Carregando a arena…';$('loadSub').textContent='Na primeira vez pode levar alguns segundos.';
-    try{await load3D();if(!running||generation!==gameGeneration)return;if(solo)requireTrainingArsenal();await import('./arena.js?v=14');if(!running||generation!==gameGeneration)return;
-      await ARENA.start({me,room:()=>room,solo,pub:m=>net&&net.pub('s',m),isFoe:id=>{const a=room.players.find(p=>p.id===me.id),b=room.players.find(p=>p.id===id);return solo||!a||!b||a.team!==b.team},
+    try{await load3D();if(!running||generation!==gameGeneration)return;if(solo)requireTrainingArsenal();await import('./arena.js?v=15');if(pubLink)await pubLink.prepare();if(!running||generation!==gameGeneration)return;
+      await ARENA.start({me,link:pubLink,room:()=>room,solo,pub:m=>net&&net.pub('s',m),isFoe:id=>{const a=room.players.find(p=>p.id===me.id),b=room.players.find(p=>p.id===id);return solo||!a||!b||a.team!==b.team},
         isAlive:id=>id===me.id?myAlive():!!(room.players.find(p=>p.id===id)||{}).alive,zoom,aiming:()=>aiming,wp:()=>wp,sensitivity:()=>nhArenaSensitivity(aiming,WEAPONS[wp].zoom),
         botAcc:room.botAcc||1,setFiring:on=>{firing=on;fireHeld=false;if(on)tryFire()},setAim:on=>{if(on!==aiming)setAim(on)},sound:sndAt,touchLoot,botHit})}
-    catch(e){if(!running||generation!==gameGeneration)return;console.warn(e);if(solo)$('trainingExit').style.display='';$('loadTxt').textContent='Não consegui abrir a arena 3D.';$('loadSub').textContent='Verifique a internet e tente de novo.';return}
+    catch(e){if(!running||generation!==gameGeneration)return;console.warn(e);if(solo||pubLink)$('trainingExit').style.display='';$('loadTxt').textContent='Não consegui abrir a arena 3D.';$('loadSub').textContent='Verifique a internet e tente de novo.';return}
     if(!running||generation!==gameGeneration)return;trainingLoading=false;
     nhSyncAmbience();$('loading').style.display='none';
     if(solo&&room.quick){feed('Desafio: derrube '+room.quick.goal+' robôs');setTimeout(()=>running&&solo&&feed('Ande com o dedo esquerdo, mire com o direito'),2500)}
     else if(solo){feed('Treino na Arena: ande com o dedo esquerdo, mire com o direito');setTimeout(()=>running&&solo&&feed('Cuidado: os alvos atiram de volta. Esconda-se atrás das coberturas!'),2500)}else if(innerHeight>innerWidth)feed('Dica: deite o celular para ver mais');
-    window.CLIP&&CLIP.start();cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);return}
+    if(!pubLink)window.CLIP&&CLIP.start();cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);return}
   $('loadTxt').textContent='Abrindo a câmera…';$('loadSub').textContent='';
   try{
     if(!stream||!stream.getVideoTracks().some(t=>t.readyState==='live')){
@@ -1550,7 +1567,7 @@ function tryFire(){
   lastShot=W.auto&&now-lastShot<W.rate*2?lastShot+W.rate:now;I.ammo--;drawAmmo();bang(wp); // automáticas: mantém a cadência certa mesmo com quadros irregulares
 flash();vmAnim('fire',wp==='sniper'?450:W.auto?Math.min(90,W.rate):130);shotFeedback(wp==='sniper'?60:18);
   if(wp==='sniper'&&aiming){video.style.transform=`scale(${zoom()}) translateY(-1.5%)`;setTimeout(()=>{if(aiming&&wp==='sniper')video.style.transform=`scale(${zoom()})`},180)}
-  soloStats.shots++;if(!solo){prof.stats.shots++;MS.shots++}
+  soloStats.shots++;if(!solo&&!pubLink){prof.stats.shots++;MS.shots++}
   if(window.ARENA&&ARENA.on){const r=ARENA.fire(wp,aiming,W);
     if(r){const dmg=r.dmg||(r.head?W.head:W.body);
       if(r.dummy){nhConfirmImpact(r.head,r.kill,dmg,false);pops.push({txt:String(dmg),x:r.sx+(Math.random()*24-12),y:r.sy-10,t:now,big:r.head||r.kill});soloStats.hits++;if(r.kill){feed('Alvo derrubado!','kill');quickKill();const id='solo'+Date.now();onBox({id,ax:r.x,az:r.z})}}
@@ -1562,7 +1579,7 @@ flash();vmAnim('fire',wp==='sniper'?450:W.auto?Math.min(90,W.rate):130);shotFeed
   else tryGrab();
   if(I.ammo===0&&I.mags>0)setTimeout(()=>{if(running&&inv[wp]===I&&I.ammo===0)reload()},250);
 }
-function reload(){if(trainingLoading)return;const W=WEAPONS[wp],I=inv[wp],w0=wp;if(reloading||I.ammo===W.mag||I.mags<=0||!myAlive())return;reloading=true;const token=++nhReloadToken,generation=gameGeneration;status('Recarregando…',W.reload);reloadSnd(wp,W.reload);$('vm').style.setProperty('--rl',W.reload+'ms');vmAnim('reload',W.reload);$('bReload').style.setProperty('--nh-reload-time',W.reload+'ms');$('bReload').classList.add('on');
+function reload(){if(trainingLoading)return;const W=WEAPONS[wp],I=inv[wp],w0=wp;if(reloading||I.ammo===W.mag||I.mags<=0||!myAlive())return;pubLink&&pubLink.reload(wp);reloading=true;const token=++nhReloadToken,generation=gameGeneration;status('Recarregando…',W.reload);reloadSnd(wp,W.reload);$('vm').style.setProperty('--rl',W.reload+'ms');vmAnim('reload',W.reload);$('bReload').style.setProperty('--nh-reload-time',W.reload+'ms');$('bReload').classList.add('on');
   setTimeout(()=>{if(token!==nhReloadToken||generation!==gameGeneration||!running)return;reloading=false;if(wp===w0){I.ammo=W.mag;I.mags--}drawAmmo();$('bReload').classList.remove('on')},W.reload)}
 function setWeapon(k){if(!WEAPONS[k]||k===wp&&running)return;wp=k;try{localStorage.setItem('mr_wp',k)}catch(e){}
   if(running){drawVM();equipSnd()}
@@ -1572,6 +1589,7 @@ function setAim(on){aiming=on;const v=$('vm');v.classList.toggle('ads',on&&wp!==
 /* granada: voa até a mira e explode; atinge quem estiver perto do centro da tela */
 function throwNade(){
   if(trainingLoading)return;
+  if(pubLink){status('Sem granadas na arena pública',1200);return}
   if(!myAlive()||nadeLive||nades<=0){if(nades<=0)status('Sem granadas',800);return}
   if(window.ARENA&&ARENA.on){const n=nadeSeq++;nades--;$('nadeN').textContent=nades;feed('Granada lançada!');pinSnd();$('vm').classList.add('hide');setTimeout(()=>$('vm').classList.toggle('hide',aiming&&wp==='sniper'),700);
     ARENA.throwNade(n,(hits,p)=>{const now=performance.now();deviceVibrate([80,40,120]);
@@ -1772,7 +1790,7 @@ async function talk(on){
 /* HUD */
 function drawAmmo(){const W=WEAPONS[wp],I=inv[wp];$('wname').textContent=W.name.toUpperCase();$('ammotxt').textContent=I.ammo;$('ammotxt').dataset.capacity=W.mag;$('ammow').dataset.ammo=I.ammo===0?'empty':I.ammo<=Math.ceil(W.mag*.25)?'low':'normal';$('reserve').textContent='x'+I.mags;$('mag').innerHTML=Array.from({length:W.mag},(_,i)=>`<i class="${i<I.ammo?'':'e'}"></i>`).join('')}
 function drawHp(){$('hptxt').textContent=myHp;$('hpfill').style.height=myHp+'%';$('hpfill').style.setProperty('--nh-hp',Math.max(0,Math.min(100,myHp))+'%');$('hpfill').style.background=myHp>50?'#67e4a0':myHp>25?'#ffd34d':'#ff4d5e'}
-function drawAlive(){if(solo){$('alive').textContent='Treino';return}
+function drawAlive(){if(solo){$('alive').textContent='Treino';return}if(pubLink){const n=room.players.filter(p=>p.alive).length;$('alive').textContent=n+(n===1?' jogador':' jogadores');return}
   $('alive').innerHTML=(room.series?`<b style="margin-right:6px">P${room.series.round}</b>`:'')+room.players.map(p=>`<span class="dot" style="background:${esc(p.color)};opacity:${p.alive?1:.25}" title="${esc(p.name)}"></span>`).join('')}
 let stT=0;function status(t,ms){const s=$('status');s.textContent=t;s.style.display='block';clearTimeout(stT);stT=setTimeout(()=>s.style.display='none',ms)}
 function feed(html,event){const d=document.createElement('div');if(event==='kill')d.dataset.event='kill';d.innerHTML=html;$('feed').appendChild(d);setTimeout(()=>d.remove(),3600)}
@@ -1825,7 +1843,8 @@ function audio(){try{if(!ac){ac=new (window.AudioContext||window.webkitAudioCont
 const NH_MAP_AMBIENCE={
   patio:{noise:620,q:.5,noiseGain:.13,tone:63,toneGain:.009,lfo:.19},
   morro:{noise:1150,q:.55,noiseGain:.09,tone:86,toneGain:.005,lfo:.32},
-  galpao:{noise:310,q:.75,noiseGain:.10,tone:48,toneGain:.016,lfo:.13}
+  galpao:{noise:310,q:.75,noiseGain:.10,tone:48,toneGain:.016,lfo:.13},
+  vale:{noise:1350,q:.5,noiseGain:.10,tone:92,toneGain:.003,lfo:.24}
 };
 let nhAmbience=null;
 function nhStopAmbience(){
@@ -1877,7 +1896,8 @@ function bang(w){if(!audio())return;const t=ac.currentTime+.005,S=GUNSND[w]||GUN
 function boom(){if(!audio())return;const t=ac.currentTime+.005;
   noise(t,0,'lowpass',2500,.5,1,.002,.25,.5);noise(t,0,'lowpass',320,.7,1,.01,1.6,.8);thump(t,80,18,1,1.1,.6);
   noise(t+.35,0,'lowpass',600,.5,.25,.05,1.2,.8)} // detritos/eco
-function sndAt(kind,vol){VOL=Math.max(.02,Math.min(1,vol));try{kind==='boom'?boom():bang(kind)}finally{VOL=1}}
+function nhRemoteStep(){if(!audio())return;const t=ac.currentTime+.005;noise(t,0,'lowpass',850,.7,.42,.002,.075,0);thump(t,100,48,.25,.07,0)}
+function sndAt(kind,vol){VOL=Math.max(kind==='step'?.001:.02,Math.min(1,vol));try{kind==='boom'?boom():kind==='step'?nhRemoteStep():bang(kind)}finally{VOL=1}}
 // Combat presentation only. Online confirmations come from onHit, not predicted shots.
 let nhImpactT=0,nhNoticeT=0,nhDamageT=0,nhLastCue=-Infinity;
 function nhResetCombat(){
@@ -2147,7 +2167,7 @@ $('bTalk').addEventListener('pointerdown',e=>{e.preventDefault();talk(true)});['
 $('bPause').onclick=()=>$('pausem').classList.add('on');
 $('bResume').onclick=()=>$('pausem').classList.remove('on');
 $('bQuit').onclick=leave;
-addEventListener('keydown',e=>{if(!running||trainingLoading||document.querySelector('dialog[open]'))return;if(e.code==='Space'&&!e.repeat&&!(window.ARENA&&ARENA.on)){firing=true;fireHeld=false;tryFire()}if(e.key==='r')reload();if(e.key==='a'&&!(window.ARENA&&ARENA.on))setAim(!aiming);if(e.key==='g')throwNade();const k=(solo?Object.keys(WEAPONS):['pistol','rifle','sniper'])[Number(e.key)-1];if(k)setWeapon(k)});
+addEventListener('keydown',e=>{if(!running||trainingLoading||document.querySelector('dialog[open]'))return;if(e.code==='Space'&&!e.repeat&&!(window.ARENA&&ARENA.on)){firing=true;fireHeld=false;tryFire()}if(e.key==='r')reload();if(e.key==='a'&&!(window.ARENA&&ARENA.on))setAim(!aiming);if(e.key==='g')throwNade();const k=(solo||pubLink?Object.keys(WEAPONS):['pistol','rifle','sniper'])[Number(e.key)-1];if(k)setWeapon(k)});
 addEventListener('keyup',e=>{if(e.code==='Space'){firing=false;fireHeld=false}});
 addEventListener('contextmenu',e=>e.preventDefault());
 // impede o zoom do navegador com toque duplo ou pinça (iPhone ignora user-scalable=no)
@@ -2572,7 +2592,7 @@ function wagerKill(s,t){if(room.wager&&room.wager.locked&&s.uid&&t.uid)(room.kil
 /* ---- durante e depois da partida ---- */
 function drawPot(){const w=room.wager,el=$('pot'),on=!!(w&&w.locked&&running&&!solo);el.classList.toggle('on',on);if(!on)return;
   const m=betMath(w.kind,w.amount,w.rake,w.slots);el.textContent=w.kind==='ffa'?'🎯 '+nc(m.net)+' NC por eliminação':'🏆 POTE '+nc(m.pot)+' NC · PRÊMIO '+nc(m.prize)}
-function drawShop(){const W=NW(),on=!!(W&&W.user)&&running&&!solo;$('bShop').classList.toggle('on',on);if(!on)$('shop').classList.remove('on');
+function drawShop(){const W=NW(),on=!!(W&&W.user)&&running&&!solo&&!pubLink;$('bShop').classList.toggle('on',on);if(!on)$('shop').classList.remove('on');
   $('buyMagP').textContent=nc(prices['mag_'+wp]);$('buyNadeP').textContent=nc(prices.nade)}
 $('bShop').addEventListener('pointerdown',e=>{e.preventDefault();$('shop').classList.toggle('on');drawShop()});
 let buying=false;
@@ -2607,5 +2627,5 @@ window.NHLobbyBridge = {
 };
 }
 </script>
-<script type="module" src="nh-lobby.js?v=14.1"></script>
+<script type="module" src="nh-lobby.js?v=14.2"></script>
 </body>
