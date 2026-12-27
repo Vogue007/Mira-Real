@@ -202,7 +202,7 @@ const D = [
 ["=Alguns botões estão sobrepostos. Afaste-os para facilitar o toque.","Some buttons overlap. Move them apart for easier tapping.","Algunos botones se superponen. Sepáralos para facilitar el toque."],
 ["=Controles salvos neste aparelho.","Controls saved on this device.","Controles guardados en este dispositivo."],
 ["=Controles aplicados apenas nesta sessão.","Controls applied for this session only.","Controles aplicados solo durante esta sesión."],
-["=Atirar","Fire","Disparar"],
+["=Atirar","Fire","Disparar"],["=Em jogo","At stake","En juego"],["=Seus pontos","Your points","Tus puntos"],
 ["=ELIMINAÇÃO","ELIMINATION","ELIMINACIÓN"],
 ["=ACERTO CRÍTICO","CRITICAL HIT","IMPACTO CRÍTICO"],
 ["=Seu desempenho","Your performance","Tu rendimiento"],

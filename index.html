@@ -667,7 +667,8 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 <link rel="stylesheet" href="nh-lobby.css?v=14.1">
 <link rel="stylesheet" href="public-arena.css?v=11">
 <link rel="stylesheet" href="nh-screens.css?v=5">
-<link rel="stylesheet" href="nh-game.css?v=1">
+<link rel="stylesheet" href="nh-game.css?v=2">
+<link rel="stylesheet" href="nh-hud.css?v=1">
 </head>
 <body>
 <!-- VINHETA: vídeo de abertura, uma vez por abertura do app -->
@@ -935,22 +936,22 @@ label{font-weight:600;color:var(--dim);font-size:14px}
   <svg id="cross" viewBox="0 0 46 46"><g stroke="#fff" stroke-width="2" fill="none"><circle cx="23" cy="23" r="12"/><line x1="23" y1="0" x2="23" y2="8"/><line x1="23" y1="38" x2="23" y2="46"/><line x1="0" y1="23" x2="8" y2="23"/><line x1="38" y1="23" x2="46" y2="23"/></g><circle cx="23" cy="23" r="2" fill="#fff"/></svg>
   <div id="nhImpactMarker" hidden aria-hidden="true"></div>
   <div id="nhCombatNotice" role="status" hidden></div>
-  <div class="hud" id="top"><button id="bPause" class="ctl" style="pointer-events:auto" aria-label="Pausar">II</button><span id="timer">05:00</span><span id="alive"></span></div>
+  <div class="hud" id="top"><button id="bPause" class="ctl" style="pointer-events:auto" aria-label="Pausar"><span class="cx">II</span></button><div id="topbar"><span id="timer">05:00</span><i class="hs"></i><span id="alive"></span></div></div>
   <div class="hud" id="feed"></div>
   <div class="hud" id="pot"></div><div class="hud" id="pubHud"></div>
   <div class="hud" id="hpw"><span id="hptxt">100</span><div id="hpbar"><div id="hpfill" style="height:100%"></div></div><span id="nhDamageNotice" hidden aria-hidden="true"></span></div>
   <div class="hud" id="ammow"><span id="wname" style="font-size:13px">PISTOLA</span><span id="ammotxt">17</span><div id="mag"></div><span id="reserve" style="font-size:13px;color:#ccd">x3</span></div>
   <div id="status"></div><div id="wbar"></div>
-  <button class="ctl" id="bAim">MIRA</button>
-  <button class="ctl" id="bTalk" aria-label="Segure para falar">FALAR</button>
+  <button class="ctl" id="bAim" aria-label="Mira"><span class="cx">MIRA</span></button>
+  <button class="ctl" id="bTalk" aria-label="Segure para falar"><span class="cx">FALAR</span></button>
   <div id="speak"></div>
-  <button class="ctl" id="bReload" aria-label="Recarregar">⟳</button>
-  <button class="ctl" id="bNade" aria-label="Granada">GRANADA<br><b id="nadeN">2</b></button>
-  <button class="ctl" id="bHeal" aria-label="Recarregar vida">VIDA<br><b id="healN">3</b></button>
-  <button class="ctl" id="bFire">FOGO</button>
-  <button class="ctl" id="bJump" aria-label="Pular">PULAR</button>
-  <button class="ctl" id="bStance" aria-label="Abaixar, deitar ou levantar">ABAIXAR</button>
-  <button class="ctl" id="bShop" aria-label="Loja">LOJA</button>
+  <button class="ctl" id="bReload" aria-label="Recarregar"><span class="cx">⟳</span></button>
+  <button class="ctl" id="bNade" aria-label="Granada"><span class="cx">GRANADA<br></span><b id="nadeN">2</b></button>
+  <button class="ctl" id="bHeal" aria-label="Recarregar vida"><span class="cx">VIDA<br></span><b id="healN">3</b></button>
+  <button class="ctl" id="bFire" aria-label="Atirar"><span class="cx">FOGO</span></button>
+  <button class="ctl" id="bJump" aria-label="Pular"><span class="cx">PULAR</span></button>
+  <button class="ctl" id="bStance" aria-label="Abaixar, deitar ou levantar"><span class="cx">ABAIXAR</span></button>
+  <button class="ctl" id="bShop" aria-label="Loja"><span class="cx">LOJA</span></button>
   <div id="shop"><button id="buyMag">+1 carregador <b id="buyMagP"></b></button><button id="buyNade">+1 granada <b id="buyNadeP"></b></button></div>
   <div id="pausem"><div class="card"><h2>Pausado</h2><p class="sub">A partida continua para os outros.</p><button class="main" id="bResume">Voltar</button><button id="bClipTgl" type="button">Gravar clipe: ligado</button><button id="nhFeedbackPause" type="button" aria-haspopup="dialog" aria-controls="nhFeedbackDialog">Áudio e vibração</button><button id="nhControlsPause" type="button" aria-haspopup="dialog" aria-controls="nhControlsDialog">Personalizar controles</button><button id="nhSensitivityPause" type="button" aria-haspopup="dialog" aria-controls="nhSensitivityDialog">Sensibilidade da mira</button><button id="bQuit">Sair da partida</button></div></div>
   <div id="loading"><span id="loadTxt">Carregando…</span><span class="sub" id="loadSub"></span><button id="trainingExit" type="button" style="display:none">Voltar ao menu</button></div>
@@ -994,11 +995,12 @@ label{font-weight:600;color:var(--dim);font-size:14px}
   </div>
 </section>
 
-<script src="i18n.js?v=maps24"></script>
+<script src="i18n.js?v=maps25"></script>
 <script src="ar-calibration.js"></script>
 <script src="holo.js"></script>
 <script src="clip.js?v=2"></script>
 <script src="config.js"></script>
+<script src="nh-hud.js?v=1"></script>
 <script src="countries.js"></script>
 <script src="assets/vendor/qrcode.js"></script>
 <script type="module" src="wallet.js?v=2"></script>
@@ -1553,16 +1555,16 @@ quickModeDlg.addEventListener('click',e=>{if(e.target!==quickModeDlg)return;cons
 $('bQuick').onclick=()=>{if(!needAcc('bQuick'))openQuickModes()};
 $('qmClose').onclick=closeQuickModes;
 $('qmArena').onclick=()=>{closeQuickModes();askSensors();startQuickArena()};
-$('qmPublic').onclick=()=>{closeQuickModes();askSensors();if(typeof needAcc==='function'&&needAcc('qmPublic'))return;import('./public-arena.js?v=19').then(m=>m.open()).catch(e=>{console.warn('arena pública',e);nhToast('Não consegui abrir a arena pública. Verifique a internet.')})};
+$('qmPublic').onclick=()=>{closeQuickModes();askSensors();if(typeof needAcc==='function'&&needAcc('qmPublic'))return;import('./public-arena.js?v=20').then(m=>m.open()).catch(e=>{console.warn('arena pública',e);nhToast('Não consegui abrir a arena pública. Verifique a internet.')})};
 /* Desafio modo Real: só aparece onde o config.js tem arenaReal. O banco decide quem entra. */
 $('qmReal').hidden=!(window.NH_CONFIG&&NH_CONFIG.arenaReal);
-$('qmReal').onclick=()=>{closeQuickModes();askSensors();if(needAcc('qmReal'))return;import('./public-arena.js?v=19').then(m=>m.open(true)).catch(e=>{console.warn('modo real',e);nhToast('Não consegui abrir o Desafio modo Real. Verifique a internet.')})};
+$('qmReal').onclick=()=>{closeQuickModes();askSensors();if(needAcc('qmReal'))return;import('./public-arena.js?v=20').then(m=>m.open(true)).catch(e=>{console.warn('modo real',e);nhToast('Não consegui abrir o Desafio modo Real. Verifique a internet.')})};
 /* Salas públicas automáticas (Etapa 02): só aparece onde o config.js tem arenaFilas. Sempre com créditos de teste. */
 /* Partida que ainda pode ser recuperada: o servidor confere e devolve o mesmo lugar, sem entrada nova. */
 function drawRejoin(){let on=false;try{on=!!(window.NH_CONFIG&&NH_CONFIG.arenaFilas)&&Date.now()-(localStorage.getItem('nh_sv_live')||0)<12e5}catch(e){}$('bRejoin').hidden=!on;$('menu').classList.toggle('live',on)}
 $('bRejoin').onclick=()=>$('qmFilas').click();drawRejoin();
 $('qmFilas').hidden=!(window.NH_CONFIG&&NH_CONFIG.arenaFilas);
-$('qmFilas').onclick=()=>{closeQuickModes();askSensors();if(needAcc('qmFilas'))return;import('./public-arena.js?v=19').then(m=>m.open('filas')).catch(e=>{console.warn('salas públicas',e);nhToast('Não consegui abrir a arena pública. Verifique a internet.')})};
+$('qmFilas').onclick=()=>{closeQuickModes();askSensors();if(needAcc('qmFilas'))return;import('./public-arena.js?v=20').then(m=>m.open('filas')).catch(e=>{console.warn('salas públicas',e);nhToast('Não consegui abrir a arena pública. Verifique a internet.')})};
 /* Arena pública: a rede e a tela ficam em public-arena.js; aqui só o acesso ao jogo */
 window.NHG={openWallet:()=>openWallet(),
   openStore(need){openWallet();$('wAmt').value=Math.max(1,Math.ceil(need||10));$('wBuy').scrollIntoView({block:'start'});nhToast('Faltam NC para o Desafio modo Real. Escolha quanto comprar.')}, // carrinho de NC, já com o que falta
@@ -1583,7 +1585,7 @@ window.NH_LITE=0;(()=>{let c=null,L=null;const get=k=>{try{return JSON.parse(loc
   L=get('nh_lite');if(L&&L.at>17983656e5&&Date.now()-L.at<12096e5)NH_LITE=L.n;c=get('nh_pub_run');if(!c)return;
   let here=false,gpu=false;try{here=!!sessionStorage.getItem('nh_pub');gpu=!!sessionStorage.getItem('nh_pub_gpu');sessionStorage.removeItem('nh_pub_gpu')}catch(e){}
   const back=()=>{try{localStorage.removeItem('nh_pub_run');if(Date.now()-c.at>12e5)return;NH_LITE=Math.min(2,NH_LITE+1);localStorage.setItem('nh_lite',JSON.stringify({n:NH_LITE,at:Date.now()}))}catch(e){}
-    afterIntro(()=>{if(!running&&$('menu').classList.contains('on'))import('./public-arena.js?v=19').then(m=>m.recover(c,gpu?'gpu':'crash')).catch(()=>{})})};
+    afterIntro(()=>{if(!running&&$('menu').classList.contains('on'))import('./public-arena.js?v=20').then(m=>m.recover(c,gpu?'gpu':'crash')).catch(()=>{})})};
   if(here)back();else setTimeout(()=>{const n=get('nh_pub_run');if(n&&n.at===c.at)back()},5000)})(); // sem a marca desta aba, pode ser outra aba jogando: a marca dela continua mudando
 $('qmCamera').onclick=()=>{if(!quickModeDlg.open||running)return;closeQuickModes();$('bSolo').click()};
 
@@ -1605,7 +1607,7 @@ async function startGame(){
   $('loading').style.display='flex';
   if(arena){ // Arena 3D: sem câmera e sem detector de pessoas
     $('loadTxt').textContent='Carregando a arena…';$('loadSub').textContent='Na primeira vez pode levar alguns segundos.';
-    try{await load3D();if(!running||generation!==gameGeneration)return;if(solo)requireTrainingArsenal();await import('./arena.js?v=26');if(pubLink)await pubLink.prepare();if(!running||generation!==gameGeneration)return;
+    try{await load3D();if(!running||generation!==gameGeneration)return;if(solo)requireTrainingArsenal();await import('./arena.js?v=27');if(pubLink)await pubLink.prepare();if(!running||generation!==gameGeneration)return;
       await ARENA.start({me,link:pubLink,room:()=>room,solo,pub:m=>net&&net.pub('s',m),isFoe:id=>{const a=room.players.find(p=>p.id===me.id),b=room.players.find(p=>p.id===id);return solo||!a||!b||a.team!==b.team},
         isAlive:id=>id===me.id?myAlive():!!(room.players.find(p=>p.id===id)||{}).alive,zoom,aiming:()=>aiming,wp:()=>wp,sensitivity:()=>nhArenaSensitivity(aiming,WEAPONS[wp].zoom),
         botAcc:room.botAcc||1,setFiring:on=>{firing=on;fireHeld=false;if(on)tryFire()},setAim:on=>{if(on!==aiming)setAim(on)},sound:sndAt,touchLoot,botHit});if(pubLink&&pubLink.ready)await pubLink.ready()}
@@ -1754,7 +1756,7 @@ function throwNade(){
       if(dist<R){const rgb=solo?null:arSample(d),p=solo?null:ARCal.match(room,me.id,rgb);if(!solo&&!p)continue;const k=1-dist/R,dmg=Math.round(NADE_DMG*Math.max(.25,k));
         if(solo){nhConfirmImpact(false,false,dmg,false);pops.push({txt:String(dmg),x:x+w/2,y:y+20,t:now,big:true});soloStats.hits++}else sendHost({t:'shot',w:'nade',n,k,to:p.id,rgb,...aimInfo(h)})}}
     setTimeout(()=>nadeLive=null,600)},NADE_FUSE)}
-function drawWbar(){$('wbar').innerHTML=Object.entries(WEAPONS).map(([k,W])=>`<button data-w="${k}" class="${k===wp?'sel':''}" aria-label="${W.name}">${ICON[k]}<span>${W.short||W.name}</span></button>`).join('');$('nadeN').textContent=nades}
+function drawWbar(){$('wbar').innerHTML=Object.entries(WEAPONS).map(([k,W])=>`<button data-w="${k}" class="${k===wp?'sel':''}" aria-label="${W.name}">${isArena()?NHUD.icon(k):ICON[k]}<span>${W.short||W.name}</span></button>`).join('');$('nadeN').textContent=nades}
 const NEW_GUNS=['mpistol','smg','carbine'];
 /* vitrine das armas: só carrega ao entrar numa sala (no menu ela gastava uns 300 MB sem aparecer) */
 let showLoading=null;function loadShow(){showLoading||=import('./showcase.js?v=2').then(()=>{SHOW.mount([...$('wpick').querySelectorAll('canvas')]);$('lobby').classList.contains('on')?SHOW.play():SHOW.pause();SHOW.select(wp)}).catch(e=>{showLoading=null;console.warn('vitrine 3D',e)})}
@@ -1941,9 +1943,9 @@ async function talk(on){
   else{talking=false;$('bTalk').classList.remove('on')}}
 
 /* HUD */
-function drawAmmo(){const W=WEAPONS[wp],I=inv[wp];$('wname').textContent=W.name.toUpperCase();$('ammotxt').textContent=I.ammo;$('ammotxt').dataset.capacity=W.mag;$('ammow').dataset.ammo=I.ammo===0?'empty':I.ammo<=Math.ceil(W.mag*.25)?'low':'normal';$('reserve').textContent='x'+I.mags;$('mag').innerHTML=Array.from({length:W.mag},(_,i)=>`<i class="${i<I.ammo?'':'e'}"></i>`).join('')}
+function drawAmmo(){const W=WEAPONS[wp],I=inv[wp];$('wname').textContent=(isArena()&&W.short||W.name).toUpperCase();if(isArena()&&$('wicon').dataset.w!==wp){$('wicon').dataset.w=wp;$('wicon').innerHTML=NHUD.icon(wp==='carbine'?'ammo':wp)}$('ammotxt').textContent=I.ammo;$('ammotxt').dataset.capacity=W.mag;$('ammow').dataset.ammo=I.ammo===0?'empty':I.ammo<=Math.ceil(W.mag*.25)?'low':'normal';$('reserve').textContent='×'+I.mags;$('mag').innerHTML=Array.from({length:W.mag},(_,i)=>`<i class="${i<I.ammo?'':'e'}"></i>`).join('')}
 function drawHp(){$('hptxt').textContent=myHp;$('hpfill').style.height=myHp+'%';$('hpfill').style.setProperty('--nh-hp',Math.max(0,Math.min(100,myHp))+'%');$('hpfill').style.background=myHp>50?'#67e4a0':myHp>25?'#ffd34d':'#ff4d5e'}
-function drawAlive(){if(solo){$('alive').textContent='Treino';return}if(pubLink){const on=room.players.filter(p=>p.alive),c=on.filter(p=>p.npc).length,n=on.length-c;$('alive').textContent=n+(n===1?' jogador':' jogadores')+(c?' + '+c+' NPCs':'');return}
+function drawAlive(){if(solo){$('alive').textContent='Treino';return}if(pubLink){if($('game').classList.contains('sv'))return;const on=room.players.filter(p=>p.alive),c=on.filter(p=>p.npc).length,n=on.length-c;NHUD.people($('alive'),n,c);return} // na sobrevivência, quem conta os vivos é o servidor
   $('alive').innerHTML=(room.series?`<b style="margin-right:6px">P${room.series.round}</b>`:'')+room.players.map(p=>`<span class="dot" style="background:${esc(p.color)};opacity:${p.alive?1:.25}" title="${esc(p.name)}"></span>`).join('')}
 let stT=0;function status(t,ms){const s=$('status');s.textContent=t;s.style.display='block';clearTimeout(stT);stT=setTimeout(()=>s.style.display='none',ms)}
 function feed(html,event){const d=document.createElement('div');if(event==='kill')d.dataset.event='kill';d.innerHTML=html;$('feed').appendChild(d);setTimeout(()=>d.remove(),3600)}
@@ -2162,14 +2164,14 @@ renderFeedback();
 /* Local control layouts: separate camera/arena and portrait/landscape settings. */
 const NH_CTL_KEY='nh_controls_v1';
 const NH_CTL_ITEMS={
-  bFire:{label:'Atirar',short:'FOGO',size:96,anchor:['right',26,'bottom',36]},
-  bAim:{label:'Mira',short:'MIRA',size:78,anchor:['left',26,'bottom',36],arena:{size:64,anchor:['right',34,'bottom',150]}},
-  bReload:{label:'Recarregar',short:'⟳',size:60,anchor:['right',140,'bottom',40],arena:{anchor:['right',140,'bottom',36]}},
-  bNade:{label:'Granada',short:'GRANADA',size:60,anchor:['right',140,'bottom',116],arena:{anchor:['right',116,'bottom',150]}},
-  bHeal:{label:'Recarregar vida',short:'VIDA',size:60,anchor:['right',190,'bottom',150]},
-  bTalk:{label:'Falar',short:'FALAR',size:64,anchor:['left',26,'bottom',128],arena:{size:56,anchor:['left',14,'top',64]}},
-  bJump:{label:'Pular',short:'PULAR',size:60,anchor:['right',34,'bottom',228]},
-  bStance:{label:'Abaixar',short:'ABAIXAR',size:66,anchor:['right',222,'bottom',40]}
+  bFire:{label:'Atirar',short:'FOGO',size:96,anchor:['right',26,'bottom',36],land:{anchor:['right',27,'bottom',26]}},
+  bAim:{label:'Mira',short:'MIRA',size:78,anchor:['left',26,'bottom',36],arena:{size:64,anchor:['right',34,'bottom',150]},land:{size:59,anchor:['right',33,'bottom',136]}},
+  bReload:{label:'Recarregar',short:'⟳',size:60,anchor:['right',140,'bottom',40],arena:{anchor:['right',140,'bottom',36]},land:{anchor:['right',129,'bottom',39]}},
+  bNade:{label:'Granada',short:'GRANADA',size:60,anchor:['right',140,'bottom',116],arena:{anchor:['right',116,'bottom',150]},land:{anchor:['right',99,'bottom',135]}},
+  bHeal:{label:'Recarregar vida',short:'VIDA',size:60,anchor:['right',190,'bottom',150],land:{anchor:['right',168,'bottom',135]}},
+  bTalk:{label:'Falar',short:'FALAR',size:64,anchor:['left',26,'bottom',128],arena:{size:56,anchor:['left',14,'top',64]},land:{size:52,anchor:['left',32,'top',52]}},
+  bJump:{label:'Pular',short:'PULAR',size:60,anchor:['right',34,'bottom',228],land:{size:57,anchor:['right',34,'bottom',206]}},
+  bStance:{label:'Abaixar',short:'ABAIXAR',size:66,anchor:['right',222,'bottom',40],land:{size:60,anchor:['right',199,'bottom',39]}}
 };
 const NH_CTL_SLOTS=['arena-landscape','arena-portrait','camera-landscape','camera-portrait'];
 const NH_CTL_DEFAULT={size:100,opacity:100,x:null,y:null};
@@ -2192,10 +2194,10 @@ function nhCtlNormalize(value){
   return out;
 }
 let nhCtlSaved=(()=>{try{return nhCtlNormalize(JSON.parse(localStorage.getItem(NH_CTL_KEY)||'null'))}catch(e){return {}}})();
-function nhCtlItem(mode,id){const base=NH_CTL_ITEMS[id];return mode==='arena'?{...base,...base.arena}:base}
-function nhCtlPixels(mode,id,v){return Math.max(44,Math.round(nhCtlItem(mode,id).size*v.size/100))}
+function nhCtlItem(mode,id,w=innerWidth,h=innerHeight){const base=NH_CTL_ITEMS[id];if(mode!=='arena')return base;if(w<h)return {...base,...base.arena};const o={...base,...base.land},u=NHUD.scale(w,h),[a,x,b,y]=o.anchor;return {...o,size:o.size*u,anchor:[a,x*u,b,y*u]}} // Arena 3D deitada: medidas de nh-hud.css
+function nhCtlPixels(mode,id,v,w,h){return Math.max(44,Math.round(nhCtlItem(mode,id,w,h).size*v.size/100))}
 function nhCtlGeometry(mode,id,v,w,h){
-  const item=nhCtlItem(mode,id),size=nhCtlPixels(mode,id,v),r=size/2,[ax,ox,ay,oy]=item.anchor;
+  const item=nhCtlItem(mode,id,w,h),size=nhCtlPixels(mode,id,v,w,h),r=size/2,[ax,ox,ay,oy]=item.anchor;
   const px=v.x===null?(ax==='left'?ox+r:w-ox-r):w*v.x/100;
   const py=v.y===null?(ay==='top'?oy+r:h-oy-r):h*v.y/100;
   return {x:nhCtlClamp(px,r,w-r)/w*100,y:nhCtlClamp(py,r,h-r)/h*100,size,opacity:v.opacity};
@@ -2249,7 +2251,7 @@ function nhCtlRenderEditor(){
     const b=document.createElement('button');b.type='button';b.className='nh-ctl-preview';b.dataset.ctl=id;b.textContent=NH_CTL_ITEMS[id].short;b.setAttribute('aria-label',NH_CTL_ITEMS[id].label);
     b.addEventListener('pointerdown',e=>{if(nhCtlDrag||e.button!==0)return;e.preventDefault();nhCtlSelect(id);const r=b.getBoundingClientRect();nhCtlDrag={id,pointer:e.pointerId,x:e.clientX,y:e.clientY,dx:e.clientX-r.left-r.width/2,dy:e.clientY-r.top-r.height/2};b.setPointerCapture(e.pointerId)});
     b.addEventListener('pointermove',e=>{const d=nhCtlDrag;if(!d||d.pointer!==e.pointerId||d.id!==id)return;if(Math.hypot(e.clientX-d.x,e.clientY-d.y)<2)return;const r=nhCtlStage.getBoundingClientRect();if(!r.width||!r.height)return;
-      const [w,h]=nhCtlRef(),v=nhCtlValue(id),px=nhCtlPixels(mode,id,v)/2;const x=nhCtlClamp((e.clientX-r.left-d.dx)/r.width*100,px/w*100,100-px/w*100),y=nhCtlClamp((e.clientY-r.top-d.dy)/r.height*100,px/h*100,100-px/h*100);
+      const [w,h]=nhCtlRef(),v=nhCtlValue(id),px=nhCtlPixels(mode,id,v,w,h)/2;const x=nhCtlClamp((e.clientX-r.left-d.dx)/r.width*100,px/w*100,100-px/w*100),y=nhCtlClamp((e.clientY-r.top-d.dy)/r.height*100,px/h*100,100-px/h*100);
       nhCtlChange(id,{x,y})});
     for(const event of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(event,e=>{if(nhCtlDrag?.pointer===e.pointerId)nhCtlDrag=null});
     b.addEventListener('click',()=>nhCtlSelect(id));

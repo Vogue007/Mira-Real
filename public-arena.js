@@ -15,7 +15,7 @@ const account = v => { try { if (v) localStorage.setItem(CONTA, JSON.stringify(v
 let SV = null, svLoad = null; const LAST = 'nh_sv_match', was = v => { try { if (v === undefined) return sessionStorage.getItem(LAST) || undefined; v ? sessionStorage.setItem(LAST, v) : sessionStorage.removeItem(LAST); v ? localStorage.setItem('nh_sv_live', Date.now()) : localStorage.removeItem('nh_sv_live'); } catch (e) {} };
 // Carteira de teste (Etapa 04): só com carteiraTeste no config.js do pacote de testes e com o servidor avisando. CT: public-wallet.js
 let CT = null, purse = false; const TESTE = window.NH_CONFIG?.carteiraTeste, start = () => TESTE ? 0 : 10000;
-const loadSurvival = () => svLoad ||= import('./public-survival.js?v=6').then(m => SV = m).catch(e => { svLoad = null; throw e; });
+const loadSurvival = () => svLoad ||= import('./public-survival.js?v=7').then(m => SV = m).catch(e => { svLoad = null; throw e; });
 const unit = () => real ? 'NC' : fila ? 'NC de teste' : 'pontos', address = () => real ? REAL_SERVER : fila ? FILAS : SERVER;
 const DELAY = 150, KEY = 'nh_pub';
 const pts = n => Number(n).toLocaleString(window.NHI18N?.locale || 'pt-BR', { maximumFractionDigits: 2 });
@@ -26,7 +26,7 @@ let ws = null, wanted = false, retry = 0, retryT = 0, listT = 0;
 let id = null, want = null, active = null, inGame = false, ending = false, clip = null, arenas = [];
 import { showResult, hideResult, clipButton, quiet } from './public-result.js?v=5';
 import * as REC from './public-clip.js?v=2';
-import { showMap, hideMap, drawMap } from './public-minimap.js?v=2';
+import { showMap, hideMap, drawMap } from './public-minimap.js?v=3';
 let byNpc = false; // quem eliminou foi um NPC: não existe tela para gravar
 let server = 0, points = null, entryNow = 0; // server >= 3: granada e números da rodada
 let H = null, field = null; // H: honor-play.js, quando o servidor usa o mapa do Campo de Honra; field: a barreira desta partida
@@ -287,7 +287,7 @@ function over(text) { finish(); $('pubClip').hidden = !clip; message(text); card
 let endT = 0;
 // Servidor com o mapa novo: baixa os arquivos dele. O mapa antigo continua valendo para o servidor antigo.
 let honorLoad = null, needMap = false;
-function loadHonor() { return honorLoad ||= import('./honor-play.js?v=1').then(h => { H = h; build(); if (!$('pubCfg').querySelector('.honorGfx')) { h.qualityPicker($('pubCfg')); $('pubCfg').prepend($('pubCfg').querySelector('.honorGfx')); } return h; }).catch(e => { honorLoad = null; throw e; }); }
+function loadHonor() { return honorLoad ||= import('./honor-play.js?v=2').then(h => { H = h; build(); if (!$('pubCfg').querySelector('.honorGfx')) { h.qualityPicker($('pubCfg')); $('pubCfg').prepend($('pubCfg').querySelector('.honorGfx')); } return h; }).catch(e => { honorLoad = null; throw e; }); }
 function honor(m) {
   needMap = m.map === 'honra'; if (!needMap) { H = null; return; }
   loadHonor().then(h => { if (!needMap) return; H = h; if (m.dev && !/^(www\.)?neewhonor\.com$/.test(location.hostname)) import('./honor-dev.js').then(d => d.panel({ send, H, G, enter })).catch(() => {}); }).catch(() => {});
@@ -342,7 +342,7 @@ function state(m) {
   const now = performance.now(), off = now - m.n; minOff = minOff === null ? off : Math.min(off, minOff + (now - offAt) * .01); offAt = now; H?.setClock(minOff);
   if (m.left != null) G.room.endAt = Date.now() + m.left;
   pots = new Map(m.v); if (!ending) G.hp(m.hp);
-  if (SV && m.k != null) SV.hud(m); else $('pubHud').textContent = (real || fila ? `Em jogo: ${pts(m.pot)} ${unit()}` : `Seus pontos: ${pts(m.pot)}`) + ` · Maiores: ${m.top.map(pts).join(' / ')}`;
+  if (SV && m.k != null) SV.hud(m); else { const t = window.NHI18N?.tr || (s => s), nc = real || fila; NHUD.points($('pubHud'), { value: pts(m.pot), unit: nc ? 'NC' : 'PTS', label: 'TOP ' + Math.max(1, m.top.length), list: m.top.map(pts).join(' / '), say: t(nc ? 'Em jogo' : 'Seus pontos') + (fila ? ` (${unit()})` : '') }); }
   if (!window.ARENA?.on) return;
   if (real) { const seen = new Set(m.p.map(p => p[0])); for (const i of roster.keys()) if (!seen.has(i) && i !== id.id) ARENA.onNet({ t: 's', i, gone: true }); }
   (H || { drawMap }).drawMap(ARENA.me, m.p.filter(p => pots.has(p[0])).map(p => [p[1], p[3]]), [...boxes.values()].map(b => [b[1], b[2]]));
