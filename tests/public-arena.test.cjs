@@ -10,4 +10,7 @@ assert.match(html, /if\(!solo&&!pubLink\)\{/, 'arena pública não conta no rank
 assert.match(html, /running&&!solo&&!pubLink;\$\('bShop'\)/, 'loja com NeewCoin desligada na arena pública');
 const banned = /apost(as?|ar|ad[oa]s?)\b|apuestas?\b/i, shown = t => t.replace(/06-aposta|'limites de aposta'/g, ''); // nome do arquivo de vídeo e aviso antigo do banco, trocado na tela
 for (const f of ['index.html', 'i18n.js', 'admin/index.html']) assert.equal(banned.exec(shown(read(f)))?.[0], undefined, 'a palavra na tela é desafio: ' + f);
+const vm3 = read('vm3d.js'), fx = read('combat-fx.js'), fv = /combat-fx\.js(\?v=\d+)/;
+assert.equal(fv.exec(arena)[1], fv.exec(vm3)[1], 'combat-fx.js importado com versões diferentes: os efeitos não apareceriam'); assert(sw.includes("'combat-fx.js'"));
+for (const n of /NAMES = \[([^\]]+)\]/.exec(fx)[1].match(/\w+/g)) assert(fs.existsSync(path.join(__dirname, '../assets/fx', n + '.efk')), 'falta o efeito ' + n);
 console.log('PASS: arena pública (cache, armas, versões, ranking e loja)');
