@@ -21,7 +21,7 @@ const still = () => typeof matchMedia === 'function' && matchMedia('(prefers-red
 // ================= Texturas (uma pasta por qualidade; só a escolhida é baixada) =================
 let TEX = {}, loaded = '';
 export async function load(tier, onProgress) {
-  if (loaded === tier) return; for (const k in TEX) TEX[k].dispose(); TEX = {}; loaded = '';
+  if (loaded === tier) return; TEX = {}; loaded = ''; // as antigas continuam com a cena antiga até ela ser descartada
   const T = TIERS[tier], loader = new THREE.TextureLoader(), jobs = []; let done = 0;
   const get = (key, file, color, card) => jobs.push([key, file, color, card]);
   for (const k of SOLO) { get(k, k, true); if (T.pbr) get(k + '_n', k + '_n', false); } for (const k of CARDS) get(k, k, true, true); get('sky', 'sky', true, true);
@@ -247,6 +247,6 @@ export function build(tier, renderer) {
   let shadowDone = false;
   const frame = cam => { if (!quiet) clock.value = performance.now() / 1000 % 3600; carpet(cam.position); nature.sort(cam.position); if (shadowDone === true) return; if (shadowDone === 1) { nature.settle(); shadowDone = true; } else shadowDone = 1; };
   scene.onBeforeRender = (_r, _s, camera) => frame(camera);
-  return { scene, sun, tier, honor: fx, clock };
+  return { scene, sun, tier, honor: fx, clock, tex: TEX };
 }
-export function dispose(r) { r.scene.traverse(o => { o.geometry?.dispose(); for (const m of [o.material].flat()) m?.dispose?.(); }); r.scene.environment?.dispose(); r.sun.shadow.map?.dispose(); r.honor.dispose?.(); }
+export function dispose(r) { r.scene.traverse(o => { o.geometry?.dispose(); for (const m of [o.material].flat()) m?.dispose?.(); }); r.scene.environment?.dispose(); r.sun.shadow.map?.dispose(); r.honor.dispose?.(); for (const k in r.tex) if (r.tex !== TEX) r.tex[k].dispose(); }

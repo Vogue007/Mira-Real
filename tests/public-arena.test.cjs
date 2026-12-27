@@ -2,7 +2,7 @@
 const assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path');
 const read = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
 const html = read('index.html'), arena = read('arena.js'), pub = read('public-arena.js'), sw = read('sw.js');
-for (const f of ['public-arena.js', 'public-arena.css', 'public-map.js', 'public-map-layout.js', 'public-minimap.js', 'light-models.js', 'public-replay.js', 'prone-ground.js']) assert(sw.includes(`'${f}'`), f + ' fora do cache');
+for (const f of ['honor-play.js', 'honor-map.js', 'honor-fx.js', 'honor-post.js', 'honor-sound.js', 'honor-field.js', 'honor-layout.js', 'honor-world.js', 'honor-config.js', 'public-arena.js', 'public-arena.css', 'public-map.js', 'public-map-layout.js', 'public-minimap.js', 'light-models.js', 'public-replay.js', 'prone-ground.js']) assert(sw.includes(`'${f}'`), f + ' fora do cache');
 const order = /const WKEYS = \[([^\]]+)\]/.exec(arena)[1].match(/'\w+'/g).join(); assert.equal(/const WEAPONS = \[([^\]]+)\]/.exec(pub)[1].match(/'\w+'/g).join(), order, 'ordem das armas');
 for (const v of ['arena.js', 'maps.js']) assert.equal(new Set([...(html + arena + pub).matchAll(new RegExp(`import\\('\\./${v}(\\?v=\\d+)`, 'g')), ...(html + arena + pub).matchAll(new RegExp(`from '\\./${v}(\\?v=\\d+)`, 'g'))].map(m => m[1])).size, 1, v + ' importado com versões diferentes');
 assert.match(pub, /wss:\/\/arena\.neewhonor\.com\/oficial-ws/);
@@ -14,3 +14,4 @@ const vm3 = read('vm3d.js'), fx = read('combat-fx.js'), fv = /combat-fx\.js(\?v=
 assert.equal(fv.exec(arena)[1], fv.exec(vm3)[1], 'combat-fx.js importado com versões diferentes: os efeitos não apareceriam'); assert(sw.includes("'combat-fx.js'"));
 for (const n of /NAMES = \[([^\]]+)\]/.exec(fx)[1].match(/\w+/g)) assert(fs.existsSync(path.join(__dirname, '../assets/fx', n + '.efk')), 'falta o efeito ' + n);
 console.log('PASS: arena pública (cache, armas, versões, ranking e loja)');
+const light = read('light-models.js'); assert(!/userData\.levels/.test(light), 'modelos leves em userData se perdem quando o personagem é copiado e a imagem trava');

@@ -17,6 +17,8 @@ function levels(geometry) {
   });
   return list;
 }
-export async function prepare(root) { if (!S.supported) return; await S.ready; root.traverse(o => { if (o.isMesh && !Array.isArray(o.material)) { try { o.userData.levels = levels(o.geometry); } catch (e) { console.warn('modelo leve', e); } } }); }
+// A lista fica fora de userData: ao copiar um modelo, o three.js transforma userData em texto e a geometria se perderia.
+const ofMesh = new WeakMap(); // malha -> as três geometrias dela
+export async function prepare(root) { if (!S.supported) return; await S.ready; root.traverse(o => { if (o.isMesh && !Array.isArray(o.material)) { try { ofMesh.set(o, levels(o.geometry)); } catch (e) { console.warn('modelo leve', e); } } }); }
 // n: 0 completo, 1 médio, 2 longe
-export function detail(root, n) { root?.traverse(o => { if (!o.isMesh) return; const list = o.userData.levels || made.get(o.geometry); if (!list) return; o.userData.levels = list; if (o.geometry !== list[n]) o.geometry = list[n]; }); }
+export function detail(root, n) { root?.traverse(o => { if (!o.isMesh) return; const list = ofMesh.get(o) || made.get(o.geometry); if (!list) return; ofMesh.set(o, list); if (o.geometry !== list[n]) o.geometry = list[n]; }); }
