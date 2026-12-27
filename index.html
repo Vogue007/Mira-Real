@@ -544,7 +544,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 .nh .saldo .id strong{font-size:40px;color:var(--gold)}
 .nh .saldo .id strong small{font-size:16px;color:var(--muted);letter-spacing:0;margin-left:6px;display:inline}
 .nh #wDaily{font-size:13px;padding:0 12px;min-height:44px}
-.nh #wDep{margin-top:10px}
+.nh #wDep{margin-top:10px}.nh #wBuy{scroll-margin-top:calc(76px + env(safe-area-inset-top))}
 .nh .pay{margin-top:12px;background:#0a121f;border:1px solid #33415a;border-radius:12px;padding:14px;display:grid;gap:10px;justify-items:center;text-align:center}
 .nh .pay img{width:200px;height:200px;background:#fff;border-radius:8px;padding:6px}
 .nh .pay .qr{width:220px;height:220px;background:#fff;border-radius:8px;margin:0 auto}.nh .pay .qr svg{width:100%;height:100%;display:block}
@@ -748,7 +748,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 <div id="wMain" hidden class="wal">
 <div class="ficha saldo"><div class="line"><div class="id"><p id="wWho"></p><strong><span id="wBig">0,00</span><small>NC</small></strong><p id="wMode"></p></div><button id="wDaily" type="button">Bônus diário</button></div></div>
 <div class="ficha saldo nxcard"><div class="line"><div class="id"><p>Carteira NX</p><strong><span id="wNx">0,00</span><small>NX</small></strong><p>Ganhos em convites, missões e no passe. Servem para munição e skins. Não podem ser sacados nem usados em desafios.</p></div></div></div>
-<div><h2>Depositar</h2><div class="field"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4"/><path d="m16.71 13.88.7.71-2.82 2.82"/></svg><input id="wAmt" inputmode="decimal" placeholder="Quantas NeewCoins" value="10" aria-label="Quantas NeewCoins"></div>
+<div id="wBuy"><h2>Depositar</h2><div class="field"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4"/><path d="m16.71 13.88.7.71-2.82 2.82"/></svg><input id="wAmt" inputmode="decimal" placeholder="Quantas NeewCoins" value="10" aria-label="Quantas NeewCoins"></div>
 <div id="wDep" class="options" role="group" aria-label="Forma de pagamento"><button type="button" data-p="pix">Pix</button><button type="button" data-p="usdt">USDT TRC20</button></div>
 <div id="wPay"></div><div role="alert" id="wErr2"></div></div>
 <div id="wWd"><h2>Sacar</h2><div id="wWdBody" class="wd"></div><div role="alert" id="wErr3"></div></div>
@@ -927,6 +927,9 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 <button class="qmCard" id="qmPublic" type="button">
 <img src="assets/modos/publica.jpg" alt="" aria-hidden="true">
 <span class="qmCopy"><strong>Desafio modo Treino</strong><small>Online no Vale Verde, contra jogadores e NPCs</small><span class="qmGo">Jogar</span></span></button>
+<button class="qmCard" id="qmReal" type="button" hidden>
+<img src="assets/modos/publica.jpg" alt="" aria-hidden="true">
+<span class="qmCopy"><strong>Desafio modo Real</strong><small>Valendo NC da sua carteira, só contra pessoas</small><span class="qmGo">Jogar</span></span></button>
 <button class="qmCard" id="qmArena" type="button">
 <img src="assets/modos/arena.jpg" alt="" aria-hidden="true"><video muted loop playsinline preload="none" data-src="assets/modos/arena.mp4" poster="assets/modos/arena.jpg" aria-hidden="true" disablepictureinpicture></video>
 <span class="qmCopy"><strong>Arena 3D</strong><small>Combate virtual contra robôs</small><span class="qmGo">Jogar</span></span></button>
@@ -1012,14 +1015,14 @@ label{font-weight:600;color:var(--dim);font-size:14px}
   </div>
 </section>
 
-<script src="i18n.js?v=maps20"></script>
+<script src="i18n.js?v=maps22"></script>
 <script src="ar-calibration.js"></script>
 <script src="holo.js"></script>
 <script src="clip.js?v=2"></script>
 <script src="config.js"></script>
 <script src="countries.js"></script>
 <script src="assets/vendor/qrcode.js"></script>
-<script type="module" src="wallet.js"></script>
+<script type="module" src="wallet.js?v=2"></script>
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.4/dist/mqtt.min.js"></script>
 <script>
 {
@@ -1560,9 +1563,14 @@ quickModeDlg.addEventListener('click',e=>{if(e.target!==quickModeDlg)return;cons
 $('bQuick').onclick=()=>{if(!needAcc('bQuick'))openQuickModes()};
 $('qmClose').onclick=closeQuickModes;
 $('qmArena').onclick=()=>{closeQuickModes();askSensors();startQuickArena()};
-$('qmPublic').onclick=()=>{closeQuickModes();askSensors();if(typeof needAcc==='function'&&needAcc('qmPublic'))return;import('./public-arena.js?v=8').then(m=>m.open()).catch(e=>{console.warn('arena pública',e);nhToast('Não consegui abrir a arena pública. Verifique a internet.')})};
+$('qmPublic').onclick=()=>{closeQuickModes();askSensors();if(typeof needAcc==='function'&&needAcc('qmPublic'))return;import('./public-arena.js?v=9').then(m=>m.open()).catch(e=>{console.warn('arena pública',e);nhToast('Não consegui abrir a arena pública. Verifique a internet.')})};
+/* Desafio modo Real: só aparece onde o config.js tem arenaReal (homologação). No site oficial não tem. */
+$('qmReal').hidden=!(window.NH_CONFIG&&NH_CONFIG.arenaReal);
+$('qmReal').onclick=()=>{closeQuickModes();askSensors();if(needAcc('qmReal'))return;import('./public-arena.js?v=9').then(m=>m.open(true)).catch(e=>{console.warn('modo real',e);nhToast('Não consegui abrir o Desafio modo Real. Verifique a internet.')})};
 /* Arena pública: a rede e a tela ficam em public-arena.js; aqui só o acesso ao jogo */
-window.NHG={get room(){return room},get running(){return running},show,status,feed,esc,nhModal,nhToast,mkPlayer,myChar,
+window.NHG={openWallet:()=>openWallet(),
+  openStore(need){openWallet();$('wAmt').value=Math.max(1,Math.ceil(need||10));$('wBuy').scrollIntoView({block:'start'});nhToast('Faltam NC para o Desafio modo Real. Escolha quanto comprar.')}, // carrinho de NC, já com o que falta
+  get room(){return room},get running(){return running},show,status,feed,esc,nhModal,nhToast,mkPlayer,myChar,
   name:()=>(window.NHW&&NHW.info&&NHW.info.nick)||(prof&&prof.name)||me.name||'Recruta',
   start(id,r,link){solo=false;isHost=false;me.id=id;me.name=NHG.name();net=null;room=r;pubLink=link;return startGame()},
   stop(){pubLink=null;$('game').classList.remove('arena','dead','public');stopGame();$('vm').classList.remove('hide');isHost=false;solo=false;room={code:'',players:[],mode:'ffa',time:300,state:'lobby'}},
@@ -1578,7 +1586,7 @@ window.NH_LITE=0;(()=>{let c=null,L=null;const get=k=>{try{return JSON.parse(loc
   L=get('nh_lite');if(L&&L.at>17983656e5&&Date.now()-L.at<12096e5)NH_LITE=L.n;c=get('nh_pub_run');if(!c)return;
   let here=false,gpu=false;try{here=!!sessionStorage.getItem('nh_pub');gpu=!!sessionStorage.getItem('nh_pub_gpu');sessionStorage.removeItem('nh_pub_gpu')}catch(e){}
   const back=()=>{try{localStorage.removeItem('nh_pub_run');if(Date.now()-c.at>12e5)return;NH_LITE=Math.min(2,NH_LITE+1);localStorage.setItem('nh_lite',JSON.stringify({n:NH_LITE,at:Date.now()}))}catch(e){}
-    afterIntro(()=>{if(!running&&$('menu').classList.contains('on'))import('./public-arena.js?v=8').then(m=>m.recover(c,gpu?'gpu':'crash')).catch(()=>{})})};
+    afterIntro(()=>{if(!running&&$('menu').classList.contains('on'))import('./public-arena.js?v=9').then(m=>m.recover(c,gpu?'gpu':'crash')).catch(()=>{})})};
   if(here)back();else setTimeout(()=>{const n=get('nh_pub_run');if(n&&n.at===c.at)back()},5000)})(); // sem a marca desta aba, pode ser outra aba jogando: a marca dela continua mudando
 $('qmCamera').onclick=()=>{if(!quickModeDlg.open||running)return;closeQuickModes();$('bSolo').click()};
 
@@ -1600,7 +1608,7 @@ async function startGame(){
   $('loading').style.display='flex';
   if(arena){ // Arena 3D: sem câmera e sem detector de pessoas
     $('loadTxt').textContent='Carregando a arena…';$('loadSub').textContent='Na primeira vez pode levar alguns segundos.';
-    try{await load3D();if(!running||generation!==gameGeneration)return;if(solo)requireTrainingArsenal();await import('./arena.js?v=24');if(pubLink)await pubLink.prepare();if(!running||generation!==gameGeneration)return;
+    try{await load3D();if(!running||generation!==gameGeneration)return;if(solo)requireTrainingArsenal();await import('./arena.js?v=25');if(pubLink)await pubLink.prepare();if(!running||generation!==gameGeneration)return;
       await ARENA.start({me,link:pubLink,room:()=>room,solo,pub:m=>net&&net.pub('s',m),isFoe:id=>{const a=room.players.find(p=>p.id===me.id),b=room.players.find(p=>p.id===id);return solo||!a||!b||a.team!==b.team},
         isAlive:id=>id===me.id?myAlive():!!(room.players.find(p=>p.id===id)||{}).alive,zoom,aiming:()=>aiming,wp:()=>wp,sensitivity:()=>nhArenaSensitivity(aiming,WEAPONS[wp].zoom),
         botAcc:room.botAcc||1,setFiring:on=>{firing=on;fireHeld=false;if(on)tryFire()},setAim:on=>{if(on!==aiming)setAim(on)},sound:sndAt,touchLoot,botHit})}
@@ -2582,7 +2590,7 @@ const KIND={withdraw:'Saque',withdraw_back:'Saque devolvido',adjust:'Ajuste',bon
 async function drawHist(){const W=NW();if(!W||!W.user)return;let h;try{h=await W.history()}catch(e){return}
   if(!h||!h.length){const p=document.createElement('p');p.textContent='Sem movimentações ainda.';$('wHist').replaceChildren(p);return}
   $('wHist').replaceChildren(...h.map(r=>{const d=document.createElement('div'),v=Number(r.amount),mt=r.meta||{};
-    const what=(KIND[r.kind]||r.kind)+(mt.name?': '+mt.name:mt.code?' · sala '+mt.code:'')+(mt.provider?' · '+(PROV[mt.provider]||mt.provider):'');
+    const what=(KIND[r.kind]||r.kind)+(mt.name?': '+mt.name:mt.kind==='arena'?' · Desafio modo Real':mt.code?' · sala '+mt.code:'')+(mt.provider?' · '+(PROV[mt.provider]||mt.provider):'');
     d.innerHTML='<span></span><b></b>';d.querySelector('span').textContent=new Date(r.created_at).toLocaleDateString(window.NHI18N?NHI18N.locale:'pt-BR',{day:'2-digit',month:'2-digit'})+' · '+what;
     const b=d.querySelector('b');b.textContent=(v>0?'+':'')+nc(v);b.className=v>0?'in':'out';return d}))}
 /* ---- saque (KYC + chave Pix + pedido) ---- */

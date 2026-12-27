@@ -558,7 +558,7 @@ function nadeDamage(p) { // quem está perto da explosão e sem parede no meio
   const out = [], P = [p[0], Math.max(.3, p[1] + .25), p[2]];
   const test = (id, x, z, dummy) => { const c = [x, 1.1, z], d = [c[0] - P[0], c[1] - P[1], c[2] - P[2]], L = Math.hypot(...d); if (L > NADE_R) return;
     const u = d.map(q => q / (L || 1)); if (rayMap(P, u, L).t < L - .25) return; out.push({ id, k: Math.max(.25, 1 - L / NADE_R), dummy, x, z }); };
-  for (const [id, Pp] of peers) { if (!ctx.isFoe(id) || !ctx.isAlive(id) || !Pp.cur) continue; test(id, Pp.cur.x, Pp.cur.z, false); }
+  for (const [id, Pp] of peers) { if (!ctx.isFoe(id) || !ctx.isAlive(id) || !Pp.cur || !Pp.live) continue; test(id, Pp.cur.x, Pp.cur.z, false); }
   for (const D of dummies) if (D.alive) test(D.id, D.x, D.z, true);
   return out;
 }
@@ -657,6 +657,7 @@ function peer(id) {
   peers.set(id, P); return P;
 }
 function onState(d) {
+  if (d.gone) { const P = peers.get(String(d.i)); if (P && P.live && ctx.isAlive(String(d.i))) { P.live = false; P.s.length = 0; P.A.root.visible = false; P.A.tag.visible = false; } return; } // fora de vista: o servidor parou de mandar a posição
   const id = String(d.i || ''); if (!id || id === myId()) return;
   if (!roomPlayers().some(p => p.id === id)) return;
   const P = peer(id); if (!P) return;
@@ -822,7 +823,7 @@ function aimRay(w, aiming) {
 }
 function castHit(o, d) {
   const wall = rayMap(o, d); let best = null;
-  for (const [id, P] of peers) { if (!ctx.isFoe(id) || !ctx.isAlive(id) || !P.cur) continue; const h = rayPlayer(o, d, P.cur.x, P.cur.z, 0, P.cur.y, P.cur.st, P.cur.yaw); if (h && h.t < wall.t && (!best || h.t < best.t)) best = { ...h, id, x: P.cur.x, z: P.cur.z }; }
+  for (const [id, P] of peers) { if (!ctx.isFoe(id) || !ctx.isAlive(id) || !P.cur || !P.live) continue; const h = rayPlayer(o, d, P.cur.x, P.cur.z, 0, P.cur.y, P.cur.st, P.cur.yaw); if (h && h.t < wall.t && (!best || h.t < best.t)) best = { ...h, id, x: P.cur.x, z: P.cur.z }; }
   for (const D of dummies) { if (!D.alive) continue; const h = rayPlayer(o, d, D.x, D.z, 0, 0, D.st | 0, D.yaw); if (h && h.t < wall.t && (!best || h.t < best.t)) best = { ...h, id: D.id, dummy: D, x: D.x, z: D.z }; }
   return { wall, best };
 }

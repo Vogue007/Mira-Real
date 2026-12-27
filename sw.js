@@ -1,5 +1,5 @@
 // Service worker do Neewhonor: abre rápido, guarda modelos e bibliotecas, e mostra notificações.
-const V = 'nh-v57-campo-de-honra';
+const V = 'nh-v58-modo-real';
 const CORE = ['./', 'index.html', 'nh-lobby.css', 'nh-lobby.js', 'i18n.js', 'intro-landscape.js', 'ar-calibration.js', 'clip.js', 'vm3d.js', 'combat-fx.js', 'arena.js', 'maps.js', 'prone-ground.js', 'public-arena.js', 'public-arena.css', 'public-result.js', 'public-clip.js', 'public-replay.js', 'public-map.js', 'public-map-layout.js', 'public-minimap.js', 'light-models.js', 'heal-fx.js', 'honor-play.js', 'honor-map.js', 'honor-fx.js', 'honor-magic.js', 'honor-post.js', 'honor-sound.js', 'honor-field.js', 'honor-layout.js', 'honor-world.js', 'honor-config.js', 'assets/vendor/meshopt_simplifier.js', 'showcase.js', 'slim-textures.js', 'holo.js', 'config.js', 'countries.js', 'wallet.js', 'assets/vendor/qrcode.js', 'manifest.webmanifest', 'favicon.ico',
   'assets/logo.png', 'assets/herois.webp', 'assets/banner.jpg', 'assets/intro-horizontal.jpg', 'assets/sala.webp', 'assets/dm-400.ttf', 'assets/dm-700.ttf', 'assets/bc-700.ttf', 'assets/bc-700i.ttf',
   'icons/icon-192.png', 'icons/icon-96.png', 'icons/badge-96.png'];
