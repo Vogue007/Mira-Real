@@ -341,3 +341,6 @@ export const PUBLIC_MAP = {
     return { scene, sun };
   },
 };
+
+// Peças reaproveitadas pelo mapa do Campo de Honra (honor-map.js).
+export { Bag, at, crown, pineCrown, trunkGeometry, rockGeometry, noise, worldUV };

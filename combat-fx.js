@@ -72,6 +72,7 @@ export const FX = {
     ctx.setProjectionMatrix(cam.projectionMatrix.elements); ctx.setCameraMatrix(cam.matrixWorldInverse.elements);
     ctx.beginDraw(); for (const l of live) if (l.layer === layer) ctx.drawHandle(l.h); ctx.endDraw();
     r.resetState(); // o Effekseer muda o estado do WebGL por fora do three.js
+    return true; // desenhou alguma coisa
   },
   clear() { if (ctx) ctx.stopAll(); live.length = 0; },
   get debug() { return { ctx, live, fx, get frame() { return frame; } }; },
