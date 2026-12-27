@@ -1,4 +1,4 @@
-// Carteira NeewCoin: login, saldo, compras e apostas, tudo validado no servidor (Supabase).
+// Carteira NeewCoin: login, saldo, compras e desafios, tudo validado no servidor (Supabase).
 // Expõe window.NHW e dispara o evento 'nhw' no window quando algo muda.
 const C = window.NH_CONFIG || {};
 const W = window.NHW = {
@@ -8,10 +8,13 @@ const W = window.NHW = {
 const emit = () => window.dispatchEvent(new Event('nhw'));
 let sb = null, profiled = null;
 
+// Avisos antigos do servidor da carteira: na tela a palavra é sempre "desafio".
+const WORDS = [['todos os jogadores da sala precisam pagar a aposta', 'todos os jogadores da sala precisam pagar o desafio'], ['apostas exigem a verificação', 'desafios com NeewCoins exigem a verificação'], ['esta aposta não está mais aberta', 'este desafio não está mais aberto'], ['esta aposta não pode ser contestada', 'este desafio não pode ser contestado'], ['você não está nesta aposta', 'você não está neste desafio'], ['aposta completa', 'desafio completo'], ['aposta encerrada', 'desafio encerrado']];
+const plain = t => WORDS.reduce((s, [a, b]) => s.replace(a, b), t);
 async function rpc(fn, args) {
   if (!sb) throw new Error('Carteira indisponível.');
   const { data, error } = await sb.rpc(fn, args || {});
-  if (error) throw new Error(error.message || 'Erro no servidor.');
+  if (error) throw new Error(plain(error.message || 'Erro no servidor.'));
   return data;
 }
 

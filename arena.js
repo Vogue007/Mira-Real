@@ -654,6 +654,12 @@ function samplePeer(P, t) {
     return { x: a.x + (b.x - a.x) * k, z: a.z + (b.z - a.z) * k, y: a.y + angDiff(b.y, a.y) * k, q: a.q + (b.q - a.q) * k, w: b.w, h: (a.h || 0) + ((b.h || 0) - (a.h || 0)) * k, st: b.st | 0 }; }
   return s[s.length - 1];
 }
+// Quem está inteiro atrás de pedra, parede ou tronco não precisa ser desenhado: confere umas 7 vezes por segundo, com folga nos lados.
+function covered(P, id, S, dist) {
+  if (dist < 10 || !ctx.isAlive(id)) return P.cov = false; const now = performance.now(); if (now < (P.covT || 0)) return P.cov; P.covT = now + 120 + Math.random() * 60;
+  const o = [me.x, me.eye, me.z], sx = (S.z - me.z) / dist, sz = -(S.x - me.x) / dist, h = S.h || 0;
+  return P.cov = ![[0, 1.6], [0, .5], [1.1, 1.1], [-1.1, 1.1], [0, 2.1]].some(([k, y]) => { const d = [S.x + sx * k - o[0], h + y - o[1], S.z + sz * k - o[2]], L = Math.hypot(...d); return rayMap(o, d.map(v => v / L), L).t >= L - .6; });
+}
 let viewT = 0; // instante em que os outros jogadores estão sendo mostrados
 function stepPeers(dt) {
   const t = viewT = performance.now() - (ctx.link ? ctx.link.delay : 130);
@@ -665,7 +671,7 @@ function stepPeers(dt) {
     const A = P.A, dist = Math.hypot(S.x - me.x, S.z - me.z); stepSound(P, id, dist, Math.hypot(S.x - px, S.z - pz), S);
     A.root.position.set(S.x, S.h || 0, S.z); A.root.rotation.y = S.y;
     if (ctx.link) { // arena com muita gente: quem está atrás da câmera ou longe gasta menos
-      const front = -Math.sin(me.yaw) * (S.x - me.x) - Math.cos(me.yaw) * (S.z - me.z); A.root.visible = front > -4 || dist < 6;
+      const front = -Math.sin(me.yaw) * (S.x - me.x) - Math.cos(me.yaw) * (S.z - me.z); A.root.visible = (front > -4 || dist < 6) && !covered(P, id, S, dist);
       P.lag = (P.lag || 0) + dt; if (ctx.isAlive(id) && (!A.root.visible || (dist > 45 && P.lag < .1))) continue; }
     const step = ctx.link ? Math.min(.2, P.lag) : dt; P.lag = 0; poseAvatar(A, ctx.isAlive(id) ? S.st | 0 : 0); A.up.rotation.x = S.q * .7; A.aimQ = S.q; if (!A.legs && !A.bones) A.gunAt.rotation.x = S.q; setAvatarGun(A, WKEYS[S.w] || 'pistol');
     const alive = ctx.isAlive(id);

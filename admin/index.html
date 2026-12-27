@@ -153,7 +153,7 @@ const cpfFmt = c => c && c.length === 11 ? `${c.slice(0, 3)}.${c.slice(3, 6)}.${
 const short = id => String(id || '').slice(0, 8);
 async function rpc(fn, args) {
   const { data, error } = await sb.rpc(fn, args || {});
-  if (error) throw new Error(error.message || 'Erro no servidor');
+  if (error) throw new Error((error.message || 'Erro no servidor').replace('limites de aposta', 'limites de desafio'));
   return data;
 }
 let toastT;
@@ -168,7 +168,7 @@ const ST = {
   m: { open: ['Aberta', 'b-acc'], locked: ['Em jogo', 'b-warn'], settled: ['Paga', 'b-ok'], disputed: ['Em disputa', 'b-bad'], void: ['Anulada', 'b-dim'], cancelled: ['Cancelada', 'b-dim'] },
 };
 const badge = (g, s) => { const x = ST[g][s] || [s || 'sem', 'b-dim']; return `<span class="badge ${x[1]}">${esc(x[0])}</span>`; };
-const KIND = { withdraw: 'Saque', withdraw_back: 'Saque devolvido', withdraw_paid: 'Saque pago', bonus: 'Bônus', buy: 'Compra', stake: 'Aposta', refund: 'Devolução', prize: 'Prêmio', deposit: 'Depósito', adjust: 'Ajuste' };
+const KIND = { withdraw: 'Saque', withdraw_back: 'Saque devolvido', withdraw_paid: 'Saque pago', bonus: 'Bônus', buy: 'Compra', stake: 'Desafio', refund: 'Devolução', prize: 'Prêmio', deposit: 'Depósito', adjust: 'Ajuste' };
 const PROV = { stripe: 'Cartão', pix: 'Pix', usdt: 'USDT' };
 const MKIND = { duel: 'X1', team: 'Equipes', ffa: 'Todos contra todos' };
 const KEYT = { cpf: 'CPF', email: 'E-mail', phone: 'Celular', random: 'Aleatória', usdt_trc20: 'USDT TRC20' };
@@ -290,7 +290,7 @@ TABS.resumo = async () => {
     <div class="tile link ${o.wd_pending.count ? 'alert' : ''}" data-go="saques"><div class="k">Saques para pagar</div><div class="v">${o.wd_pending.count}</div><div class="s">${brl(o.wd_pending.brl)} · ${nc(o.wd_pending.coins)}</div></div>
     ${tile('Saldo dos jogadores', nc(owed), `Carteiras ${nc(o.wallets)} · em partidas ${nc(o.escrow)} · saques ${nc(a['hold:withdraw'])}`)}
     <div class="tile link ${o.kyc_pending ? 'alert' : ''}" data-go="kyc"><div class="k">Verificações aguardando</div><div class="v">${o.kyc_pending}</div><div class="s">Contas pedindo para sacar</div></div>
-    <div class="tile link ${o.matches.disputed ? 'alert' : ''}" data-go="partidas"><div class="k">Partidas em disputa</div><div class="v">${o.matches.disputed || 0}</div><div class="s">${o.matches_24h} partida${o.matches_24h == 1 ? '' : 's'} com aposta nas últimas 24 h</div></div>
+    <div class="tile link ${o.matches.disputed ? 'alert' : ''}" data-go="partidas"><div class="k">Partidas em disputa</div><div class="v">${o.matches.disputed || 0}</div><div class="s">${o.matches_24h} partida${o.matches_24h == 1 ? '' : 's'} com desafio nas últimas 24 h</div></div>
     ${tile('Jogadores', num(o.users, 0), `${o.users_7d} novos em 7 dias · ${o.active_24h} entraram hoje`)}
     ${tile('Cotação do dólar', rate ? 'R$ ' + num(rate, 4) : '–', o.rate ? 'PTAX de ' + dOnly(o.rate.day) + ' · 1 NC = 1 US$' : '')}
   </div>
@@ -506,7 +506,7 @@ let mStatus = 'disputed';
 TABS.partidas = async () => {
   const list = await rpc('adm_matches', { p_status: mStatus, p_limit: 100 });
   view.innerHTML = `<div class="bar">${seg('st', [['disputed', 'Em disputa'], ['locked', 'Em jogo'], ['open', 'Abertas'], ['settled', 'Pagas'], ['all', 'Todas']], mStatus)}</div>
-  ${mStatus === 'disputed' ? '<div class="panel dim" style="font-size:15px">Em disputa = os jogadores informaram resultados diferentes. O dinheiro está guardado. Escolha quem venceu (olhando os relatos e, se tiver, os vídeos) ou devolva a aposta a todos.</div>' : ''}
+  ${mStatus === 'disputed' ? '<div class="panel dim" style="font-size:15px">Em disputa = os jogadores informaram resultados diferentes. O dinheiro está guardado. Escolha quem venceu (olhando os relatos e, se tiver, os vídeos) ou devolva o valor a todos.</div>' : ''}
   <div class="cards">${list.map(mCard).join('') || '<p class="empty">Nenhuma partida aqui.</p>'}</div>`;
   onSeg('st', v => { mStatus = v; render(); });
   view.querySelectorAll('[data-res]').forEach(b => b.onclick = () => mResolve(list.find(m => m.id === b.dataset.res), b.dataset.r));
@@ -527,7 +527,7 @@ function mCard(m) {
   if (can) {
     if (m.kind !== 'ffa') opts = [...new Set(m.players.map(p => p.team).filter(t => t != null))].sort().map(t => `<button class="ok" data-res="${m.id}" data-r='${JSON.stringify({ winner: t })}'>Vitória: ${m.kind === 'duel' ? '' : 'equipe '}${teamName(m, t)}</button>`).join('');
     else { const seen = new Set(); m.players.filter(p => p.report).forEach(p => { const k = JSON.stringify(p.report); if (seen.has(k)) return; seen.add(k); opts += `<button class="ok" data-res="${m.id}" data-r='${esc(k)}'>Pagar como ${esc(p.nick || p.email)} relatou</button>`; }); }
-    opts += `<button class="bad" data-res="${m.id}" data-r="null">Devolver a aposta a todos</button>`;
+    opts += `<button class="bad" data-res="${m.id}" data-r="null">Devolver o valor a todos</button>`;
   }
   return `<div class="card">
     <div class="top"><h3 style="margin:0">Sala ${esc(m.code)}</h3><span class="dim">${MKIND[m.kind] || esc(m.kind)} · ${nc(m.stake)} por jogador · pote ${nc(pot)} · taxa ${Math.round(m.rake * 100)}%</span>${badge('m', m.status)}<span class="dim" style="margin-left:auto">${dt(m.created_at)}</span></div>
@@ -552,7 +552,7 @@ TABS.contestacoes = async () => {
   const list = await rpc('adm_contests', { p_status: cStatus });
   $('pCont').hidden = cStatus !== 'open' || !list.length; $('pCont').textContent = list.length;
   view.innerHTML = `<div class="bar">${seg('cst', [['open', 'Abertas'], ['kept', 'Mantidas'], ['changed', 'Corrigidas'], ['all', 'Todas']], cStatus)}</div>
-  <div class="panel dim" style="font-size:15px">O jogador tem 15 minutos depois da aposta para contestar. Enquanto a contestação está aberta, o prêmio dessa partida não pode ser sacado. Se o resultado estava errado, corrija em Partidas (se estiver em disputa) ou com Ajuste de saldo no jogador, e marque como Corrigida.</div>
+  <div class="panel dim" style="font-size:15px">O jogador tem 15 minutos depois do desafio para contestar. Enquanto a contestação está aberta, o prêmio dessa partida não pode ser sacado. Se o resultado estava errado, corrija em Partidas (se estiver em disputa) ou com Ajuste de saldo no jogador, e marque como Corrigida.</div>
   <div class="cards">${list.map(c => `<div class="card"><div class="top"><h3 style="margin:0">Sala ${esc(c.code)}</h3><span class="dim">${MKIND[c.kind] || esc(c.kind)} · ${nc(c.stake)} por jogador · ${new Date(c.at).toLocaleString('pt-BR')}</span>${badge('m', c.match_status)}</div>
     <p><b>${esc(c.nick || '–')}</b> <span class="dim">${esc(c.email)}</span>: ${esc(c.note)}</p>
     <p class="dim">Jogadores: ${(c.players || []).map(p => `${esc(p.nick || '–')} (recebeu ${nc(p.payout || 0)})`).join(', ')}</p>
@@ -577,7 +577,7 @@ const TST = { open: ['Inscrições abertas', 'b-acc'], running: ['Em andamento',
 TABS.torneios = async () => {
   const list = await rpc('adm_tourn_list');
   view.innerHTML = `<div class="bar"><button class="main" id="tNew">Novo torneio</button></div>
-  <div class="panel dim" style="font-size:15px">O prêmio é pago pela casa: ninguém aposta. Depois de fechar as inscrições, marque quem venceu cada partida (peça o clipe aos jogadores). O campeão só recebe com a verificação 18+ aprovada.</div>
+  <div class="panel dim" style="font-size:15px">O prêmio é pago pela casa: ninguém paga para entrar. Depois de fechar as inscrições, marque quem venceu cada partida (peça o clipe aos jogadores). O campeão só recebe com a verificação 18+ aprovada.</div>
   <div class="cards">${list.map(tCard).join('') || '<p class="empty">Nenhum torneio ainda.</p>'}</div>`;
   $('tNew').onclick = tNew;
   view.querySelectorAll('[data-tact]').forEach(b => b.onclick = () => tAct(list.find(t => t.id === b.dataset.id), b.dataset.tact, b.dataset));
@@ -621,7 +621,7 @@ async function tAct(t, a, d) {
 
 // ---------------------------------------------------------------- Regras e preços
 const SET = [
-  ['rake', 'Taxa da casa nas apostas (%)', 'pct'], ['min_stake', 'Aposta mínima por jogador (NC)'], ['max_stake', 'Aposta máxima por jogador (NC)'],
+  ['rake', 'Taxa da casa nos desafios (%)', 'pct'], ['min_stake', 'Desafio mínimo por jogador (NC)'], ['max_stake', 'Desafio máximo por jogador (NC)'],
   ['min_deposit', 'Depósito mínimo (NC)'], ['max_deposit', 'Depósito máximo (NC)'], ['min_withdraw', 'Saque mínimo (NC)'], ['max_withdraw', 'Saque máximo (NC)'],
   ['key_cooldown_hours', 'Espera depois de trocar a chave Pix (horas)', 'int'], ['signup_bonus', 'Bônus de cadastro (só com dinheiro real desligado)'], ['daily_bonus', 'Bônus diário (só com dinheiro real desligado)'],
 ];
