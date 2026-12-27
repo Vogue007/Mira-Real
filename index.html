@@ -690,7 +690,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 .nh .nkMsg{margin:6px 0 0;min-height:1.4em;font-size:13px;color:#aab6c8}.nh .nkMsg.nkOk{color:#3ddc84!important}.nh .nkMsg.nkBad{color:#ff8d8d!important}
 </style>
 <link rel="stylesheet" href="nh-lobby.css?v=14.1">
-<link rel="stylesheet" href="public-arena.css?v=4">
+<link rel="stylesheet" href="public-arena.css?v=5">
 </head>
 <body>
 <!-- VINHETA: vídeo de abertura, uma vez por abertura do app -->
@@ -732,7 +732,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 <div class="art" role="img" aria-label="Raven, Kaio, Atlas, Maya e Luna"><video class="banner" data-src="assets/banner.mp4" poster="assets/banner.jpg" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true"></video></div>
 <div class="intro"><small><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4"/><path d="m16.71 13.88.7.71-2.82 2.82"/></svg> 1 NeewCoin = 1 dólar</small><h1>Cartei<em>ra</em></h1></div>
 <div class="wal">
-<p id="wOff" hidden>A carteira ainda está sendo ligada no servidor. Enquanto isso, o jogo continua funcionando sem apostas.</p>
+<p id="wOff" hidden>A carteira ainda está sendo ligada no servidor. Enquanto isso, o jogo continua funcionando sem desafios com NeewCoins.</p>
 <form id="wLogin" hidden novalidate>
 <div><h2>Criar conta ou entrar</h2><p>Primeira vez? Digite seu e-mail: a conta é criada na hora, sem senha.</p></div>
 <div><label for="wEmail">E-mail</label><div class="field"><input id="wEmail" type="email" autocomplete="email" inputmode="email" placeholder="voce@email.com"></div></div>
@@ -743,7 +743,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 </form>
 <div id="wMain" hidden class="wal">
 <div class="ficha saldo"><div class="line"><div class="id"><p id="wWho"></p><strong><span id="wBig">0,00</span><small>NC</small></strong><p id="wMode"></p></div><button id="wDaily" type="button">Bônus diário</button></div></div>
-<div class="ficha saldo nxcard"><div class="line"><div class="id"><p>Carteira NX</p><strong><span id="wNx">0,00</span><small>NX</small></strong><p>Ganhos em convites, missões e no passe. Servem para munição e skins. Não podem ser sacados nem apostados.</p></div></div></div>
+<div class="ficha saldo nxcard"><div class="line"><div class="id"><p>Carteira NX</p><strong><span id="wNx">0,00</span><small>NX</small></strong><p>Ganhos em convites, missões e no passe. Servem para munição e skins. Não podem ser sacados nem usados em desafios.</p></div></div></div>
 <div><h2>Depositar</h2><div class="field"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4"/><path d="m16.71 13.88.7.71-2.82 2.82"/></svg><input id="wAmt" inputmode="decimal" placeholder="Quantas NeewCoins" value="10" aria-label="Quantas NeewCoins"></div>
 <div id="wDep" class="options" role="group" aria-label="Forma de pagamento"><button type="button" data-p="pix">Pix</button><button type="button" data-p="usdt">USDT TRC20</button></div>
 <div id="wPay"></div><div role="alert" id="wErr2"></div></div>
@@ -893,10 +893,10 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 <div><h2>Modo</h2><div id="modes" class="options" role="group" aria-label="Modo"><button data-m="ffa"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><line x1="13" x2="19" y1="19" y2="13"/><line x1="16" x2="20" y1="16" y2="20"/><line x1="19" x2="21" y1="21" y2="19"/><polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5"/><line x1="5" x2="9" y1="14" y2="18"/><line x1="7" x2="4" y1="17" y2="20"/><line x1="3" x2="5" y1="19" y2="21"/></svg> Todos contra todos</button><button data-m="team"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M16 3.128a4 4 0 0 1 0 7.744"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/></svg> Equipes</button></div></div>
 <div><h2>Modalidade</h2><div id="fmts" class="options" role="group" aria-label="Modalidade"><button data-f="time"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6h4"/></svg> Por tempo</button><button data-f="bo3"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg> Melhor de 3</button></div><p id="fmtInfo" class="fmtinfo"></p></div>
 <div><h2 id="durT">Duração</h2><div id="times" class="options" role="group" aria-label="Duração"><button data-t="180">3 min</button><button data-t="300">5 min</button><button data-t="600">10 min</button></div></div>
-<div id="betBox" hidden><h2>Aposta em NeewCoin <span id="betTag"></span></h2>
-<div id="bets" class="options" role="group" aria-label="Aposta"><button data-b="">Sem aposta</button><button data-b="duel">X1</button><button data-b="team">Equipes</button><button data-b="ffa">Recompensa</button></div>
+<div id="betBox" hidden><h2>Desafio em NeewCoin <span id="betTag"></span></h2>
+<div id="bets" class="options" role="group" aria-label="Desafio"><button data-b="">Sem desafio</button><button data-b="duel">X1</button><button data-b="team">Equipes</button><button data-b="ffa">Recompensa</button></div>
 <div id="betSize" class="options" role="group" aria-label="Tamanho das equipes" hidden><button data-s="4">2x2</button><button data-s="6">3x3</button><button data-s="8">4x4</button><button data-s="10">5x5</button></div>
-<div id="betCfg" class="betcfg" hidden><div class="field"><input id="betAmt" inputmode="decimal" placeholder="Valor" aria-label="Valor da aposta"></div><button id="bBetOpen" type="button">Abrir aposta</button></div>
+<div id="betCfg" class="betcfg" hidden><div class="field"><input id="betAmt" inputmode="decimal" placeholder="Valor" aria-label="Valor do desafio"></div><button id="bBetOpen" type="button">Abrir desafio</button></div>
 <p id="betInfo" class="fmtinfo"></p>
 <button id="bBetPay" class="gold" type="button" hidden>Pagar e participar</button>
 </div>
@@ -909,7 +909,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 <p class="best">Melhor experiência com o app instalado.</p>
 <ul class="perks"><li>Tela cheia, sem barra do navegador</li><li>Abre direto da tela inicial</li><li>Tela deitada na hora de jogar</li><li>Aviso quando alguém entra na sala</li></ul>
 <a id="nhAndroidSheetDownload" href="downloads/NEEWHONOR-Android-0.1.0-beta.apk" download="NEEWHONOR-Android-0.1.0-beta.apk" hidden><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></svg><span><b>Baixar app para Android</b><small>APK beta · ambiente de testes</small></span></a>
-<p id="nhAndroidBetaNote" hidden>O APK beta abre o ambiente de testes, sem apostas ou movimentações financeiras. Para jogar na versão oficial, continue pelo navegador.</p>
+<p id="nhAndroidBetaNote" hidden>O APK beta abre o ambiente de testes, sem desafios com dinheiro ou movimentações financeiras. Para jogar na versão oficial, continue pelo navegador.</p>
 <button class="gold" id="instNow" type="button" hidden>Instalar agora</button>
 <p class="plat" id="instPlat"></p>
 <ol id="instSteps"></ol>
@@ -922,7 +922,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 <div class="qmGrid">
 <button class="qmCard" id="qmPublic" type="button">
 <img src="assets/modos/publica.jpg" alt="" aria-hidden="true">
-<span class="qmCopy"><strong>Arena pública</strong><small>Online, até 100 jogadores no Vale Verde</small><span class="qmGo">Jogar</span></span></button>
+<span class="qmCopy"><strong>Desafio modo Treino</strong><small>Online no Vale Verde, contra jogadores e NPCs</small><span class="qmGo">Jogar</span></span></button>
 <button class="qmCard" id="qmReal" type="button" hidden>
 <img src="assets/modos/publica.jpg" alt="" aria-hidden="true">
 <span class="qmCopy"><strong>Desafio modo Real</strong><small>Valendo NC da sua carteira, só contra pessoas</small><span class="qmGo">Jogar</span></span></button>
@@ -1007,13 +1007,13 @@ label{font-weight:600;color:var(--dim);font-size:14px}
   </div>
 </section>
 
-<script src="i18n.js?v=maps18"></script>
+<script src="i18n.js?v=maps20"></script>
 <script src="ar-calibration.js"></script>
 <script src="holo.js"></script>
 <script src="clip.js?v=2"></script>
 <script src="config.js"></script>
 <script src="assets/vendor/qrcode.js"></script>
-<script type="module" src="wallet.js"></script>
+<script type="module" src="wallet.js?v=2"></script>
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.4/dist/mqtt.min.js"></script>
 <script>
 {
@@ -1197,7 +1197,7 @@ function nhModal(t,txt,cta='Entendi',yes=null){const d=$('nhDlg');d.querySelecto
   $('nhOk').onclick=()=>{d.close();yes&&yes()};$('nhClose').onclick=()=>d.close();d.showModal()}
 let toastT=0;function nhToast(t){$('nhToast').textContent=t;clearTimeout(toastT);toastT=setTimeout(()=>$('nhToast').textContent='',3000)}
 /* tutoriais em vídeo (botão ? e item do menu) */
-const TUTS=[['01-jogar-agora','Jogue agora','Sua primeira partida'],['02-perfil','Crie seu perfil','Apelido, cidade e cor do perfil'],['03-criar-sala','Crie uma sala','Código, WhatsApp e regras da partida'],['04-modo-camera','Modo câmera','Realidade aumentada: mire em pessoas'],['05-arena-3d','Arena 3D','Controles, posturas e pulo'],['06-aposta','Partida com aposta','X1 valendo NeewCoins, do pote ao prêmio']];
+const TUTS=[['01-jogar-agora','Jogue agora','Sua primeira partida'],['02-perfil','Crie seu perfil','Apelido, cidade e cor do perfil'],['03-criar-sala','Crie uma sala','Código, WhatsApp e regras da partida'],['04-modo-camera','Modo câmera','Realidade aumentada: mire em pessoas'],['05-arena-3d','Arena 3D','Controles, posturas e pulo'],['06-aposta','Desafio com NeewCoins','X1 valendo NeewCoins, do pote ao prêmio']];
 const TUT_DUR={'01-jogar-agora':'0:51','02-perfil':'0:47','03-criar-sala':'1:03','04-modo-camera':'1:13','05-arena-3d':'1:03','06-aposta':'1:08'};let tutI=-1;
 $('tutTxt').textContent='Aponte a câmera para o adversário e atire. Na sala, escolha a cor da camiseta dos outros jogadores. Todos devem confirmar antes de jogar. Use camisetas de cores diferentes e boa iluminação.\n\nCrie uma sala e mande o código, ou entre com o código de um amigo. De 2 a 10 jogadores.\n\nArena 3D: jogue sem câmera, num mapa virtual. Dedo esquerdo anda, dedo direito mira (arrastar o FOGO também mira). No computador: WASD, mouse e clique.';
 function tutOpen(){$('tutList').innerHTML=TUTS.map(([k,t,d],i)=>`<button type="button" data-i="${i}"><img src="assets/tutoriais/${k}.jpg" alt="" loading="lazy"><span><b>${i+1}. ${t}</b><small>${d}</small></span><em>${TUT_DUR[k]||''}</em></button>`).join('');$('tutSheet').classList.add('on')}
@@ -1265,7 +1265,7 @@ function hostRecv(d){
     if(room.state!=='lobby'||arStarting){broadcast({t:'deny',to:id,why:'A partida já começou.'});return}
     if(d.arVersion!==2&&room.world!=='arena'){broadcast({t:'deny',to:id,why:'Atualize o jogo e tente novamente.'});return}
     if(room.players.length>=MAX_PLAYERS){broadcast({t:'deny',to:id,why:'Sala cheia (máx. 10).'});return}
-    if(room.wager&&room.players.length>=wagerSlots()){broadcast({t:'deny',to:id,why:'Aposta completa.'});return}
+    if(room.wager&&room.players.length>=wagerSlots()){broadcast({t:'deny',to:id,why:'Desafio completo.'});return}
     room.players.push(mkPlayer(id,d.name,d.color,d.char));room.arMarks={};broadcast({t:'room',room});onRoom();notify(String(d.name||'Alguém').slice(0,12)+' entrou na sala '+room.code,'Volte ao jogo para iniciar a partida.');return}
   if(d.t==='bye'){dropPlayer(id);return}
   if(d.t==='arCal'){
@@ -1382,7 +1382,7 @@ function onRoom(){
       d.querySelector('.avatar').textContent=Array.from(p.name||'?')[0].toUpperCase();d.querySelector('strong').textContent=p.name;
       d.querySelector('span').textContent=i===0?(p.id===me.id?'Dono (você)':'Dono'):(p.id===me.id?'Você':'');return d}));
     const arena=room.world==='arena';[...$('worlds').children].forEach(b=>{b.setAttribute('aria-pressed',b.dataset.world===(room.world||'ar'));b.disabled=!isHost||!!room.wager});
-    $('worldInfo').textContent=arena?'Mapa 3D, sem câmera: ande com o dedo esquerdo e mire com o direito. Apostas na Arena chegam em breve.':room.wager?'Partidas com aposta usam a câmera.':'';
+    $('worldInfo').textContent=arena?'Mapa 3D, sem câmera: ande com o dedo esquerdo e mire com o direito. Desafios com NeewCoins na Arena chegam em breve.':room.wager?'Desafios com NeewCoins usam a câmera.':'';
     drawMaps();drawChars();drawArCal();
     [...$('modes').children].forEach(b=>{b.setAttribute('aria-pressed',b.dataset.m===room.mode);b.disabled=!isHost||!!room.wager});
     [...$('times').children].forEach(b=>{b.setAttribute('aria-pressed',+b.dataset.t===room.time);b.disabled=!isHost});
@@ -1530,10 +1530,10 @@ quickModeDlg.addEventListener('click',e=>{if(e.target!==quickModeDlg)return;cons
 $('bQuick').onclick=()=>{if(!needAcc('bQuick'))openQuickModes()};
 $('qmClose').onclick=closeQuickModes;
 $('qmArena').onclick=()=>{closeQuickModes();askSensors();startQuickArena()};
-$('qmPublic').onclick=()=>{closeQuickModes();askSensors();if(typeof needAcc==='function'&&needAcc('qmPublic'))return;import('./public-arena.js?v=4').then(m=>m.open()).catch(e=>{console.warn('arena pública',e);nhToast('Não consegui abrir a arena pública. Verifique a internet.')})};
+$('qmPublic').onclick=()=>{closeQuickModes();askSensors();if(typeof needAcc==='function'&&needAcc('qmPublic'))return;import('./public-arena.js?v=6').then(m=>m.open()).catch(e=>{console.warn('arena pública',e);nhToast('Não consegui abrir a arena pública. Verifique a internet.')})};
 /* Desafio modo Real: só aparece onde o config.js tem arenaReal (homologação). No site oficial não tem. */
 $('qmReal').hidden=!(window.NH_CONFIG&&NH_CONFIG.arenaReal);
-$('qmReal').onclick=()=>{closeQuickModes();askSensors();if(needAcc('qmReal'))return;import('./public-arena.js?v=4').then(m=>m.open(true)).catch(e=>{console.warn('modo real',e);nhToast('Não consegui abrir o Desafio modo Real. Verifique a internet.')})};
+$('qmReal').onclick=()=>{closeQuickModes();askSensors();if(needAcc('qmReal'))return;import('./public-arena.js?v=6').then(m=>m.open(true)).catch(e=>{console.warn('modo real',e);nhToast('Não consegui abrir o Desafio modo Real. Verifique a internet.')})};
 /* Arena pública: a rede e a tela ficam em public-arena.js; aqui só o acesso ao jogo */
 window.NHG={openWallet:()=>openWallet(),get room(){return room},get running(){return running},show,status,feed,esc,nhModal,nhToast,mkPlayer,myChar,
   name:()=>(window.NHW&&NHW.info&&NHW.info.nick)||(prof&&prof.name)||me.name||'Recruta',
@@ -1551,7 +1551,7 @@ window.NH_LITE=0;(()=>{let c=null,L=null;const get=k=>{try{return JSON.parse(loc
   L=get('nh_lite');if(L&&Date.now()-L.at<12096e5)NH_LITE=L.n;c=get('nh_pub_run');if(!c)return;
   let here=false,gpu=false;try{here=!!sessionStorage.getItem('nh_pub');gpu=!!sessionStorage.getItem('nh_pub_gpu');sessionStorage.removeItem('nh_pub_gpu')}catch(e){}
   const back=()=>{try{localStorage.removeItem('nh_pub_run');if(Date.now()-c.at>12e5)return;NH_LITE=Math.min(2,NH_LITE+1);localStorage.setItem('nh_lite',JSON.stringify({n:NH_LITE,at:Date.now()}))}catch(e){}
-    afterIntro(()=>{if(!running&&$('menu').classList.contains('on'))import('./public-arena.js?v=4').then(m=>m.recover(c,gpu?'gpu':'crash')).catch(()=>{})})};
+    afterIntro(()=>{if(!running&&$('menu').classList.contains('on'))import('./public-arena.js?v=6').then(m=>m.recover(c,gpu?'gpu':'crash')).catch(()=>{})})};
   if(here)back();else setTimeout(()=>{const n=get('nh_pub_run');if(n&&n.at===c.at)back()},5000)})(); // sem a marca desta aba, pode ser outra aba jogando: a marca dela continua mudando
 $('qmCamera').onclick=()=>{if(!quickModeDlg.open||running)return;closeQuickModes();$('bSolo').click()};
 
@@ -1573,7 +1573,7 @@ async function startGame(){
   $('loading').style.display='flex';
   if(arena){ // Arena 3D: sem câmera e sem detector de pessoas
     $('loadTxt').textContent='Carregando a arena…';$('loadSub').textContent='Na primeira vez pode levar alguns segundos.';
-    try{await load3D();if(!running||generation!==gameGeneration)return;if(solo)requireTrainingArsenal();await import('./arena.js?v=18');if(pubLink)await pubLink.prepare();if(!running||generation!==gameGeneration)return;
+    try{await load3D();if(!running||generation!==gameGeneration)return;if(solo)requireTrainingArsenal();await import('./arena.js?v=20');if(pubLink)await pubLink.prepare();if(!running||generation!==gameGeneration)return;
       await ARENA.start({me,link:pubLink,room:()=>room,solo,pub:m=>net&&net.pub('s',m),isFoe:id=>{const a=room.players.find(p=>p.id===me.id),b=room.players.find(p=>p.id===id);return solo||!a||!b||a.team!==b.team},
         isAlive:id=>id===me.id?myAlive():!!(room.players.find(p=>p.id===id)||{}).alive,zoom,aiming:()=>aiming,wp:()=>wp,sensitivity:()=>nhArenaSensitivity(aiming,WEAPONS[wp].zoom),
         botAcc:room.botAcc||1,setFiring:on=>{firing=on;fireHeld=false;if(on)tryFire()},setAim:on=>{if(on!==aiming)setAim(on)},sound:sndAt,touchLoot,botHit})}
@@ -1911,7 +1911,7 @@ async function talk(on){
 /* HUD */
 function drawAmmo(){const W=WEAPONS[wp],I=inv[wp];$('wname').textContent=W.name.toUpperCase();$('ammotxt').textContent=I.ammo;$('ammotxt').dataset.capacity=W.mag;$('ammow').dataset.ammo=I.ammo===0?'empty':I.ammo<=Math.ceil(W.mag*.25)?'low':'normal';$('reserve').textContent='x'+I.mags;$('mag').innerHTML=Array.from({length:W.mag},(_,i)=>`<i class="${i<I.ammo?'':'e'}"></i>`).join('')}
 function drawHp(){$('hptxt').textContent=myHp;$('hpfill').style.height=myHp+'%';$('hpfill').style.setProperty('--nh-hp',Math.max(0,Math.min(100,myHp))+'%');$('hpfill').style.background=myHp>50?'#67e4a0':myHp>25?'#ffd34d':'#ff4d5e'}
-function drawAlive(){if(solo){$('alive').textContent='Treino';return}if(pubLink){const n=room.players.filter(p=>p.alive).length;$('alive').textContent=n+(n===1?' jogador':' jogadores');return}
+function drawAlive(){if(solo){$('alive').textContent='Treino';return}if(pubLink){const on=room.players.filter(p=>p.alive),c=on.filter(p=>p.npc).length,n=on.length-c;$('alive').textContent=n+(n===1?' jogador':' jogadores')+(c?' + '+c+' NPCs':'');return}
   $('alive').innerHTML=(room.series?`<b style="margin-right:6px">P${room.series.round}</b>`:'')+room.players.map(p=>`<span class="dot" style="background:${esc(p.color)};opacity:${p.alive?1:.25}" title="${esc(p.name)}"></span>`).join('')}
 let stT=0;function status(t,ms){const s=$('status');s.textContent=t;s.style.display='block';clearTimeout(stT);stT=setTimeout(()=>s.style.display='none',ms)}
 function feed(html,event){const d=document.createElement('div');if(event==='kill')d.dataset.event='kill';d.innerHTML=html;$('feed').appendChild(d);setTimeout(()=>d.remove(),3600)}
@@ -2419,8 +2419,8 @@ async function notify(title,body){try{
   const T=window.NHI18N?NHI18N.tr:x=>x;title=T(title);opt.body=T(body);opt.lang=window.NHI18N?NHI18N.locale:'pt-BR';
   if(reg&&reg.showNotification)reg.showNotification(title,opt);else new Notification(title,opt)}catch(e){console.warn('notificação',e)}}
 
-/* ================= Carteira NeewCoin e apostas =================
-   Saldo, compras e apostas são decididos no servidor (wallet.js -> Supabase).
+/* ================= Carteira NeewCoin e desafios =================
+   Saldo, compras e desafios são decididos no servidor (wallet.js -> Supabase).
    Aqui só fica a interface e a troca de avisos pela sala. */
 const NW=()=>window.NHW&&window.NHW.configured?window.NHW:null;
 const nc=v=>Number(v||0).toLocaleString(window.NHI18N?NHI18N.locale:'pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -2496,18 +2496,18 @@ async function progDot(){const W=NW();if(!W||!W.user){$('progDot').classList.rem
 let rgData=null;
 async function drawRg(){const W=NW();if(!W||!W.user)return;try{rgData=await W.rgInfo()}catch(e){return}
   const p=[];if(rgData.limit)p.push('Limite por dia: '+nc(rgData.limit)+' NC (usado hoje: '+nc(rgData.today)+' NC).');else p.push('Sem limite de depósito por dia.');
-  if(rgData.paused_until)p.push('Conta em pausa até '+new Date(rgData.paused_until).toLocaleString()+': sem depósitos nem apostas.');
+  if(rgData.paused_until)p.push('Conta em pausa até '+new Date(rgData.paused_until).toLocaleString()+': sem depósitos nem desafios com NeewCoins.');
   p.push('Baixar o limite vale na hora. Para subir ou tirar, espere 24 h. A pausa não pode ser desfeita antes do fim.');
   $('rgTxt').textContent=p.join(' ');$('rgLim').value=rgData.limit?String(rgData.limit).replace('.',','):''}
 $('rgSave').onclick=async()=>{const W=NW();$('rgErr').textContent='';const v=$('rgLim').value.trim()?parseFloat($('rgLim').value.replace(',','.')):null;
   try{rgData=await W.rgLimit(v);nhToast('Limite salvo');drawRg()}catch(e){$('rgErr').textContent=e.message}};
 $('rgPause').onclick=e=>{const b=e.target.closest('[data-d]');const W=NW();if(!b||!W)return;const d=+b.dataset.d;
-  nhModal('Pausar a conta por '+d+' dias?','Durante a pausa você não consegue depositar nem apostar. Saques continuam liberados. A pausa não pode ser cancelada antes do fim.','Pausar',async()=>{try{rgData=await W.rgPause(d);nhToast('Conta em pausa');drawRg()}catch(err){$('rgErr').textContent=err.message}})};
+  nhModal('Pausar a conta por '+d+' dias?','Durante a pausa você não consegue depositar nem entrar em desafios com NeewCoins. Saques continuam liberados. A pausa não pode ser cancelada antes do fim.','Pausar',async()=>{try{rgData=await W.rgPause(d);nhToast('Conta em pausa');drawRg()}catch(err){$('rgErr').textContent=err.message}})};
 /* total pago aos jogadores na semana (menu) */
 async function drawPaid(){const W=NW();if(!W||!W.paidWeek)return;try{const r=await W.paidWeek();const n=+r.brl||0;$('paidWeek').hidden=n<=0;
   if(n>0)$('paidWeek').textContent='R$ '+nc(n)+' pagos aos jogadores nos últimos 7 dias'+(+r.avg_hours>0?' · saque em média em '+String(r.avg_hours).replace('.',',')+' h':'')}catch(e){}}
-$('bFair').onclick=()=>nhModal('Jogo limpo','Toda partida com aposta é conferida: os dois lados informam o resultado e o dinheiro só sai quando eles batem. Se discordarem, o pote fica guardado e a equipe analisa.\n\nVocê tem 15 minutos depois da partida para contestar o resultado e mandar o clipe. Enquanto isso, o prêmio contestado não pode ser sacado.\n\nTiros impossíveis (precisão perfeita, abates demais) não contam no ranking. Contas com trapaça são bloqueadas e perdem o saldo de prêmios.\n\nApostas só para maiores de 18 anos com a conta verificada.');
-/* contestar resultado de aposta */
+$('bFair').onclick=()=>nhModal('Jogo limpo','Todo desafio com NeewCoins é conferido: os dois lados informam o resultado e o dinheiro só sai quando eles batem. Se discordarem, o pote fica guardado e a equipe analisa.\n\nVocê tem 15 minutos depois da partida para contestar o resultado e mandar o clipe. Enquanto isso, o prêmio contestado não pode ser sacado.\n\nTiros impossíveis (precisão perfeita, abates demais) não contam no ranking. Contas com trapaça são bloqueadas e perdem o saldo de prêmios.\n\nDesafios com NeewCoins só para maiores de 18 anos com a conta verificada.');
+/* contestar resultado de desafio */
 let contestMatch=null;
 function showContest(id,settled){contestMatch=id;$('contestBox').hidden=false;$('cBadge').hidden=!settled;$('cForm').hidden=true;$('cOpen').hidden=false;$('cClipL').hidden=!clipCur;$('cErr').textContent=''}
 $('cOpen').onclick=()=>{$('cForm').hidden=false;$('cOpen').hidden=true;$('cNote').focus()};
@@ -2521,7 +2521,7 @@ async function drawRef(){const W=NW(),uid=W&&W.user&&W.user.id;
   if(uid&&uid!==refUser&&!refBusy){refBusy=true;try{refData=await W.refInfo();refUser=uid}catch(e){console.warn('convite',e)}refBusy=false}
   if(!uid){refData=null;refUser=null}
   $('refLink').textContent=refUrl().replace('https://','');
-  if(refData){const r=+refData.reward||0;$('refTxt').textContent='Você e seu amigo ganham '+nc(r)+' NX quando ele terminar a primeira partida online. NX servem para munição e skins e não podem ser sacados nem apostados.';
+  if(refData){const r=+refData.reward||0;$('refTxt').textContent='Você e seu amigo ganham '+nc(r)+' NX quando ele terminar a primeira partida online. NX servem para munição e skins e não podem ser sacados nem usados em desafios.';
     $('refCount').hidden=false;$('refBarW').hidden=false;const n=+refData.rewarded||0;
     $('refCount').textContent=refData.joined+' amigos entraram · '+n+' já jogaram · '+Math.min(n,5)+' de 5 para a skin Recrutador';$('refBar').style.width=Math.min(100,n*20)+'%'}
   else{$('refTxt').textContent=W?'Entre na sua conta para ganhar NX por cada amigo que entrar.':'Chame seus amigos para jogar com você.';$('refCount').hidden=true;$('refBarW').hidden=true}}
@@ -2550,7 +2550,7 @@ $('wLogin').onsubmit=async e=>{e.preventDefault();const W=NW();if(!W)return;$('w
 $('wEmail').oninput=()=>{if(wEmailSent){wEmailSent='';drawWallet()}};
 $('wOut').onclick=()=>nhModal('Sair da conta?','Seu saldo continua guardado na conta.','Sair',async()=>{await NW()?.logout();drawWallet()});
 $('wDaily').onclick=async()=>{try{await NW().daily();nhToast('Bônus recebido!');drawHist()}catch(e){nhToast(e.message)}};
-const KIND={withdraw:'Saque',withdraw_back:'Saque devolvido',adjust:'Ajuste',bonus:'Bônus',buy:'Compra',stake:'Aposta',refund:'Devolução',prize:'Prêmio',deposit:'Depósito'},PROV={stripe:'cartão',pix:'Pix',usdt:'USDT'};
+const KIND={withdraw:'Saque',withdraw_back:'Saque devolvido',adjust:'Ajuste',bonus:'Bônus',buy:'Compra',stake:'Desafio',refund:'Devolução',prize:'Prêmio',deposit:'Depósito'},PROV={stripe:'cartão',pix:'Pix',usdt:'USDT'};
 async function drawHist(){const W=NW();if(!W||!W.user)return;let h;try{h=await W.history()}catch(e){return}
   if(!h||!h.length){const p=document.createElement('p');p.textContent='Sem movimentações ainda.';$('wHist').replaceChildren(p);return}
   $('wHist').replaceChildren(...h.map(r=>{const d=document.createElement('div'),v=Number(r.amount),mt=r.meta||{};
@@ -2655,7 +2655,7 @@ $('wDep').onclick=async e=>{const b=e.target.closest('[data-p]');const W=NW();if
 {const q=new URLSearchParams(location.search).get('carteira');if(q){history.replaceState(null,'',location.pathname+location.hash);
   setTimeout(()=>{if(prof){openWallet();nhToast(q==='ok'?'Pagamento recebido. O saldo aparece em instantes.':'Pagamento cancelado.')}},400)}}
 
-/* ---- aposta na sala ---- */
+/* ---- desafio na sala ---- */
 function betMath(kind,amount,rake,size){const r=rake==null?.2:Number(rake);
   if(kind==='ffa')return{stake:amount,net:Math.floor(amount*(1-r)*100)/100};
   const slots=kind==='duel'?2:(size||4),cut=Math.round(amount*r*100)/100,prize=Math.round((amount-cut)*100)/100;
@@ -2684,24 +2684,24 @@ function drawBet(){const W=NW(),w=room.wager,box=$('betBox');box.hidden=!W||solo
 $('betSize').onclick=e=>{const b=e.target.closest('[data-s]');if(!b||!isHost||room.wager)return;betSize=+b.dataset.s;drawBet()};
 $('bets').onclick=e=>{const b=e.target.closest('[data-b]');if(!b||!isHost||room.wager)return;betPick=b.dataset.b;lobbyErr('');drawBet()};
 function needLogin(txt){nhModal('Entre na carteira',txt,'Abrir carteira',openWallet)}
-$('bBetOpen').onclick=()=>{const W=NW();if(!W)return;if(!W.user){needLogin('Para abrir uma aposta, entre na sua conta NeewCoin.');return}
+$('bBetOpen').onclick=()=>{const W=NW();if(!W)return;if(!W.user){needLogin('Para abrir um desafio, entre na sua conta NeewCoin.');return}
   const amount=Math.round(parseFloat($('betAmt').value.replace(',','.'))*100)/100,kind=betPick;
-  if(!(amount>0)){lobbyErr('Digite o valor da aposta.');return}
+  if(!(amount>0)){lobbyErr('Digite o valor do desafio.');return}
   if(kind==='duel'&&room.players.length>2){lobbyErr('X1 é para 2 jogadores, e já tem '+room.players.length+' na sala.');return}
   const slots=kind==='team'?betSize:kind==='duel'?2:null;
   if(kind==='team'&&room.players.length>slots){lobbyErr('Equipes '+slots/2+'x'+slots/2+' são '+slots+' jogadores, e já tem '+room.players.length+' na sala.');return}
   const w0={kind,amount,slots,rake:W.info&&W.info.rake},m=betMath(kind,amount,w0.rake,slots);
   if(W.balance()<m.stake){nhModal('Saldo insuficiente','Sua parte é '+nc(m.stake)+' NC e seu saldo é '+nc(W.balance())+' NC.','Abrir carteira',openWallet);return}
-  nhModal('Abrir aposta?',betText(w0)+' Sua parte ('+nc(m.stake)+' NC) sai da carteira agora e fica guardada até o fim. Se a partida não começar, volta para você.','Pagar e abrir',async()=>{
+  nhModal('Abrir desafio?',betText(w0)+' Sua parte ('+nc(m.stake)+' NC) sai da carteira agora e fica guardada até o fim. Se a partida não começar, volta para você.','Pagar e abrir',async()=>{
     $('bBetOpen').disabled=true;lobbyErr('');
     try{const r=await W.wagerCreate(room.code,kind,amount,me.name,slots);const p0=room.players.find(p=>p.id===me.id);if(p0)p0.uid=W.user.id;
       room.wager={id:r.id,kind,amount,slots:r.slots,rake:Number(r.rake),locked:false,paid:{[me.id]:true}};
-      room.mode=kind==='team'?'team':'ffa';room.arMarks={};room.fmt=kind==='ffa'?'time':'bo3';onRoom();broadcast({t:'room',room});nhToast('Aposta aberta')}
+      room.mode=kind==='team'?'team':'ffa';room.arMarks={};room.fmt=kind==='ffa'?'time':'bo3';onRoom();broadcast({t:'room',room});nhToast('Desafio aberto')}
     catch(err){betErr(err)}finally{$('bBetOpen').disabled=false}})};
-$('bBetPay').onclick=()=>{const W=NW(),w=room.wager;if(!W||!w)return;if(!W.user){needLogin('Para participar da aposta, entre na sua conta NeewCoin.');return}
+$('bBetPay').onclick=()=>{const W=NW(),w=room.wager;if(!W||!w)return;if(!W.user){needLogin('Para participar do desafio, entre na sua conta NeewCoin.');return}
   const st=betMath(w.kind,w.amount,w.rake,w.slots).stake;
   if(W.balance()<st){nhModal('Saldo insuficiente','Você precisa de '+nc(st)+' NC e tem '+nc(W.balance())+' NC.','Abrir carteira',openWallet);return}
-  nhModal('Participar da aposta?',betText(w)+' '+nc(st)+' NC saem da sua carteira agora e ficam guardados até o fim. Se a partida não começar, você recebe de volta.','Pagar '+nc(st)+' NC',async()=>{
+  nhModal('Participar do desafio?',betText(w)+' '+nc(st)+' NC saem da sua carteira agora e ficam guardados até o fim. Se a partida não começar, você recebe de volta.','Pagar '+nc(st)+' NC',async()=>{
     $('bBetPay').disabled=true;lobbyErr('');
     try{await W.wagerJoin(w.id,me.name);myPaidWager=w.id;sendHost({t:'paid',uid:W.user.id});nhToast('Pago! Aguarde o dono iniciar.')}
     catch(err){betErr(err)}finally{$('bBetPay').disabled=false}})};
@@ -2732,12 +2732,12 @@ async function wagerEnd(m){$('endPrize').textContent='';const w=room.wager,W=NW(
   if(!w||!w.locked||!W||!W.user||(S&&!S.done)||!(w.paid&&w.paid[me.id]))return;
   const id=w.id,result=w.kind==='ffa'?{kills:(room.kills||[]).map(k=>({killer:k.k,victim:k.v}))}:{winner:m.win};
   if(isHost){room.wager=null;room.kills=[]}myPaidWager=null;
-  $('endPrize').textContent='Conferindo o resultado da aposta…';
+  $('endPrize').textContent='Conferindo o resultado do desafio…';
   try{await W.wagerReport(id,result)}catch(e){$('endPrize').textContent='Não consegui enviar o resultado: '+e.message;return}
   for(let t=0;t<40;t++){let info=null;try{info=await W.wagerInfo(id)}catch(e){}
     if(info){const mine=info.players.find(p=>p.uid===W.user.id),v=Number(mine&&mine.payout||0);
       if(info.status==='settled'){$('endPrize').textContent=v>0?'+'+nc(v)+' NC na sua carteira':'Sem prêmio desta vez';W.refresh();showContest(id,true);return}
-      if(info.status==='void'){$('endPrize').textContent='Aposta anulada: '+nc(v)+' NC devolvidos';W.refresh();return}
+      if(info.status==='void'){$('endPrize').textContent='Desafio anulado: '+nc(v)+' NC devolvidos';W.refresh();return}
       if(info.status==='disputed'){$('endPrize').textContent='Os jogadores informaram resultados diferentes. O pote ficou guardado para análise.';showContest(id,false);return}
       $('endPrize').textContent='Aguardando os outros confirmarem o resultado ('+info.players.filter(p=>p.reported).length+'/'+info.players.length+')'}
     await new Promise(r=>setTimeout(r,3000))}
