@@ -6,5 +6,7 @@ window.NH_CONFIG = {
   // Desafio modo Real da arena pública. Quem entra é decidido no banco (países e contas convidadas). Apagar esta linha esconde o modo.
   arenaReal: 'wss://arena.neewhonor.com/valendo-ws',
   // Salas públicas automáticas (Bronze, Elite, Lendária) com créditos de teste, sem valor. Apagar esta linha esconde o modo.
-  arenaFilas: 'wss://arena.neewhonor.com/filas-ws'
+  arenaFilas: 'wss://arena.neewhonor.com/filas-ws',
+  // Carteira simulada das salas públicas, por conta: NC de teste, sem valor e sem cobrança, separada da carteira. Exige o servidor das salas com a carteira ligada.
+  carteiraTeste: 'conta'
 };
