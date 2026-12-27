@@ -56,7 +56,7 @@ export function wind(mat, clock, { amount = .05, grass = 0, uniforms, sun = SUN 
 
 let heightCache = null, heightOf = null;
 export function heightTexture() { // altura do chão para os efeitos que correm na placa de vídeo
-  if (heightOf === TERRAIN) return heightCache; heightOf = TERRAIN; const n = TERRAIN.n, d = new Uint16Array(n * n); for (let i = 0; i < d.length; i++) d[i] = THREE.DataUtils.toHalfFloat(TERRAIN.H[i]);
+  if (heightOf === TERRAIN) return heightCache; heightCache?.dispose(); heightOf = TERRAIN; const n = TERRAIN.n, d = new Uint16Array(n * n); for (let i = 0; i < d.length; i++) d[i] = THREE.DataUtils.toHalfFloat(TERRAIN.H[i]);
   const t = new THREE.DataTexture(d, n, n, THREE.RedFormat, THREE.HalfFloatType); t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; return heightCache = t;
 }
 export const HEIGHT_GLSL = `uniform sampler2D uHeight; float groundY(vec2 p){ return texture2D(uHeight, ((p + ${(SPAN / 2).toFixed(1)}) / ${GRID.toFixed(1)} + .5) / ${(SPAN / GRID + 1).toFixed(1)}).r; }`;

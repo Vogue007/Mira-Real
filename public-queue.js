@@ -56,6 +56,7 @@ export function openEntry(o, act) {
 ${short ? `<p class="peN">${L('Seu saldo de teste não cobre esta entrada. Nada foi reservado, e nenhuma compra é feita sozinha.', 'Your test balance does not cover this entry. Nothing was reserved, and nothing is bought automatically.', 'Tu saldo de prueba no cubre esta entrada. No se reservó nada y no se compra nada automáticamente.')}</p>` : `<ul>${rules.map(r => `<li>${r}</li>`).join('')}<li>${o.charge || texts.charge(entry)}</li></ul>`}</div>
 <div class="peA"><button type="button" class="gold" data-a="${short ? 'train' : 'ok'}">${short ? L('Treinar sem entrada', 'Train with no entry', 'Entrenar sin entrada') : `${L('Confirmar entrada', 'Confirm entry', 'Confirmar entrada')} · ${entry} NC`}</button>${short && o.add ? `<button type="button" data-a="add">${o.add}</button>` : ''}<button type="button" data-a="back">${L('Voltar', 'Back', 'Volver')}</button></div>`;
   const back = () => { act.back(sending); sheet.close(); };
+  sheet.onclose = () => sheet.replaceChildren(); // o emblema escondido aqui apagaria o do cartão: os dois usam a mesma cor de fundo pelo nome
   sheet.oncancel = e => { e.preventDefault(); back(); };
   sheet.onclick = e => { const b = e.target.closest('[data-a]'); if (!b || b.disabled) return; if (b.dataset.a === 'back') return back(); if (b.dataset.a === 'add') { sheet.close(); return act.add(); } if (b.dataset.a === 'train') { sheet.close(); return act.training(); }
     if (sending) return; sending = b.disabled = true; b.textContent = L('Enviando…', 'Sending…', 'Enviando…'); act.ok(); };
