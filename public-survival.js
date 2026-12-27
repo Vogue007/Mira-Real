@@ -21,9 +21,8 @@ export const texts = {
   kill: (name, got, pot) => `${L('Você eliminou', 'You eliminated', 'Eliminaste a')} ${name} · +${nc(got)} · ${L('Acumulado', 'Total held', 'Acumulado')}: ${pts(pot)}`,
 };
 export function hud(m) { // vivos no lugar da contagem de jogadores; o tempo é o relógio do jogo
-  const box = $('pubHud'); if (!box.querySelector('small')) { box.classList.add('notr'); box.innerHTML = '<b></b><small></small>'; }
-  set(box.firstChild, (m.al == null ? '' : (m.al === 1 ? L('1 vivo', '1 alive', '1 vivo') : `${m.al} ${L('vivos', 'alive', 'vivos')}`) + ' · ') + (m.k === 1 ? L('1 abate', '1 kill', '1 baja') : `${m.k ?? 0} ${L('abates', 'kills', 'bajas')}`));
-  set(box.lastChild, `${L('Acumulado provisório', 'Provisional total', 'Acumulado provisional')}: ${nc(m.pot)}`); // ainda em disputa: não é saldo
+  if (m.al != null) window.NHUD.people($('alive'), m.al, 0);
+  window.NHUD.points($('pubHud'), { value: pts(m.pot), unit: L('NC TESTE', 'TEST NC', 'NC PRUEBA'), label: L('ABATES', 'KILLS', 'BAJAS'), list: String(m.k ?? 0), say: L('Acumulado provisório', 'Provisional total', 'Acumulado provisional') }); // ainda em disputa: não é saldo
 }
 const clock = ms => { const s = Math.floor(ms / 1000); return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; };
 const set = (el, t) => { if (el.textContent !== t) el.textContent = t; };
