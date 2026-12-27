@@ -15,6 +15,8 @@ async function rpc(fn, args) {
   return data;
 }
 
+// Prova de quem é o jogador para o servidor do Desafio modo Real, que confere com o serviço de contas.
+W.token = async () => (await sb?.auth.getSession())?.data.session?.access_token || null;
 W.refresh = async () => {
   if (!W.user) { W.info = null; emit(); return null; }
   try {

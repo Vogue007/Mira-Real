@@ -923,6 +923,9 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 <button class="qmCard" id="qmPublic" type="button">
 <img src="assets/modos/publica.jpg" alt="" aria-hidden="true">
 <span class="qmCopy"><strong>Arena pública</strong><small>Online, até 100 jogadores no Vale Verde</small><span class="qmGo">Jogar</span></span></button>
+<button class="qmCard" id="qmReal" type="button" hidden>
+<img src="assets/modos/publica.jpg" alt="" aria-hidden="true">
+<span class="qmCopy"><strong>Desafio modo Real</strong><small>Valendo NC da sua carteira, só contra pessoas</small><span class="qmGo">Jogar</span></span></button>
 <button class="qmCard" id="qmArena" type="button">
 <img src="assets/modos/arena.jpg" alt="" aria-hidden="true"><video muted loop playsinline preload="none" data-src="assets/modos/arena.mp4" poster="assets/modos/arena.jpg" aria-hidden="true" disablepictureinpicture></video>
 <span class="qmCopy"><strong>Arena 3D</strong><small>Combate virtual contra robôs</small><span class="qmGo">Jogar</span></span></button>
@@ -1528,8 +1531,11 @@ $('bQuick').onclick=()=>{if(!needAcc('bQuick'))openQuickModes()};
 $('qmClose').onclick=closeQuickModes;
 $('qmArena').onclick=()=>{closeQuickModes();askSensors();startQuickArena()};
 $('qmPublic').onclick=()=>{closeQuickModes();askSensors();if(typeof needAcc==='function'&&needAcc('qmPublic'))return;import('./public-arena.js?v=4').then(m=>m.open()).catch(e=>{console.warn('arena pública',e);nhToast('Não consegui abrir a arena pública. Verifique a internet.')})};
+/* Desafio modo Real: só aparece onde o config.js tem arenaReal (homologação). No site oficial não tem. */
+$('qmReal').hidden=!(window.NH_CONFIG&&NH_CONFIG.arenaReal);
+$('qmReal').onclick=()=>{closeQuickModes();askSensors();if(needAcc('qmReal'))return;import('./public-arena.js?v=4').then(m=>m.open(true)).catch(e=>{console.warn('modo real',e);nhToast('Não consegui abrir o Desafio modo Real. Verifique a internet.')})};
 /* Arena pública: a rede e a tela ficam em public-arena.js; aqui só o acesso ao jogo */
-window.NHG={get room(){return room},get running(){return running},show,status,feed,esc,nhModal,nhToast,mkPlayer,myChar,
+window.NHG={openWallet:()=>openWallet(),get room(){return room},get running(){return running},show,status,feed,esc,nhModal,nhToast,mkPlayer,myChar,
   name:()=>(window.NHW&&NHW.info&&NHW.info.nick)||(prof&&prof.name)||me.name||'Recruta',
   start(id,r,link){solo=false;isHost=false;me.id=id;me.name=NHG.name();net=null;room=r;pubLink=link;return startGame()},
   stop(){pubLink=null;$('game').classList.remove('arena','dead','public');stopGame();$('vm').classList.remove('hide');isHost=false;solo=false;room={code:'',players:[],mode:'ffa',time:300,state:'lobby'}},
@@ -2548,7 +2554,7 @@ const KIND={withdraw:'Saque',withdraw_back:'Saque devolvido',adjust:'Ajuste',bon
 async function drawHist(){const W=NW();if(!W||!W.user)return;let h;try{h=await W.history()}catch(e){return}
   if(!h||!h.length){const p=document.createElement('p');p.textContent='Sem movimentações ainda.';$('wHist').replaceChildren(p);return}
   $('wHist').replaceChildren(...h.map(r=>{const d=document.createElement('div'),v=Number(r.amount),mt=r.meta||{};
-    const what=(KIND[r.kind]||r.kind)+(mt.name?': '+mt.name:mt.code?' · sala '+mt.code:'')+(mt.provider?' · '+(PROV[mt.provider]||mt.provider):'');
+    const what=(KIND[r.kind]||r.kind)+(mt.name?': '+mt.name:mt.kind==='arena'?' · Desafio modo Real':mt.code?' · sala '+mt.code:'')+(mt.provider?' · '+(PROV[mt.provider]||mt.provider):'');
     d.innerHTML='<span></span><b></b>';d.querySelector('span').textContent=new Date(r.created_at).toLocaleDateString(window.NHI18N?NHI18N.locale:'pt-BR',{day:'2-digit',month:'2-digit'})+' · '+what;
     const b=d.querySelector('b');b.textContent=(v>0?'+':'')+nc(v);b.className=v>0?'in':'out';return d}))}
 /* ---- saque (KYC + chave Pix + pedido) ---- */
