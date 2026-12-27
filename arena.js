@@ -8,6 +8,7 @@ import { MeshoptDecoder } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examp
 import { MAPS, MAP_KEYS, boxGeo } from './maps.js?v=14';
 import { prepare as prepareLight, detail } from './light-models.js?v=2';
 import { FX } from './combat-fx.js?v=1';
+import { HEAL } from './heal-fx.js?v=1';
 import { PRONE_LIFT } from './prone-ground.js?v=2';
 import * as SkeletonUtils from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/utils/SkeletonUtils.js';
 
@@ -719,6 +720,12 @@ function onRemoteFire(d) {
   if (!FX.play('muzzle', a, b.clone().sub(a))) sprite('spark', a, new THREE.Vector3(0, .3, 0), .06, .35, .1, 0xffd27a);
   const dist = Math.hypot(a.x - me.x, a.z - me.z); if (ctx.link && dist > 80) return; ctx.sound(WKEYS.includes(d.w) ? d.w : 'pistol', Math.max(.05, Math.min(.8, 5 / Math.max(1, dist))));
 }
+// Recarga de vida: a magia segue quem está se curando e some junto com ele
+function healAt(id) {
+  if (id === myId()) return ctx.isAlive(id) ? { x: me.x, y: me.y, z: me.z, seen: true } : null;
+  const P = peers.get(id); return P && P.cur && ctx.isAlive(id) ? { x: P.cur.x, y: P.cur.y || 0, z: P.cur.z, seen: P.A.root.visible } : null;
+}
+function heal(id, on2, ok) { if (!on) return; if (!on2) return HEAL.stop(id, ok); if (id === myId() || peers.has(id)) HEAL.start(fxRoot, id, id === myId()); }
 function onRemoteNade(d) {
   const id = String(d.i || ''); if (id === myId() || !Array.isArray(d.o) || !Array.isArray(d.v)) return;
   addNade(d.o.map(Number), d.v.map(Number), Math.min(4000, +d.f || NADE_FUSE), null);
@@ -785,7 +792,7 @@ function update(dt) {
   const moved = !lastSent || Math.abs(st.p[0] - lastSent.p[0]) + Math.abs(st.p[1] - lastSent.p[1]) > .02 || Math.abs(st.y - lastSent.y) > .02 || Math.abs(st.q - lastSent.q) > .03 || st.w !== lastSent.w || Math.abs(st.v - lastSent.v) > .05 || st.s !== lastSent.s;
   if (!ctx.solo && sendT <= 0 && (moved || sendT < -.45)) { ctx.pub(st); lastSent = st; sendT = me.air ? .06 : .1; }
   if (now - histT > 60) { histT = now; pushHist(myId(), me.x, me.z, me.y, me.st, me.yaw); }
-  stepPeers(dt); stepDummies(dt); stepNades(dt); stepParts(dt); stepLoot(dt);
+  stepPeers(dt); stepDummies(dt); stepNades(dt); stepParts(dt); stepLoot(dt); HEAL.step(dt, healAt);
 }
 // Ritmo da imagem na arena pública: se o celular não acompanha, baixa a nitidez aos poucos e, por último, desliga a gravação.
 const pace = { t: 0, n: 0, from: 0, hitch: 0, step: 0, all: 0, since: 0 }, SHARP = [1.5, 1.2, 1, .8];
@@ -942,7 +949,7 @@ async function warm() {
       const g = warmed = new THREE.Group();
       for (const k in CHARS) { const A = makeAvatar({ name: '', color: '#fff', char: k }, false); g.add(A.root); }
       for (const k of WKEYS) { const h = { gunAt: new THREE.Group() }; setAvatarGun(h, k); if (h.gun) { await prepareLight(h.gun); g.add(h.gunAt); } await wait(); }
-      const n = V.nadeClone(); if (n) g.add(n); if (V.makeLoot) g.add(V.makeLoot('warm'));
+      const n = V.nadeClone(); if (n) g.add(n); if (V.makeLoot) g.add(V.makeLoot('warm')); if (ctx.link.canHeal) g.add(HEAL.sample());
       const TX = V.fxTex(); if (TX) for (const k of ['smoke', 'spark']) g.add(new THREE.Sprite(new THREE.SpriteMaterial({ map: TX[k], transparent: true, depthWrite: false, blending: k === 'smoke' ? THREE.NormalBlending : THREE.AdditiveBlending })));
       g.add(new THREE.Mesh(new THREE.CylinderGeometry(.006, .012, 1, 5, 1, true), tracerMat()), new THREE.Mesh(new THREE.PlaneGeometry(.09, .09), new THREE.MeshBasicMaterial({ map: TEX.hole, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 })));
       g.traverse(o => { o.frustumCulled = false; if (o.isMesh) o.castShadow = false; }); scene.add(g);
@@ -974,7 +981,7 @@ async function start(c) {
   resetPace(lite); V.setGyro(false); V.setWorld(render); on = true;
   if (!ctx.solo) ctx.pub({ t: 's', i: myId(), p: [+me.x.toFixed(2), +me.z.toFixed(2)], y: +me.yaw.toFixed(2), q: 0, w: Math.max(0, WKEYS.indexOf(ctx.wp())) });
 }
-function clearWorldFX(){FX.clear();for(const P of parts){P.s.parent?.remove(P.s);P.s.material.dispose()}parts.length=0;for(const T of tracers){T.m.parent?.remove(T.m);T.m.geometry.dispose();T.m.material.dispose()}tracers.length=0;for(const o of decals){o.parent?.remove(o);o.geometry.dispose();o.material.dispose()}decals=[];}
+function clearWorldFX(){FX.clear();HEAL.clear();for(const P of parts){P.s.parent?.remove(P.s);P.s.material.dispose()}parts.length=0;for(const T of tracers){T.m.parent?.remove(T.m);T.m.geometry.dispose();T.m.material.dispose()}tracers.length=0;for(const o of decals){o.parent?.remove(o);o.geometry.dispose();o.material.dispose()}decals=[];}
 function stop() {
   if (!on) return; clearWorldFX(); on = false; V.setWorld(null); V.setGyro(true); V.walk(0);
   const r = V.renderer; if (r) { r.shadowMap.enabled = false; r.setPixelRatio(Math.min(2, devicePixelRatio)); }
@@ -985,7 +992,7 @@ function stop() {
 function onNet(d) { if (!on || !d) return; if (d.t === 's') onState(d); else if (d.t === 'f') onRemoteFire(d); else if (d.t === 'n') onRemoteNade(d); }
 
 window.ARENA = {
-  start, stop, onNet, fire, throwNade, aimLock, draw2d, hurtFrom, respawn, place, nudge, remake, forget(k) { delete SCENES[k]; }, get cam() { return cam; }, get world() { return WORLD; }, get me() { return me; },
+  start, stop, onNet, fire, throwNade, aimLock, draw2d, hurtFrom, respawn, place, nudge, heal, remake, forget(k) { delete SCENES[k]; }, get cam() { return cam; }, get world() { return WORLD; }, get me() { return me; },
   checkShot, checkNade, near, posOf, jump, stance, get stanceNow() { return me.st; }, addLoot, removeLoot, clearLoot,
   get on() { return on; }, MAPS: MAP_KEYS, get map() { return MAPKEY; }, CHARS: Object.keys(CHARS), loadChars,
   _debug: { me, peers, hist, get BOXES() { return BOXES; }, get SOLID() { return SOLID; }, get SPAWN_F() { return SPAWN_F; }, get SPAWN_A() { return SPAWN_A; }, get PATROL() { return PATROL; }, rayMap, rayPlayer, collide, dummies, pose: poseAvatar, set botsOff(v) { botsOff = !!v; } },

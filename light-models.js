@@ -15,10 +15,10 @@ function levels(geometry) {
     const g = new THREE.BufferGeometry(); for (const k in geometry.attributes) g.setAttribute(k, geometry.attributes[k]);
     g.setIndex(new THREE.BufferAttribute(p.count > 65535 ? out : Uint16Array.from(out), 1)); g.boundingBox = geometry.boundingBox; g.boundingSphere = geometry.boundingSphere; list[i + 1] = g;
   });
+  for (const g of list) made.set(g, list); // de qualquer versão se chega às outras
   return list;
 }
-// A lista fica fora de userData: ao copiar um modelo, o three.js transforma userData em texto e a geometria se perderia.
-const ofMesh = new WeakMap(); // malha -> as três geometrias dela
-export async function prepare(root) { if (!S.supported) return; await S.ready; root.traverse(o => { if (o.isMesh && !Array.isArray(o.material)) { try { ofMesh.set(o, levels(o.geometry)); } catch (e) { console.warn('modelo leve', e); } } }); }
+// As versões ficam só no WeakMap, nunca em userData: ao copiar um modelo, o three passa userData por JSON e a geometria viraria um objeto comum.
+export async function prepare(root) { if (!S.supported) return; await S.ready; root.traverse(o => { if (o.isMesh && !Array.isArray(o.material)) { try { levels(o.geometry); } catch (e) { console.warn('modelo leve', e); } } }); }
 // n: 0 completo, 1 médio, 2 longe
-export function detail(root, n) { root?.traverse(o => { if (!o.isMesh) return; const list = ofMesh.get(o) || made.get(o.geometry); if (!list) return; ofMesh.set(o, list); if (o.geometry !== list[n]) o.geometry = list[n]; }); }
+export function detail(root, n) { root?.traverse(o => { const list = o.isMesh && made.get(o.geometry); if (list && o.geometry !== list[n]) o.geometry = list[n]; }); }
