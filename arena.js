@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/meshopt_decoder.module.js';
 import { MAPS, MAP_KEYS, boxGeo } from './maps.js?v=14';
+import { proneGroundOffset } from './prone-ground.js?v=1';
 import * as SkeletonUtils from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/utils/SkeletonUtils.js';
 
 const V = window.VM3;
@@ -189,9 +190,9 @@ function charAnim(A, k, dt) { // k = velocidade / velocidade máxima da postura
   const st = A.st | 0, pair = STANCE_CLIPS[st], has = pair && A.acts[pair[0]] && A.acts[pair[1]];
   const mv = THREE.MathUtils.clamp(k / .12, 0, 1);
   for (const key in A.acts) A.acts[key]._w = 0;
-  if (has) { const idle = A.acts[pair[0]], go = A.acts[pair[1]]; idle._w = 1 - mv; go._w = mv; go.timeScale = .6 + k * .6; }
+  if (has) { const idle = A.acts[pair[0]], go = A.acts[pair[1]]; if (st === 1) { idle.timeScale = 0; idle.time = idle.getClip().duration * .45; } idle._w = 1 - mv; go._w = mv; go.timeScale = .6 + k * .6; }
   else {
-    const w = A.acts.walking, r = A.acts.running, run = st ? 0 : THREE.MathUtils.clamp((k - .55) / .3, 0, 1);
+    const w = ((A.char === 'luna' || A.char === 'maya') && A.acts.walking_woman) || A.acts.walking, r = A.acts.running, run = st ? 0 : THREE.MathUtils.clamp((k - .55) / .3, 0, 1);
     if (w) { w._w = 1 - run; w.timeScale = mv < .05 ? 0 : (.5 + k) * mv; if (mv < .05) w.time = .02; }
     if (r) { r._w = run; r.timeScale = .7 + k * .5; }
   }
@@ -199,6 +200,7 @@ function charAnim(A, k, dt) { // k = velocidade / velocidade máxima da postura
   const f = Math.min(1, dt * 8);
   for (const key in A.acts) { const a = A.acts[key], cur = a.getEffectiveWeight(); a.setEffectiveWeight(cur + (a._w - cur) * f); }
   A.mixer.update(dt);
+  if (A.char === 'luna' && st === 2 && has) { const target = proneGroundOffset(A.acts.prone_idle, A.acts.prone_crawl); A.body.position.y += (target - A.body.position.y) * Math.min(1, dt * 40); } // deitada: encosta no chão
   if (A.rest) { // parado em pé: pernas e tronco voltam para a pose reta (sem perna torta)
     const want = st === 0 ? 1 - mv : 0; A.idle += (want - A.idle) * f;
     if (A.idle > .01) for (const [b, q, pos] of A.rest) { b.quaternion.slerp(q, A.idle); if (pos) b.position.lerp(pos, A.idle); } }
@@ -410,6 +412,7 @@ function setStance(st) { if (st === me.st) return; if (st < me.st && !canStand(S
 function stance() { if (!on || !ctx.isAlive(myId())) return; setStance((me.st + 1) % 3); }
 function jump() {
   if (!on || !ctx.isAlive(myId())) return;
+  ctx.link?.jump();
   if (me.st) { setStance(0); return; } // agachado/deitado: o pulo primeiro levanta
   if (me.air) return; me.vy = JUMP_V; me.air = true;
 }
@@ -596,7 +599,9 @@ function onState(d) {
   const P = peer(id); if (!P) return;
   const x = +d.p[0], z = +d.p[1]; if (!isFinite(x) || !isFinite(z)) return;
   const h = Math.max(0, Math.min(8, +d.v || 0)), st = Math.max(0, Math.min(2, d.s | 0)), yaw = +d.y || 0;
-  const t = performance.now(); P.s.push({ t, x, z, y: yaw, q: +d.q || 0, w: d.w | 0, h, st }); while (P.s.length > 30) P.s.shift();
+  const t = d.at || performance.now(), last = P.s[P.s.length - 1]; // d.at: hora do servidor já convertida para o relógio daqui (arena pública)
+  if (!P.live || (last && Math.hypot(last.x - x, last.z - z) > 8)) { P.s.length = 0; P.live = true; P.cur = { x, z, y: h, st, yaw }; } // primeiro estado ou renasceu longe: não desliza pelo mapa
+  P.s.push({ t, x, z, y: yaw, q: +d.q || 0, w: d.w | 0, h, st }); while (P.s.length > 30) P.s.shift();
   pushHist(id, x, z, h, st, yaw);
 }
 function samplePeer(P, t) {
@@ -605,18 +610,30 @@ function samplePeer(P, t) {
     return { x: a.x + (b.x - a.x) * k, z: a.z + (b.z - a.z) * k, y: a.y + angDiff(b.y, a.y) * k, q: a.q + (b.q - a.q) * k, w: b.w, h: (a.h || 0) + ((b.h || 0) - (a.h || 0)) * k, st: b.st | 0 }; }
   return s[s.length - 1];
 }
+let viewT = 0; // instante em que os outros jogadores estão sendo mostrados
 function stepPeers(dt) {
-  const t = performance.now() - 130;
+  const t = viewT = performance.now() - (ctx.link ? ctx.link.delay : 130);
   for (const [id, P] of peers) {
-    if (!roomPlayers().some(p => p.id === id)) { scene.remove(P.A.root); peers.delete(id); continue; }
+    if (!roomPlayers().some(p => p.id === id)) { scene.remove(P.A.root); P.A.tag.material.map?.dispose(); P.A.tag.material.dispose(); peers.delete(id); continue; }
     const S = samplePeer(P, t); if (!S) continue;
     const px = P.cur.x, pz = P.cur.z; P.cur = { x: S.x, z: S.z, y: S.h || 0, st: S.st | 0, yaw: S.y };
     const sp = Math.hypot(S.x - px, S.z - pz) / Math.max(dt, 1e-3); P.speed += (sp - P.speed) * Math.min(1, dt * 8);
-    const A = P.A; A.root.position.set(S.x, S.h || 0, S.z); A.root.rotation.y = S.y; poseAvatar(A, ctx.isAlive(id) ? S.st | 0 : 0); A.up.rotation.x = S.q * .7; A.aimQ = S.q; if (!A.legs && !A.bones) A.gunAt.rotation.x = S.q; setAvatarGun(A, WKEYS[S.w] || 'pistol');
+    const A = P.A, dist = Math.hypot(S.x - me.x, S.z - me.z); stepSound(P, id, dist, Math.hypot(S.x - px, S.z - pz), S);
+    A.root.position.set(S.x, S.h || 0, S.z); A.root.rotation.y = S.y;
+    if (ctx.link) { // arena com muita gente: quem está atrás da câmera ou longe gasta menos
+      const front = -Math.sin(me.yaw) * (S.x - me.x) - Math.cos(me.yaw) * (S.z - me.z); A.root.visible = front > -4 || dist < 6;
+      P.lag = (P.lag || 0) + dt; if (ctx.isAlive(id) && (!A.root.visible || (dist > 45 && P.lag < .1))) continue; }
+    const step = ctx.link ? Math.min(.2, P.lag) : dt; P.lag = 0; poseAvatar(A, ctx.isAlive(id) ? S.st | 0 : 0); A.up.rotation.x = S.q * .7; A.aimQ = S.q; if (!A.legs && !A.bones) A.gunAt.rotation.x = S.q; setAvatarGun(A, WKEYS[S.w] || 'pistol');
     const alive = ctx.isAlive(id);
-    if (!alive) { if (!charDie(A, dt)) { P.fall = Math.min(1, P.fall + dt * 2.5); A.root.rotation.x = -P.fall * Math.PI / 2; } A.tag.visible = false; }
-    else { P.fall = 0; A.root.rotation.x = 0; A.tag.visible = true; charRevive(A); walkAnim(A, P.speed / (SPEED * STANCE[S.st | 0].sp), dt); }
+    if (!alive) { if (!charDie(A, step)) { P.fall = Math.min(1, P.fall + dt * 2.5); A.root.rotation.x = -P.fall * Math.PI / 2; } A.tag.visible = false; }
+    else { P.fall = 0; A.root.rotation.x = 0; A.tag.visible = ctx.link ? ctx.link.tag(A.tag, id) : true; charRevive(A); walkAnim(A, P.speed / (SPEED * STANCE[S.st | 0].sp), step); }
   }
+}
+// passos dos outros jogadores: mais baixos agachado e deitado, somem com a distância
+function stepSound(P, id, dist, moved, S) {
+  const R = 14; if (dist >= R || moved <= 0 || moved > 1.5 || (S.h || 0) > .15 || !ctx.isAlive(id)) { if (dist >= R) P.foot = 0; return; }
+  const st = S.st | 0, stride = [1.55, 1.2, 1.3][st]; P.foot = (P.foot || 0) + moved; if (P.foot < stride) return;
+  P.foot %= stride; ctx.sound('step', [.34, .23, .14][st] * (1 - dist / R) ** 2);
 }
 function onRemoteFire(d) {
   const id = String(d.i || ''); if (id === myId()) return; const P = peers.get(id); if (!P) return;
@@ -624,7 +641,7 @@ function onRemoteFire(d) {
   const a = new THREE.Vector3(+o[0], +o[1] - .2, +o[2]), b = new THREE.Vector3(+e[0], +e[1], +e[2]);
   tracer(a, b); if (d.n) impact(e, d.n, false);
   sprite('spark', a.clone().add(b.clone().sub(a).normalize().multiplyScalar(.6)), new THREE.Vector3(0, .3, 0), .06, .35, .1, 0xffd27a);
-  const dist = Math.hypot(a.x - me.x, a.z - me.z); ctx.sound(WKEYS.includes(d.w) ? d.w : 'pistol', Math.max(.05, Math.min(.8, 5 / Math.max(1, dist))));
+  const dist = Math.hypot(a.x - me.x, a.z - me.z); if (ctx.link && dist > 80) return; ctx.sound(WKEYS.includes(d.w) ? d.w : 'pistol', Math.max(.05, Math.min(.8, 5 / Math.max(1, dist))));
 }
 function onRemoteNade(d) {
   const id = String(d.i || ''); if (id === myId() || !Array.isArray(d.o) || !Array.isArray(d.v)) return;
@@ -658,6 +675,7 @@ function update(dt) {
   const K = input.keys; if (K.KeyW || K.ArrowUp) my += 1; if (K.KeyS || K.ArrowDown) my -= 1; if (K.KeyD || K.ArrowRight) mx += 1; if (K.KeyA || K.ArrowLeft) mx -= 1;
   const ml = Math.hypot(mx, my); if (ml > 1) { mx /= ml; my /= ml; }
   if (!alive) { mx = my = 0; }
+  if (alive) ctx.link?.input({ x: mx, y: my, a: me.yaw, p: me.pitch, s: me.st, i: ctx.aiming(), w: Math.max(0, WKEYS.indexOf(ctx.wp())) }, me);
   const sp = (ctx.aiming() ? ADS_SPEED : SPEED) * STANCE[me.st].sp, fx = -Math.sin(me.yaw), fz = -Math.cos(me.yaw), rx = Math.cos(me.yaw), rz = -Math.sin(me.yaw);
   const tvx = (rx * mx + fx * my) * sp, tvz = (rz * mx + fz * my) * sp, a = Math.min(1, dt * 12);
   me.vx += (tvx - me.vx) * a; me.vz += (tvz - me.vz) * a;
@@ -718,6 +736,7 @@ function fire(w, aiming, W) {
   if (best) impact(e, [0, 0, 0], true);
   else if (wall.box) { n = boxNormal(wall.box, e); impact(e, n, false); }
   else if (wall.t < 200) { n = [0, 1, 0]; impact(e, n, false); }
+  if (ctx.link) { ctx.link.fire(w, Math.atan2(-d[0], -d[2]), Math.asin(Math.max(-1, Math.min(1, d[1]))), o, viewT); return null; } // arena pública: o servidor decide o acerto
   if (!ctx.solo) ctx.pub({ t: 'f', i: myId(), w, o: o.map(v => +v.toFixed(2)), e: e.map(v => +v.toFixed(2)), n });
   else alertDummies(22);
   if (!best) return null;
@@ -803,6 +822,10 @@ function draw2d(g) {
     g.restore(); }
 }
 
+// ================= Posição decidida pelo servidor (arena pública) =================
+function place(x, y, z, yaw) { Object.assign(me, { x, y, z, vx: 0, vy: 0, vz: 0, air: false }); if (yaw !== undefined) me.yaw = yaw; }
+function nudge(dx, dz) { const p = { x: me.x + dx, z: me.z + dz }; collide(p, RAD, me.y, STANCE[me.st].h + .2); me.x = p.x; me.z = p.z; }
+
 // ================= Início e fim =================
 async function start(c) {
   ctx = c; if (!built) build(); await loadChars();
@@ -835,7 +858,7 @@ function stop() {
 function onNet(d) { if (!on || !d) return; if (d.t === 's') onState(d); else if (d.t === 'f') onRemoteFire(d); else if (d.t === 'n') onRemoteNade(d); }
 
 window.ARENA = {
-  start, stop, onNet, fire, throwNade, aimLock, draw2d, hurtFrom, respawn,
+  start, stop, onNet, fire, throwNade, aimLock, draw2d, hurtFrom, respawn, place, nudge, get me() { return me; },
   checkShot, checkNade, near, posOf, jump, stance, get stanceNow() { return me.st; }, addLoot, removeLoot, clearLoot,
   get on() { return on; }, MAPS: MAP_KEYS, get map() { return MAPKEY; }, CHARS: Object.keys(CHARS), loadChars,
   _debug: { me, peers, hist, get BOXES() { return BOXES; }, get SOLID() { return SOLID; }, get SPAWN_F() { return SPAWN_F; }, get SPAWN_A() { return SPAWN_A; }, get PATROL() { return PATROL; }, rayMap, rayPlayer, collide, dummies, pose: poseAvatar, set botsOff(v) { botsOff = !!v; } },
