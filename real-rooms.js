@@ -2,7 +2,7 @@
 // O servidor decide rodadas, acertos e prêmio; esta página só mostra e envia comandos. O endereço vem do config.js
 // (salasReal) e só existe na homologação. O acesso ao jogo é por window.NHG, como na arena pública.
 import { showResult, hideResult } from './public-result.js?v=5';
-import { MAPS, feeOf, prizeOf, pushState, enablePush } from './challenge-invites.js?v=1';
+import { MAPS, feeOf, prizeOf, pushState, enablePush } from './challenge-invites.js?v=2';
 const G = window.NHG, $ = id => document.getElementById(id), W = () => window.NHW, SERVER = window.NH_CONFIG?.salasReal;
 const WEAPONS = ['pistol', 'rifle', 'sniper', 'mpistol', 'smg', 'carbine'], STAKES = [5, 10, 20, 50, 100, 250, 500, 1000];
 const nc = n => Number(n).toLocaleString(window.NHI18N?.locale || 'pt-BR', { maximumFractionDigits: 2 }) + ' NC', tr = s => window.NHI18N ? NHI18N.tr(s) : s;
@@ -28,7 +28,7 @@ function build() {
   s.innerHTML = `<main><header><div class="marca"><img src="assets/logo.png" alt=""><b>NEEW<span>HONOR</span></b></div><button type="button" class="ajuda" id="srBack" aria-label="Voltar"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg></button></header><div class="pg">
 <h1>Desafio privado</h1><div class="ficha srBal"><p id="srBalP"></p><strong id="srNc">…</strong></div><p id="srMsg" role="status"></p>
 <div id="srNew"><h2>Onde jogar</h2><div class="options" id="srWorld" role="group" aria-label="Onde jogar"><button type="button" data-v="arena">Arena 3D</button><button type="button" data-v="camera">Câmera</button></div>
-<div id="srMapBox"><h2>Mapa</h2><div class="options" id="srMap" role="group" aria-label="Mapa">${MAPS.map(([k, n]) => `<button type="button" class="notr" data-v="${k}">${n}</button>`).join('')}</div></div>
+<div id="srMapBox"><h2>Mapa</h2><div class="options" id="srMap" role="group" aria-label="Mapa">${MAPS.map(([k, n, img]) => `<button type="button" class="notr" data-v="${k}"><img src="${img}" alt="" loading="lazy"><b>${n}</b></button>`).join('')}</div></div>
 <h2>Participantes</h2><div class="options" id="srSize" role="group" aria-label="Participantes">${[1, 2, 3, 4, 5].map(n => `<button type="button" class="notr" data-v="${n}">${n}x${n}</button>`).join('')}</div>
 <h2>Entrada de cada jogador</h2><div class="options" id="srStake" role="group" aria-label="Entrada de cada jogador">${STAKES.map(n => `<button type="button" class="notr" data-v="${n}">${nc(n)}</button>`).join('')}</div><label class="srOther"><span>Outro valor</span><input id="srOther" class="notr" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="Outro valor"></label>
 <div class="ficha srSum" id="srNewSum"></div><button type="button" class="gold" id="srCreate">Criar sala</button><p class="srFine">Criar a sala não desconta nada. Cada jogador confirma a própria entrada.</p>
@@ -67,7 +67,7 @@ function draw() {
   $('salas').classList.toggle('inRoom', !!room); $('srNew').hidden = !!room; $('srRoom').hidden = !room; if (room) return drawRoom();
   if (L) { if (!L.camera && form.world === 'camera') form.world = 'arena'; const max = limit(); if (form.stake > max) form.stake = STAKES.filter(v => v <= max).pop() || L.min; for (const b of $('srStake').children) b.hidden = +b.dataset.v > max || +b.dataset.v < L.min; $('srWorld').children[1].disabled = !L.camera; }
   for (const [box, v] of [['srWorld', form.world], ['srMap', form.map], ['srSize', form.size], ['srStake', form.stake]]) for (const b of $(box).children) b.setAttribute('aria-pressed', b.dataset.v === String(v));
-  for (const b of $('srMap').children) { const has = !me?.maps || me.maps.includes(b.dataset.v); b.disabled = !has; b.textContent = tr(MAPS.find(m => m[0] === b.dataset.v)[1]) + (has ? '' : ' · ' + tr('em breve')); }
+  for (const b of $('srMap').children) { const has = !me?.maps || me.maps.includes(b.dataset.v); b.disabled = !has; b.lastChild.textContent = tr(MAPS.find(m => m[0] === b.dataset.v)[1]) + (has ? '' : ' · ' + tr('em breve')); }
   if (document.activeElement !== $('srOther')) $('srOther').value = STAKES.includes(form.stake) ? '' : form.stake;
   drawFriends(); drawPush(); $('srMapBox').hidden = form.world === 'camera'; summary($('srNewSum'), { ...form, rake: L?.rake ?? .2, hold: L?.hold ?? 15 }); $('srCreate').disabled = !me; drawMine();
 }
@@ -254,7 +254,7 @@ function ammo(m) { const k = WEAPONS[m.w]; inflight[k] = Math.max(0, (inflight[k
 const shoot = (w, m) => { inflight[w] = (inflight[w] || 0) + 1; send({ w: WEAPONS.indexOf(w), ...m }); };
 const link = {
   delay: 150, record: null, canRun: true, get frozen() { return frozen; }, get canNade() { return !frozen && room?.world === 'arena'; }, get lite() { return window.NH_LITE | 0; },
-  async prepare() { const [maps, h] = await Promise.all([import('./maps.js?v=14'), import('./honor-play.js?v=1')]); H = h; await H.prepare(maps.MAPS, k => { if ($('loadSub')) $('loadSub').textContent = Math.round(k * 100) + '%'; }); },
+  async prepare() { const [maps, h] = await Promise.all([import('./maps.js?v=14'), import('./honor-play.js?v=3')]); H = h; await H.prepare(maps.MAPS, k => { if ($('loadSub')) $('loadSub').textContent = Math.round(k * 100) + '%'; }, room.map); },
   push(my, h, dt) { if (!frozen && alive) H?.link.push(my, h, dt); }, frame(dt, cam) { H?.info.view?.(cam, dt); H?.link.frame(dt, cam); },
   jump() { if (!frozen) jumped = true; },
   input(c, my) {

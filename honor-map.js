@@ -1,67 +1,20 @@
 // Cena do Vale Verde ampliado (330 x 330 m): terreno, construções, natureza, céu e luz do fim da tarde.
+// As peças comuns a todos os mapas estão em honor-kit.js.
 // Tudo o que segura jogador ou tiro vem de honor-layout.js, o mesmo arquivo do servidor.
 // As três qualidades mudam só a aparência: arbustos, capim alto, árvores e obstáculos são iguais em todas.
 import * as THREE from 'three';
 import { Bag, at, crown, pineCrown, trunkGeometry, rockGeometry, noise, worldUV } from './public-map.js?v=3';
 import { SIZE, EDGE, ROADS, CREEK, CREEK_HALF, POND, TERRAIN, PLAZA_Y, BOXES, BUILDINGS, VEHICLES, FENCES, SANDBAGS, HAY, BRIDGES, BUSHES, REEDS, WORLD, roadDistance, trailDistance, waterDistance } from './honor-layout.js?v=1';
 import { OBELISK } from './honor-config.js?v=1';
-import { createFx } from './honor-fx.js?v=1';
+import { createFx } from './honor-fx.js?v=2';
+import { TIERS, TEX, SUN, HAZE, load as kitLoad, mix, clamp, smooth, rng, still, surface, wind, normalChunk, heightTexture, HEIGHT_GLSL, skyMesh, squareAt, ring, sorter, turnOf, block, terrainMeshes } from './honor-kit.js?v=1';
+export { TIERS, dispose } from './honor-kit.js?v=1';
 
-export const TIERS = {
-  low: { dir: 'l', shadow: 2048, pbr: false, grass: 2600, reach: 13, dome: 0, fx: .4, water: false, near: 40, sharp: 1, ani: 2 },
-  medium: { dir: 'm', shadow: 2048, pbr: true, grass: 9500, reach: 20, dome: 1, fx: .7, water: true, near: 60, sharp: 1.35, ani: 4 },
-  high: { dir: 'h', shadow: 4096, pbr: true, grass: 26000, reach: 28, dome: 2, fx: 1, water: true, near: 95, sharp: 1.75, ani: 8, post: true },
-};
-export const SUN = new THREE.Vector3(-.74, .44, .5).normalize(), HAZE = new THREE.Color(0xd3c4a4);
-const SOLO = ['grass', 'moss', 'dirt', 'gravel', 'rock', 'bark', 'birch', 'planks', 'boards', 'plaster', 'tiles', 'steel', 'paint', 'stone', 'obsidian', 'marble', 'gold', 'paving'], CARDS = ['oak', 'lime', 'birchleaf', 'pine', 'tuft', 'reed'];
-const mix = (a, b, k) => a + (b - a) * k, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), smooth = (a, b, v) => { const k = clamp((v - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); };
-function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-const still = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-// ================= Texturas (uma pasta por qualidade; só a escolhida é baixada) =================
-let TEX = {}, loaded = '';
-export async function load(tier, onProgress) {
-  if (loaded === tier) return; TEX = {}; loaded = ''; // as antigas continuam com a cena antiga até ela ser descartada
-  const T = TIERS[tier], loader = new THREE.TextureLoader(), jobs = []; let done = 0;
-  const get = (key, file, color, card) => jobs.push([key, file, color, card]);
-  for (const k of SOLO) { get(k, k, true); if (T.pbr) get(k + '_n', k + '_n', false); } for (const k of CARDS) get(k, k, true, true); get('sky', 'sky', true, true);
-  const next = async () => { for (let j; (j = jobs.shift());) { const [key, file, color, card] = j, t = await loader.loadAsync(`assets/honor/${T.dir}/${file}.webp`); if (color) t.colorSpace = THREE.SRGBColorSpace; if (!card) t.wrapS = t.wrapT = THREE.RepeatWrapping; if (key === 'sky') t.wrapS = THREE.RepeatWrapping; t.anisotropy = T.ani; TEX[key] = t; onProgress?.(++done / (done + jobs.length)); } };
-  await Promise.all(Array.from({ length: 6 }, next)); TEX.logo ||= await loader.loadAsync('assets/logo.png'); TEX.logo.colorSpace = THREE.SRGBColorSpace; loaded = tier;
-}
-
-// ================= Materiais =================
-// As texturas "_n" guardam a direção da superfície (vermelho e verde) e a aspereza (azul).
-const NORMAL = ['vec3 mapN = texture2D( normalMap, vNormalMapUv ).xyz * 2.0 - 1.0;', 'vec3 mapN; mapN.xy = texture2D( normalMap, vNormalMapUv ).xy * 2. - 1.; mapN.z = sqrt(max(.05, 1. - dot(mapN.xy, mapN.xy)));'];
-const normalChunk = () => THREE.ShaderChunk.normal_fragment_maps.replace(NORMAL[0], NORMAL[1]);
-export function surface(tier, key, o = {}) {
-  const { rough = 1, bump = 1, patch, map = TEX[key], ...rest } = o; if (!TIERS[tier].pbr) { delete rest.metalness; delete rest.envMapIntensity; const m = new THREE.MeshLambertMaterial({ map, vertexColors: true, ...rest }); if (patch) { m.onBeforeCompile = patch; m.customProgramCacheKey = () => 'nh-' + key; } return m; }
-  const m = new THREE.MeshStandardMaterial({ map, normalMap: TEX[key + '_n'], normalScale: new THREE.Vector2(bump, bump), vertexColors: true, roughness: rough, metalness: 0, envMapIntensity: .75, ...rest });
-  m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_maps>', normalChunk()).replace('#include <roughnessmap_fragment>', 'float roughnessFactor = roughness * texture2D( normalMap, vNormalMapUv ).b;'); patch?.(s); };
-  m.customProgramCacheKey = () => 'nh-s' + (patch ? key : ''); return m;
-}
-// Folhas e capim balançam no mesmo vento.
-function wind(mat, clock, { amount = .05, grass = 0, uniforms } = {}) {
-  mat.onBeforeCompile = s => { s.uniforms.uTime = clock; Object.assign(s.uniforms, uniforms);
-    s.vertexShader = 'uniform float uTime;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
-      #ifdef USE_INSTANCING
-      vec4 root = modelMatrix * instanceMatrix * vec4(0., 0., 0., 1.);
-      #else
-      vec4 root = modelMatrix * vec4(0., 0., 0., 1.);
-      #endif
-      float gust = sin(uTime * 1.1 + root.x * .12 + root.z * .09) * .6 + sin(uTime * 2.7 + root.x * .9 + position.y * 1.6) * .4;
-      float bend = ${grass ? 'position.y * position.y' : 'max(0., position.y - 1.) * .22 + length(position.xz) * .22'}; transformed.x += gust * bend * ${amount.toFixed(3)}; transformed.z += gust * bend * ${(amount * .6).toFixed(3)};`);
-    // luz atravessando a folha contra o sol
-    s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', 'float faceDirection = 1.; vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;').replace('#include <opaque_fragment>', `outgoingLight += diffuseColor.rgb * vec3(1., .82, .42) * pow(max(dot(normalize(-vViewPosition), normalize((viewMatrix * vec4(${SUN.toArray().map(v => v.toFixed(3))}, 0.)).xyz)), 0.), 5.) * .55;\n#include <opaque_fragment>`); };
-  mat.customProgramCacheKey = () => 'nh-wind' + amount + grass; return mat;
-}
+const SET = { key: 'vale', solo: ['grass', 'moss', 'dirt', 'gravel', 'rock', 'bark', 'birch', 'planks', 'boards', 'plaster', 'tiles', 'steel', 'paint', 'stone', 'obsidian', 'marble', 'gold', 'paving'], cards: ['oak', 'lime', 'birchleaf', 'pine', 'tuft', 'reed'] };
+export const load = (tier, onProgress) => kitLoad(tier, onProgress, SET);
+let maskCache = null;
 
 // ================= Terreno =================
-let maskCache = null, heightCache = null;
-export function heightTexture() { // altura do chão para os efeitos que correm na placa de vídeo
-  if (heightCache) return heightCache; const n = TERRAIN.n, d = new Uint16Array(n * n); for (let i = 0; i < d.length; i++) d[i] = THREE.DataUtils.toHalfFloat(TERRAIN.H[i]);
-  const t = new THREE.DataTexture(d, n, n, THREE.RedFormat, THREE.HalfFloatType); t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; return heightCache = t;
-}
-export const HEIGHT_GLSL = `uniform sampler2D uHeight; float groundY(vec2 p){ return texture2D(uHeight, ((p + ${(TERRAIN.size / 2).toFixed(1)}) / ${TERRAIN.step.toFixed(1)} + .5) / ${TERRAIN.n.toFixed(1)}).r; }`;
 function groundMask() { // vermelho: terra batida; verde: beira da água; azul: sombra junto de paredes, troncos e pedras
   if (maskCache) return maskCache; const n = 1024, c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d'), img = g.createImageData(n, n), D = img.data, s = SIZE / n, step = 4, m = n / step + 1, T = new Float32Array(m * m), W = new Float32Array(m * m);
   for (let j = 0; j < m; j++) for (let i = 0; i < m; i++) { const x = i * step * s - SIZE / 2, z = j * step * s - SIZE / 2; let d = Math.min(roadDistance(x, z) - 1.7, trailDistance(x, z)); T[j * m + i] = d; W[j * m + i] = waterDistance(x, z); }
@@ -88,28 +41,11 @@ function addTerrain(scene, tier, fx) {
       .replace(normalChunk(), pbr ? `vec3 gN; gN.xy = mix(texture2D(normalMap, P / 2.6).xy, texture2D(uDirtN, P / 3.1).xy, k) * 2. - 1.; gN.xy *= normalScale * (1. - smoothstep(25., 70., length(vViewPosition))); normal = normalize(normal + (viewMatrix * vec4(gN.x, 0., -gN.y, 0.)).xyz * .85);` : normalChunk())
       .replace('float roughnessFactor = roughness * texture2D( normalMap, vNormalMapUv ).b;', 'float roughnessFactor = mix(.95, .62, smoothstep(.2, .9, mk.g));')
       .replace('#include <emissivemap_fragment>', `float rim = abs(length(P) - uField.x); totalEmissiveRadiance += vec3(1., .66, .2) * uGlow * (exp(-rim * 4.) * .4 + exp(-rim * .8) * .05);`); } });
-  const n = TERRAIN.n, parts = 6, per = Math.ceil((n - 1) / parts), h = TERRAIN.size / 2; let N = null;
-  { const g = new THREE.BufferGeometry(), p = new Float32Array(n * n * 3), idx = []; for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) p.set([i * TERRAIN.step - h, TERRAIN.H[j * n + i], j * TERRAIN.step - h], (j * n + i) * 3); for (let j = 0; j < n - 1; j++) for (let i = 0; i < n - 1; i++) { const a = j * n + i; idx.push(a, a + n, a + 1, a + 1, a + n, a + n + 1); } g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setIndex(idx); g.computeVertexNormals(); N = g.attributes.normal.array; g.dispose(); }
-  for (let v = 0; v < parts; v++) for (let u = 0; u < parts; u++) { const i0 = u * per, j0 = v * per, i1 = Math.min(n - 1, i0 + per), j1 = Math.min(n - 1, j0 + per), w = i1 - i0 + 1, p = [], q = [], uv = [], idx = [];
-    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const k = j * n + i, x = i * TERRAIN.step - h, z = j * TERRAIN.step - h; p.push(x, TERRAIN.H[k], z); q.push(N[k * 3], N[k * 3 + 1], N[k * 3 + 2]); uv.push(x / 2.6, z / 2.6); }
-    for (let j = 0; j < j1 - j0; j++) for (let i = 0; i < i1 - i0; i++) { const a = j * w + i; idx.push(a, a + w, a + 1, a + 1, a + w, a + w + 1); }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(q, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); const m = new THREE.Mesh(g, mat); m.receiveShadow = true; scene.add(m); }
+  terrainMeshes(scene, mat);
 }
 
 // ================= Céu, montanhas e penhasco em volta =================
-function skyMesh(boost = 1) {
-  const m = new THREE.Mesh(new THREE.SphereGeometry(560, 40, 24), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { map: { value: TEX.sky }, sun: { value: SUN }, haze: { value: HAZE }, turn: { value: Math.atan2(SUN.z, SUN.x) / (2 * Math.PI) }, boost: { value: boost } },
-    vertexShader: 'varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
-    fragmentShader: `varying vec3 vP; uniform sampler2D map; uniform vec3 sun, haze; uniform float turn, boost;
-      void main(){ vec3 d = normalize(vP); float a = atan(d.z, d.x) / 6.2831853 + .5 - turn, y = asin(clamp(d.y, -1., 1.)) / 1.5707963, k = pow(max(y, 0.), .8);
-        vec2 e = vec2(dFdx(a), dFdy(a)); e -= floor(e + .5); vec3 c = textureGrad(map, vec2(a, clamp(k, .004, .995)), vec2(e.x, dFdx(k)), vec2(e.y, dFdy(k))).rgb;
-        c = pow(c, vec3(1.05)) * 1.25; float s = max(dot(d, sun), 0.); c += vec3(1., .78, .42) * (pow(s, 1400.) * 14. + pow(s, 60.) * .35 + pow(s, 7.) * .16);
-        c = mix(c, haze * 1.02 + vec3(.28, .16, .02) * pow(s, 4.), 1. - smoothstep(-.02, .13, d.y)); gl_FragColor = vec4(c * boost, 1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}` }));
-  m.renderOrder = -2; m.frustumCulled = false; return m;
-}
-const squareAt = (u, s) => { const k = (u % 1 + 1) % 1 * 4, side = Math.floor(k), t = (k - side) * 2 - 1; return side === 0 ? [t * s, -s] : side === 1 ? [s, t * s] : side === 2 ? [-t * s, s] : [-s, -t * s]; };
 const cliffTop = (x, z) => 9 + noise(x * .04, z * .04, 2) * 7 + noise(x * .19, z * .19, 5) * 1.8, hill = (x, z) => { const s = Math.max(Math.abs(x), Math.abs(z)), k = clamp((s - EDGE) / 190, 0, 1); return cliffTop(x, z) + k * 42 * noise(x * .012 + 9, z * .012) + k * k * 26; };
-function ring(rows, columns, point) { const p = [], u = [], idx = [], w = columns + 1; rows.forEach((r, j) => { for (let i = 0; i <= columns; i++) { const v = point(i / columns, r, j); p.push(v[0], v[1], v[2]); u.push(v[3], v[4]); } }); for (let j = 0; j < rows.length - 1; j++) for (let i = 0; i < columns; i++) { const a = j * w + i; idx.push(a, a + 1, a + w, a + 1, a + w + 1, a + w); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2)); g.setIndex(idx); g.computeVertexNormals(); return g; }
 const mossy = tone => (x, y, z, nx, ny) => { const foot = mix(.55, 1, smooth(0, .8, y - TERRAIN.at(clamp(x, -EDGE, EDGE), clamp(z, -EDGE, EDGE)))), moss = smooth(.55, .95, ny) * smooth(.35, .62, noise(x * .6, z * .6, 4)) * .8, v = tone * foot * mix(.88, 1.1, noise(x * .8, y * .8, z * .8)); return [mix(v, .62 * tone, moss), mix(v, .78 * tone, moss), mix(v, .36 * tone, moss)]; };
 function addSurroundings(scene, tier) {
   const levels = [-1, 1, 3, 5.4, 8, 1e3], cols = 4 * 110, cliff = ring(levels, cols, (u, y, j) => { const [ex, ez] = squareAt(u, EDGE), g = TERRAIN.at(ex, ez), top = cliffTop(ex, ez), h = j === levels.length - 1 ? top : g + y, r = noise(ex * .9 + 200, h * .5, ez * .9 + 200), out = j === 0 ? 0 : r * .9 + (h - g) * .12 + (j === levels.length - 1 ? .8 : 0), [x, z] = squareAt(u, EDGE + out); return [x, h, z, u * 4 * SIZE / 4.6, h / 4.6]; });
@@ -158,11 +94,6 @@ function addGrass(scene, tier, clock) {
 }
 
 // ================= Construções e objetos =================
-// Junta tudo por material e por quadrante: poucas chamadas de desenho e o que está atrás do jogador é pulado.
-function sorter(scene) { const bags = new Map(); return { bag(mat, x, z) { const k = mat.uuid + (Math.floor((x + 168) / 84) * 10 + Math.floor((z + 168) / 84)); if (!bags.has(k)) bags.set(k, [mat, new Bag()]); return bags.get(k)[1]; }, flush(cast = true) { for (const [mat, b] of bags.values()) { const m = new THREE.Mesh(b.geometry(), mat); m.castShadow = cast && !mat.transparent; m.receiveShadow = true; scene.add(m); } bags.clear(); } }; }
-const turnOf = b => Math.atan2(-b.s, b.c);
-// Caixa com a textura em tamanho real, nas direções da própria peça.
-function block(w, h, d, size, shift = 0, sx = 1, sy = 1, sz = 1) { const g = new THREE.BoxGeometry(w, h, d, sx, sy, sz), P = g.attributes.position, N = g.attributes.normal, U = g.attributes.uv; for (let i = 0; i < P.count; i++) { const nx = Math.abs(N.getX(i)), ny = Math.abs(N.getY(i)), x = P.getX(i), y = P.getY(i), z = P.getZ(i); U.setXY(i, ((nx > .5 ? z : x) + shift) / size, ((ny > .5 ? z : y) + shift * .37) / size); } return g; }
 function addObjects(scene, tier) {
   const S = sorter(scene), M = {}, mat = (k, tex, o) => M[k] ||= surface(tier, tex, o), high = tier !== 'low';
   const house = v => mat('plaster' + v, 'plaster', { color: [0xfff1d8, 0xf0e2c8, 0xdfe5e2, 0xf6dcbc][v % 4] }), stone = mat('stone', 'stone', { bump: 1.3 }), wood = mat('wood', 'planks', { color: 0xf0d8b8 }), boards = mat('boards', 'boards', { color: 0xe6d6bd }), red = mat('red', 'boards', { color: 0xc07a5c }), tiles = mat('tiles', 'tiles', { side: THREE.DoubleSide }), rock = mat('rock', 'rock', { bump: 1.25 }), steel = mat('steel', 'steel', { rough: .9, metalness: .25 }), bark = mat('bark', 'bark'), dark = mat('dark', 'paving', { color: 0x4a4038 }), hay = mat('hay', 'dirt', { color: 0xffd98a }), bag = mat('bag', 'dirt', { color: 0xe2d2a8, bump: .6 }), rubber = mat('rubber', 'paving', { color: 0x37342f, rough: 1 }), floorM = mat('floor', 'planks', { color: 0xb59a7c });
@@ -249,4 +180,3 @@ export function build(tier, renderer) {
   scene.onBeforeRender = (_r, _s, camera) => frame(camera);
   return { scene, sun, tier, honor: fx, clock, tex: TEX };
 }
-export function dispose(r) { r.scene.traverse(o => { o.geometry?.dispose(); for (const m of [o.material].flat()) m?.dispose?.(); }); r.scene.environment?.dispose(); r.sun.shadow.map?.dispose(); r.honor.dispose?.(); for (const k in r.tex) if (r.tex !== TEX) r.tex[k].dispose(); }

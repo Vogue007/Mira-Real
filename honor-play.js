@@ -1,11 +1,12 @@
 // Campo de Honra na partida: carrega o mapa novo, acompanha a barreira, avisos, placar, minimapa e qualidade gráfica.
 // O servidor decide o tamanho da área e a posição de cada um; aqui as mesmas contas servem só para mostrar sem atraso.
 import { FIELD } from './honor-config.js?v=1';
-import { SIZE, ROADS, TRAILS, CREEK, CREEK_HALF, POND, BOXES, BUILDINGS, BUSHES, WORLD, PLAZA_Y } from './honor-layout.js?v=1';
+import { SIZE } from './honor-build.js?v=1';
+import { KEY as PLACE, NAME, LAYOUT, BOXES, BUILDINGS, BUSHES, WORLD, usePlace } from './honor-place.js?v=1'; // sempre os do mapa em uso
+import { placeOf } from './honor-maps.js?v=1';
 import { progress, radiusAt, closingSpeed, nextLimit, pressIn } from './honor-field.js?v=1';
 import { createSounds } from './honor-sound.js?v=1';
-import * as MAP3D from './honor-map.js?v=1';
-import { createPost } from './honor-post.js?v=1';
+import { createPost } from './honor-post.js?v=2';
 
 const tr = s => window.NHI18N ? NHI18N.tr(s) : s, smooth = (a, b, v) => { const k = Math.max(0, Math.min(1, (v - a) / (b - a))); return k * k * (3 - 2 * k); };
 // ================= Qualidade =================
@@ -22,22 +23,33 @@ export function qualityPicker(box, onChange) {
 }
 
 // ================= Minimapa =================
-const PX = NHUD.PX, FULL = 792, K = FULL / SIZE, at = v => (v + SIZE / 2) * K; let base = null, canvas = null, drawn = 0;
-function ground() { // desenho fixo, feito uma vez; norte (-z) para cima
-  const c = document.createElement('canvas'); c.width = c.height = FULL; const g = c.getContext('2d'); g.fillStyle = '#56733c'; g.fillRect(0, 0, FULL, FULL); g.lineCap = g.lineJoin = 'round';
+const PX = NHUD.PX, FULL = 792, K = FULL / SIZE, at = v => (v + SIZE / 2) * K; let canvas = null, drawn = 0; const bases = new Map();
+function ground() { // desenho fixo, feito uma vez por mapa; norte (-z) para cima
+  const c = document.createElement('canvas'); c.width = c.height = FULL; const g = c.getContext('2d'), { ROADS, TRAILS, RAILS = [] } = LAYOUT, P = PAPER[PLACE]; g.fillStyle = P.floor; g.fillRect(0, 0, FULL, FULL); g.lineCap = g.lineJoin = 'round';
   const line = (l, color, w) => { g.strokeStyle = color; g.lineWidth = w * K; g.beginPath(); l.forEach(([x, z], i) => g[i ? 'lineTo' : 'moveTo'](at(x), at(z))); g.stroke(); };
-  line(CREEK, '#4fa3cf', CREEK_HALF * 2 + .6); g.fillStyle = '#4fa3cf'; g.beginPath(); g.ellipse(at(POND[0]), at(POND[1]), POND[2] * K, POND[3] * K, 0, 0, 7); g.fill(); for (const t of TRAILS) line(t, '#a98b5c', 2); for (const t of ROADS) line(t, '#c7a670', 4.4);
-  g.fillStyle = '#2f4f2a'; for (const [x, z, s] of BUSHES) { g.beginPath(); g.arc(at(x), at(z), s * K * .8, 0, 7); g.fill(); }
-  const LOOK = { tree: '#264a22', rock: '#9a9c98', stone: '#d3cab4', log: '#7a5734', stump: '#7a5734', crate: '#b98a55', vehicle: '#8fa3ad', sandbag: '#cbb98a', hay: '#d9b95c', hayroll: '#d9b95c', post: '#8b6b45', bridge: '#b98a55', barrel: '#8fa3ad' };
-  for (const b of BOXES) { const color = LOOK[b.kind]; if (!color) continue; g.fillStyle = color; if (b.kind === 'tree') { g.beginPath(); g.arc(at(b.x), at(b.z), 1.5 * K, 0, 7); g.fill(); continue; } g.save(); g.translate(at(b.x), at(b.z)); g.rotate(Math.atan2(b.s, b.c)); const w = Math.max(2, b.hw * 2 * K), d = Math.max(2, b.hd * 2 * K); g.fillRect(-w / 2, -d / 2, w, d); g.restore(); }
-  for (const b of BUILDINGS) { if (b.type === 'ruined') continue; g.save(); g.translate(at(b.x), at(b.z)); g.rotate(Math.atan2(b.s, b.c)); g.fillStyle = '#30261c'; g.fillRect(-b.w * K / 2 - 1.5, -b.d * K / 2 - 1.5, b.w * K + 3, b.d * K + 3); g.fillStyle = { house: '#d07a52', cabin: '#a9774a', barn: '#b8573f', shed: '#9aa0a0' }[b.type] || '#c9c2b2'; g.fillRect(-b.w * K / 2, -b.d * K / 2, b.w * K, b.d * K); g.restore(); }
+  const rect = (b, w, d, color) => { g.save(); g.translate(at(b.x), at(b.z)); g.rotate(Math.atan2(b.s, b.c)); g.fillStyle = color; g.fillRect(-w / 2, -d / 2, w, d); g.restore(); };
+  P.under?.(g, line); for (const t of TRAILS) line(t, P.trail[0], P.trail[1]); for (const t of ROADS) line(t, P.road[0], P.road[1]); for (const t of RAILS) { line(t, '#6d5b4a', 2.6); line(t, '#b9b3a8', .9); }
+  g.fillStyle = P.bush; for (const [x, z, s] of BUSHES) { g.beginPath(); g.arc(at(x), at(z), s * K * .8, 0, 7); g.fill(); }
+  for (const b of BOXES) { const color = P.look[b.kind]; if (!color) continue; if (b.kind === 'tree') { g.fillStyle = color; g.beginPath(); g.arc(at(b.x), at(b.z), 1.5 * K, 0, 7); g.fill(); continue; } rect(b, Math.max(2, b.hw * 2 * K), Math.max(2, b.hd * 2 * K), color); }
+  for (const b of BUILDINGS) { if (P.skip.includes(b.type)) continue; rect(b, b.w * K + P.edge * 2, b.d * K + P.edge * 2, P.line); rect(b, b.w * K, b.d * K, P.roofs[b.type] || P.roofs.other[(b.v || 0) % P.roofs.other.length]); }
   g.fillStyle = '#23211f'; g.beginPath(); g.arc(at(0), at(0), 14 * K, 0, 7); g.fill(); g.strokeStyle = '#d9a441'; g.lineWidth = 2; for (const r of [7, 11, 13.4]) { g.beginPath(); g.arc(at(0), at(0), r * K, 0, 7); g.stroke(); } return c;
 }
-export function showMap() { if (!canvas) { canvas = document.createElement('canvas'); canvas.id = 'pubMap'; canvas.width = canvas.height = PX; canvas.setAttribute('role', 'img'); canvas.setAttribute('aria-label', 'Mapa'); document.getElementById('game').appendChild(canvas); } base ||= ground(); canvas.hidden = false; drawn = 0; }
+// Cores do minimapa de cada mapa.
+const PAPER = {
+  vale: { floor: '#56733c', trail: ['#a98b5c', 2], road: ['#c7a670', 4.4], bush: '#2f4f2a', line: '#30261c', edge: 1.5, skip: ['ruined'], roofs: { house: '#d07a52', cabin: '#a9774a', barn: '#b8573f', shed: '#9aa0a0', other: ['#c9c2b2'] },
+    under(g, line) { const { CREEK, CREEK_HALF, POND } = LAYOUT; line(CREEK, '#4fa3cf', CREEK_HALF * 2 + .6); g.fillStyle = '#4fa3cf'; g.beginPath(); g.ellipse(at(POND[0]), at(POND[1]), POND[2] * K, POND[3] * K, 0, 0, 7); g.fill(); },
+    look: { tree: '#264a22', rock: '#9a9c98', stone: '#d3cab4', log: '#7a5734', stump: '#7a5734', crate: '#b98a55', vehicle: '#8fa3ad', sandbag: '#cbb98a', hay: '#d9b95c', hayroll: '#d9b95c', post: '#8b6b45', bridge: '#b98a55', barrel: '#8fa3ad' } },
+  morro: { floor: '#86765c', trail: ['#c3bba9', 2.7], road: ['#5b5f66', 6], bush: '#3f6233', line: '#2c2119', edge: .8, skip: ['pitch', 'court'], roofs: { church: '#f1ead8', school: '#e0c98f', market: '#7fc0a4', other: ['#e7dfd0', '#d9a24d', '#b4583a', '#5fb0b4', '#cf6a4c', '#b4583a', '#7fae66', '#e0c266', '#b4583a', '#6c8fce', '#cf7d8b', '#b4583a'] },
+    under(g) { g.fillStyle = '#e3cf9e'; g.fillRect(0, at(145), FULL, FULL); g.fillStyle = '#e9e6de'; g.fillRect(0, at(141.6), FULL, 4 * K); g.fillStyle = '#4d8a4a'; for (const b of BUILDINGS) if (b.type === 'pitch') g.fillRect(at(b.x - 15), at(b.z - 8.5), 30 * K, 17 * K); g.fillStyle = '#a9b0b5'; for (const b of BUILDINGS) if (b.type === 'court') g.fillRect(at(b.x - 12), at(b.z - 8), 24 * K, 16 * K); },
+    look: { tree: '#2f5a28', crate: '#b98a55', vehicle: '#dfe5ea', sandbag: '#cbb98a', bricks: '#a8492c', tank: '#3b78b8', dumpster: '#3c7a4c', parapet: '#d8d2c4', planks: '#8b6b45', boat: '#c65b3c' } },
+  industrial: { floor: '#7d7f7c', trail: ['#a99b63', 1.6], road: ['#3f444a', 8], bush: '#50683e', line: '#1f2326', edge: 1.5, skip: ['plant'], roofs: { office: '#b06a4c', workshop: '#8d989d', other: ['#7f99a6', '#b2563f', '#c9b58a', '#6f9780', '#c5c9c8', '#5b74a0'] },
+    look: { container: '#c96a35', tank: '#d9dbd6', chimney: '#b4aa9c', tower: '#d9dbd6', vehicle: '#e2c65a', crate: '#b98a55', pallet: '#b98a55', bigpipe: '#a5a49c', barrier: '#d5d2c8', sandbag: '#cbb98a', machine: '#5d8f79', generator: '#d49a3a', beams: '#9a5b40', spool: '#a07a4c', drum: '#4f7fa8', tires: '#26282a' } },
+};
+export function showMap() { if (!canvas) { canvas = document.createElement('canvas'); canvas.id = 'pubMap'; canvas.width = canvas.height = PX; canvas.setAttribute('role', 'img'); canvas.setAttribute('aria-label', 'Mapa'); document.getElementById('game').appendChild(canvas); } if (!bases.has(PLACE)) bases.set(PLACE, ground()); canvas.hidden = false; drawn = 0; }
 export function hideMap() { if (canvas) canvas.hidden = true; }
 export function drawMap(me, foes, boxes) { // mostra só adversários que o servidor diz estarem à vista
   const now = performance.now(); if (!canvas || canvas.hidden || now - drawn < 90) return; drawn = now; const g = canvas.getContext('2d'), view = Math.min(SIZE / 2, round ? round.d0 / 2 : SIZE / 2), k = PX / 2 * NHUD.MAP / view, m = v => PX / 2 + v * k, far = PX / 2 / k, src = (at(far) - at(-far));
-  g.clearRect(0, 0, PX, PX); g.save(); g.beginPath(); g.arc(PX / 2, PX / 2, PX / 2 * NHUD.MAP + 1, 0, 7); g.clip(); g.fillStyle = '#56733c'; g.fillRect(0, 0, PX, PX); g.drawImage(base, at(-far), at(-far), src, src, 0, 0, PX, PX); const circle = r => { g.beginPath(); g.arc(m(0), m(0), Math.max(1, r * k), 0, 7); };
+  g.clearRect(0, 0, PX, PX); g.save(); g.beginPath(); g.arc(PX / 2, PX / 2, PX / 2 * NHUD.MAP + 1, 0, 7); g.clip(); g.fillStyle = PAPER[PLACE].floor; g.fillRect(0, 0, PX, PX); g.drawImage(bases.get(PLACE), at(-far), at(-far), src, src, 0, 0, PX, PX); const circle = r => { g.beginPath(); g.arc(m(0), m(0), Math.max(1, r * k), 0, 7); };
   if (round) { const R = radiusAt(round, clock()), n = nextLimit(round, clock()); g.fillStyle = '#0a0d14a6'; g.beginPath(); g.rect(0, 0, PX, PX); g.arc(m(0), m(0), R * k, 0, 7, true); g.fill('evenodd'); if (n.d / 2 < R - .5) { g.strokeStyle = '#ffffffd9'; g.lineWidth = 2; circle(n.d / 2); g.stroke(); } g.strokeStyle = '#ffc94d'; g.lineWidth = 4; circle(R); g.stroke(); }
   const dot = (x, z, r, color) => { g.beginPath(); g.arc(m(x), m(z), r, 0, 7); g.fillStyle = color; g.fill(); g.lineWidth = 2; g.strokeStyle = '#0b1422'; g.stroke(); };
   g.save(); g.translate(m(0), m(0)); g.rotate(Math.PI / 4); g.fillStyle = '#ffd76b'; g.strokeStyle = '#1a1206'; g.lineWidth = 2.5; g.fillRect(-6, -6, 12, 12); g.strokeRect(-6, -6, 12, 12); g.restore(); // obelisco
@@ -77,15 +89,20 @@ export const link = { // chamado pelo arena.js
 function pan(me, x, z) { const dx = x - me.x, dz = z - me.z, L = Math.hypot(dx, dz) || 1; if (L < .5 || (x === me.x && z === me.z)) { const q = Math.hypot(me.x, me.z) || 1; return (Math.cos(me.yaw) * me.x - Math.sin(me.yaw) * me.z) / q * .8; } return (Math.cos(me.yaw) * dx - Math.sin(me.yaw) * dz) / L * .8; }
 
 // ================= Mapa dentro do jogo =================
-export async function prepare(MAPS, progressText) {
-  const tier = pickTier(); if (MAPS.honra?.tier !== tier) { const old = scene; await MAP3D.load(tier, progressText); MAPS.honra = entry(tier); if (old) { MAPS.honra.dispose(old); scene = null; } window.ARENA?.forget?.('honra'); }
+// O traçado, a cena e o desenho do minimapa são os do mapa pedido (honor-maps.js); sem pedido, Vale Verde.
+let MAP3D = null, shown = ''; // cena do mapa em uso; shown: mapa e qualidade de MAPS.honra
+export const fetchPlace = key => { const p = placeOf(key); return Promise.all([p.layout(), p.scene()]); }; // baixa antes de entrar, para avisar cedo se faltar internet
+export async function prepare(MAPS, progressText, arena) {
+  const tier = pickTier(), key = placeOf(arena).key, mark = key + '/' + tier; if (MAPS.honra && shown === mark) return;
+  const next = await placeOf(key).scene(); await next.load(tier, progressText); const old = scene; if (old) { MAPS.honra.dispose(old); scene = null; } if (PLACE !== key) { post?.dispose(); post = null; }
+  await usePlace(key); MAP3D = next; MAPS.honra = entry(tier); shown = mark; window.ARENA?.forget?.('honra');
 }
 function entry(tier) {
-  const R = () => window.VM3.renderer, T = MAP3D.TIERS[tier], ring = Array.from({ length: 12 }, (_, i) => { const a = i / 12 * 6.283; return [Math.cos(a) * 20, Math.sin(a) * 20]; });
-  return { name: 'Vale Verde', tier, world: WORLD, boxes: [], blocks: [], sharp: T.sharp, spawnA: ring.slice(0, 6), spawnF: ring, patrol: [], build() { scene = MAP3D.build(tier, R()); if (T.post) post ||= createPost(R()); return scene; },
-    draw: T.post ? (r, s, cam, overlay) => post.draw(s, cam, overlay, scene.honor, scene.clock.value) : null, dispose(old) { if (old) MAP3D.dispose(old); if (!T.post && post) { post.dispose(); post = null; } } };
+  const R = () => window.VM3.renderer, D = MAP3D, T = D.TIERS[tier], ring = Array.from({ length: 12 }, (_, i) => { const a = i / 12 * 6.283; return [Math.cos(a) * 20, Math.sin(a) * 20]; });
+  return { name: NAME, tier, world: WORLD, boxes: [], blocks: [], sharp: T.sharp, spawnA: ring.slice(0, 6), spawnF: ring, patrol: [], build() { scene = D.build(tier, R()); if (T.post) post ||= createPost(R()); return scene; },
+    draw: T.post ? (r, s, cam, overlay) => post.draw(s, cam, overlay, scene.honor, scene.clock.value) : null, dispose(old) { if (old) D.dispose(old); if (!T.post && post) { post.dispose(); post = null; } } };
 }
-async function change(q) { if (q) quality.value = q; const tier = pickTier(), M = (await import('./maps.js?v=14')).MAPS; if (M.honra?.tier === tier) return tier; await MAP3D.load(tier); M.honra = entry(tier); if (window.ARENA?.on) ARENA.remake(); else window.ARENA?.forget?.('honra'); return tier; }
+async function change(q) { if (q) quality.value = q; const tier = pickTier(), M = (await import('./maps.js?v=14')).MAPS; if (!MAP3D || M.honra?.tier === tier) return tier; await MAP3D.load(tier); M.honra = entry(tier); shown = PLACE + '/' + tier; if (window.ARENA?.on) ARENA.remake(); else window.ARENA?.forget?.('honra'); return tier; }
 export function begin() { on = true; over = false; buildHud(); hud.box.hidden = hud.note.hidden = false; notes = []; beat = performance.now(); showMap(); }
 export function finish() { on = false; clearTimeout(noteT); noteT = 0; notes = []; hud?.note.classList.remove('on'); if (hud) hud.box.hidden = hud.note.hidden = true; snd.stop(); hideMap(); round = null; }
 // O replay por reconstrução usa a versão leve da cena, em outro desenhista.
