@@ -59,7 +59,7 @@ def redbrick():
     save('redbrick', c, .45 + (1 - mort) * .35 + (f - .5) * .18, .88 - f * .08, 1.4)
 def wall():
     """Reboco pintado e gasto: cinza claro, para receber a cor de cada casa. 1 repetição = 4 m."""
-    b, f = noise(4, 51, 6, .6), noise(48, 52, 4); drip = noise(30, 53, 4, .55, aspect=.1); peel = smooth(.70, .725, noise(6, 54, 6, .55)); edge = smooth(.68, .705, noise(6, 54, 6, .55)) - peel; cr = cracks(4, 55, .01) * smooth(.5, .7, noise(4, 56, 3)); trowel = noise(16, 57, 3, .5, aspect=.5)
+    b, f = noise(4, 51, 6, .6), noise(48, 52, 4); drip = noise(30, 53, 4, .55, aspect=.1); peel = smooth(.765, .79, noise(5, 54, 6, .55)); edge = smooth(.745, .77, noise(5, 54, 6, .55)) - peel; cr = cracks(4, 55, .01) * smooth(.5, .7, noise(4, 56, 3)); trowel = noise(16, 57, 3, .5, aspect=.5)
     v = .86 + (b - .5) * .14 + (f - .5) * .05 - smooth(.55, .95, drip) * .22 + (trowel - .5) * .05; c = flat([1, .99, .97]) * v[..., None]; c = mixc(c, flat([.50, .47, .42]) * (.8 + f * .35)[..., None], peel); c *= (1 - cr * .45 - np.clip(edge, 0, 1) * .16)[..., None]
     save('wall', c, .55 + (trowel - .5) * .14 + (f - .5) * .07 - peel * .16 - cr * .4, .82 + peel * .14, 1.7)
 def ground():
@@ -70,7 +70,7 @@ def sand():
     f, r = noise(110, 72, 3), noise(18, 73, 4, .5, aspect=1.7); foot = smooth(.62, .8, noise(20, 74, 2)); v = .78 + (f - .5) * .16 + (r - .5) * .12 - foot * .08; c = flat([1, .90, .72]) * v[..., None]; save('sand', c, .5 + (r - .5) * .4 - foot * .25 + (f - .5) * .1, .96 - f * .04, 1.4, False)
 def corrugated():
     """Chapa trapezoidal de contêiner e galpão: cinza claro, tingida depois. 1 repetição = 2 m."""
-    k = (X * 7) % 1; h = smooth(.08, .2, k) - smooth(.58, .7, k); f = noise(60, 82, 4); rust = smooth(.66, .84, noise(7, 83, 6, .6)) ; drip = smooth(.6, .95, noise(40, 84, 4, .5, aspect=.08)); scr = smooth(.8, .84, noise(90, 85, 2, aspect=.2)); lo = noise(3, 86, 5)
+    k = (X * 7) % 1; h = smooth(.08, .2, k) - smooth(.58, .7, k); f = noise(60, 82, 4); rust = smooth(.74, .92, noise(5, 83, 6, .55)) ; drip = smooth(.6, .95, noise(40, 84, 4, .5, aspect=.08)); scr = smooth(.8, .84, noise(90, 85, 2, aspect=.2)); lo = noise(3, 86, 5)
     v = .80 + (f - .5) * .07 + (lo - .5) * .16 - (1 - h) * .13; c = flat([1, 1, 1]) * v[..., None]; c = mixc(c, flat([.40, .20, .10]) * (.7 + f * .6)[..., None], np.clip(rust * .75 + drip * .28, 0, .85)); c = mixc(c, [.62, .60, .57], scr * .3); save('corrugated', c, h * .8 + (f - .5) * .03 - rust * .04, .50 + rust * .4 + (f - .5) * .1, 1.1)
 def sheet():
     """Chapa pintada lisa com solda e ferrugem (tanques, máquinas). 1 repetição = 3 m."""

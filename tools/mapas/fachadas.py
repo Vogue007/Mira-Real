@@ -12,7 +12,7 @@ def shade(im, k=.35, blur=16): # sombra por dentro da borda, para dar fundo
 def dirt(im, amount=.3, rust=False):
     g = np.random.RandomState(R.randrange(9999)); n = Image.fromarray((g.rand(24, 24) * 255).astype(np.uint8)).resize((S, S), Image.BICUBIC); v = Image.fromarray((g.rand(3, 60) * 255).astype(np.uint8)).resize((S, S), Image.BICUBIC); fine = Image.fromarray((g.rand(S, S) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1))
     k = (np.asarray(n, np.float32) / 255 * .5 + np.asarray(v, np.float32) / 255 * .5); a = np.asarray(im, np.float32).copy(); a[..., :3] *= (1 - amount * k + (np.asarray(fine, np.float32) / 255 - .5) * .12)[..., None]
-    if rust: m = np.clip((k - .62) * 5, 0, .8)[..., None]; a[..., :3] = a[..., :3] * (1 - m) + np.array([110, 58, 30]) * m
+    if rust: m = np.clip((k - .66) * 4, 0, .55)[..., None]; a[..., :3] = a[..., :3] * (1 - m) + np.array([110, 58, 30]) * m
     return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
 def glass(d, a, dark=(26, 34, 40), sky=(96, 122, 138)):
     x0, y0, x1, y1 = a; 
@@ -102,3 +102,11 @@ def atlas(name, cells):
     print(name)
 atlas('fachadas', [alu(), grille(alu(curtain=(196, 90, 70))), grille(alu((92, 66, 44)), (40, 40, 40), 1), shutters((58, 104, 120)), shutters((122, 74, 42)), door((116, 70, 40)), door((70, 96, 112), 1), door((150, 150, 146), 1), roll((168, 170, 168)), roll((64, 108, 150)), bar(), ac(), sign('BAR DO SOL', 'cerveja gelada', (190, 34, 28), (255, 236, 190)), sign('MERCADINHO', 'pão • frutas • gás', (34, 110, 62), (255, 240, 120)), mural(0), mural(1)])
 atlas('fabrica', [factory(), door((120, 126, 122), 2), door((150, 50, 38), 2), roll((150, 156, 156)), roll((176, 128, 40)), hazard(), warn('ALTA TENSÃO', '!'), warn('INFLAMÁVEL', '!'), panel(), vent(), sign('NEEWHONOR', 'LOGÍSTICA', (24, 30, 40), (240, 186, 66)), sign('SAÍDA', None, (22, 116, 66), (240, 250, 240), 130), number('07', (236, 226, 200)), number('12', (236, 226, 200)), number('3', (236, 226, 200)), sign('USO DE CAPACETE', 'OBRIGATÓRIO', (28, 84, 150), (250, 250, 250))])
+
+# folha de palmeira: deitada, da base (esquerda) para a ponta
+im = Image.new('RGBA', (1024, 512), (74, 92, 36, 0)); d = ImageDraw.Draw(im)
+for i in range(150):
+    t = i / 150; x = 20 + t * 960; L = 250 * min(1, .25 + t * 3) * (1 - t ** 3) + 10
+    for s in (-1, 1): c = R.choice([(92, 122, 44), (110, 138, 52), (76, 104, 38), (132, 146, 66)]); d.polygon([(x - 5, 256), (x + 5, 256), (x + L * .55 + R.randint(-14, 14), 256 + s * L * R.uniform(.86, 1))], fill=c + (255,))
+d.line((0, 256, 1000, 256), fill=(150, 142, 78, 255), width=9)
+for q, n in (('h', 1024), ('m', 512), ('l', 256)): im.resize((n, n // 2), Image.LANCZOS).save(f'{OUT}/{q}/palm.webp', quality=82, method=5)
