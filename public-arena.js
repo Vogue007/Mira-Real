@@ -17,6 +17,7 @@ import * as REC from './public-clip.js?v=1';
 import { showMap, hideMap, drawMap } from './public-minimap.js?v=2';
 let byNpc = false; // quem eliminou foi um NPC: não existe tela para gravar
 let server = 0, points = null, entryNow = 0; // server >= 3: granada e números da rodada
+let heals = null, healT = 0; // recarga de vida, se o servidor tiver: { n: usos, on: fim da magia, wait: fim da espera }
 let v2 = false; // servidor com corrida e caixa de munição (avisa mandando 'boxes' na entrada)
 let boxes = new Map(), stage = '', beat = 0, leaving = false, reported = null;
 let q = 0, lastInput = 0, jumped = false, track = [], minOff = null, offAt = 0, latest = null, pots = new Map(), roster = new Map(), inflight = {};
@@ -103,7 +104,7 @@ function enter(entry) {
   if (id) send({ t: 'enter', entry }); else send({ t: 'join', name: G.name(), char: G.myChar() });
 }
 const on = {
-  hello(m) { v2 = false; server = m.v | 0; if (reported) { send(reported); reported = null; } retry = 0; minOff = null; if (id) send({ t: 'resume', ...id, name: G.name(), char: G.myChar() }); else { message('Escolha uma arena para entrar.'); }
+  hello(m) { v2 = false; server = m.v | 0; heals = m.heals ? { n: m.heals, on: 0, wait: 0 } : null; drawHeals(); if (reported) { send(reported); reported = null; } retry = 0; minOff = null; if (id) send({ t: 'resume', ...id, name: G.name(), char: G.myChar() }); else { message('Escolha uma arena para entrar.'); }
     send({ t: 'list' }); clearInterval(listT); listT = setInterval(() => { if (!inGame && !document.hidden) send({ t: 'list' }); }, 2000); },
   list(m) { arenas = m.arenas; cards(); },
   joined(m) { id = { id: m.id, token: m.token }; keep(); balance(m.balance); if (want !== null) send({ t: 'enter', entry: want }); },
@@ -113,6 +114,9 @@ const on = {
     if (inGame) finish(); message(m.missed === 'eliminated_while_disconnected' ? 'Você foi eliminado enquanto estava desconectado.' : m.missed ? 'A rodada terminou enquanto você estava desconectado.' : 'Escolha uma arena para entrar.');
     cards(); if (want !== null) send({ t: 'enter', entry: want });
   },
+  heals(m) { if (!heals) return; heals.n = m.n; heals.wait = performance.now() + (m.wait || 0); drawHeals(); },
+  heal(m) { if (!inGame) return; if (window.ARENA?.on) ARENA.heal(m.i, true); if (m.i !== id.id || !heals) return; heals.n--; heals.on = performance.now() + m.ms; healSound(true); $('game').classList.add('healing'); drawHeals(); },
+  healend(m) { if (!inGame) return; if (window.ARENA?.on) ARENA.heal(m.i, false, m.ok); if (m.i !== id.id || !heals) return; heals.on = 0; $('game').classList.remove('healing'); if (m.ok) healSound(false); if (!ending) G.status(m.ok ? 'Vida recuperada' : 'Recarga de vida interrompida', 1300); drawHeals(); },
   boxes(m) { v2 = true; boxes = new Map(m.b.map(b => [b[0], b])); if (inGame) showBoxes(); },
   box(m) { boxes.set(m.b[0], m.b); if (!inGame) return; showBoxes(); if (window.ARENA?.on && Math.hypot(m.b[1] - ARENA.me.x, m.b[2] - ARENA.me.z) < 40) G.feed('📦 Caixa de munição no chão — vá até ela!'); },
   unbox(m) { boxes.delete(m.id); if (window.ARENA?.on) ARENA.removeLoot(m.id, !!m.by); },
@@ -151,7 +155,7 @@ const on = {
   },
 };
 function over(text) { finish(); $('pubClip').hidden = !clip; message(text); cards(); }
-function finish() { ending = false; if (!inGame) return; inGame = false; hideMap(); saveKill(); mark(false); G.stop(); G.show('pub'); }
+function finish() { ending = false; $('game').classList.remove('healing'); if (heals) heals.on = 0; if (!inGame) return; inGame = false; hideMap(); saveKill(); mark(false); G.stop(); G.show('pub'); }
 function abandon() { finish(); close(); }
 
 // ================= Partida =================
@@ -167,9 +171,27 @@ function begin(at) {
   if (active === null || inGame) return; hideResult(); inGame = true; ending = false; inflight = {}; stage = 'load'; mark(true); $('pubNote').hidden = true; $('pubHud').textContent = '';
   if (!roster.has(id.id)) roster.set(id.id, { name: G.name(), char: G.myChar() });
   let n = 0; const room = { code: '', world: 'arena', map: 'vale', mode: 'ffa', time: 600, state: 'playing', endAt: Date.now() + 600000, players: [...roster].map(([i, r]) => mk(i, r, n++)) };
-  $('game').classList.toggle('nonade', server < 3);
+  $('game').classList.toggle('nonade', server < 3); $('game').classList.toggle('canheal', !!heals); drawHeals();
   G.start(id.id, room, link).then(() => { if (!inGame || !window.ARENA?.on) return; stage = 'play'; showBoxes(); showMap(); if (at) ARENA.place(at.x, 0, at.z, at.yaw); track = []; if (latest) { const m = latest.p.find(p => p[0] === id.id); if (m) ARENA.place(m[1], m[2], m[3], at ? at.yaw : m[4]); G.hp(latest.hp); }
     G.feed('Todos contra todos: ande com o dedo esquerdo, mire com o direito'); });
+}
+// ================= Recarga de vida =================
+// O servidor decide tudo: quantas restam, quanto a vida sobe e quando para. Aqui ficam o botão, o som e o brilho na tela.
+$('bHeal').addEventListener('pointerdown', e => { e.preventDefault(); heal(); });
+addEventListener('keydown', e => { if (inGame && !e.repeat && (e.key === 'h' || e.key === 'H') && !document.querySelector('dialog[open]')) heal(); });
+function heal() {
+  if (!inGame || ending || !heals || !window.ARENA?.on || heals.on || !latest) return; const wait = heals.wait - performance.now();
+  if (heals.n < 1) return G.status('Sem recargas de vida', 1000); if (latest.hp >= 100) return G.status('Sua vida está cheia', 1000);
+  if (wait > 0) return G.status(`Próxima recarga de vida em ${Math.ceil(wait / 1000)} s`, 1000); send({ t: 'heal' });
+}
+function drawHeals() {
+  clearTimeout(healT); const b = $('bHeal'); if (!b) return; if (!heals) { $('game').classList.remove('canheal'); return; }
+  const wait = Math.ceil((heals.wait - performance.now()) / 1000), busy = heals.on > performance.now(); $('healN').textContent = heals.n && wait > 0 && !busy ? wait + ' s' : heals.n;
+  b.classList.toggle('on', busy); b.classList.toggle('off', !busy && (heals.n < 1 || wait > 0)); if (wait > 0) healT = setTimeout(drawHeals, 250);
+}
+function healSound(begin) { // acorde suave que sobe durante a magia
+  const s = G.sfx(); if (!s) return; const { ac, bus } = s, t = ac.currentTime;
+  (begin ? [523, 659, 784, 1047, 1319, 1568] : [1047, 1568, 2093]).forEach((f, i) => { const o = ac.createOscillator(), g = ac.createGain(), at = t + i * (begin ? .42 : .07); o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(.09, at + .03); g.gain.exponentialRampToValueAtTime(.001, at + 1.1); o.connect(g).connect(bus); o.start(at); o.stop(at + 1.15); });
 }
 function showBoxes() { if (window.ARENA?.on) for (const [i, x, z, y] of boxes.values()) ARENA.addLoot(i, x, z, y); }
 function state(m) {
@@ -198,7 +220,7 @@ const link = {
   delay: DELAY, get record() { return canRecord() ? { side: 640, fps: 20, bps: 800000 } : null; }, // gravação leve, para não pesar no celular
   slow() { if (window.CLIP?.on) CLIP.stop(true); }, // sem folga: a gravação para e o replay vira reconstrução
   pace(p) { send({ t: 'pace', ...p, os, lite: lite(), rec: !!window.CLIP?.on }); },
-  get lite() { return lite(); }, get canRun() { return v2; }, get canNade() { return server >= 3; },
+  get lite() { return lite(); }, get canRun() { return v2; }, get canNade() { return server >= 3; }, get canHeal() { return !!heals; },
   nade(a, p, o, m) { send({ t: 'nade', a, p, o, m }); },
   lost() { if (!inGame || leaving) return; leaving = true; stage = stage || 'play'; mark(true); clearInterval(beat); try { sessionStorage.setItem('nh_pub_gpu', '1'); } catch (e) {} location.reload(); }, // o celular derrubou o 3D: abre de novo mais leve
   async prepare() { const [maps, vale] = await Promise.all([import('./maps.js?v=14'), import('./public-map.js?v=2')]); maps.MAPS.vale = vale.PUBLIC_MAP; },

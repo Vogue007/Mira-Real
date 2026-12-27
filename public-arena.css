@@ -22,6 +22,15 @@
 #pubNote{padding:10px 12px;border-radius:10px;background:#3a2c08;color:#ffdf8d!important}
 /* fim de rodada */
 #game.public.nonade #bNade{display:none!important}
+/* recarga de vida */
+#bHeal,#healGlow{display:none}
+#game.public.canheal #bHeal{display:block;right:max(190px,env(safe-area-inset-right));bottom:max(150px,env(safe-area-inset-bottom));width:60px;height:60px;font-size:12px;line-height:1.1;border-color:#5cf2a0;color:#c9ffe0;background:#0d3a2470}
+#bHeal b{font-size:15px;color:#fff}#game.public #bHeal.off{opacity:.5;border-color:#ffffff80}#game.public.dead #bHeal{display:none}
+#game.public #bHeal.on{background:#2fd98299;box-shadow:0 0 22px #5cf2a0}
+#game.healing #healGlow{display:block;position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 55%,transparent 46%,#2fe08a38 76%,#6dffb87a 100%),linear-gradient(0deg,#ffe58a30,transparent 32%);animation:healGlow 1s ease-in-out infinite alternate}
+#game.healing #hpbar{box-shadow:0 0 14px #5cf2a0}#game.healing #hptxt{color:#8dffc4}
+@keyframes healGlow{from{opacity:.55}}
+@media(prefers-reduced-motion:reduce){#game.healing #healGlow{animation:none}}
 #pubResult{position:fixed;inset:0;z-index:40;display:grid;grid-template-rows:minmax(0,1fr) auto;overflow:hidden auto;background:radial-gradient(circle at 50% 28%,#3b2c10,#0a101b 68%);color:#fff;animation:prIn .35s both}
 #pubResult.lose{background:radial-gradient(circle at 50% 28%,#3a1018,#090c14 68%)}#pubResult.safe{background:radial-gradient(circle at 50% 28%,#123047,#0a101b 68%)}
 #pubResult>canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
