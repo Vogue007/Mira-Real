@@ -14,7 +14,7 @@ let ws = null, wanted = false, retry = 0, retryT = 0, listT = 0;
 let id = null, want = null, active = null, inGame = false, ending = false, clip = null, arenas = [];
 import { showResult, hideResult, clipButton, quiet } from './public-result.js?v=2';
 import * as REC from './public-clip.js?v=1';
-import { showMap, hideMap, drawMap } from './public-minimap.js?v=1';
+import { showMap, hideMap, drawMap } from './public-minimap.js?v=2';
 let byNpc = false; // quem eliminou foi um NPC: não existe tela para gravar
 let server = 0, points = null, entryNow = 0; // server >= 3: granada e números da rodada
 let v2 = false; // servidor com corrida e caixa de munição (avisa mandando 'boxes' na entrada)
@@ -196,6 +196,8 @@ function ammo(m) { const k = WEAPONS[m.w]; inflight[k] = Math.max(0, (inflight[k
 
 const link = {
   delay: DELAY, get record() { return canRecord() ? { side: 640, fps: 20, bps: 800000 } : null; }, // gravação leve, para não pesar no celular
+  slow() { if (window.CLIP?.on) CLIP.stop(true); }, // sem folga: a gravação para e o replay vira reconstrução
+  pace(p) { send({ t: 'pace', ...p, os, lite: lite(), rec: !!window.CLIP?.on }); },
   get lite() { return lite(); }, get canRun() { return v2; }, get canNade() { return server >= 3; },
   nade(a, p, o, m) { send({ t: 'nade', a, p, o, m }); },
   lost() { if (!inGame || leaving) return; leaving = true; stage = stage || 'play'; mark(true); clearInterval(beat); try { sessionStorage.setItem('nh_pub_gpu', '1'); } catch (e) {} location.reload(); }, // o celular derrubou o 3D: abre de novo mais leve

@@ -22,3 +22,5 @@ Código:
   https://github.com/HRuiCcc/RuiC-card-skill
   Copyright (c) 2026 HRuiCcc. A licença MIT pede que este aviso acompanhe o código; ele também está no topo de holo.js.
   As camadas dos cartões (assets/cards/) foram renderizadas a partir dos modelos do próprio jogo.
+- `assets/vendor/meshopt_simplifier.js` (versões leves dos personagens e armas vistos de longe): **meshoptimizer** por Arseny Kapoulkine, licença MIT
+  https://github.com/zeux/meshoptimizer (texto em licenses/meshoptimizer.txt)
