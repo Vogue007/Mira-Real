@@ -215,7 +215,7 @@ const on = {
   nade(m) { if (window.ARENA?.on) ARENA.onNet({ t: 'n', i: m.i, o: m.o, v: m.v, f: 2000 }); },
   nades(m) { if (inGame) G.nades(m.n); },
   fell(m) { const v = inGame && G.room.players.find(p => p.id === m.id); if (v) fall(v); },
-  blast(m) { if (inGame) for (const h of m.hits) G.confirm(false, h.kill, h.dmg); },
+  blast(m) { if (inGame) for (const h of m.hits) { G.confirm(false, h.kill, h.dmg); G.groan(G.room.players.find(p => p.id === h.id), h.kill); } },
   entered(m) {
     FQ?.closeEntry();
     if (fila) { const again = active !== null; active = m.entry; if (inGame) { if (go) send({ t: 'ready' }); return; } if (again && (match?.phase === 'running' || match?.phase === 'held')) { balance(m.balance); cards(); return; } }
@@ -229,7 +229,7 @@ const on = {
     if (m.dead) { const v = G.room.players.find(p => p.id === m.dead); if (v) fall(v); }
     if (P && window.ARENA?.on) ARENA.onNet({ t: 'f', i: m.i, w: WEAPONS[m.w], o: m.o, e: m.e, n: null });
   },
-  fired(m) { ammo(m); if (m.hit && inGame) { G.confirm(m.hit.head, m.hit.kill, m.hit.dmg); if (m.hit.kill) { const v = G.room.players.find(p => p.id === m.hit.id); if (v) fall(v); } } },
+  fired(m) { ammo(m); if (m.hit && inGame) { G.confirm(m.hit.head, m.hit.kill, m.hit.dmg); if (m.hit.kill) { const v = G.room.players.find(p => p.id === m.hit.id); if (v) fall(v); } else G.groan(G.room.players.find(p => p.id === m.hit.id)); } },
   miss(m) { ammo(m); },
   hurt(m) { if (inGame) G.hp(m.hp, m.by); },
   clip(m) { got?.(m); },
@@ -308,7 +308,7 @@ function players() { // junta quem está na arena com quem acabou de cair (a que
   for (const p of old.values()) if (!roster.has(p.id) && p.id !== id.id && !p.alive && now - p.fellAt < 3000) out.push(p);
   G.room.players = out; G.drawAlive();
 }
-function fall(p) { if (!p.alive || p.id === id.id) return; p.alive = false; p.hp = 0; p.fellAt = performance.now(); setTimeout(() => { if (inGame) players(); }, 3100); }
+function fall(p) { if (!p.alive || p.id === id.id) return; G.groan(p, true); p.alive = false; p.hp = 0; p.fellAt = performance.now(); setTimeout(() => { if (inGame) players(); }, 3100); }
 async function begin(at) {
   if (active === null || inGame) return; if (honorLoad) await honorLoad.catch(() => {}); if (active === null || inGame) return; hideResult(); inGame = true; ending = false; inflight = {}; stage = 'load'; mark(true); $('pubNote').hidden = true; $('pubHud').textContent = ''; $('pubHud').classList.remove('notr'); $('game').classList.toggle('sv', !!SV); const back = kit;
   if (!roster.has(id.id)) roster.set(id.id, { name: G.name(), char: G.myChar() });

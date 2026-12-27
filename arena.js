@@ -850,16 +850,17 @@ function fire(w, aiming, W) {
   _v.set(...e).project(cam); const sx = (_v.x + 1) / 2 * innerWidth, sy = (1 - _v.y) / 2 * innerHeight;
   const r = { id: best.id, head: best.head, o: o.map(v => +v.toFixed(3)), d: d.map(v => +v.toFixed(4)), sx, sy, x: +best.x.toFixed(2), z: +best.z.toFixed(2) };
   if (best.dummy) { const D = best.dummy, dmg = best.head ? W.head : W.body; D.hp -= dmg; r.dummy = true; r.dmg = dmg;
-    if (D.hp <= 0) { D.alive = false; D.back = 4; D.A.tag.visible = false; r.kill = true; } }
+    if (D.hp <= 0) { D.alive = false; D.back = 4; D.A.tag.visible = false; r.kill = true; } dummyGroan(D); }
   return r;
 }
+const dummyGroan = D => ctx.groan?.(D.id, D.A.char, Math.hypot(D.x - me.x, D.z - me.z), !D.alive);
 function throwNade(n, cb) {
   if (!on) return; const pitch = me.pitch + .12, fx = -Math.sin(me.yaw) * Math.cos(pitch), fy = Math.sin(pitch), fz = -Math.cos(me.yaw) * Math.cos(pitch);
   const o = [me.x + fx * .4 + Math.cos(me.yaw) * .15, me.eye - .1, me.z + fz * .4 - Math.sin(me.yaw) * .15], sp = 14;
   const v = [fx * sp + me.vx * .5, fy * sp + 2.2, fz * sp + me.vz * .5];
   if (ctx.link) { ctx.link.nade(me.yaw, me.pitch, o, [me.vx * .5, me.vz * .5]); addNade(o, v, NADE_FUSE, null); return; } // o servidor decide quem foi atingido
   addNade(o, v, NADE_FUSE, (hits, p) => {
-    for (const h of hits) if (h.dummy) { const D = dummies.find(q => q.id === h.id); if (D && D.alive) { D.hp -= Math.round(60 * h.k); if (D.hp <= 0) { D.alive = false; D.back = 4; D.A.tag.visible = false; h.kill = true; } } }
+    for (const h of hits) if (h.dummy) { const D = dummies.find(q => q.id === h.id); if (D && D.alive) { D.hp -= Math.round(60 * h.k); if (D.hp <= 0) { D.alive = false; D.back = 4; D.A.tag.visible = false; h.kill = true; } dummyGroan(D); } }
     for (const h of hits) { _v.set(h.x, 1.6, h.z).project(cam); h.sx = (_v.x + 1) / 2 * innerWidth; h.sy = (1 - _v.y) / 2 * innerHeight; h.vis = _v.z < 1; }
     cb(hits, p);
   }, n);

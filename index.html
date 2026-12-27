@@ -882,7 +882,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 <a id="nhAndroidDownload" href="downloads/NEEWHONOR-Android-0.1.0-beta.apk" download="NEEWHONOR-Android-0.1.0-beta.apk" hidden><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></svg><span><b>Baixar app para Android</b><small>APK beta · ambiente de testes</small></span></a>
 <p id="paidWeek" class="paidweek" hidden></p>
 <h3>Tutoriais em vídeo</h3><div id="tutList"></div><details><summary>Como jogar (resumo)</summary><p id="tutTxt"></p></details>
-<p class="cred">Créditos 3D (licença <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener" style="color:inherit">CC BY 4.0</a>, Sketchfab): “Modern Sniper Rifle | Free Lowpoly” por Vlasov Daniil · “Low Poly MPXSD” por samanthacford · “Q Honey Badger [remake!]” por Andruxa-snajper. Fab: “M4 - FPS Weapon Animations Pack FREE” por BarcodeGames.</p></div></div>
+<p class="cred">Créditos 3D (licença <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener" style="color:inherit">CC BY 4.0</a>, Sketchfab): “Modern Sniper Rifle | Free Lowpoly” por Vlasov Daniil · “Low Poly MPXSD” por samanthacford · “Q Honey Badger [remake!]” por Andruxa-snajper. Fab: “M4 - FPS Weapon Animations Pack FREE” por BarcodeGames. Voz feminina: 11linda, Freesound (<a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener" style="color:inherit">CC BY 3.0</a>).</p></div></div>
 <div id="tutPlay" role="dialog" aria-label="Tutorial"><button class="tx" id="tutX" type="button" aria-label="Fechar">×</button><video id="tutVid" controls playsinline preload="metadata"></video><button class="tn" id="tutNext" type="button">Próximo tutorial</button></div>
 <div class="nh" id="instSheet" role="dialog" aria-modal="true" aria-labelledby="instT"><div>
 <div class="ih"><img src="icons/icon-192.png" alt=""><div><small>Neewhonor no seu celular</small><h2 id="instT">Instale o app</h2></div></div>
@@ -1554,16 +1554,16 @@ quickModeDlg.addEventListener('close',()=>{if(!quickModeDlg.open){document.body.
 quickModeDlg.addEventListener('click',e=>{if(e.target!==quickModeDlg)return;const r=quickModeDlg.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeQuickModes()});
 $('bQuick').onclick=()=>{if(!needAcc('bQuick'))openQuickModes()};
 $('qmClose').onclick=closeQuickModes;
-$('qmPublic').onclick=()=>{closeQuickModes();askSensors();if(typeof needAcc==='function'&&needAcc('qmPublic'))return;import('./public-arena.js?v=20').then(m=>m.open()).catch(e=>{console.warn('arena pública',e);nhToast('Não consegui abrir a arena pública. Verifique a internet.')})};
+$('qmPublic').onclick=()=>{closeQuickModes();askSensors();if(typeof needAcc==='function'&&needAcc('qmPublic'))return;import('./public-arena.js?v=21').then(m=>m.open()).catch(e=>{console.warn('arena pública',e);nhToast('Não consegui abrir a arena pública. Verifique a internet.')})};
 /* Desafio modo Real: só aparece onde o config.js tem arenaReal. O banco decide quem entra. */
 $('qmReal').hidden=!(window.NH_CONFIG&&NH_CONFIG.arenaReal);
-$('qmReal').onclick=()=>{closeQuickModes();askSensors();if(needAcc('qmReal'))return;import('./public-arena.js?v=20').then(m=>m.open(true)).catch(e=>{console.warn('modo real',e);nhToast('Não consegui abrir o Desafio modo Real. Verifique a internet.')})};
+$('qmReal').onclick=()=>{closeQuickModes();askSensors();if(needAcc('qmReal'))return;import('./public-arena.js?v=21').then(m=>m.open(true)).catch(e=>{console.warn('modo real',e);nhToast('Não consegui abrir o Desafio modo Real. Verifique a internet.')})};
 /* Salas públicas automáticas (Etapa 02): só aparece onde o config.js tem arenaFilas. Sempre com créditos de teste. */
 /* Partida que ainda pode ser recuperada: o servidor confere e devolve o mesmo lugar, sem entrada nova. */
 function drawRejoin(){let on=false;try{on=!!(window.NH_CONFIG&&NH_CONFIG.arenaFilas)&&Date.now()-(localStorage.getItem('nh_sv_live')||0)<12e5}catch(e){}$('bRejoin').hidden=!on;$('menu').classList.toggle('live',on)}
 $('bRejoin').onclick=()=>$('qmFilas').click();drawRejoin();
 $('qmFilas').hidden=!(window.NH_CONFIG&&NH_CONFIG.arenaFilas);
-$('qmFilas').onclick=()=>{closeQuickModes();askSensors();if(needAcc('qmFilas'))return;import('./public-arena.js?v=20').then(m=>m.open('filas')).catch(e=>{console.warn('salas públicas',e);nhToast('Não consegui abrir a arena pública. Verifique a internet.')})};
+$('qmFilas').onclick=()=>{closeQuickModes();askSensors();if(needAcc('qmFilas'))return;import('./public-arena.js?v=21').then(m=>m.open('filas')).catch(e=>{console.warn('salas públicas',e);nhToast('Não consegui abrir a arena pública. Verifique a internet.')})};
 /* Arena pública: a rede e a tela ficam em public-arena.js; aqui só o acesso ao jogo */
 window.NHG={openWallet:()=>openWallet(),
   openStore(need){openWallet();$('wAmt').value=Math.max(1,Math.ceil(need||10));$('wBuy').scrollIntoView({block:'start'});nhToast('Faltam NC para o Desafio modo Real. Escolha quanto comprar.')}, // carrinho de NC, já com o que falta
@@ -1572,19 +1572,19 @@ window.NHG={openWallet:()=>openWallet(),
   start(id,r,link){solo=false;isHost=false;me.id=id;me.name=NHG.name();net=null;room=r;pubLink=link;return startGame()},
   stop(){pubLink=null;$('game').classList.remove('arena','dead','public');stopGame();$('vm').classList.remove('hide');isHost=false;solo=false;room={code:'',players:[],mode:'ffa',time:300,state:'lobby'}},
   hp(v,by){const was=myHp;if(v===was)return;myHp=v;drawHp();if(v<was){hurt(was-v);by&&window.ARENA&&ARENA.on&&ARENA.hurtFrom(by)}},
-  down(by){myHp=0;drawHp();firing=false;const p=room.players.find(x=>x.id===me.id);if(p)p.alive=false;status(by?'VOCÊ CAIU · '+by+' te acertou':'VOCÊ CAIU',4000);$('vm').classList.add('hide');$('game').classList.add('dead')},
+  down(by){myHp=0;drawHp();groan(me.id,myChar(),.85,true);firing=false;const p=room.players.find(x=>x.id===me.id);if(p)p.alive=false;status(by?'VOCÊ CAIU · '+by+' te acertou':'VOCÊ CAIU',4000);$('vm').classList.add('hide');$('game').classList.add('dead')},
   ammo(k,n){const I=inv[k];if(!I||reloading&&k===wp||I.ammo===n)return;I.ammo=Math.max(0,Math.min(WEAPONS[k].mag,n));drawAmmo()},
   kit(inv0,n){for(const k in inv){const v=inv0[k];if(v){inv[k].ammo=Math.max(0,Math.min(WEAPONS[k].mag,v[0]));inv[k].mags=v[1]}}drawAmmo();drawWbar();this.nades(n)}, // munição devolvida pelo servidor a quem reconectou
   nades(n){nades=n;$('nadeN').textContent=n},myFile:()=>(CHARS.find(c=>c[0]===myChar())||CHARS[0])[2],
   sfx(){return audio()&&{ac,bus:fxBus,verb,noise:noiseBuf}},
   loot(mags){let c=0;for(const k in inv){const n=mags[k]|0;inv[k].mags+=n;c+=n}drawAmmo();drawWbar();status('+'+c+' carregadores',1600);lootSnd();deviceVibrate([30,30,60])},
-  confirm:(head,kill,dmg)=>nhConfirmImpact(head,kill,dmg,true),drawAlive};
+  groan:groanOf,confirm:(head,kill,dmg)=>nhConfirmImpact(head,kill,dmg,true),drawAlive};
 /* Arena pública que fechou sozinha (memória ou vídeo do celular): volta para ela com o gráfico mais leve */
 window.NH_LITE=0;(()=>{let c=null,L=null;const get=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
   L=get('nh_lite');if(L&&L.at>17983656e5&&Date.now()-L.at<12096e5)NH_LITE=L.n;c=get('nh_pub_run');if(!c)return;
   let here=false,gpu=false;try{here=!!sessionStorage.getItem('nh_pub');gpu=!!sessionStorage.getItem('nh_pub_gpu');sessionStorage.removeItem('nh_pub_gpu')}catch(e){}
   const back=()=>{try{localStorage.removeItem('nh_pub_run');if(Date.now()-c.at>12e5)return;NH_LITE=Math.min(2,NH_LITE+1);localStorage.setItem('nh_lite',JSON.stringify({n:NH_LITE,at:Date.now()}))}catch(e){}
-    afterIntro(()=>{if(!running&&$('menu').classList.contains('on'))import('./public-arena.js?v=20').then(m=>m.recover(c,gpu?'gpu':'crash')).catch(()=>{})})};
+    afterIntro(()=>{if(!running&&$('menu').classList.contains('on'))import('./public-arena.js?v=21').then(m=>m.recover(c,gpu?'gpu':'crash')).catch(()=>{})})};
   if(here)back();else setTimeout(()=>{const n=get('nh_pub_run');if(n&&n.at===c.at)back()},5000)})(); // sem a marca desta aba, pode ser outra aba jogando: a marca dela continua mudando
 $('qmCamera').onclick=()=>{if(!quickModeDlg.open||running)return;closeQuickModes();$('bSolo').click()};
 
@@ -1595,7 +1595,7 @@ $('bChallenge').onclick=()=>{if(needAcc('bChallenge'))return;leave();setTimeout(
 const isArena=()=>room.world==='arena';
 let MS={kills:0,deaths:0,shots:0,hits:0,snipe:0}; // números desta partida (vão para o ranking)
 async function startGame(){
-  const generation=++gameGeneration;nhStopAmbience();dets=[];detAt=0;pops.length=0;sparks.length=0;nhResetCombat();
+  const generation=++gameGeneration;nhStopAmbience();dets=[];detAt=0;pops.length=0;sparks.length=0;nhResetCombat();vozLast.clear();loadVoices();
   trainingLoading=solo;
   $('game').classList.toggle('training',solo);
   $('trainingExit').style.display=solo&&!isArena()?'':'none';
@@ -1606,10 +1606,10 @@ async function startGame(){
   $('loading').style.display='flex';
   if(arena){ // Arena 3D: sem câmera e sem detector de pessoas
     $('loadTxt').textContent='Carregando a arena…';$('loadSub').textContent='Na primeira vez pode levar alguns segundos.';
-    try{await load3D();if(!running||generation!==gameGeneration)return;if(solo)requireTrainingArsenal();await import('./arena.js?v=27');if(pubLink)await pubLink.prepare();if(!running||generation!==gameGeneration)return;
+    try{await load3D();if(!running||generation!==gameGeneration)return;if(solo)requireTrainingArsenal();await import('./arena.js?v=28');if(pubLink)await pubLink.prepare();if(!running||generation!==gameGeneration)return;
       await ARENA.start({me,link:pubLink,room:()=>room,solo,pub:m=>net&&net.pub('s',m),isFoe:id=>{const a=room.players.find(p=>p.id===me.id),b=room.players.find(p=>p.id===id);return solo||!a||!b||a.team!==b.team},
         isAlive:id=>id===me.id?myAlive():!!(room.players.find(p=>p.id===id)||{}).alive,zoom,aiming:()=>aiming,wp:()=>wp,sensitivity:()=>nhArenaSensitivity(aiming,WEAPONS[wp].zoom),
-        botAcc:room.botAcc||1,setFiring:on=>{firing=on;fireHeld=false;if(on)tryFire()},setAim:on=>{if(on!==aiming)setAim(on)},sound:sndAt,touchLoot,botHit});if(pubLink&&pubLink.ready)await pubLink.ready()}
+        botAcc:room.botAcc||1,setFiring:on=>{firing=on;fireHeld=false;if(on)tryFire()},setAim:on=>{if(on!==aiming)setAim(on)},sound:sndAt,groan:groanAt,touchLoot,botHit});if(pubLink&&pubLink.ready)await pubLink.ready()}
     catch(e){if(!running||generation!==gameGeneration)return;console.warn(e);if(solo||pubLink)$('trainingExit').style.display='';$('loadTxt').textContent='Não consegui abrir a arena 3D.';$('loadSub').textContent='Verifique a internet e tente de novo.';return}
     if(!running||generation!==gameGeneration)return;trainingLoading=false;
     nhSyncAmbience();$('loading').style.display='none';
@@ -1792,6 +1792,7 @@ function botHit(dmg,name){if(!solo||soloDead||!running)return;const previous=myH
 function onHit(m){
   room=m.room||room;const by=room.players.find(p=>p.id===m.by),to=room.players.find(p=>p.id===m.to);
   if(m.to===me.id){const previous=myHp;myHp=m.hp;drawHp();hurt(previous-myHp);window.ARENA&&ARENA.on&&ARENA.hurtFrom(m.by);if(m.kill){status('VOCÊ CAIU',99999);$('vm').classList.add('hide');video.style.filter='grayscale(1)';$('game').classList.add('dead')}}
+  if(m.to!==me.id)groanOf(to,m.kill);
   if(m.by===me.id&&m.to!==me.id&&!solo)nhConfirmImpact(m.head,m.kill,m.dmg,true);
   if(m.kill&&m.by===me.id&&!solo){prof.stats.kills++;saveProf();MS.kills++;if(m.w==='sniper')MS.snipe++}
   if(m.kill&&m.to===me.id&&!solo){prof.stats.deaths++;saveProf();MS.deaths++}
@@ -1948,7 +1949,7 @@ function drawAlive(){if(solo){$('alive').textContent='Treino';return}if(pubLink)
   $('alive').innerHTML=(room.series?`<b style="margin-right:6px">P${room.series.round}</b>`:'')+room.players.map(p=>`<span class="dot" style="background:${esc(p.color)};opacity:${p.alive?1:.25}" title="${esc(p.name)}"></span>`).join('')}
 let stT=0;function status(t,ms){const s=$('status');s.textContent=t;s.style.display='block';clearTimeout(stT);stT=setTimeout(()=>s.style.display='none',ms)}
 function feed(html,event){const d=document.createElement('div');if(event==='kill')d.dataset.event='kill';d.innerHTML=html;$('feed').appendChild(d);setTimeout(()=>d.remove(),3600)}
-function hurt(amount){const v=$('vign');v.style.transition='none';v.style.opacity=.8;const generation=gameGeneration;requestAnimationFrame(()=>{if(generation!==gameGeneration||!running)return;v.style.transition='opacity .9s';v.style.opacity=myHp<30?.4:0});nhDamageFeedback(amount);deviceVibrate(120)}
+function hurt(amount){if(amount>0)groan(me.id,isArena()?myChar():armsCfg().female?'maya':'kaio',.85,myHp<=0);const v=$('vign');v.style.transition='none';v.style.opacity=.8;const generation=gameGeneration;requestAnimationFrame(()=>{if(generation!==gameGeneration||!running)return;v.style.transition='opacity .9s';v.style.opacity=myHp<30?.4:0});nhDamageFeedback(amount);deviceVibrate(120)}
 let nhFlashT=0,nhLastFlash=-Infinity;
 function flash(){
   if(matchMedia('(prefers-reduced-motion: reduce)').matches||window.VM3?.ready)return;
@@ -2052,6 +2053,19 @@ function boom(){if(!audio())return;const t=ac.currentTime+.005;
   noise(t+.35,0,'lowpass',600,.5,.25,.05,1.2,.8)} // detritos/eco
 function nhRemoteStep(){if(!audio())return;const t=ac.currentTime+.005;noise(t,0,'lowpass',850,.7,.42,.002,.075,0);thump(t,100,48,.25,.07,0)}
 function sndAt(kind,vol){VOL=Math.max(kind==='step'?.001:.02,Math.min(1,vol));try{kind==='boom'?boom():kind==='step'?nhRemoteStep():bang(kind)}finally{VOL=1}}
+/* Gemido de quem foi atingido: voz de mulher (Luna, Maya) ou de homem (Raven, Atlas, Kaio), num tom próprio de cada personagem. Gravações em assets/voz (CREDITS.md). */
+const VOZ={luna:['f',1.05],maya:['f',.96],raven:['m',1.06],atlas:['m',.9],kaio:['m',.99]},vozBuf={},vozLast=new Map();
+function loadVoices(){if(!audio())return;for(const s of 'fm')for(const n of [1,2,3,4,5,'-queda']){const k=s+n;if(k in vozBuf)continue;vozBuf[k]=null; // null: a caminho; se falhar, tenta de novo na próxima partida
+  fetch('assets/voz/'+k+'.mp3').then(r=>{if(!r.ok)throw r.status;return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>ac.decodeAudioData(b,ok,no))).then(b=>vozBuf[k]=b).catch(()=>{delete vozBuf[k]})}}
+function groan(id,char,vol,down){if(!running||trainingLoading||!(vol>.02)||!audio())return;
+  const now=performance.now(),last=vozLast.get(id);if(last&&(last.down?now-last.t<1500:!down&&now-last.t<420))return; // rajada não vira um coro; depois da queda, silêncio
+  const [s,tone]=VOZ[okChar(char)];let n='-queda';if(!down)do n=1+Math.floor(Math.random()*5);while(last&&n===last.n);
+  const b=vozBuf[s+n];if(!b)return;const t=ac.currentTime,src=ac.createBufferSource(),g=ac.createGain(),w=ac.createGain();
+  if(last&&last.g)last.g.gain.setTargetAtTime(0,t,.02); // a mesma pessoa não geme duas vezes ao mesmo tempo
+  src.buffer=b;src.playbackRate.value=tone*(.97+Math.random()*.06);g.gain.value=Math.min(1,vol);w.gain.value=.12;src.connect(g);g.connect(fxBus);g.connect(w).connect(verb);src.start(t);
+  vozLast.set(id,{t:now,n,g,down})}
+function groanOf(p,down){const a=window.ARENA&&ARENA.on&&p&&ARENA.posOf(p.id),m=a&&ARENA.me;if(m)groanAt(p.id,p.char,Math.hypot(a.x-m.x,a.z-m.z),down)} // com a câmera, quem geme é o celular da própria pessoa
+function groanAt(id,char,dist,down){if(dist<60)groan(id,char,Math.min(.7,6/Math.max(1,dist)),down)}
 // Combat presentation only. Online confirmations come from onHit, not predicted shots.
 let nhImpactT=0,nhNoticeT=0,nhDamageT=0,nhLastCue=-Infinity;
 function nhResetCombat(){
