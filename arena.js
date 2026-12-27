@@ -457,7 +457,7 @@ function onKey(e) { const d = e.type === 'keydown'; const k = e.code; if(d && do
   if (on && d && !e.repeat) { if (k === 'Space') { jump(); e.preventDefault(); } if (k === 'KeyC') stance(); } }
 // Botões: PULAR e postura (abaixar -> deitar -> levantar)
 const STANCE_LABEL = ['ABAIXAR', 'DEITAR', 'LEVANTAR'];
-function stanceUI() { const b = document.getElementById('bStance'); if (b) { b.textContent = STANCE_LABEL[me.st]; b.classList.toggle('on', me.st > 0); } }
+function stanceUI() { const b = document.getElementById('bStance'); if (b) { const t = window.NHI18N ? NHI18N.tr(STANCE_LABEL[me.st]) : STANCE_LABEL[me.st]; b.querySelector('.cx').textContent = t; b.setAttribute('aria-label', t); b.dataset.st = me.st; b.classList.toggle('on', me.st > 0); } }
 function canStand(h) { // há espaço acima da cabeça para mudar de postura?
   if (WORLD) return WORLD.headroom(me, h);
   for (const b of RAYBOXES) if (b.min[1] > me.y + .1 && b.min[1] < me.y + h && me.x > b.min[0] - .2 && me.x < b.max[0] + .2 && me.z > b.min[2] - .2 && me.z < b.max[2] + .2) return false;
@@ -908,15 +908,14 @@ function posOf(id) { if (id === myId()) return { x: me.x, z: me.z, y: me.y }; co
 
 // ================= Desenho 2D por cima (joystick, indicador de dano) =================
 function hurtFrom(id) { const p = posOf(id); if (!p) return; hurtArc.push({ x: p.x, z: p.z, t: performance.now() }); }
+let ranOnce = false; try { ranOnce = !!localStorage.getItem('nh_ran'); } catch (_) {}
 function draw2d(g) {
   if (!on) return; const W = innerWidth, H = innerHeight, now = performance.now();
-  if (input.joy) { const j = input.joy, R = 55, dx = j.x - j.x0, dy = j.y - j.y0, L = Math.hypot(dx, dy), k = L > R ? R / L : 1;
-    const tr = window.NHI18N ? NHI18N.tr : s => s;
-    g.fillStyle = 'rgba(255,255,255,.75)'; if (me.run) g.fillStyle = '#ffd76b'; g.font = '700 11px system-ui'; g.textAlign = 'center'; g.fillText(ctx.link && !ctx.link.canRun ? '' : tr(me.run ? 'CORRENDO' : 'ATÉ A BORDA: CORRER'), j.x0, j.y0 - R - 10);
-    g.fillStyle = 'rgba(10,16,32,.28)'; g.strokeStyle = me.run ? '#ffd76b' : 'rgba(255,255,255,.55)'; g.lineWidth = 2; g.beginPath(); g.arc(j.x0, j.y0, R, 0, 7); g.fill(); g.stroke();
-    g.fillStyle = 'rgba(255,255,255,.55)'; g.beginPath(); g.arc(j.x0 + dx * k, j.y0 + dy * k, 22, 0, 7); g.fill(); }
-  else if (matchMedia('(pointer:coarse)').matches) { const x = 110, y = H - 120; g.strokeStyle = 'rgba(255,255,255,.22)'; g.lineWidth = 2; g.setLineDash([6, 6]); g.beginPath(); g.arc(x, y, 50, 0, 7); g.stroke(); g.setLineDash([]);
-    g.fillStyle = 'rgba(255,255,255,.35)'; g.font = '700 11px system-ui'; g.textAlign = 'center'; g.fillText((window.NHI18N ? NHI18N.tr : s => s)('ANDAR'), x, y + 4); }
+  if (input.joy) { const j = input.joy, R = 55, dx = j.x - j.x0, dy = j.y - j.y0, L = Math.hypot(dx, dy), k = L > R ? 1 / L : 1 / R;
+    if (me.run && !ranOnce) { ranOnce = true; try { localStorage.setItem('nh_ran', '1'); } catch (_) {} }
+    if (!ranOnce && !(ctx.link && !ctx.link.canRun)) { g.fillStyle = '#fff'; g.font = '700 11px system-ui'; g.textAlign = 'center'; g.fillText(window.NHI18N ? NHI18N.tr('ATÉ A BORDA: CORRER') : 'ATÉ A BORDA: CORRER', j.x0, j.y0 - 64); } // dica só até a primeira corrida
+    NHUD.stick(g, j.x0, j.y0, dx * k, dy * k, me.run); }
+  else if (matchMedia('(pointer:coarse)').matches) { const p = NHUD.rest(); NHUD.stick(g, p.x, p.y, 0, 0, false); }
   for (let i = hurtArc.length - 1; i >= 0; i--) { const h = hurtArc[i], k = (now - h.t) / 1300; if (k > 1) { hurtArc.splice(i, 1); continue; }
     const vx = h.x - me.x, vz = h.z - me.z, f = -Math.sin(me.yaw) * vx - Math.cos(me.yaw) * vz, rr = Math.cos(me.yaw) * vx - Math.sin(me.yaw) * vz;
     g.save(); g.translate(W / 2, H / 2); g.rotate(Math.atan2(rr, f)); // 0 = à frente (topo da tela), gira no sentido horário g.strokeStyle = `rgba(255,50,60,${.85 * (1 - k)})`; g.lineWidth = 10; g.lineCap = 'round';

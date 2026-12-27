@@ -1,6 +1,6 @@
 // Service worker do Neewhonor: abre rápido, guarda modelos e bibliotecas, e mostra notificações.
-const V = 'nh-v72-desafio-privado';
-const CORE = ['./', 'index.html', 'nh-lobby.css', 'nh-screens.css', 'nh-game.css', 'nh-lobby.js', 'i18n.js', 'intro-landscape.js', 'ar-calibration.js', 'clip.js', 'vm3d.js', 'combat-fx.js', 'arena.js', 'maps.js', 'prone-ground.js', 'public-arena.js', 'real-rooms.js', 'real-rooms.css', 'public-queue.js', 'public-survival.js', 'public-wallet.js', 'public-wallet.css', 'public-arena.css', 'public-result.js', 'public-clip.js', 'public-replay.js', 'public-map.js', 'public-map-layout.js', 'public-minimap.js', 'light-models.js', 'heal-fx.js', 'honor-play.js', 'honor-map.js', 'honor-fx.js', 'honor-magic.js', 'honor-post.js', 'honor-sound.js', 'honor-field.js', 'honor-layout.js', 'honor-world.js', 'honor-config.js', 'assets/vendor/meshopt_simplifier.js', 'showcase.js', 'slim-textures.js', 'holo.js', 'config.js', 'countries.js', 'wallet.js', 'assets/vendor/qrcode.js', 'manifest.webmanifest', 'favicon.ico',
+const V = 'nh-v80-desafio-privado';
+const CORE = ['./', 'index.html', 'nh-lobby.css', 'nh-screens.css', 'nh-game.css', 'nh-hud.css', 'nh-hud.js', 'assets/hud/kit.webp', 'assets/hud/granada.webp', 'assets/hud/rajdhani-600.woff2', 'assets/hud/rajdhani-700.woff2', 'nh-lobby.js', 'i18n.js', 'intro-landscape.js', 'ar-calibration.js', 'clip.js', 'vm3d.js', 'combat-fx.js', 'arena.js', 'maps.js', 'prone-ground.js', 'public-arena.js', 'real-rooms.js', 'real-rooms.css', 'challenge-invites.js', 'public-queue.js', 'public-survival.js', 'public-wallet.js', 'public-wallet.css', 'public-arena.css', 'public-result.js', 'public-clip.js', 'public-replay.js', 'public-map.js', 'public-map-layout.js', 'public-minimap.js', 'light-models.js', 'heal-fx.js', 'honor-play.js', 'honor-map.js', 'honor-fx.js', 'honor-magic.js', 'honor-post.js', 'honor-sound.js', 'honor-field.js', 'honor-layout.js', 'honor-world.js', 'honor-config.js', 'assets/vendor/meshopt_simplifier.js', 'showcase.js', 'slim-textures.js', 'holo.js', 'config.js', 'countries.js', 'wallet.js', 'assets/vendor/qrcode.js', 'manifest.webmanifest', 'favicon.ico',
   'assets/logo.png', 'assets/herois.webp', 'assets/banner.jpg', 'assets/intro-horizontal.jpg', 'assets/sala.webp', 'assets/dm-400.ttf', 'assets/dm-700.ttf', 'assets/bc-700.ttf', 'assets/bc-700i.ttf',
   'icons/icon-192.png', 'icons/icon-96.png', 'icons/badge-96.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(CORE.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())); });
@@ -30,10 +30,16 @@ self.addEventListener('fetch', e => {
     return hit || net;
   }));
 });
+// Convite de desafio privado com o jogo fechado: o aviso vem do servidor das salas.
+self.addEventListener('push', e => {
+  let d = {}; try { d = e.data.json(); } catch (_) {}
+  const old = d.until && Date.now() > d.until, title = d.title || 'NEEWHONOR';
+  e.waitUntil(self.registration.showNotification(title, { body: old ? '' : d.body || '', icon: 'icons/icon-192.png', badge: 'icons/badge-96.png', tag: 'convite', renotify: true, vibrate: [120, 60, 120], data: { convite: true } }));
+});
 self.addEventListener('notificationclick', e => {
-  e.notification.close();
+  const convite = !!e.notification.data?.convite; e.notification.close();
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => {
-    for (const c of cs) if ('focus' in c) return c.focus();
-    return self.clients.openWindow('./');
+    for (const c of cs) if ('focus' in c) { if (convite) c.postMessage({ t: 'convite' }); return c.focus(); }
+    return self.clients.openWindow(convite ? './#convite' : './');
   }));
 });

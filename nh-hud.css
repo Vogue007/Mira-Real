@@ -1,0 +1,140 @@
+/* Tela da partida na Arena 3D, igual à imagem aprovada em 27/12/2026: placas pretas inclinadas, filete claro e cantos dourados.
+   --u: 1 ponto da imagem (844 x 390) no tamanho desta tela; o mesmo cálculo está em NHUD.scale (nh-hud.js). O modo câmera não muda. */
+@font-face{font-family:RJ;src:url(assets/hud/rajdhani-600.woff2);font-weight:600}
+@font-face{font-family:RJ;src:url(assets/hud/rajdhani-700.woff2);font-weight:700}
+#topbar{display:contents}#topbar>.hs,#wicon,#game .ctl>:is(.hi,.hring,.hit),#ammow>.magi{display:none}
+#game.arena{--u:1px;--yel:#f5c21f;--ink:#f6f4ee;--edge:#b9bab6;--L:max(0px,env(safe-area-inset-left,0px) - 47px);--R:max(0px,env(safe-area-inset-right,0px) - 47px)}
+@media (orientation:landscape){#game.arena{--u:clamp(.78px,min(calc(100vw/844),calc(100dvh/390)),1.45px)}}
+#game.arena .hi{display:block;flex:none;width:calc(var(--w)*var(--u));height:calc(var(--h)*var(--u));fill:currentColor}
+#game.arena .cx{display:none}
+
+/* ===== Placas ===== */
+#game.arena :is(#topbar,#pubHud,#wbar,#hpw,#ammow),#game.arena #honorHud .chip,#game.arena #bPause,#game.arena #pot.on{--fill:linear-gradient(#1d1d1c,#121314);--rim:var(--edge);position:absolute;box-sizing:border-box;display:flex;align-items:center;width:auto;max-width:none;min-height:0;margin:0;border:0;border-radius:0;background:none;box-shadow:none;transform:none;color:var(--ink);font:italic 700 calc(15.6*var(--u))/1 RJ,BC,sans-serif;letter-spacing:0;font-variant-numeric:normal;text-shadow:none;white-space:nowrap;isolation:isolate;filter:drop-shadow(0 calc(1.5*var(--u)) calc(2*var(--u)) #0007)}
+#game.arena :is(#topbar,#pubHud,#wbar,#hpw,#ammow)::before,#game.arena :is(#topbar,#pubHud,#wbar,#hpw,#ammow)::after,#game.arena #honorHud .chip::before,#game.arena #honorHud .chip::after,#game.arena #bPause::before,#game.arena #bPause::after,#game.arena #pot.on::before,#game.arena #pot.on::after{content:"";position:absolute;z-index:-1;inset:0;clip-path:var(--p);background:var(--rim)}
+#game.arena :is(#topbar,#pubHud,#wbar,#hpw,#ammow)::after,#game.arena #honorHud .chip::after,#game.arena #bPause::after,#game.arena #pot.on::after{inset:calc(.9*var(--u));background:var(--fill)}
+#game.arena .hs{flex:none;display:block;width:calc(1*var(--u));height:calc(20*var(--u));background:#8d8e8b;transform:skewX(-20deg)}
+#game.arena .hud [hidden],#game.arena .hb[hidden]{display:none}
+
+/* tempo, jogadores e NPCs */
+#game.arena #top{position:absolute;left:0;right:0;top:0;min-height:0;display:block;pointer-events:none}
+#game.arena #topbar{--p:polygon(calc(12.8*var(--u)) 0,calc(100% - 4*var(--u)) 0,100% calc(6*var(--u)),calc(100% - 10*var(--u)) 100%,calc(1*var(--u)) 100%,0 calc(100% - 2*var(--u)));--fill:linear-gradient(114.5deg,var(--yel) calc(14.2*var(--u)),#1a1a19 calc(14.7*var(--u)),#141516);left:50%;top:calc(11.5*var(--u));height:calc(28.4*var(--u));min-width:calc(230*var(--u));justify-content:space-between;gap:calc(11.5*var(--u));padding:0 calc(20*var(--u)) 0 calc(23*var(--u));transform:translateX(calc(-50% - 3*var(--u)))}
+#game.arena #topbar>.hs{display:block}
+#game.arena #timer{display:block;min-height:0;padding:0;border:0;background:none;box-shadow:none;color:var(--ink);font:italic 700 calc(19.6*var(--u))/1 RJ,BC,sans-serif;letter-spacing:0;font-variant-numeric:tabular-nums;transform:scaleX(1.22);transform-origin:0 50%;margin-right:calc(11*var(--u));-webkit-text-stroke:calc(.25*var(--u)) currentColor}
+#game.arena #alive{display:flex!important;align-items:center;flex-wrap:nowrap;gap:calc(11.5*var(--u));max-width:none;min-height:0;padding:0;border:0;background:none;box-shadow:none;font:inherit;font-size:calc(17.4*var(--u))}
+#game.arena .hb{display:flex;align-items:center;gap:calc(11.5*var(--u))}#game.arena .hb .hs{margin-right:calc(3*var(--u))}
+#game.arena #alive b{font-weight:700}
+#game.arena.training :is(#timer,#topbar>.hs){display:none}
+#game.arena.training #topbar{justify-content:center;min-width:calc(130*var(--u))}#game.arena.training #alive{text-transform:uppercase}
+
+/* pausa */
+#game.arena #bPause{--p:polygon(26.9% 0,16.8% 17.2%,0 93%,4.5% 100%,69.5% 100%,83% 79%,100% 13.8%,94.2% 0);left:calc(145.5*var(--u) + var(--L));top:calc(11*var(--u));width:calc(44.6*var(--u));height:calc(29.2*var(--u));min-width:0;min-height:0;padding:0;justify-content:center;backdrop-filter:none}
+#game.arena #bPause .hit{display:block;position:absolute;inset:min(-9*var(--u),-9px) min(-4*var(--u),-6px)}
+#game.arena:not(.public) #bPause{left:calc(32*var(--u) + var(--L))}
+#game.arena #bPause:active{--fill:#4a3a10;background:none}
+
+/* pontos e maiores */
+#game.arena.public #pubHud{--p:polygon(calc(13.6*var(--u)) 0,100% 0,calc(100% - 16*var(--u)) 100%,0 100%);--fill:linear-gradient(-55deg,transparent 0);left:auto;right:calc(19*var(--u) + var(--R));top:calc(11.5*var(--u));height:calc(23.6*var(--u));min-width:calc(241*var(--u));justify-content:flex-end;gap:calc(12*var(--u));padding:0 calc(21*var(--u)) 0 calc(18*var(--u));text-align:left}
+#game.arena.public #pubHud::after{background:linear-gradient(304.5deg,var(--yel) calc(15.4*var(--u)),#262729 calc(15.9*var(--u)),#151617)}
+#game.arena #pubHud:empty{display:none}
+#game.arena #pubHud .hi{color:var(--yel)}#game.arena #pubHud :is(b,small,.hl){display:block;color:var(--ink);font:italic 700 calc(15.6*var(--u))/1 RJ,BC,sans-serif}
+#game.arena #pubHud :is(small,.hl-){font-weight:600;font-size:calc(14.4*var(--u));color:#deddd7}#game.arena #pubHud .hl{margin-left:calc(3*var(--u));font-size:calc(15*var(--u));word-spacing:calc(-1.2*var(--u))}
+#game.arena #pubHud .hs{height:calc(17*var(--u))}#game.arena.public #pubHud.long{gap:calc(8*var(--u))}#game.arena #pubHud.long :is(b,small,.hl){font-size:calc(13*var(--u))}
+
+/* limite do campo */
+#game.arena #honorHud{left:max(calc(25*var(--u)),calc(env(safe-area-inset-left,0px) - 13px));top:calc(121*var(--u));transform:none}
+#game.arena #honorHud .chip{--p:polygon(calc(12.5*var(--u)) 0,100% 0,calc(100% - 12*var(--u)) 100%,0 100%);position:relative;height:calc(23.6*var(--u));min-width:calc(193*var(--u));gap:calc(5*var(--u));padding:0 calc(17*var(--u)) 0 calc(14*var(--u));font-size:calc(13.9*var(--u))}
+#game.arena #honorHud .chip::before{background:linear-gradient(var(--yel),var(--yel)) 100% 100%/calc(22*var(--u)) 36% no-repeat,var(--edge)}
+#game.arena #honorHud .chip::after{background:linear-gradient(297deg,var(--yel) calc(11.8*var(--u)),transparent 0) 100% 100%/calc(20*var(--u)) 32% no-repeat,var(--fill)}
+#game.arena #honorHud svg{width:calc(16*var(--u));height:calc(15*var(--u));margin-right:calc(5*var(--u));fill:var(--yel)}
+#game.arena #honorHud :is(b,i,em){color:var(--ink);font:inherit}#game.arena #honorHud .hs{height:calc(15.5*var(--u));margin:0 calc(9*var(--u)) 0 auto}#game.arena #honorHud .hs:has(+em:empty){visibility:hidden}
+#game.arena #honorHud .near{--edge:var(--yel);--fill:linear-gradient(#4a390f,#241b07)}
+
+/* minimapa redondo */
+#game.arena #pubMap{left:calc(32*var(--u) + var(--L));top:calc(4*var(--u));width:calc(112*var(--u));border:0;border-radius:50%;opacity:1;filter:drop-shadow(0 calc(1.5*var(--u)) calc(2*var(--u)) #0007)}
+
+/* armas */
+#game.arena #wbar{--p:polygon(calc(12.3*var(--u)) 0,calc(8*var(--u)) calc(4*var(--u)),0 calc(29*var(--u)),calc(3.3*var(--u)) 100%,calc(100% - 11*var(--u)) 100%,calc(100% - 8*var(--u)) calc(29*var(--u)),100% calc(3*var(--u)),calc(100% - 3*var(--u)) 0);--fill:linear-gradient(#3a3b3b,#232425 9%,#141516);left:auto;right:calc(119*var(--u) + var(--R));top:calc(59*var(--u));width:calc(278*var(--u));height:calc(33.4*var(--u));padding:0 calc(5.5*var(--u));gap:0;flex-wrap:nowrap;justify-content:stretch}
+#game.arena #wbar button{position:relative;flex:1 1 0;min-width:0;min-height:0;height:100%;padding:0;border:0;border-radius:0;background:none;color:var(--ink);display:grid;place-items:center;overflow:visible}
+#game.arena #wbar button span{display:block;position:absolute;inset:min(-9*var(--u),(100% - 46px)/2) 0;font-size:0;opacity:0}
+#game.arena #wbar button svg{width:calc(var(--w)*var(--u));height:calc(var(--h)*var(--u));transform:translateY(calc(-1*var(--u)))}
+#game.arena #wbar button+button::after{content:"";position:absolute;left:0;top:calc(2*var(--u));bottom:calc(2*var(--u));width:calc(1*var(--u));background:#8d8e8b;transform:skewX(-15.5deg)}
+#game.arena #wbar button.sel{color:#f7c425}
+#game.arena #wbar button.sel svg{position:relative;z-index:1}
+#game.arena #wbar button.sel:last-child::before{clip-path:polygon(0 0,94% 0,100% 12%,100% 100%,0 100%)}
+#game.arena #wbar button.sel::before{content:"";position:absolute;inset:calc(1.4*var(--u)) calc(-.5*var(--u));transform:skewX(-15.5deg);background:linear-gradient(var(--yel),var(--yel)) 50% 100%/86% calc(2*var(--u)) no-repeat,#3f351ae6}
+
+/* mira */
+#game.arena #cross{width:calc(42*var(--u));height:calc(42*var(--u));margin:calc(-21*var(--u))}
+
+/* vida */
+#game.arena #hpw{--p:polygon(calc(12*var(--u)) 0,calc(100% - 11*var(--u)) 0,100% 40%,calc(100% - 12*var(--u)) 100%,calc(4.5*var(--u)) 100%,0 74%);left:calc(26*var(--u) + var(--L));right:auto;top:auto;bottom:calc(24*var(--u));width:calc(175.5*var(--u));height:calc(29*var(--u));gap:calc(9*var(--u));padding:0 calc(15*var(--u)) 0 calc(18*var(--u));flex-direction:row}
+#game.arena :is(#hpw,#ammow)::before{background:linear-gradient(to top right,var(--yel) calc(4.6*var(--u)),transparent 0) 0 100%/calc(8*var(--u)) 30% no-repeat,linear-gradient(-55deg,var(--yel) calc(11*var(--u)),transparent 0) 100% 100%/calc(20*var(--u)) 58% no-repeat,var(--rim)}
+#game.arena :is(#hpw,#ammow)::after{background:linear-gradient(305deg,var(--yel) calc(10.7*var(--u)),transparent 0) 100% 100%/calc(20*var(--u)) 46% no-repeat,var(--fill)}
+#game.arena #hptxt{display:flex;align-items:center;min-width:calc(48*var(--u));color:var(--ink);font:italic 700 calc(21*var(--u))/1 RJ,BC,sans-serif}
+#game.arena #hptxt::before{content:"";width:calc(11.5*var(--u));height:calc(11.5*var(--u));margin-right:calc(9*var(--u));background:linear-gradient(#6fe59d,#6fe59d) 50%/100% 34% no-repeat,linear-gradient(#6fe59d,#6fe59d) 50%/34% 100% no-repeat}
+#game.arena #hpw #hpbar{flex:1;width:auto;height:calc(8.4*var(--u));max-height:none;border:0;border-radius:0;background:#ffffff26;overflow:hidden;transform:skewX(-16deg)}
+#game.arena #hpfill{border-radius:0;box-shadow:none}
+#game.arena #hpbar::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(25% - 1.1*var(--u)),#161718 calc(25% - 1.1*var(--u)) 25%)}
+#game.arena #hpw[data-nh-damage]{--rim:#ff898d}#game.arena.healing #hpw{--rim:#7dffb6}
+
+/* munição */
+#game.arena #ammow{--p:polygon(calc(11*var(--u)) 0,calc(100% - 5*var(--u)) 0,100% 38%,calc(100% - 12*var(--u)) 100%,calc(5*var(--u)) 100%,0 74%);left:50%;right:auto;top:auto;bottom:calc(24*var(--u));height:calc(28.6*var(--u));min-width:calc(258*var(--u));justify-content:space-between;gap:calc(9*var(--u));padding:0 calc(16*var(--u)) 0 calc(18*var(--u));flex-direction:row;transform:translateX(-50%)}
+#game.arena #ammow #wicon{display:block}#game.arena #ammow .magi{display:block;margin:0 calc(-5*var(--u)) 0 calc(-1*var(--u))}
+#game.arena #ammow #wicon::after{content:"";position:absolute;margin-left:calc(48*var(--u));top:20%;width:calc(1*var(--u));height:60%;background:#8d8e8b;transform:skewX(-16deg)}
+#game.arena #ammow #wicon{flex:none;width:calc(39*var(--u));margin-right:calc(7*var(--u))}
+#game.arena #ammow #wname{display:block;max-width:none;color:var(--ink);font:italic 600 calc(13.8*var(--u))/1 RJ,BC,sans-serif!important}
+#game.arena #ammotxt{display:flex;align-items:baseline;min-width:calc(57*var(--u));justify-content:flex-end;color:var(--ink);font:italic 700 calc(21.6*var(--u))/1 RJ,BC,sans-serif}
+#game.arena #ammotxt::after{content:"/ " attr(data-capacity);margin-left:calc(5*var(--u));color:var(--ink);font:italic 600 calc(15*var(--u))/1 RJ,BC,sans-serif}
+#game.arena #reserve{position:relative;color:var(--ink)!important;font:italic 700 calc(14.6*var(--u))/1 RJ,BC,sans-serif!important}
+#game.arena #ammow .magi{position:relative;overflow:visible}
+#game.arena #ammotxt{padding-right:calc(10*var(--u));border-right:0;position:relative}#game.arena #ammotxt::before{content:"";position:absolute;right:0;top:0;bottom:0;width:calc(1*var(--u));background:#8d8e8b;transform:skewX(-16deg)}
+#game.arena #ammow[data-ammo=low]{--rim:#ffbb5c}#game.arena #ammow[data-ammo=empty]{--rim:#ff6f74}
+#game.arena #ammow[data-ammo=low] #ammotxt{color:#ffd27c}#game.arena #ammow[data-ammo=empty] #ammotxt{color:#ff8589}
+
+/* ===== Botões redondos ===== */
+#game.arena .ctl:not(#bPause){--d:60;display:grid;place-items:center;left:auto;top:auto;width:calc(var(--d)*var(--u));height:calc(var(--d)*var(--u));min-width:44px;min-height:44px;padding:0;border:calc(1.1*var(--u)) solid #aeb0ad;border-radius:50%;background:radial-gradient(circle at 50% 35%,#222322f2,#121314f2);box-shadow:0 calc(1.5*var(--u)) calc(4*var(--u)) #0008;color:var(--ink);backdrop-filter:none;overflow:visible;font:italic 700 calc(13*var(--u))/1 RJ,BC,sans-serif}
+#game.arena .ctl:not(#bPause)>*{grid-area:1/1}
+#game.arena .ctl:not(#bPause):active,#game.arena .ctl.on:not(#bPause){border-color:var(--yel);background:radial-gradient(circle at 50% 35%,#4b3b12f2,#1d1706f2)}
+#game.arena .hring{display:block;position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:var(--yel);stroke-width:3.4;pointer-events:none}#game.arena .hring circle{stroke:#ffffff24;stroke-width:1.2}
+#game.arena #bJump .hring{stroke-width:3}
+#game.arena #bFire .hi{transform:translate(calc(-.5*var(--u)),calc(.7*var(--u)))}
+#game.arena #bStance .prone{display:none}#game.arena #bStance[data-st="2"] .kneel{display:none}#game.arena #bStance[data-st="2"] .prone{display:block}
+#game.arena .ctl#bNade{background:#17181a url(assets/hud/granada.webp) center/calc(100% + 1px) no-repeat}
+#game.arena .ctl#bHeal{border-color:#67dc99;background:#17181a url(assets/hud/kit.webp) center/calc(100% + 1px) no-repeat}
+#game.arena .ctl#bNade:active,#game.arena .ctl#bHeal:is(:active,.on){background-color:#4b3b12;filter:brightness(1.3)}
+#game.arena .ctl:is(#bNade,#bHeal)>b{--p:polygon(22% 0,86% 0,100% 18%,88% 78%,64% 100%,10% 100%,0 80%,8% 28%);position:absolute;left:auto;right:calc(2.5*var(--u));bottom:calc(1.6*var(--u));display:grid;place-items:center;min-width:calc(23*var(--u));height:calc(18*var(--u));padding:0 calc(4*var(--u));color:var(--ink);font:italic 700 calc(15*var(--u))/1 RJ,BC,sans-serif;white-space:nowrap;isolation:isolate}
+#game.arena .ctl:is(#bNade,#bHeal)>b::before,#game.arena .ctl:is(#bNade,#bHeal)>b::after{content:"";position:absolute;z-index:-1;inset:0;clip-path:var(--p);background:#77787a}#game.arena .ctl:is(#bNade,#bHeal)>b::after{inset:calc(.8*var(--u));background:#17181a}
+#game.arena .ctl#bNade>b{color:#f5c21f}
+#game.arena #bReload{overflow:visible}#game.arena #bReload.on::after{left:22%;right:22%;bottom:9%;height:calc(2.4*var(--u));background:var(--yel)}
+#game.arena:not(.canheal) #bHeal,#game.arena.nonade #bNade,#game.arena.dead :is(#bHeal,#bJump,#bStance){display:none!important}
+#game.arena #bShop:not(.on){display:none}
+
+@media (orientation:landscape){
+  #game.arena .ctl#bFire{--d:96;right:calc(27*var(--u) + var(--R));bottom:calc(26*var(--u))}
+  #game.arena .ctl#bReload{right:calc(129*var(--u) + var(--R));bottom:calc(39*var(--u))}
+  #game.arena .ctl#bStance{right:calc(199*var(--u) + var(--R));bottom:calc(39*var(--u))}
+  #game.arena .ctl#bAim{--d:59;right:calc(33*var(--u) + var(--R));bottom:calc(136*var(--u))}
+  #game.arena .ctl#bNade{right:calc(99*var(--u) + var(--R));bottom:calc(135*var(--u))}
+  #game.arena .ctl#bHeal{right:calc(168*var(--u) + var(--R));bottom:calc(135*var(--u))}
+  #game.arena .ctl#bJump{--d:57;right:calc(34*var(--u) + var(--R));bottom:calc(206*var(--u))}
+  /* só nas salas entre amigos: falar e loja, no lugar do minimapa */
+  #game.arena .ctl#bTalk{--d:52;left:calc(32*var(--u) + var(--L));top:calc(52*var(--u));bottom:auto;right:auto}
+  #game.arena .ctl#bShop{--d:52;left:calc(94*var(--u) + var(--L));top:calc(52*var(--u));right:auto;bottom:auto}
+  #game.arena #pot.on{--p:polygon(calc(10*var(--u)) 0,100% 0,calc(100% - 10*var(--u)) 100%,0 100%);left:auto;right:calc(400*var(--u) + var(--R));top:calc(45*var(--u));height:calc(22*var(--u));padding:0 calc(18*var(--u));color:#ffdc7a;font-size:calc(14*var(--u))}
+  #game.arena #feed{left:calc(26*var(--u) + var(--L));right:auto;top:calc(151*var(--u));transform:none;justify-items:start;max-width:min(calc(250*var(--u)),34vw);text-align:left;font-size:12px}
+  #game.arena:not(.public) #feed{top:calc(112*var(--u))}
+  #game.arena #status{bottom:calc(60*var(--u));max-width:36vw;font-size:14px}
+}
+#game.arena #arenaPad{padding-left:env(safe-area-inset-left,0px)}
+#game.arena :is(#feed div,#status){border-color:#b9bab680;border-radius:0;background:#141516e6;color:var(--ink);font:600 13px/1.25 RJ,BC,sans-serif;letter-spacing:.2px;clip-path:polygon(7px 0,100% 0,calc(100% - 7px) 100%,0 100%);padding:5px 15px}
+#game.arena #feed div[data-event=kill]{border-left:0;background:linear-gradient(105deg,var(--yel) 9px,#141516e6 9.5px);color:var(--ink)}
+@media (orientation:portrait){
+  #game.arena #top{top:max(10px,env(safe-area-inset-top))}#game.arena #bPause{left:12px;top:0}#game.arena #topbar{top:0;min-width:0;left:calc(50% + 24px)}
+  #game.arena #pubMap{top:calc(max(10px,env(safe-area-inset-top)) + 84px);left:12px}#game.arena #wbar{right:12px;top:calc(max(10px,env(safe-area-inset-top)) + 42px)}
+  #game.arena #honorHud{left:12px;top:calc(max(10px,env(safe-area-inset-top)) + 200px)}#game.arena.public #pubHud{right:12px;top:calc(max(10px,env(safe-area-inset-top)) + 90px);min-width:0}
+  #game.arena #hpw{left:10px;bottom:10px;width:130px}#game.arena #ammow{left:auto;right:10px;bottom:10px;min-width:0;transform:none}#game.arena #ammow :is(#wicon,#wname){display:none}
+  #game.arena .ctl#bFire{--d:92;right:26px;bottom:56px}#game.arena .ctl#bReload{right:134px;bottom:56px}#game.arena .ctl#bStance{right:206px;bottom:56px}
+  #game.arena .ctl#bAim{right:34px;bottom:160px}#game.arena .ctl#bNade{right:106px;bottom:160px}#game.arena .ctl#bHeal{right:178px;bottom:160px}#game.arena .ctl#bJump{right:34px;bottom:232px}
+  #game.arena .ctl#bTalk{left:14px;top:110px;right:auto;bottom:auto}#game.arena .ctl#bShop{left:86px;top:110px;right:auto;bottom:auto}
+}
+#game.arena #ammotxt::after{transform:translateY(calc(-1*var(--u)))}

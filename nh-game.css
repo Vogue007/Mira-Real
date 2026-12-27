@@ -63,30 +63,6 @@
 #game.public #loading{background:linear-gradient(180deg,#080d14c7,#080d1473 45%,#080d14e6),url(assets/modos/obelisco.webp) center 40%/cover #080d14;z-index:20}
 #game.public #loadTxt{font:italic 700 32px/1.1 BC,sans-serif;color:#ffdc91}#game.public #loadSub{font-size:16px;color:#fff}
 
-/* ===== Combate, celular deitado e computador ===== */
-@media (orientation:landscape){
-  #game.public{--sl:max(12px,env(safe-area-inset-left));--sr:max(12px,env(safe-area-inset-right));--st:max(10px,env(safe-area-inset-top));--sb:max(8px,env(safe-area-inset-bottom));--mp:clamp(92px,27vh,132px)}
-  /* esquerda: mapa, limite do campo; ao lado, a pausa */
-  #game.public #pubMap{left:var(--sl);top:var(--st)}
-  #game.public #honorHud{left:var(--sl);top:calc(var(--st) + var(--mp) + 6px);transform:none}
-  #game.public #honorHud .chip{gap:6px;padding:4px 8px 4px 7px;border-radius:7px;font-size:12px}#game.public #honorHud b{font-size:16px}
-  /* centro: tempo. Fora dele, nada fica entre o jogador e a mira */
-  #game.public #top{left:0;right:0;top:var(--st);justify-content:center;pointer-events:none}
-  #game.public #bPause{position:absolute;left:calc(var(--sl) + var(--mp) + 10px);top:0;width:44px;height:44px;min-width:44px}
-  #game.public #timer{min-height:38px;font-size:20px;letter-spacing:0;font-variant-numeric:tabular-nums}
-  #game.public.sv #alive{display:none}
-  #game.public #feed{left:var(--sl);right:auto;top:calc(var(--st) + var(--mp) + 42px);transform:none;justify-items:start;max-width:min(250px,30vw);text-align:left;font-size:12px}
-  #game.public #status{bottom:calc(var(--sb) + 48px);max-width:38vw;font-size:14px}
-  /* direita: vivos, abates e acumulado; logo abaixo, as armas */
-  #game.public #pubHud{left:auto;right:var(--sr);top:var(--st);transform:none;max-width:44vw;padding:4px 10px;border-right:3px solid #ffc557;border-radius:7px 0 0 7px;background:#0b0c10cc;text-align:right;white-space:normal;font-variant-numeric:tabular-nums}
-  #game.public.sv #pubHud{text-align:right}#game.public #pubHud b{font:700 15px/1.25 DM,sans-serif;color:#fff}#game.public #pubHud small{font:600 12px/1.3 DM,sans-serif;color:#ffdf8d}
-  #game.public #wbar{top:calc(var(--st) + 50px);right:calc(var(--sr) + 92px);max-width:none;flex-wrap:nowrap;gap:4px}
-  #game.public #wbar button{min-width:44px;min-height:44px;padding:0 6px}#game.public #wbar button span{display:none}
-  /* embaixo: vida à esquerda, munição junto do disparo */
-  #game.public #hpw{left:var(--sl);right:auto;bottom:var(--sb)}
-  #game.public #ammow{left:auto;right:calc(max(222px,env(safe-area-inset-right)) + 76px);bottom:var(--sb)}
-  #game.public #honorNote{width:min(60vw,560px)}
-}
 #pubHold>div{padding:20px 26px;border:1px solid #d9a4418c;background:#10151df2;clip-path:polygon(16px 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%,0 16px)}
 
 /* ===== Resultado ===== */

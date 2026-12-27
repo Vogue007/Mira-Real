@@ -22,7 +22,7 @@ export function qualityPicker(box, onChange) {
 }
 
 // ================= Minimapa =================
-const PX = 264, FULL = 792, K = FULL / SIZE, at = v => (v + SIZE / 2) * K; let base = null, canvas = null, drawn = 0;
+const PX = NHUD.PX, FULL = 792, K = FULL / SIZE, at = v => (v + SIZE / 2) * K; let base = null, canvas = null, drawn = 0;
 function ground() { // desenho fixo, feito uma vez; norte (-z) para cima
   const c = document.createElement('canvas'); c.width = c.height = FULL; const g = c.getContext('2d'); g.fillStyle = '#56733c'; g.fillRect(0, 0, FULL, FULL); g.lineCap = g.lineJoin = 'round';
   const line = (l, color, w) => { g.strokeStyle = color; g.lineWidth = w * K; g.beginPath(); l.forEach(([x, z], i) => g[i ? 'lineTo' : 'moveTo'](at(x), at(z))); g.stroke(); };
@@ -36,13 +36,14 @@ function ground() { // desenho fixo, feito uma vez; norte (-z) para cima
 export function showMap() { if (!canvas) { canvas = document.createElement('canvas'); canvas.id = 'pubMap'; canvas.width = canvas.height = PX; canvas.setAttribute('role', 'img'); canvas.setAttribute('aria-label', 'Mapa'); document.getElementById('game').appendChild(canvas); } base ||= ground(); canvas.hidden = false; drawn = 0; }
 export function hideMap() { if (canvas) canvas.hidden = true; }
 export function drawMap(me, foes, boxes) { // mostra só adversários que o servidor diz estarem à vista
-  const now = performance.now(); if (!canvas || canvas.hidden || now - drawn < 90) return; drawn = now; const g = canvas.getContext('2d'), view = Math.min(SIZE / 2, (round ? round.d0 / 2 : SIZE / 2) + 4), k = PX / 2 / view, m = v => (v + view) * k;
-  g.drawImage(base, at(-view), at(-view), view * 2 * K, view * 2 * K, 0, 0, PX, PX); const circle = r => { g.beginPath(); g.arc(m(0), m(0), Math.max(1, r * k), 0, 7); };
-  if (round) { const R = radiusAt(round, clock()), n = nextLimit(round, clock()); g.fillStyle = '#0a0d14a6'; g.beginPath(); g.rect(0, 0, PX, PX); g.arc(m(0), m(0), R * k, 0, 7, true); g.fill('evenodd'); if (n.d / 2 < R - .5) { g.setLineDash([7, 6]); g.strokeStyle = '#ffffffd9'; g.lineWidth = 2.5; circle(n.d / 2); g.stroke(); g.setLineDash([]); } g.strokeStyle = '#ffc94d'; g.lineWidth = 4; circle(R); g.stroke(); }
+  const now = performance.now(); if (!canvas || canvas.hidden || now - drawn < 90) return; drawn = now; const g = canvas.getContext('2d'), view = Math.min(SIZE / 2, round ? round.d0 / 2 : SIZE / 2), k = PX / 2 * NHUD.MAP / view, m = v => PX / 2 + v * k, far = PX / 2 / k, src = (at(far) - at(-far));
+  g.clearRect(0, 0, PX, PX); g.save(); g.beginPath(); g.arc(PX / 2, PX / 2, PX / 2 * NHUD.MAP + 1, 0, 7); g.clip(); g.fillStyle = '#56733c'; g.fillRect(0, 0, PX, PX); g.drawImage(base, at(-far), at(-far), src, src, 0, 0, PX, PX); const circle = r => { g.beginPath(); g.arc(m(0), m(0), Math.max(1, r * k), 0, 7); };
+  if (round) { const R = radiusAt(round, clock()), n = nextLimit(round, clock()); g.fillStyle = '#0a0d14a6'; g.beginPath(); g.rect(0, 0, PX, PX); g.arc(m(0), m(0), R * k, 0, 7, true); g.fill('evenodd'); if (n.d / 2 < R - .5) { g.strokeStyle = '#ffffffd9'; g.lineWidth = 2; circle(n.d / 2); g.stroke(); } g.strokeStyle = '#ffc94d'; g.lineWidth = 4; circle(R); g.stroke(); }
   const dot = (x, z, r, color) => { g.beginPath(); g.arc(m(x), m(z), r, 0, 7); g.fillStyle = color; g.fill(); g.lineWidth = 2; g.strokeStyle = '#0b1422'; g.stroke(); };
   g.save(); g.translate(m(0), m(0)); g.rotate(Math.PI / 4); g.fillStyle = '#ffd76b'; g.strokeStyle = '#1a1206'; g.lineWidth = 2.5; g.fillRect(-6, -6, 12, 12); g.strokeRect(-6, -6, 12, 12); g.restore(); // obelisco
-  for (const [x, z] of boxes) dot(x, z, 5, '#ffffff'); for (const [x, z] of foes) dot(x, z, 7, '#ff3b4e');
+  for (const [x, z] of boxes) dot(x, z, 5, '#ffffff'); for (const [x, z] of foes) dot(x, z, 7.6, '#ee3a4a');
   g.save(); g.translate(m(me.x), m(me.z)); g.save(); g.setLineDash([3, 6]); g.strokeStyle = '#ffe9b0b0'; g.lineWidth = 2; g.beginPath(); g.moveTo(0, 0); g.lineTo(m(0) - m(me.x), m(0) - m(me.z)); g.stroke(); g.restore(); g.rotate(-me.yaw); g.fillStyle = '#ffe14d4d'; g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, 54, -Math.PI / 2 - .62, -Math.PI / 2 + .62); g.fill(); g.lineWidth = 3; g.strokeStyle = '#0b1422'; g.fillStyle = '#ffd800'; g.beginPath(); g.moveTo(0, -21); g.lineTo(8, -8); g.lineTo(-8, -8); g.closePath(); g.fill(); g.stroke(); g.beginPath(); g.arc(0, 0, 9, 0, 7); g.fill(); g.lineWidth = 4; g.stroke(); g.restore();
+  g.restore(); NHUD.mapFrame(g);
 }
 
 // ================= Estado da partida =================
@@ -55,7 +56,7 @@ export function rescued(ms) { held = performance.now() + ms; }
 
 function banner(text, small) { notes.push([text, small]); if (!noteT) nextNote(); }
 function nextNote() { const n = notes.shift(); noteT = 0; if (!n || !on) { hud?.note.classList.remove('on'); return; } hud.note.innerHTML = '<b></b><span></span>'; hud.note.children[0].textContent = tr(n[0]); hud.note.children[1].textContent = n[1] ? tr(n[1]) : ''; hud.note.classList.remove('on'); void hud.note.offsetWidth; hud.note.classList.add('on'); noteT = setTimeout(nextNote, 2900); }
-function buildHud() { if (hud) return; const box = document.createElement('div'); box.id = 'honorHud'; box.innerHTML = '<div class="chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l7 18-7-4-7 4z"/></svg><b></b><i></i></div>'; const note = document.createElement('div'); note.id = 'honorNote'; note.setAttribute('role', 'status'); document.getElementById('game').append(box, note); hud = { box, note, arrow: box.querySelector('svg'), size: box.querySelector('b'), next: box.querySelector('i'), t: 0 }; }
+function buildHud() { if (hud) return; const box = document.createElement('div'); box.id = 'honorHud'; box.innerHTML = '<div class="chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l7 18-7-4-7 4z"/></svg><b></b><i></i><u class="hs"></u><em></em></div>'; const note = document.createElement('div'); note.id = 'honorNote'; note.setAttribute('role', 'status'); document.getElementById('game').append(box, note); hud = { box, note, arrow: box.querySelector('svg'), size: box.querySelector('b'), next: box.querySelector('i'), left: box.querySelector('em'), t: 0 }; }
 const time = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 
 export const link = { // chamado pelo arena.js
@@ -70,7 +71,7 @@ export const link = { // chamado pelo arena.js
     if (f >= FIELD.finalAt && !said.final) { said.final = true; banner('CONFRONTO FINAL'); snd.final(); }
     if (round.at + round.ms - t <= 30000 && !said.last && round.ms > 90000) { said.last = true; banner('ÚLTIMOS 30 SEGUNDOS'); snd.last(); }
     if (gap < FIELD.warnDistance && speed > 0 && f < FIELD.finalAt && n - warnAt > 14000 && !noteT) { warnAt = n; banner('APROXIME-SE DO CENTRO'); }
-    if (hud && n - hud.t > 120) { hud.t = n; const x = nextLimit(round, t), a = Math.atan2(-me.x, -me.z), front = Math.atan2(-Math.sin(me.yaw), -Math.cos(me.yaw)); hud.arrow.style.transform = `rotate(${(front - a) * 180 / Math.PI}deg)`; hud.size.textContent = Math.round(R * 2) + ' m'; hud.next.textContent = x.in > 0 ? '→ ' + Math.round(x.d) + ' m ' + tr('em') + ' ' + time(x.in) : tr('limite final'); hud.box.classList.toggle('near', gap < FIELD.warnDistance && speed > 0); }
+    if (hud && n - hud.t > 120) { hud.t = n; const x = nextLimit(round, t), a = Math.atan2(-me.x, -me.z), front = Math.atan2(-Math.sin(me.yaw), -Math.cos(me.yaw)); hud.arrow.style.transform = `rotate(${(front - a) * 180 / Math.PI}deg)`; hud.size.textContent = Math.round(R * 2) + ' m'; hud.next.textContent = x.in > 0 ? '→ ' + Math.round(x.d) + ' m' : tr('limite final'); hud.left.textContent = x.in > 0 ? time(x.in) : ''; hud.box.classList.toggle('near', gap < FIELD.warnDistance && speed > 0); }
   },
 };
 function pan(me, x, z) { const dx = x - me.x, dz = z - me.z, L = Math.hypot(dx, dz) || 1; if (L < .5 || (x === me.x && z === me.z)) { const q = Math.hypot(me.x, me.z) || 1; return (Math.cos(me.yaw) * me.x - Math.sin(me.yaw) * me.z) / q * .8; } return (Math.cos(me.yaw) * dx - Math.sin(me.yaw) * dz) / L * .8; }
