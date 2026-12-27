@@ -4,6 +4,8 @@
 (function () {
 const D = [
 // Salas em modo Real
+["Escolher desafio", "Choose challenge", "Elegir desafío"],
+["Escolha o valor, o mapa e chame seu time: de 1x1 a 5x5.", "Choose the amount and the map and call your team: 1v1 to 5v5.", "Elige el valor, el mapa y llama a tu equipo: de 1x1 a 5x5."],
 ["Desafio privado", "Private challenge", "Desafío privado"],
 ["Participantes", "Players", "Participantes"],
 ["Meu time", "My team", "Mi equipo"],
@@ -22,7 +24,7 @@ const D = [
 ["Não respondeu", "No answer", "No respondió"],
 ["Avisado no celular", "Notified on phone", "Avisado en el celular"],
 ["Convite na tela", "Invite on screen", "Invitación en pantalla"],
-["Sem o jogo aberto: envie o link", "Game not open: send the link", "Sin el juego abierto: envía el enlace"],
+["Jogo fechado: envie o link", "Game closed: send the link", "Juego cerrado: envía el enlace"],
 ["Cancelar convite", "Cancel invite", "Cancelar invitación"],
 ["Tirar do time", "Remove from team", "Quitar del equipo"],
 ["Voltar a receber convites de quem bloqueei", "Accept invites again from people I blocked", "Volver a recibir invitaciones de quienes bloqueé"],
@@ -155,6 +157,10 @@ const D = [
 ["Skin Neon", "Neon skin", "Skin Neón"],
 ["Skin Ouro", "Gold skin", "Skin Oro"],
 ["=Treino online", "Online training", "Entrenamiento online"],
+["=Treino Online", "Online Training", "Entrenamiento Online"],
+["=Arena pública", "Public arena", "Arena pública"],
+["=Indique e ganhe", "Refer and earn", "Invita y gana"],
+["Estamos preparando esta novidade.", "We are getting this ready.", "Estamos preparando esta novedad."],
 ["Vale Verde com jogadores e NPCs", "Green Valley with players and NPCs", "Vale Verde con jugadores y NPC"],
 ["Pontos de demonstração · sem valor real", "Demo points · no real value", "Puntos de demostración · sin valor real"],
 ["Treinar online", "Train online", "Entrenar online"],

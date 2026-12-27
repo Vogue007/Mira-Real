@@ -22,7 +22,6 @@ const remember = on => { try { on ? sessionStorage.setItem('nh_sala', Date.now()
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
 // ================= Tela =================
-const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'real-rooms.css?v=2'; document.head.append(css);
 function build() {
   if ($('salas')) return;
   const s = document.createElement('section'); s.className = 'screen nh'; s.id = 'salas';
@@ -63,7 +62,7 @@ function summary(box, o) { // antes de pagar: quanto sai, quanto pode voltar, a 
 function draw() {
   if (!$('salas')) return; const L = me?.limits, real = W()?.info?.real_money;
   $('srBalP').textContent = real ? 'Saldo da sua carteira NeewCoin.' : 'NC de teste: sem valor em dinheiro.'; $('srNc').textContent = me ? nc(me.nc) : '…';
-  $('srNew').hidden = !!room; $('srRoom').hidden = !room; if (room) return drawRoom();
+  $('salas').classList.toggle('inRoom', !!room); $('srNew').hidden = !!room; $('srRoom').hidden = !room; if (room) return drawRoom();
   if (L) { if (!L.camera && form.world === 'camera') form.world = 'arena'; const max = form.world === 'camera' ? L.camera_max : L.max; if (form.stake > max) form.stake = STAKES.filter(v => v <= max).pop() || L.min; for (const b of $('srStake').children) b.hidden = +b.dataset.v > max || +b.dataset.v < L.min; $('srWorld').children[1].disabled = !L.camera; }
   for (const [box, v] of [['srWorld', form.world], ['srMap', form.map], ['srSize', form.size], ['srStake', form.stake]]) for (const b of $(box).children) b.setAttribute('aria-pressed', b.dataset.v === String(v));
   for (const b of $('srMap').children) { const has = !me?.maps || me.maps.includes(b.dataset.v); b.disabled = !has; b.textContent = tr(MAPS.find(m => m[0] === b.dataset.v)[1]) + (has ? '' : ' · ' + tr('em breve')); }
@@ -87,7 +86,7 @@ function drawRoom() {
 const vacant = t => room.size - room.players.filter(p => p.team === t).length - room.invites.filter(i => i.team === t && i.state === 'sent').length;
 const inRoom = nick => room.players.some(p => p.name === nick) || room.invites.some(i => i.name === nick && i.state === 'sent'), callable = () => friends.team.filter(n => !inRoom(n));
 function guestRow(i) {
-  const d = el('div', 'srP srGuest'), text = i.state === 'no' ? 'Recusou' : i.state === 'late' ? 'Não respondeu' : i.how === 'phone' ? 'Avisado no celular' : i.how === 'game' ? 'Convite na tela' : 'Sem o jogo aberto: envie o link'; d.append(el('b', 'notr', i.name), el('span', i.state === 'sent' ? '' : 'off', text));
+  const d = el('div', 'srP srGuest'), text = i.state === 'no' ? 'Recusou' : i.state === 'late' ? 'Não respondeu' : i.how === 'phone' ? 'Avisado no celular' : i.how === 'game' ? 'Convite na tela' : 'Jogo fechado: envie o link'; d.append(el('b', 'notr', i.name), el('span', i.state === 'sent' ? '' : 'off', text));
   if (i.by === me.id || room.owner === me.id) { const b = el('button', '', '×'); b.type = 'button'; b.setAttribute('aria-label', tr('Cancelar convite') + ': ' + i.name); b.onclick = () => send({ t: 'uninvite', id: i.id }); d.append(b); } return d;
 }
 function drawFriends() {
@@ -156,8 +155,8 @@ async function pay(agreedCard) {
   if (room.world === 'camera' && !camOk) { // confere a câmera antes de cobrar
     try { (await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false })).getTracks().forEach(t => t.stop()); camOk = true; } catch (e) { return message('Sem acesso à câmera. Permita a câmera antes de pagar a entrada.'); }
   }
-  const o = { stake: room.stake, size: room.size, world: room.world };
-  if (!room) return; if (card) { paying = true; draw(); return send({ t: 'pay', ...o }); }
+  if (!room) return; const o = { stake: room.stake, size: room.size, world: room.world };
+  if (card) { paying = true; draw(); return send({ t: 'pay', ...o }); }
   G.nhModal('Confirmar entrada?', `Vamos descontar ${nc(o.stake)} da sua carteira. Você tem ${nc(me.nc)} e fica com ${nc(me.nc - o.stake)}. Se sua equipe perder ou desistir depois do início, você perde esse valor. Saindo antes do início, ele volta.`, 'Confirmar e pagar', () => { if (!room) return; paying = true; draw(); send({ t: 'pay', ...o }); });
 }
 function balance(n) { if (n == null || !me) return; me.nc = n; if (W()?.info) { W().info.balance = n; W().refresh(); } if ($('srNc')) $('srNc').textContent = nc(n); }

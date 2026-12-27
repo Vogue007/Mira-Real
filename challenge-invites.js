@@ -2,6 +2,7 @@
 const SERVER = window.NH_CONFIG?.salasReal, G = window.NHG, W = () => window.NHW, tr = s => window.NHI18N ? NHI18N.tr(s) : s;
 const nc = n => Number(n).toLocaleString(window.NHI18N?.locale || 'pt-BR', { maximumFractionDigits: 2 }) + ' NC';
 export const MAPS = [['vale', 'Vale Verde'], ['morro', 'Morro do Sol'], ['industrial', 'Área Industrial']];
+const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'real-rooms.css?v=2'; document.head.append(css); // também veste a sala
 let ws = null, user = null, retry = 0, retryT = 0, key = null, queue = [], shown = null, tick = 0, accept = null, asked = location.hash === '#convite', told = null;
 const send = m => { if (ws?.readyState === 1) ws.send(JSON.stringify(m)); }, visible = () => !document.hidden && !G.running;
 
