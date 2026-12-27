@@ -1,7 +1,8 @@
 // Carteira e compra de TESTE das arenas públicas (Etapa 04): NC fictícios, sem valor. Não usa a carteira oficial, banco, Pix, cartão nem cripto.
-// Só existe onde o config.js do pacote de testes tem carteiraTeste. O servidor calcula preço, taxa, saldo e estado; aqui só se mostra o que ele mandou.
+// Só existe onde o config.js tem carteiraTeste: um endereço, no pacote de testes, ou 'conta', no site oficial, onde a mesma simulação vale para a conta do jogador e fala pela conexão das salas. O servidor calcula preço, taxa, saldo e estado; aqui só se mostra o que ele mandou.
 const API = window.NH_CONFIG?.carteiraTeste, OFFICIAL = /^(www\.)?neewhonor\.com$/.test(location.hostname), KEY = 'nh_carteira_teste';
-export const on = !!API && !OFFICIAL;
+const CONTA = API === 'conta'; export const on = !!API && (CONTA || !OFFICIAL);
+let link = null; export const connect = f => { if (CONTA) link = f; return CONTA; }; // f(caminho, corpo): pergunta ao servidor das salas, que já conferiu a conta
 const G = window.NHG, L = (pt, en, es) => ({ en, es })[window.NHI18N?.lang] || pt, loc = () => window.NHI18N?.locale || 'pt-BR';
 const nc = n => `${Number(n).toLocaleString(loc())} ${L('NC de teste', 'test NC', 'NC de prueba')}`, num = n => Number(n).toLocaleString(loc()), usd = cents => 'US$ ' + (cents / 100).toLocaleString(loc(), { minimumFractionDigits: 2, maximumFractionDigits: 2 }), pct = bps => (bps / 100).toLocaleString(loc()) + '%';
 const signed = n => (n > 0 ? '+' : n < 0 ? '−' : '') + num(Math.abs(n)), when = ms => new Date(ms).toLocaleString(loc(), { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
@@ -22,11 +23,12 @@ const errorText = e => (ERR[e.code] || ERR.rede)();
 // ---------- Conta de teste: mora neste navegador, separada da conta oficial ----------
 let acct = null, making = null; try { acct = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
 async function call(path, body, auth = true) {
-  let r, m; try { r = await fetch(API + path, { method: body ? 'POST' : 'GET', cache: 'no-store', headers: auth ? { authorization: `Bearer ${acct.id}.${acct.key}` } : {}, body: body && JSON.stringify(body), signal: AbortSignal.timeout(12000) }); m = await r.json(); } catch (e) { throw Object.assign(new Error('rede'), { code: 'rede' }); }
+  let r, m; if (CONTA) { m = await link(path, body); if (m.erro) throw Object.assign(new Error(m.erro), { code: m.erro, data: m }); return m; }
+  try { r = await fetch(API + path, { method: body ? 'POST' : 'GET', cache: 'no-store', headers: auth ? { authorization: `Bearer ${acct.id}.${acct.key}` } : {}, body: body && JSON.stringify(body), signal: AbortSignal.timeout(12000) }); m = await r.json(); } catch (e) { throw Object.assign(new Error('rede'), { code: 'rede' }); }
   if (!r.ok) throw Object.assign(new Error(m.erro), { code: m.erro, data: m }); return m;
 }
 export function account(renew) {
-  if (renew) acct = null; if (acct) return Promise.resolve(acct);
+  if (CONTA) return Promise.resolve(null); if (renew) acct = null; if (acct) return Promise.resolve(acct);
   return making ||= call('/conta', {}, false).then(a => { acct = { id: a.id, key: a.key }; try { localStorage.setItem(KEY, JSON.stringify(acct)); } catch (e) {} return acct; }).finally(() => { making = null; });
 }
 const ask = async (path, body) => { await account(); try { return await call(path, body); } catch (e) { if (e.code !== 'chave') throw e; await account(true); return call(path, body); } }; // o servidor de teste foi apagado: começa outra conta, com saldo zero
