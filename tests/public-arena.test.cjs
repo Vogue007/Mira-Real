@@ -13,4 +13,5 @@ for (const f of ['index.html', 'i18n.js', 'admin/index.html']) assert.equal(bann
 const vm3 = read('vm3d.js'), fx = read('combat-fx.js'), fv = /combat-fx\.js(\?v=\d+)/;
 assert.equal(fv.exec(arena)[1], fv.exec(vm3)[1], 'combat-fx.js importado com versões diferentes: os efeitos não apareceriam'); assert(sw.includes("'combat-fx.js'"));
 for (const n of /NAMES = \[([^\]]+)\]/.exec(fx)[1].match(/\w+/g)) assert(fs.existsSync(path.join(__dirname, '../assets/fx', n + '.efk')), 'falta o efeito ' + n);
+assert.doesNotMatch(read('light-models.js').replace(/\/\/.*/g, ''), /userData/, 'modelo leve em userData quebra ao copiar o personagem');
 console.log('PASS: arena pública (cache, armas, versões, ranking e loja)');
