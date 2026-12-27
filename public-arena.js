@@ -3,7 +3,7 @@
 // O acesso ao jogo é por window.NHG (index.html); ARENA chama o objeto "link" durante a partida.
 const G = window.NHG, $ = id => document.getElementById(id);
 const local = ['localhost', '127.0.0.1'].includes(location.hostname);
-const SERVER = local && new URLSearchParams(location.search).get('arena') || 'wss://arena.neewhonor.com/oficial-ws';
+const SERVER = local && new URLSearchParams(location.search).get('arena') || window.NH_CONFIG?.testArena || 'wss://arena.neewhonor.com/oficial-ws'; // testArena: só no pacote de testes
 const WEAPONS = ['pistol', 'rifle', 'sniper', 'mpistol', 'smg', 'carbine']; // mesma ordem do arena.js e do servidor
 const COLORS = ['#e53935', '#1e63e5', '#2fa84f', '#f5d000', '#ff7a00', '#8e3bd1', '#f2f2f2'];
 // Desafio modo Real: mesma arena, valendo NC. O endereço do servidor vem do config.js e só existe na homologação.
@@ -21,6 +21,8 @@ import * as REC from './public-clip.js?v=1';
 import { showMap, hideMap, drawMap } from './public-minimap.js?v=2';
 let byNpc = false; // quem eliminou foi um NPC: não existe tela para gravar
 let server = 0, points = null, entryNow = 0; // server >= 3: granada e números da rodada
+let H = null, field = null; // H: honor-play.js, quando o servidor usa o mapa do Campo de Honra; field: a barreira desta partida
+let heals = null, healT = 0; // recarga de vida, se o servidor tiver: { n: usos, on: fim da magia, wait: fim da espera }
 let v2 = false; // servidor com corrida e caixa de munição (avisa mandando 'boxes' na entrada)
 let boxes = new Map(), stage = '', beat = 0, leaving = false, reported = null;
 let q = 0, lastInput = 0, jumped = false, track = [], minOff = null, offAt = 0, latest = null, pots = new Map(), roster = new Map(), inflight = {};
@@ -53,7 +55,7 @@ function build() {
 <button type="button" id="pubClip" hidden>Ver como você caiu</button>
 <div id="pubCards"></div></div></main>`;
   document.body.insertBefore(s, $('game'));
-  $('pubBack').onclick = close; $('pubResume').onclick = () => begin(); $('pubClip').onclick = () => clip && import('./public-replay.js?v=4').then(m => m.showReplay(clip, byNpc)).catch(() => message('Não consegui abrir o replay.'));
+  $('pubBack').onclick = close; $('pubResume').onclick = () => begin(); $('pubClip').onclick = () => clip && import('./public-replay.js?v=5').then(m => m.showReplay(clip, byNpc, H)).catch(() => message('Não consegui abrir o replay.'));
   $('pubCards').onclick = e => { const b = e.target.closest('[data-entry]'); if (b && !b.disabled) confirmEntry(+b.dataset.entry); };
 }
 function dress() { // textos de cada modo
@@ -72,7 +74,7 @@ function cards() {
   arenas.forEach((a, i) => { const c = box.children[i], b = c.querySelector('button'), full = a.players >= a.capacity;
     c.querySelector('p').textContent = `${a.players} / ${a.capacity} jogadores` + (a.npcs ? ` + ${a.npcs} NPCs` : '') + (a.left != null ? ` · ${Math.ceil(a.left / 60000)} min restantes` : '');
     b.disabled = full || a.expired || want !== null || active !== null; b.textContent = full ? 'Cheia' : a.expired ? 'Encerrando' : 'Entrar'; });
-  $('pubNpc').hidden = !arenas.some(a => a.npcs); $('pubResume').hidden = active === null || inGame;
+  $('pubNpc').hidden = !arenas.some(a => a.npcs); if (H) $('pubNpc').textContent = 'Junto com os jogadores há NPCs, adversários controlados pelo computador, que caçam quem está jogando.'; // no mapa novo a quantidade varia $('pubResume').hidden = active === null || inGame;
 }
 export function open(mode) { const next = mode === true && !!REAL_SERVER; if (next !== real) { drop(); id = active = want = points = null; arenas = []; keep(); } real = next; if (real) { id = null; points = W()?.info ? W().balance() : null; } build(); dress(); wanted = true; clip = null; $('pubClip').hidden = true; G.show('pub'); $('pub').scrollTop = 0; message(ws?.readyState === 1 ? '' : 'Conectando…'); connect(); cards(); }
 function close() { hideResult(); wanted = false; want = null; drop(); G.show('menu'); }
@@ -94,7 +96,8 @@ function confirmEntry(entry) {
   G.nhModal('Confirmar entrada?', `Vamos descontar ${pts(entry)} pontos do seu saldo de demonstração. Você tem ${pts(have)} e fica com ${pts(have - entry)}. Sua carteira NeewCoin não é usada.`, 'Confirmar e entrar', () => { hideResult(); enter(entry); });
 }
 function confirmReal(entry) {
-  if (points == null) return message('Conectando…'); if (blocked) return fail(blocked); if (points < entry) return fail('no_points', entry);
+  if (points == null) return message('Conectando…'); if (blocked) return fail(blocked);
+  if (needMap && !H) { honor({ map: 'honra' }); return message('Baixando o mapa da arena. Tente de novo em alguns segundos.'); } // sem o mapa certo ninguém paga entrada if (points < entry) return fail('no_points', entry);
   G.nhModal('Confirmar entrada?', `Vamos descontar ${pts(entry)} NC da sua carteira. Você tem ${pts(points)} NC e fica com ${pts(points - entry)} NC. Se for eliminado, você perde esse valor. Saindo antes de eliminar alguém, ele volta.`, 'Confirmar e entrar', () => { hideResult(); enter(entry); });
 }
 let blocked = null;
@@ -108,7 +111,7 @@ async function joinReal() {
   if (!auth) { wanted = false; drop(); return message(REAL_ERRORS.login); } send({ t: 'join', auth, char: G.myChar() });
 }
 function result(r) { if (real) r.unit = W()?.info?.real_money ? 'NC' : 'NC de teste'; finish(); message('Escolha uma arena para entrar.'); cards();
-  showResult({ balance: points, ...r, entry: r.entry ?? (entryNow || 10) }, { again: () => confirmEntry(r.entry || entryNow || 10), close: () => { hideResult(); film = null; }, clip: () => { quiet(); if (film) REC.play(film); else if (clip) import('./public-replay.js?v=4').then(m => m.showReplay(clip, byNpc)).catch(() => message('Não consegui abrir o replay.')); } }, G.sfx, G.myFile()); }
+  showResult({ balance: points, ...r, entry: r.entry ?? (entryNow || 10) }, { again: () => confirmEntry(r.entry || entryNow || 10), close: () => { hideResult(); film = null; }, clip: () => { quiet(); if (film) REC.play(film); else if (clip) import('./public-replay.js?v=5').then(m => m.showReplay(clip, byNpc, H)).catch(() => message('Não consegui abrir o replay.')); } }, G.sfx, G.myFile()); }
 // ================= Gravação da eliminação =================
 // film: vídeo pronto para ver { blob, type, secs, note }. Quem elimina guarda o seu e manda uma cópia para quem caiu.
 let film = null, mine = null, saveT = 0, ups = [], waitT = 0, asked = 0;
@@ -130,7 +133,7 @@ function enter(entry) {
   if (id) send({ t: 'enter', entry }); else if (real) return; else send({ t: 'join', name: G.name(), char: G.myChar() });
 }
 const on = {
-  hello(m) { v2 = false; server = m.v | 0; if (reported) { send(reported); reported = null; } retry = 0; minOff = null; if (real) joinReal(); else if (id) send({ t: 'resume', ...id, name: G.name(), char: G.myChar() }); else { message('Escolha uma arena para entrar.'); }
+  hello(m) { v2 = false; server = m.v | 0; needMap = m.map === 'honra'; honor(m); heals = m.heals ? { n: m.heals, on: 0, wait: 0 } : null; drawHeals(); if (reported) { send(reported); reported = null; } retry = 0; minOff = null; if (real) joinReal(); else if (id) send({ t: 'resume', ...id, name: G.name(), char: G.myChar() }); else { message('Escolha uma arena para entrar.'); }
     send({ t: 'list' }); clearInterval(listT); listT = setInterval(() => { if (!inGame && !document.hidden) send({ t: 'list' }); }, 2000); },
   list(m) { arenas = m.arenas; cards(); },
   joined(m) {
@@ -147,6 +150,9 @@ const on = {
     if (inGame) finish(); message(m.missed === 'eliminated_while_disconnected' ? 'Você foi eliminado enquanto estava desconectado.' : m.missed ? 'A rodada terminou enquanto você estava desconectado.' : 'Escolha uma arena para entrar.');
     cards(); if (want !== null) send({ t: 'enter', entry: want });
   },
+  heals(m) { if (!heals) return; heals.n = m.n; heals.wait = performance.now() + (m.wait || 0); drawHeals(); },
+  heal(m) { if (!inGame) return; if (window.ARENA?.on) ARENA.heal(m.i, true); if (m.i !== id.id || !heals) return; heals.n--; heals.on = performance.now() + m.ms; healSound(true); $('game').classList.add('healing'); drawHeals(); },
+  healend(m) { if (!inGame) return; if (window.ARENA?.on) ARENA.heal(m.i, false, m.ok); if (m.i !== id.id || !heals) return; heals.on = 0; $('game').classList.remove('healing'); if (m.ok) healSound(false); if (!ending) G.status(m.ok ? 'Vida recuperada' : 'Recarga de vida interrompida', 1300); drawHeals(); },
   boxes(m) { v2 = true; boxes = new Map(m.b.map(b => [b[0], b])); if (inGame) showBoxes(); },
   box(m) { boxes.set(m.b[0], m.b); if (!inGame) return; showBoxes(); if (window.ARENA?.on && Math.hypot(m.b[1] - ARENA.me.x, m.b[2] - ARENA.me.z) < 40) G.feed('📦 Caixa de munição no chão — vá até ela!'); },
   unbox(m) { boxes.delete(m.id); if (window.ARENA?.on) ARENA.removeLoot(m.id, !!m.by); },
@@ -157,6 +163,8 @@ const on = {
   blast(m) { if (inGame) for (const h of m.hits) G.confirm(false, h.kill, h.dmg); },
   entered(m) { active = entryNow = m.entry; want = null; balance(m.balance); q = 0; track = []; latest = null; pots.clear(); boxes.clear(); if (wanted) begin(m); },
   roster(m) { roster = new Map(m.p.map(([i, name, char, npc]) => [i, { name, char, npc: !!npc }])); if (inGame) players(); },
+  field(m) { field = m; if (H && inGame) H.setField(m); },
+  rescue(m) { H?.rescued(m.ms); if (inGame) G.status('Você ficou preso e voltou para um lugar livre', 1600); },
   state(m) { state(m); },
   shot(m) {
     if (!inGame) return; const P = G.room.players.find(p => p.id === m.i);
@@ -174,12 +182,13 @@ const on = {
     const lost = { kind: 'lose', prize: m.lost ?? entryNow, entry: m.entry, kills: m.kills, by: m.by, nade: m.nade }; if (m.rec) waitFilm(m.rec, m.by);
     ending = true; G.down(m.by); setTimeout(() => { if (ending) result({ ...lost, clip: asked ? { text: 'Recebendo a gravação…', wait: true } : film || clip ? { text: 'Ver como você caiu' } : null }); }, 2000);
   },
-  end(m) { active = null; balance(m.balance); clip = null; if (inGame) { saveKill(); const p = mine; result({ kind: m.received > entryNow ? 'win' : 'safe', prize: m.received, entry: m.entry, kills: m.kills, fee: m.fee, last: m.last, clip: p && { text: 'Preparando a gravação…', wait: true } });
+  end(m) { active = null; if (inGame && H && field) { H.celebrate(); const go = on.closeEnd; clearTimeout(endT); endT = setTimeout(() => go(m), 1500); return; } on.closeEnd(m); },
+  closeEnd(m) { balance(m.balance); clip = null; if (inGame) { saveKill(); const p = mine; result({ kind: m.received > entryNow ? 'win' : 'safe', prize: m.received, entry: m.entry, kills: m.kills, fee: m.fee, last: m.last, clip: p && { text: 'Preparando a gravação…', wait: true } });
     p?.then(c => { if (mine !== p) return; if (c) film = { ...c, note: 'Gravação real da sua tela na última eliminação.' }; clipButton(c && { text: 'Ver sua eliminação' }); }); return; }
     over(`Rodada encerrada. Você recebeu ${pts(m.received)} ${unit()}` + (m.fee ? `, já com a taxa de 20% sobre o ganho.` : '.')); },
   settling() { if (inGame) G.status('Rodada encerrada. Conferindo os valores…', 6000); },
-  refund(m) { active = null; balance(m.balance); clip = null; hideResult(); over(m.pending ? 'A rodada foi interrompida. Sua entrada volta para a carteira em alguns minutos.' : 'A rodada foi interrompida e sua entrada voltou para a carteira.'); },
-  left(m) { active = null; balance(m.balance); clip = null; over('Você saiu e recebeu sua entrada de volta.'); },
+  refund(m) { field = null; active = null; balance(m.balance); clip = null; hideResult(); over(m.pending ? 'A rodada foi interrompida. Sua entrada volta para a carteira em alguns minutos.' : 'A rodada foi interrompida e sua entrada voltou para a carteira.'); },
+  left(m) { field = null; active = null; balance(m.balance); clip = null; over('Você saiu e recebeu sua entrada de volta.'); },
   error(m) {
     if (real && m.error !== 'must_stay') { want = null; if (m.balance != null) balance(m.balance); if (m.error === 'elsewhere') { wanted = false; active = null; if (inGame) finish(); drop(); } fail(m.error); cards(); return; }
     if (m.error === 'unknown_session') { id = null; keep(); active = null; if (inGame) over('O servidor reiniciou e a partida terminou.'); else message('Escolha uma arena para entrar.'); if (want !== null) enter(want); else cards(); return; }
@@ -188,7 +197,11 @@ const on = {
   },
 };
 function over(text) { finish(); $('pubClip').hidden = !clip; message(text); cards(); }
-function finish() { ending = false; if (!inGame) return; inGame = false; hideMap(); saveKill(); mark(false); G.stop(); G.show('pub'); }
+let endT = 0;
+// Servidor com o mapa novo: baixa os arquivos dele. O mapa antigo continua valendo para o servidor antigo.
+let honorLoad = null, needMap = false;
+function honor(m) { if (m.map !== 'honra') { H = null; return; } honorLoad ||= import('./honor-play.js?v=1').then(h => { H = h; build(); if (!$('pub').querySelector('.honorGfx')) h.qualityPicker($('pub').querySelector('.pg')); return h; }); honorLoad.then(h => { H = h; if (m.dev && !/^(www\.)?neewhonor\.com$/.test(location.hostname)) import('./honor-dev.js').then(d => d.panel({ send, H, G, enter })).catch(() => {}); }).catch(() => { honorLoad = null; }); }
+function finish() { ending = false; $('game').classList.remove('healing'); if (heals) heals.on = 0; if (!inGame) return; inGame = false; clearTimeout(endT); field = null; H?.finish(); hideMap(); saveKill(); mark(false); G.stop(); G.show('pub'); }
 function abandon() { finish(); close(); }
 
 // ================= Partida =================
@@ -200,25 +213,43 @@ function players() { // junta quem está na arena com quem acabou de cair (a que
   G.room.players = out; G.drawAlive();
 }
 function fall(p) { if (!p.alive || p.id === id.id) return; p.alive = false; p.hp = 0; p.fellAt = performance.now(); setTimeout(() => { if (inGame) players(); }, 3100); }
-function begin(at) {
-  if (active === null || inGame) return; hideResult(); inGame = true; ending = false; inflight = {}; stage = 'load'; mark(true); $('pubNote').hidden = true; $('pubHud').textContent = '';
+async function begin(at) {
+  if (active === null || inGame) return; if (honorLoad) await honorLoad.catch(() => {}); if (active === null || inGame) return; hideResult(); inGame = true; ending = false; inflight = {}; stage = 'load'; mark(true); $('pubNote').hidden = true; $('pubHud').textContent = '';
   if (!roster.has(id.id)) roster.set(id.id, { name: G.name(), char: G.myChar() });
-  let n = 0; const room = { code: '', world: 'arena', map: 'vale', mode: 'ffa', time: 600, state: 'playing', endAt: Date.now() + 600000, players: [...roster].map(([i, r]) => mk(i, r, n++)) };
-  $('game').classList.toggle('nonade', server < 3);
-  G.start(id.id, room, link).then(() => { if (!inGame || !window.ARENA?.on) return; stage = 'play'; showBoxes(); showMap(); if (at) ARENA.place(at.x, 0, at.z, at.yaw); track = []; if (latest) { const m = latest.p.find(p => p[0] === id.id); if (m) ARENA.place(m[1], m[2], m[3], at ? at.yaw : m[4]); G.hp(latest.hp); }
+  let n = 0; const room = { code: '', world: 'arena', map: H ? 'honra' : 'vale', mode: 'ffa', time: 600, state: 'playing', endAt: Date.now() + 600000, players: [...roster].map(([i, r]) => mk(i, r, n++)) };
+  $('game').classList.toggle('nonade', server < 3); $('game').classList.toggle('canheal', !!heals); drawHeals();
+  G.start(id.id, room, link).then(() => { if (!inGame || !window.ARENA?.on) return; stage = 'play'; showBoxes(); if (H) { H.begin(); H.setField(field); } else showMap(); if (at) ARENA.place(at.x, at.y || 0, at.z, at.yaw); track = []; if (latest) { const m = latest.p.find(p => p[0] === id.id); if (m) ARENA.place(m[1], m[2], m[3], at ? at.yaw : m[4]); G.hp(latest.hp); }
     G.feed('Todos contra todos: ande com o dedo esquerdo, mire com o direito'); });
+}
+// ================= Recarga de vida =================
+// O servidor decide tudo: quantas restam, quanto a vida sobe e quando para. Aqui ficam o botão, o som e o brilho na tela.
+$('bHeal').addEventListener('pointerdown', e => { e.preventDefault(); heal(); });
+addEventListener('keydown', e => { if (inGame && !e.repeat && (e.key === 'h' || e.key === 'H') && !document.querySelector('dialog[open]')) heal(); });
+function heal() {
+  if (!inGame || ending || !heals || !window.ARENA?.on || heals.on || !latest) return; const wait = heals.wait - performance.now();
+  if (heals.n < 1) return G.status('Sem recargas de vida', 1000); if (latest.hp >= 100) return G.status('Sua vida está cheia', 1000);
+  if (wait > 0) return G.status(`Próxima recarga de vida em ${Math.ceil(wait / 1000)} s`, 1000); send({ t: 'heal' });
+}
+function drawHeals() {
+  clearTimeout(healT); const b = $('bHeal'); if (!b) return; if (!heals) { $('game').classList.remove('canheal'); return; }
+  const wait = Math.ceil((heals.wait - performance.now()) / 1000), busy = heals.on > performance.now(); $('healN').textContent = heals.n && wait > 0 && !busy ? wait + ' s' : heals.n;
+  b.classList.toggle('on', busy); b.classList.toggle('off', !busy && (heals.n < 1 || wait > 0)); if (wait > 0) healT = setTimeout(drawHeals, 250);
+}
+function healSound(begin) { // acorde suave que sobe durante a magia
+  const s = G.sfx(); if (!s) return; const { ac, bus } = s, t = ac.currentTime;
+  (begin ? [523, 659, 784, 1047, 1319, 1568] : [1047, 1568, 2093]).forEach((f, i) => { const o = ac.createOscillator(), g = ac.createGain(), at = t + i * (begin ? .42 : .07); o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(.09, at + .03); g.gain.exponentialRampToValueAtTime(.001, at + 1.1); o.connect(g).connect(bus); o.start(at); o.stop(at + 1.15); });
 }
 function showBoxes() { if (window.ARENA?.on) for (const [i, x, z, y] of boxes.values()) ARENA.addLoot(i, x, z, y); }
 function state(m) {
   latest = m; if (m.q > q) q = m.q; if (!inGame) return;
   // relógio: menor atraso visto há pouco tempo = chegada sem oscilação da rede
-  const now = performance.now(), off = now - m.n; minOff = minOff === null ? off : Math.min(off, minOff + (now - offAt) * .01); offAt = now;
+  const now = performance.now(), off = now - m.n; minOff = minOff === null ? off : Math.min(off, minOff + (now - offAt) * .01); offAt = now; H?.setClock(minOff);
   if (m.left != null) G.room.endAt = Date.now() + m.left;
   pots = new Map(m.v); if (!ending) G.hp(m.hp);
   $('pubHud').textContent = (real ? `Em jogo: ${pts(m.pot)} NC` : `Seus pontos: ${pts(m.pot)}`) + ` · Maiores: ${m.top.map(pts).join(' / ')}`;
   if (!window.ARENA?.on) return;
   if (real) { const seen = new Set(m.p.map(p => p[0])); for (const i of roster.keys()) if (!seen.has(i) && i !== id.id) ARENA.onNet({ t: 's', i, gone: true }); }
-  drawMap(ARENA.me, m.p.filter(p => pots.has(p[0])).map(p => [p[1], p[3]]), [...boxes.values()].map(b => [b[1], b[2]]));
+  (H || { drawMap }).drawMap(ARENA.me, m.p.filter(p => pots.has(p[0])).map(p => [p[1], p[3]]), [...boxes.values()].map(b => [b[1], b[2]]));
   for (const p of m.p) if (p[0] === id.id) { if (!ending) reconcile(p, m.q); } else ARENA.onNet({ t: 's', i: p[0], p: [p[1], p[3]], v: p[2], y: p[4], q: p[5], s: p[6], w: p[7], at: m.n + minOff });
 }
 // Compara onde o servidor me vê com onde eu estava quando mandei aquele comando e corrige aos poucos.
@@ -236,10 +267,11 @@ const link = {
   delay: DELAY, get record() { return canRecord() ? { side: 640, fps: 20, bps: 800000 } : null; }, // gravação leve, para não pesar no celular
   slow() { if (window.CLIP?.on) CLIP.stop(true); }, // sem folga: a gravação para e o replay vira reconstrução
   pace(p) { send({ t: 'pace', ...p, os, lite: lite(), rec: !!window.CLIP?.on }); },
-  get lite() { return lite(); }, get canRun() { return v2; }, get canNade() { return server >= 3; },
+  get lite() { return lite(); }, get canRun() { return v2; }, get canNade() { return server >= 3; }, get canHeal() { return !!heals; },
   nade(a, p, o, m) { send({ t: 'nade', a, p, o, m }); },
   lost() { if (!inGame || leaving) return; leaving = true; stage = stage || 'play'; mark(true); clearInterval(beat); try { sessionStorage.setItem('nh_pub_gpu', '1'); } catch (e) {} location.reload(); }, // o celular derrubou o 3D: abre de novo mais leve
-  async prepare() { const [maps, vale] = await Promise.all([import('./maps.js?v=14'), import('./public-map.js?v=2')]); maps.MAPS.vale = vale.PUBLIC_MAP; },
+  async prepare() { const [maps, vale] = await Promise.all([import('./maps.js?v=14'), import('./public-map.js?v=3')]); maps.MAPS.vale = vale.PUBLIC_MAP; if (H) await H.prepare(maps.MAPS, k => { if ($('loadSub')) $('loadSub').textContent = Math.round(k * 100) + '%'; }); },
+  push(me, h, dt) { if (!ending) H?.link.push(me, h, dt); }, frame(dt, cam) { H?.link.frame(dt, cam); H?.view?.(cam, dt); },
   input(c, me) {
     const now = performance.now(); if (ending || now - lastInput < 50 || ws?.readyState !== 1) return; lastInput = now;
     const r = (v, n) => Math.round(v * n) / n; send({ t: 'input', q: ++q, x: r(c.x, 100), y: r(c.y, 100), a: r(c.a, 1000), p: r(c.p, 1000), s: c.s, i: c.i, r: c.r || undefined, w: c.w, j: jumped || undefined }); jumped = false;

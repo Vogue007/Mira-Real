@@ -22,6 +22,15 @@
 #pubNote{padding:10px 12px;border-radius:10px;background:#3a2c08;color:#ffdf8d!important}
 /* fim de rodada */
 #game.public.nonade #bNade{display:none!important}
+/* recarga de vida */
+#bHeal,#healGlow{display:none}
+#game.public.canheal #bHeal{display:block;right:max(190px,env(safe-area-inset-right));bottom:max(150px,env(safe-area-inset-bottom));width:60px;height:60px;font-size:12px;line-height:1.1;border-color:#5cf2a0;color:#c9ffe0;background:#0d3a2470}
+#bHeal b{font-size:15px;color:#fff}#game.public #bHeal.off{opacity:.5;border-color:#ffffff80}#game.public.dead #bHeal{display:none}
+#game.public #bHeal.on{background:#2fd98299;box-shadow:0 0 22px #5cf2a0}
+#game.healing #healGlow{display:block;position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 55%,transparent 46%,#2fe08a38 76%,#6dffb87a 100%),linear-gradient(0deg,#ffe58a30,transparent 32%);animation:healGlow 1s ease-in-out infinite alternate}
+#game.healing #hpbar{box-shadow:0 0 14px #5cf2a0}#game.healing #hptxt{color:#8dffc4}
+@keyframes healGlow{from{opacity:.55}}
+@media(prefers-reduced-motion:reduce){#game.healing #healGlow{animation:none}}
 #pubResult{position:fixed;inset:0;z-index:40;display:grid;grid-template-rows:minmax(0,1fr) auto;overflow:hidden auto;background:radial-gradient(circle at 50% 28%,#3b2c10,#0a101b 68%);color:#fff;animation:prIn .35s both}
 #pubResult.lose{background:radial-gradient(circle at 50% 28%,#3a1018,#090c14 68%)}#pubResult.safe{background:radial-gradient(circle at 50% 28%,#123047,#0a101b 68%)}
 #pubResult>canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
@@ -41,3 +50,20 @@
 @media(orientation:landscape) and (min-width:560px){#pubResult{grid-template:minmax(0,1fr)/minmax(0,38fr) minmax(0,62fr);padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}.prRays{left:20%;top:50%}.prHero img{max-height:100dvh;height:96dvh}.prBody{background:none;gap:6px;padding:8px 18px}#pubResult h1{font-size:clamp(38px,15dvh,72px)}#pubResult.safe h1{font-size:clamp(30px,11dvh,54px)}.prPrize strong{font-size:clamp(38px,15dvh,66px)}.prActs{width:min(100%,520px);grid-template-columns:1fr 1fr}#prAgain{grid-column:1/-1;min-height:48px}}
 @keyframes prIn{from{opacity:0}}@keyframes prSpin{to{rotate:360deg}}@keyframes prStamp{from{opacity:0;scale:2.2}}@keyframes prRise{from{opacity:0;translate:0 60px}}@keyframes prFall{from{opacity:0;translate:0 -30px;rotate:4deg}}
 #pubResult [hidden]{display:none!important}
+/* Campo de Honra */
+#honorHud{position:absolute;z-index:2;top:calc(78px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);pointer-events:none}
+#honorHud .chip{display:flex;align-items:center;gap:8px;padding:5px 12px 5px 9px;border:1px solid #d9a44180;border-radius:999px;background:#0b0c10c4;color:#fff;font:700 13px DM,sans-serif;white-space:nowrap}
+#honorHud svg{width:16px;height:16px;fill:#ffcf6b;flex:none}
+#honorHud b{color:#ffdf8d;font:italic 700 17px BC,sans-serif;font-variant-numeric:tabular-nums}
+#honorHud i{font-style:normal;color:#e9edf3;font-variant-numeric:tabular-nums}
+#honorHud .near{border-color:#ffcf6b;background:#3a2806d9}
+#honorNote{position:absolute;z-index:3;left:50%;top:max(21%,132px);transform:translate(-50%,-50%);display:grid;justify-items:center;gap:2px;width:min(92vw,720px);text-align:center;pointer-events:none;opacity:0}
+#honorNote b{padding:0 .3em;color:#ffe3a0;font:italic 700 clamp(25px,5.6vmin,46px)/1.05 BC,sans-serif;letter-spacing:.02em;text-shadow:0 2px 0 #3b2600,0 0 18px #000c}
+#honorNote span{color:#fff;font:700 clamp(12px,2.6vmin,16px)/1.3 DM,sans-serif;text-shadow:0 1px 4px #000}
+#honorNote.on{animation:honorNote 2.8s both}
+#game.dead #honorNote,#game.dead #honorHud,#honorHud[hidden],#honorNote[hidden]{display:none}
+@keyframes honorNote{0%{opacity:0;transform:translate(-50%,-50%) scale(1.12)}10%,78%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-58%)}}
+@media(prefers-reduced-motion:reduce){@keyframes honorNote{0%,100%{opacity:0}10%,80%{opacity:1}}}
+.honorGfx{display:grid;gap:8px;padding:12px 14px;border:1px solid #ffffff1f;border-radius:14px;background:#0b142299}
+.honorGfx div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.honorGfx button{min-height:44px;padding:0 4px;font-size:14px;background:#1b2536;color:#dbe4f0;border:1px solid #ffffff24}
+.honorGfx button[aria-pressed=true]{background:linear-gradient(135deg,#ffe39a,#ffca5c);color:#241900;border-color:transparent}.honorGfx small{color:var(--muted)}

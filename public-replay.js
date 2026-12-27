@@ -3,11 +3,11 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/meshopt_decoder.module.js';
 import { clone as cloneModel } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/utils/SkeletonUtils.js';
-import { PUBLIC_MAP } from './public-map.js?v=2';
+import { PUBLIC_MAP } from './public-map.js?v=3';
 
 const FILES = { luna: 'lunar', raven: 'shadow', atlas: 'obsidian', maya: 'ember', kaio: 'neon' };
 let current = null;
-export function showReplay(clip, npc) {
+export function showReplay(clip, npc, honor) {
   if (!clip?.frames?.length) return;
   current?.close();
   const wrap = document.createElement('div'); wrap.id = 'pubReplay';
@@ -16,7 +16,7 @@ export function showReplay(clip, npc) {
   const replayButton = document.createElement('button'), closeButton = document.createElement('button'); replayButton.type = closeButton.type = 'button'; replayButton.textContent = 'Rever'; closeButton.textContent = 'Fechar';
   bar.append(replayButton, closeButton); wrap.append(canvas, note, bar); document.getElementById('pub').appendChild(wrap);
   const renderer = new THREE.WebGLRenderer({ canvas, antialias:false }); renderer.setSize(640,360,false); renderer.setPixelRatio(1);
-  const { scene } = PUBLIC_MAP.build(); const camera = new THREE.PerspectiveCamera(60,16/9,.05,600); camera.rotation.order='YXZ';
+  const own = honor?.replayScene?.(renderer), { scene } = own || PUBLIC_MAP.build(); const camera = new THREE.PerspectiveCamera(60,16/9,.05,600); camera.rotation.order='YXZ';
   const figures = new Map(), frames = clip.frames, duration = Math.max(1000,frames.at(-1).at - frames[0].at);
   const tracer = new THREE.Line(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:0xffbd63})); tracer.visible=false; scene.add(tracer);
   let raf = 0, begin = 0, lastDraw = 0, closed = false;
@@ -66,7 +66,7 @@ export function showReplay(clip, npc) {
   function start() { cancelAnimationFrame(raf); begin=0; lastDraw=0; raf=requestAnimationFrame(draw); }
   function close() {
     if (closed) return; closed=true; cancelAnimationFrame(raf);
-    scene.traverse(o => { o.geometry?.dispose(); if (Array.isArray(o.material)) o.material.forEach(m=>m.dispose()); else o.material?.dispose(); });
+    if (own) own.release(); else scene.traverse(o => { o.geometry?.dispose(); if (Array.isArray(o.material)) o.material.forEach(m=>m.dispose()); else o.material?.dispose(); });
     renderer.dispose(); wrap.remove(); if (current?.close===close) current=null;
   }
   replayButton.onclick=start; closeButton.onclick=close; current={close}; ready.then(() => { if (!closed) start(); });

@@ -24,3 +24,10 @@ Código:
   As camadas dos cartões (assets/cards/) foram renderizadas a partir dos modelos do próprio jogo.
 - `assets/vendor/meshopt_simplifier.js` (versões leves dos personagens e armas vistos de longe): **meshoptimizer** por Arseny Kapoulkine, licença MIT
   https://github.com/zeux/meshoptimizer (texto em licenses/meshoptimizer.txt)
+- `assets/vendor/effekseer/` (motor dos efeitos de explosão, impacto e disparo): **Effekseer 1.80.8 para WebGL**, Effekseer Project, licença MIT
+  https://github.com/effekseer/Effekseer (texto em licenses/effekseer.txt)
+  Os efeitos e as texturas de `assets/fx/` foram feitos para o jogo (veja `tools/fx`).
+
+## Vale Verde 330 m, Obelisco e Campo de Honra (`assets/honor/`)
+- Texturas de chão, pedra, madeira, telhado, folhas e céu: **ambientCG** (https://ambientcg.com), licença CC0 1.0 (domínio público). Recortadas, recoloridas e compactadas em WebP por nós.
+- Modelos do mapa, obelisco, praça, cúpula, magia e todos os sons do Campo de Honra: criados por código neste projeto, sem material de terceiros.

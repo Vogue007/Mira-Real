@@ -693,7 +693,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 .nh .nkMsg{margin:6px 0 0;min-height:1.4em;font-size:13px;color:#aab6c8}.nh .nkMsg.nkOk{color:#3ddc84!important}.nh .nkMsg.nkBad{color:#ff8d8d!important}
 </style>
 <link rel="stylesheet" href="nh-lobby.css?v=14.1">
-<link rel="stylesheet" href="public-arena.css?v=5">
+<link rel="stylesheet" href="public-arena.css?v=7">
 </head>
 <body>
 <!-- VINHETA: vídeo de abertura, uma vez por abertura do app -->
@@ -952,7 +952,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 <!-- JOGO -->
 <section class="screen" id="game">
   <video id="cam" playsinline muted autoplay></video>
-  <div id="vm"></div><canvas id="vm3"></canvas><canvas id="fx"></canvas><div id="arenaPad"></div><div id="scope"></div><div id="vign"></div>
+  <div id="vm"></div><canvas id="vm3"></canvas><canvas id="fx"></canvas><div id="arenaPad"></div><div id="scope"></div><div id="healGlow"></div><div id="vign"></div>
   <svg id="cross" viewBox="0 0 46 46"><g stroke="#fff" stroke-width="2" fill="none"><circle cx="23" cy="23" r="12"/><line x1="23" y1="0" x2="23" y2="8"/><line x1="23" y1="38" x2="23" y2="46"/><line x1="0" y1="23" x2="8" y2="23"/><line x1="38" y1="23" x2="46" y2="23"/></g><circle cx="23" cy="23" r="2" fill="#fff"/></svg>
   <div id="nhImpactMarker" hidden aria-hidden="true"></div>
   <div id="nhCombatNotice" role="status" hidden></div>
@@ -967,6 +967,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
   <div id="speak"></div>
   <button class="ctl" id="bReload" aria-label="Recarregar">⟳</button>
   <button class="ctl" id="bNade" aria-label="Granada">GRANADA<br><b id="nadeN">2</b></button>
+  <button class="ctl" id="bHeal" aria-label="Recarregar vida">VIDA<br><b id="healN">3</b></button>
   <button class="ctl" id="bFire">FOGO</button>
   <button class="ctl" id="bJump" aria-label="Pular">PULAR</button>
   <button class="ctl" id="bStance" aria-label="Abaixar, deitar ou levantar">ABAIXAR</button>
@@ -1014,7 +1015,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
   </div>
 </section>
 
-<script src="i18n.js?v=maps20"></script>
+<script src="i18n.js?v=maps22"></script>
 <script src="ar-calibration.js"></script>
 <script src="holo.js"></script>
 <script src="clip.js?v=2"></script>
@@ -1562,10 +1563,10 @@ quickModeDlg.addEventListener('click',e=>{if(e.target!==quickModeDlg)return;cons
 $('bQuick').onclick=()=>{if(!needAcc('bQuick'))openQuickModes()};
 $('qmClose').onclick=closeQuickModes;
 $('qmArena').onclick=()=>{closeQuickModes();askSensors();startQuickArena()};
-$('qmPublic').onclick=()=>{closeQuickModes();askSensors();if(typeof needAcc==='function'&&needAcc('qmPublic'))return;import('./public-arena.js?v=7').then(m=>m.open()).catch(e=>{console.warn('arena pública',e);nhToast('Não consegui abrir a arena pública. Verifique a internet.')})};
+$('qmPublic').onclick=()=>{closeQuickModes();askSensors();if(typeof needAcc==='function'&&needAcc('qmPublic'))return;import('./public-arena.js?v=9').then(m=>m.open()).catch(e=>{console.warn('arena pública',e);nhToast('Não consegui abrir a arena pública. Verifique a internet.')})};
 /* Desafio modo Real: só aparece onde o config.js tem arenaReal (homologação). No site oficial não tem. */
 $('qmReal').hidden=!(window.NH_CONFIG&&NH_CONFIG.arenaReal);
-$('qmReal').onclick=()=>{closeQuickModes();askSensors();if(needAcc('qmReal'))return;import('./public-arena.js?v=7').then(m=>m.open(true)).catch(e=>{console.warn('modo real',e);nhToast('Não consegui abrir o Desafio modo Real. Verifique a internet.')})};
+$('qmReal').onclick=()=>{closeQuickModes();askSensors();if(needAcc('qmReal'))return;import('./public-arena.js?v=9').then(m=>m.open(true)).catch(e=>{console.warn('modo real',e);nhToast('Não consegui abrir o Desafio modo Real. Verifique a internet.')})};
 /* Arena pública: a rede e a tela ficam em public-arena.js; aqui só o acesso ao jogo */
 window.NHG={openWallet:()=>openWallet(),
   openStore(need){openWallet();$('wAmt').value=Math.max(1,Math.ceil(need||10));$('wBuy').scrollIntoView({block:'start'});nhToast('Faltam NC para o Desafio modo Real. Escolha quanto comprar.')}, // carrinho de NC, já com o que falta
@@ -1582,10 +1583,10 @@ window.NHG={openWallet:()=>openWallet(),
   confirm:(head,kill,dmg)=>nhConfirmImpact(head,kill,dmg,true),drawAlive};
 /* Arena pública que fechou sozinha (memória ou vídeo do celular): volta para ela com o gráfico mais leve */
 window.NH_LITE=0;(()=>{let c=null,L=null;const get=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
-  L=get('nh_lite');if(L&&Date.now()-L.at<12096e5)NH_LITE=L.n;c=get('nh_pub_run');if(!c)return;
+  L=get('nh_lite');if(L&&L.at>17983656e5&&Date.now()-L.at<12096e5)NH_LITE=L.n;c=get('nh_pub_run');if(!c)return;
   let here=false,gpu=false;try{here=!!sessionStorage.getItem('nh_pub');gpu=!!sessionStorage.getItem('nh_pub_gpu');sessionStorage.removeItem('nh_pub_gpu')}catch(e){}
   const back=()=>{try{localStorage.removeItem('nh_pub_run');if(Date.now()-c.at>12e5)return;NH_LITE=Math.min(2,NH_LITE+1);localStorage.setItem('nh_lite',JSON.stringify({n:NH_LITE,at:Date.now()}))}catch(e){}
-    afterIntro(()=>{if(!running&&$('menu').classList.contains('on'))import('./public-arena.js?v=7').then(m=>m.recover(c,gpu?'gpu':'crash')).catch(()=>{})})};
+    afterIntro(()=>{if(!running&&$('menu').classList.contains('on'))import('./public-arena.js?v=9').then(m=>m.recover(c,gpu?'gpu':'crash')).catch(()=>{})})};
   if(here)back();else setTimeout(()=>{const n=get('nh_pub_run');if(n&&n.at===c.at)back()},5000)})(); // sem a marca desta aba, pode ser outra aba jogando: a marca dela continua mudando
 $('qmCamera').onclick=()=>{if(!quickModeDlg.open||running)return;closeQuickModes();$('bSolo').click()};
 
@@ -1607,7 +1608,7 @@ async function startGame(){
   $('loading').style.display='flex';
   if(arena){ // Arena 3D: sem câmera e sem detector de pessoas
     $('loadTxt').textContent='Carregando a arena…';$('loadSub').textContent='Na primeira vez pode levar alguns segundos.';
-    try{await load3D();if(!running||generation!==gameGeneration)return;if(solo)requireTrainingArsenal();await import('./arena.js?v=21');if(pubLink)await pubLink.prepare();if(!running||generation!==gameGeneration)return;
+    try{await load3D();if(!running||generation!==gameGeneration)return;if(solo)requireTrainingArsenal();await import('./arena.js?v=25');if(pubLink)await pubLink.prepare();if(!running||generation!==gameGeneration)return;
       await ARENA.start({me,link:pubLink,room:()=>room,solo,pub:m=>net&&net.pub('s',m),isFoe:id=>{const a=room.players.find(p=>p.id===me.id),b=room.players.find(p=>p.id===id);return solo||!a||!b||a.team!==b.team},
         isAlive:id=>id===me.id?myAlive():!!(room.players.find(p=>p.id===id)||{}).alive,zoom,aiming:()=>aiming,wp:()=>wp,sensitivity:()=>nhArenaSensitivity(aiming,WEAPONS[wp].zoom),
         botAcc:room.botAcc||1,setFiring:on=>{firing=on;fireHeld=false;if(on)tryFire()},setAim:on=>{if(on!==aiming)setAim(on)},sound:sndAt,touchLoot,botHit})}
@@ -1908,7 +1909,7 @@ $('trainingExit').onclick=leave;
 $('vm3').addEventListener('webglcontextlost',()=>{if(solo&&running)trainingFailure();else if(pubLink&&running)pubLink.lost()});
 let vm3Loading=null;
 function load3D(){if(window.VM3?.ready)return Promise.resolve();if(vm3Loading)return vm3Loading;
-  vm3Loading=import('./vm3d.js?v=14').then(()=>{try{VM3.setSkin(localStorage.getItem('nh_skin')||null)}catch(e){}return window.VM3.start($('vm3'))}).then(()=>{$('vm').style.visibility='hidden';window.VM3.setWeapon(wp);VM3.setArms(armsCfg());flushBoxes()})
+  vm3Loading=import('./vm3d.js?v=15').then(()=>{try{VM3.setSkin(localStorage.getItem('nh_skin')||null)}catch(e){}return window.VM3.start($('vm3'))}).then(()=>{$('vm').style.visibility='hidden';window.VM3.setWeapon(wp);VM3.setArms(armsCfg());flushBoxes()})
   .catch(e=>{console.warn('3D indisponível',e);vm3Loading=null;throw e});return vm3Loading}
 function askSensors(){try{const a=[window.DeviceOrientationEvent,window.DeviceMotionEvent];for(const E of a)if(E&&E.requestPermission)E.requestPermission().catch(()=>{})}catch(e){}}
 ['bCreate','bJoin','bSolo','bArena'].forEach(id=>$(id).addEventListener('click',askSensors));
@@ -2168,13 +2169,14 @@ const NH_CTL_ITEMS={
   bAim:{label:'Mira',short:'MIRA',size:78,anchor:['left',26,'bottom',36],arena:{size:64,anchor:['right',34,'bottom',150]}},
   bReload:{label:'Recarregar',short:'⟳',size:60,anchor:['right',140,'bottom',40],arena:{anchor:['right',140,'bottom',36]}},
   bNade:{label:'Granada',short:'GRANADA',size:60,anchor:['right',140,'bottom',116],arena:{anchor:['right',116,'bottom',150]}},
+  bHeal:{label:'Recarregar vida',short:'VIDA',size:60,anchor:['right',190,'bottom',150]},
   bTalk:{label:'Falar',short:'FALAR',size:64,anchor:['left',26,'bottom',128],arena:{size:56,anchor:['left',14,'top',64]}},
   bJump:{label:'Pular',short:'PULAR',size:60,anchor:['right',34,'bottom',228]},
   bStance:{label:'Abaixar',short:'ABAIXAR',size:66,anchor:['right',222,'bottom',40]}
 };
 const NH_CTL_SLOTS=['arena-landscape','arena-portrait','camera-landscape','camera-portrait'];
 const NH_CTL_DEFAULT={size:100,opacity:100,x:null,y:null};
-function nhCtlIds(mode){return Object.keys(NH_CTL_ITEMS).filter(id=>mode==='arena'||(id!=='bJump'&&id!=='bStance'))}
+function nhCtlIds(mode){return Object.keys(NH_CTL_ITEMS).filter(id=>mode==='arena'||(id!=='bJump'&&id!=='bStance'&&id!=='bHeal'))}
 function nhCtlClamp(n,min,max){return Math.max(min,Math.min(max,n))}
 function nhCtlNormalize(value){
   const out={};if(!value||typeof value!=='object')return out;

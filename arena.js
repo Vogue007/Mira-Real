@@ -6,7 +6,9 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/meshopt_decoder.module.js';
 import { MAPS, MAP_KEYS, boxGeo } from './maps.js?v=14';
-import { prepare as prepareLight, detail } from './light-models.js?v=1';
+import { prepare as prepareLight, detail } from './light-models.js?v=2';
+import { FX } from './combat-fx.js?v=1';
+import { HEAL } from './heal-fx.js?v=1';
 import { PRONE_LIFT } from './prone-ground.js?v=2';
 import * as SkeletonUtils from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/utils/SkeletonUtils.js';
 
@@ -22,10 +24,10 @@ const SPREAD = { pistol: [.012, .002], rifle: [.026, .006], sniper: [.06, 0], mp
 const KICK = { pistol: .018, rifle: .011, sniper: .045, mpistol: .01, smg: .007, carbine: .008 };
 
 // ================= Mapa (os mapas ficam em maps.js) =================
-let MAP = null, MAPKEY = '', BOXES = [], RAYBOXES = [], SOLID = [], SPAWN_A = [], SPAWN_B = [], SPAWN_F = [], PATROL = [];
+let MAP = null, MAPKEY = '', BOXES = [], RAYBOXES = [], SOLID = [], SPAWN_A = [], SPAWN_B = [], SPAWN_F = [], PATROL = [], WORLD = null; // WORLD: mapa com relevo e caixas giradas (honor-world.js); null nos mapas planos
 function toBoxes(blocks) { return blocks.map(([x, z, w, d, h, kind, color, y0 = 0]) => ({ min: [x - w / 2, y0, z - d / 2], max: [x + w / 2, y0 + h, z + d / 2], kind, color, w, d, h, x, z, y0 })); }
 function useMap(k) {
-  MAPKEY = MAPS[k] ? k : 'patio'; MAP = MAPS[MAPKEY];
+  MAPKEY = MAPS[k] ? k : 'patio'; MAP = MAPS[MAPKEY]; WORLD = MAP.world || null;
   if (!MAP.boxes) MAP.boxes = toBoxes(MAP.blocks);
   BOXES = MAP.boxes; RAYBOXES = BOXES.filter(b => b.kind !== 'invis'); SOLID = BOXES.filter(b => b.min[1] < 1.8); // os que bloqueiam o andar
   SPAWN_A = MAP.spawnA; SPAWN_B = SPAWN_A.map(([x, z]) => [-x, -z]); SPAWN_F = MAP.spawnF; PATROL = MAP.patrol;
@@ -47,6 +49,7 @@ function raySphere(o, d, c, r) {
   if (h < 0) return Infinity; const t = -b - Math.sqrt(h); return t >= 0 ? t : (q < 0 ? 0 : Infinity);
 }
 function rayMap(o, d, max = 300) { // distância até a primeira parede/chão
+  if (WORLD) return WORLD.ray(o, d, max);
   let t = max; if (d[1] < -1e-6) t = Math.min(t, -o[1] / d[1]);
   let n = null;
   for (const b of RAYBOXES) { const k = rayBox(o, d, b); if (k < t) { t = k; n = b; } }
@@ -63,12 +66,15 @@ function rayPlayer(o, d, x, z, tol = 0, y = 0, st = 0, yaw = 0) {
   return head <= body + .05 ? { t: head, head: true } : { t: body, head: false };
 }
 function boxNormal(b, p) { // normal da face atingida
+  if (WORLD) { const dx = p[0] - b.x, dz = p[2] - b.z, u = (dx * b.c + dz * b.s) / b.hw, w = (dz * b.c - dx * b.s) / b.hd, gap = [Math.abs(Math.abs(u) - 1) * b.hw, Math.abs(Math.abs(w) - 1) * b.hd, Math.min(Math.abs(p[1] - b.y1), Math.abs(p[1] - b.y0))], i = gap.indexOf(Math.min(...gap)), s = Math.sign(i ? w : u);
+    return i === 2 ? [0, Math.abs(p[1] - b.y1) < Math.abs(p[1] - b.y0) ? 1 : -1, 0] : i ? [-b.s * s, 0, b.c * s] : [b.c * s, 0, b.s * s]; }
   const e = .02;
   if (Math.abs(p[0] - b.min[0]) < e) return [-1, 0, 0]; if (Math.abs(p[0] - b.max[0]) < e) return [1, 0, 0];
   if (Math.abs(p[2] - b.min[2]) < e) return [0, 0, -1]; if (Math.abs(p[2] - b.max[2]) < e) return [0, 0, 1];
   if (Math.abs(p[1] - b.min[1]) < e) return [0, -1, 0]; return [0, 1, 0];
 }
 function collide(p, r = RAD, y = 0, h = 1.7) { // empurra um círculo para fora das caixas (só no plano do chão)
+  if (WORLD) return WORLD.collide(p, y, h, r);
   for (let it = 0; it < 3; it++) for (const b of SOLID) {
     if (b.max[1] <= y + STEP || b.min[1] >= y + h) continue; // dá para subir (degrau) ou passar por baixo
     const cx = Math.max(b.min[0], Math.min(p.x, b.max[0])), cz = Math.max(b.min[2], Math.min(p.z, b.max[2]));
@@ -82,6 +88,7 @@ function collide(p, r = RAD, y = 0, h = 1.7) { // empurra um círculo para fora 
 }
 
 function groundAt(x, z, y, r = RAD * .7) { // altura do chão sob o jogador (chão ou topo de caixa baixa)
+  if (WORLD) return WORLD.ground(x, z, y, r);
   let g = 0;
   for (const b of SOLID) { const t = b.max[1]; if (t <= g || t > y + STEP) continue;
     if (x > b.min[0] - r && x < b.max[0] + r && z > b.min[2] - r && z < b.max[2] + r) g = t; }
@@ -128,7 +135,7 @@ let scene = null, cam = null, sun = null, built = false, fxRoot = null, decals =
 const SCENES = {};
 function build() { makeTextures(); cam = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.05, 600); cam.rotation.order = 'YXZ'; built = true; }
 function sceneFor(k) {
-  if (!SCENES[k]) { const r = MAPS[k].build({ TEX }, MAPS[k].boxes); if (V.envMap) r.scene.environment = V.envMap; r.fx = new THREE.Group(); r.scene.add(r.fx); SCENES[k] = r; }
+  if (!SCENES[k]) { const r = MAPS[k].build({ TEX }, MAPS[k].boxes); if (V.envMap && !r.scene.environment) r.scene.environment = V.envMap; r.fx = new THREE.Group(); r.scene.add(r.fx); SCENES[k] = r; }
   const r = SCENES[k]; scene = r.scene; sun = r.sun; fxRoot = r.fx;
 }
 
@@ -184,9 +191,9 @@ function makeCharAvatar(p, ally) {
     for (const c of C.anims) { const a = A.mixer.clipAction(c); a.play(); a.setEffectiveWeight(0); A.acts[c.name.toLowerCase().replace(/_inplace$/, '').replace(/_\d+$/, '')] = a; } }
   // arma: na frente do peito, apontando para onde o jogador olha
   A.gunAt.position.set(.16, 1.25, -.36); root.add(A.gunAt);
-  const blob = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: TEX.blob, transparent: true, depthWrite: false })); blob.rotation.x = -Math.PI / 2; blob.position.y = .015; root.add(blob);
+  const blob = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: TEX.blob, transparent: true, depthWrite: false })); blob.rotation.x = -Math.PI / 2; blob.position.y = .015; const flat = A.flat = new THREE.Group(); root.add(flat); flat.add(blob);
   // anel no chão na cor do jogador, para saber quem é quem
-  const ring = new THREE.Mesh(new THREE.RingGeometry(.36, .42, 32), new THREE.MeshBasicMaterial({ color: new THREE.Color(p.color), transparent: true, opacity: .85, depthWrite: false })); ring.rotation.x = -Math.PI / 2; ring.position.y = .02; root.add(ring);
+  const ring = new THREE.Mesh(new THREE.RingGeometry(.36, .42, 32), new THREE.MeshBasicMaterial({ color: new THREE.Color(p.color), transparent: true, opacity: .85, depthWrite: false })); ring.rotation.x = -Math.PI / 2; ring.position.y = .02; flat.add(ring);
   const tag = tagSprite(p.name, ally ? '#5cf2a0' : '#ff8a8a'); tag.position.y = 2.05; if (ally) { tag.material.depthTest = false; tag.renderOrder = 5; } root.add(tag); A.tag = tag;
   return A;
 }
@@ -450,6 +457,7 @@ function onKey(e) { const d = e.type === 'keydown'; const k = e.code; if(d && do
 const STANCE_LABEL = ['ABAIXAR', 'DEITAR', 'LEVANTAR'];
 function stanceUI() { const b = document.getElementById('bStance'); if (b) { b.textContent = STANCE_LABEL[me.st]; b.classList.toggle('on', me.st > 0); } }
 function canStand(h) { // há espaço acima da cabeça para mudar de postura?
+  if (WORLD) return WORLD.headroom(me, h);
   for (const b of RAYBOXES) if (b.min[1] > me.y + .1 && b.min[1] < me.y + h && me.x > b.min[0] - .2 && me.x < b.max[0] + .2 && me.z > b.min[2] - .2 && me.z < b.max[2] + .2) return false;
   return true;
 }
@@ -502,26 +510,36 @@ function tracer(a, b, gap = 1.2) { // gap: distância do cano onde o risco come�
 }
 function impact(p, n, onPlayer) {
   const P = new THREE.Vector3(...p), N = new THREE.Vector3(...n);
-  if(onPlayer){for(let i=0;i<(reducedWorldFX()?3:8);i++)sprite('spark',P,new THREE.Vector3((Math.random()-.5)*1.6,Math.random()*.9,(Math.random()-.5)*1.6),.14+Math.random()*.18,.05,.009,0xffd17c,.8);return;}
-  for (let i = 0; i < (reducedWorldFX()?3:9); i++) sprite('spark', P, N.clone().multiplyScalar(1 + Math.random() * 2).add(new THREE.Vector3((Math.random() - .5) * 2, Math.random() * 1.5, (Math.random() - .5) * 2)), .12 + Math.random() * .15, .03, .005, 0xffd27a);
-  if(!reducedWorldFX())sprite('smoke', P.clone().addScaledVector(N, .05), N.clone().multiplyScalar(.4).add(new THREE.Vector3(0, .2, 0)), .65, .07, .42, 0xbab3a6, .45);
+  const done = FX.play(onPlayer ? 'hit' : 'impact', onPlayer ? P : P.clone().addScaledVector(N, .02), onPlayer ? null : N, onPlayer ? 1.2 : 1.3);
+  if(done){if(onPlayer)return;}
+  else if(onPlayer){for(let i=0;i<(reducedWorldFX()?3:8);i++)sprite('spark',P,new THREE.Vector3((Math.random()-.5)*1.6,Math.random()*.9,(Math.random()-.5)*1.6),.14+Math.random()*.18,.05,.009,0xffd17c,.8);return;}
+  if (!done) for (let i = 0; i < (reducedWorldFX()?3:9); i++) sprite('spark', P, N.clone().multiplyScalar(1 + Math.random() * 2).add(new THREE.Vector3((Math.random() - .5) * 2, Math.random() * 1.5, (Math.random() - .5) * 2)), .12 + Math.random() * .15, .03, .005, 0xffd27a);
+  if(!done&&!reducedWorldFX())sprite('smoke', P.clone().addScaledVector(N, .05), N.clone().multiplyScalar(.4).add(new THREE.Vector3(0, .2, 0)), .65, .07, .42, 0xbab3a6, .45);
   const dm = new THREE.Mesh(new THREE.PlaneGeometry(.09, .09), new THREE.MeshBasicMaterial({ map: TEX.hole, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 }));
   dm.position.copy(P).addScaledVector(N, .005); dm.lookAt(P.clone().add(N)); dm.rotation.z = Math.random() * 6.28; fxRoot.add(dm); decals.push(dm);
   if (decals.length > 80) { const o = decals.shift(); fxRoot.remove(o); o.geometry.dispose(); o.material.dispose(); }
 }
-function explosion(p) {
-  const P = new THREE.Vector3(p[0], Math.max(.1, p[1]), p[2]);
+// Reserva, para quando o Effekseer não está disponível.
+function oldExplosion(P) {
   sprite('fire', P, new THREE.Vector3(0, .6, 0), .45, 1, 5, 0xffb24a); sprite('fire', P, new THREE.Vector3(0, 1, 0), .6, .6, 3.5, 0xff6a1a);
   for (let i = 0; i < 40; i++) sprite('spark', P, new THREE.Vector3(Math.random() - .5, Math.random() * .9 + .1, Math.random() - .5).normalize().multiplyScalar(5 + Math.random() * 9), .25 + Math.random() * .35, .08, .01, 0xffc46a);
   for (let i = 0; i < 18; i++) sprite('smoke', P.clone().add(new THREE.Vector3((Math.random() - .5) * 1.2, Math.random() * .6, (Math.random() - .5) * 1.2)), new THREE.Vector3((Math.random() - .5) * 2, .6 + Math.random(), (Math.random() - .5) * 2), 3 + Math.random() * 2, 1, 4.5, 0x5a5a5a, .8);
+  if (window.NH_LITE | 0) return; // luz nova faz o celular refazer todos os materiais
   const L = new THREE.PointLight(0xff9a40, 80, 18, 1.6); L.position.copy(P).add(new THREE.Vector3(0, 1, 0)); scene.add(L); let t = .5; const f = () => { t -= .016; L.intensity = Math.max(0, t / .5) * 80; if (t > 0) requestAnimationFrame(f); else scene.remove(L); }; requestAnimationFrame(f);
-  if (P.y < .3) { const s = new THREE.Mesh(new THREE.PlaneGeometry(3, 3), new THREE.MeshBasicMaterial({ map: TEX.scorch, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 })); s.rotation.x = -Math.PI / 2; s.position.set(P.x, .012, P.z); fxRoot.add(s); decals.push(s); }
+}
+function explosion(p) {
+  const P = new THREE.Vector3(p[0], Math.max(.1, p[1]), p[2]);
+  const floor = P.y + .3 - rayMap([P.x, P.y + .3, P.z], [0, -1, 0]).t, low = P.y - floor < 1.2; // altura do chão (ou do objeto) embaixo da explosão
+  if (low) FX.play('ground', new THREE.Vector3(P.x, floor + .02, P.z));
+  if (!FX.play('explosion', P)) oldExplosion(P);
+  if (low) { const s = new THREE.Mesh(new THREE.PlaneGeometry(3, 3), new THREE.MeshBasicMaterial({ map: TEX.scorch, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 })); s.rotation.x = -Math.PI / 2; s.position.set(P.x, floor + .012, P.z); fxRoot.add(s); decals.push(s); }
   const d = Math.hypot(P.x - me.x, P.z - me.z); me.shake = Math.max(me.shake, Math.max(0, 1 - d / 14));
   ctx.sound('boom', Math.max(.06, Math.min(1, 6 / Math.max(1, d))));
 }
 
 // ================= Granadas =================
 function stepNade(N, dt) {
+  if (WORLD) return WORLD.nade(N.p, N.v, dt);
   const r = .07, p = N.p, v = N.v;
   v[1] -= G * dt; p[0] += v[0] * dt; p[1] += v[1] * dt; p[2] += v[2] * dt;
   if (p[1] < r) { p[1] = r; if (v[1] < 0) v[1] = -v[1] * .35; v[0] *= .72; v[2] *= .72; }
@@ -581,7 +599,7 @@ function botFire(D, seen) {
   let e; if (hit) e = aim; else { const w = rayMap(o, d, 80); e = o.map((v, i) => v + d[i] * Math.min(w.t, 80)); if (w.box) impact(e, boxNormal(w.box, e), false); else if (w.t < 80) impact(e, [0, 1, 0], false); }
   // risco da bala saindo da arma do boneco
   const mz = muzzleOf(D.A) || new THREE.Vector3(o[0] + d[0] * .5, o[1] - .25, o[2] + d[2] * .5);
-  tracer(mz, new THREE.Vector3(...e), .1); sprite('spark', mz, new THREE.Vector3(0, .3, 0), .06, .3, .08, 0xffd27a);
+  tracer(mz, new THREE.Vector3(...e), .1); if (!FX.play('muzzle', mz, new THREE.Vector3(...d))) sprite('spark', mz, new THREE.Vector3(0, .3, 0), .06, .3, .08, 0xffd27a);
   ctx.sound(D.wp, Math.max(.05, Math.min(.7, 5 / Math.max(1, dist))));
   if (!hit) return;
   hurtArc.push({ x: D.x, z: D.z, t: performance.now() });
@@ -635,7 +653,7 @@ function peer(id) {
   const ally = ctx.room().mode === 'team' && !ctx.isFoe(id);
   const A = makeAvatar(p, ally); setAvatarGun(A, 'pistol'); scene.add(A.root); if (ctx.link) A.root.traverse(o => { if (o.isMesh) o.castShadow = false; });
   const sp = spawnFor(p, roomPlayers());
-  P = { A, s: [{ t: performance.now() - 200, x: sp.x, z: sp.z, y: sp.yaw, q: 0, w: 0, h: 0, st: 0 }], cur: { x: sp.x, z: sp.z }, fall: 0, speed: 0 };
+  P = { A, s: [{ t: performance.now() - 200, x: sp.x, z: sp.z, y: sp.yaw, q: 0, w: 0, h: 0, st: 0 }], cur: { x: sp.x, z: sp.z, y: WORLD ? groundAt(sp.x, sp.z, 20) : 0 }, fall: 0, speed: 0 };
   peers.set(id, P); return P;
 }
 function onState(d) {
@@ -644,7 +662,7 @@ function onState(d) {
   if (!roomPlayers().some(p => p.id === id)) return;
   const P = peer(id); if (!P) return;
   const x = +d.p[0], z = +d.p[1]; if (!isFinite(x) || !isFinite(z)) return;
-  const h = Math.max(0, Math.min(8, +d.v || 0)), st = Math.max(0, Math.min(2, d.s | 0)), yaw = +d.y || 0;
+  const h = Math.max(WORLD ? -5 : 0, Math.min(WORLD ? 24 : 8, +d.v || 0)), st = Math.max(0, Math.min(2, d.s | 0)), yaw = +d.y || 0;
   const t = d.at || performance.now(), last = P.s[P.s.length - 1]; // d.at: hora do servidor já convertida para o relógio daqui (arena pública)
   if (!P.live || (last && Math.hypot(last.x - x, last.z - z) > 8)) { P.s.length = 0; P.live = true; P.cur = { x, z, y: h, st, yaw }; } // primeiro estado ou renasceu longe: não desliza pelo mapa
   P.s.push({ t, x, z, y: yaw, q: +d.q || 0, w: d.w | 0, h, st }); while (P.s.length > 30) P.s.shift();
@@ -662,6 +680,9 @@ function covered(P, id, S, dist) {
   const o = [me.x, me.eye, me.z], sx = (S.z - me.z) / dist, sz = -(S.x - me.x) / dist, h = S.h || 0;
   return P.cov = ![[0, 1.6], [0, .5], [1.1, 1.1], [-1.1, 1.1], [0, 2.1]].some(([k, y]) => { const d = [S.x + sx * k - o[0], h + y - o[1], S.z + sz * k - o[2]], L = Math.hypot(...d); return rayMap(o, d.map(v => v / L), L).t >= L - .6; });
 }
+// No relevo, a sombra e o anel acompanham a ladeira; quem está deitado também.
+const _up = new THREE.Vector3(0, 1, 0), _n = new THREE.Vector3(), _q1 = new THREE.Quaternion();
+function tilt(A, S) { const n = WORLD.slope(S.x, S.z), c = Math.cos(S.y), s = Math.sin(S.y); _n.set(n[0] * c - n[2] * s, n[1], n[0] * s + n[2] * c); _q1.setFromUnitVectors(_up, _n); if (A.flat) A.flat.quaternion.copy(_q1); if (A.body && A.mixer) { if ((S.st | 0) === 2) A.body.rotation.x = Math.atan2(_n.z, _n.y); else if (A.leant) A.body.rotation.x = 0; A.leant = (S.st | 0) === 2; } }
 let viewT = 0; // instante em que os outros jogadores estão sendo mostrados
 const _view = new THREE.Frustum(), _ball = new THREE.Sphere(new THREE.Vector3(), 2.3), _m4 = new THREE.Matrix4();
 function show(A, v) { A.root.visible = v; if (v !== !!A.root.parent) v ? scene.add(A.root) : scene.remove(A.root); } // fora da cena não custa nada
@@ -674,7 +695,7 @@ function stepPeers(dt) {
     const px = P.cur.x, pz = P.cur.z; P.cur = { x: S.x, z: S.z, y: S.h || 0, st: S.st | 0, yaw: S.y };
     const sp = Math.hypot(S.x - px, S.z - pz) / Math.max(dt, 1e-3); P.speed += (sp - P.speed) * Math.min(1, dt * 8);
     const A = P.A, dist = Math.hypot(S.x - me.x, S.z - me.z); stepSound(P, id, dist, Math.hypot(S.x - px, S.z - pz), S);
-    A.root.position.set(S.x, S.h || 0, S.z); A.root.rotation.y = S.y;
+    A.root.position.set(S.x, S.h || 0, S.z); A.root.rotation.y = S.y; if (WORLD && dist < 60) tilt(A, S);
     if (ctx.link) { // arena com muita gente: só entra na cena quem cabe na tela, e quem está longe usa o modelo leve
       _ball.center.set(S.x, (S.h || 0) + 1, S.z); show(A, (dist < 4 || _view.intersectsSphere(_ball)) && !covered(P, id, S, dist));
       const zoom = ctx.zoom() || 1, far = dist / zoom, n = P.det === 0 ? (far > 9 ? 1 : 0) : far < 7 ? 0 : P.det === 2 ? (far < 30 ? 1 : 2) : far > 34 ? 2 : 1;
@@ -688,7 +709,7 @@ function stepPeers(dt) {
 }
 // passos dos outros jogadores: mais baixos agachado e deitado, somem com a distância
 function stepSound(P, id, dist, moved, S) {
-  const R = 14; if (dist >= R || moved <= 0 || moved > 1.5 || (S.h || 0) > .15 || !ctx.isAlive(id)) { if (dist >= R) P.foot = 0; return; }
+  const R = 14; if (dist >= R || moved <= 0 || moved > 1.5 || (S.h || 0) - (WORLD ? groundAt(S.x, S.z, S.h || 0) : 0) > .15 || !ctx.isAlive(id)) { if (dist >= R) P.foot = 0; return; }
   const st = S.st | 0, stride = [1.55, 1.2, 1.3][st]; P.foot = (P.foot || 0) + moved; if (P.foot < stride) return;
   P.foot %= stride; ctx.sound('step', [.34, .23, .14][st] * (1 - dist / R) ** 2);
 }
@@ -697,9 +718,15 @@ function onRemoteFire(d) {
   const o = d.o, e = d.e; if (!Array.isArray(o) || !Array.isArray(e)) return;
   const a = (P.A.root.visible && muzzleOf(P.A)) || new THREE.Vector3(+o[0], +o[1] - .2, +o[2]), b = new THREE.Vector3(+e[0], +e[1], +e[2]);
   tracer(a, b, .1); if (d.n) impact(e, d.n, false);
-  sprite('spark', a, new THREE.Vector3(0, .3, 0), .06, .35, .1, 0xffd27a);
+  if (!FX.play('muzzle', a, b.clone().sub(a))) sprite('spark', a, new THREE.Vector3(0, .3, 0), .06, .35, .1, 0xffd27a);
   const dist = Math.hypot(a.x - me.x, a.z - me.z); if (ctx.link && dist > 80) return; ctx.sound(WKEYS.includes(d.w) ? d.w : 'pistol', Math.max(.05, Math.min(.8, 5 / Math.max(1, dist))));
 }
+// Recarga de vida: a magia segue quem está se curando e some junto com ele
+function healAt(id) {
+  if (id === myId()) return ctx.isAlive(id) ? { x: me.x, y: me.y, z: me.z, seen: true } : null;
+  const P = peers.get(id); return P && P.cur && ctx.isAlive(id) ? { x: P.cur.x, y: P.cur.y || 0, z: P.cur.z, seen: P.A.root.visible } : null;
+}
+function heal(id, on2, ok) { if (!on) return; if (!on2) return HEAL.stop(id, ok); if (id === myId() || peers.has(id)) HEAL.start(fxRoot, id, id === myId()); }
 function onRemoteNade(d) {
   const id = String(d.i || ''); if (id === myId() || !Array.isArray(d.o) || !Array.isArray(d.v)) return;
   addNade(d.o.map(Number), d.v.map(Number), Math.min(4000, +d.f || NADE_FUSE), null);
@@ -740,8 +767,9 @@ function update(dt) {
   me.vx += (tvx - me.vx) * a; me.vz += (tvz - me.vz) * a;
   const p = { x: me.x, z: me.z }, steps = Math.max(1, Math.ceil(Math.hypot(me.vx, me.vz) * dt / .3)); // passos curtos: correndo não atravessa cerca fina
   for (let i = 0; i < steps; i++) { p.x += me.vx * dt / steps; p.z += me.vz * dt / steps; collide(p, RAD, me.y, STANCE[me.st].h + .2); } me.x = p.x; me.z = p.z;
+  if (alive) ctx.link?.push?.(me, STANCE[me.st].h + .2, dt); // Campo de Honra: a barreira empurra para dentro
   // pulo e gravidade (dá para subir em caixotes e muretas baixas)
-  const gnd = groundAt(me.x, me.z, me.y);
+  const gnd = groundAt(me.x, me.z, me.y); if (WORLD && !me.air && me.vy <= 0 && me.y - gnd < .3) me.y = gnd; // descendo a ladeira sem "pular"
   if (me.vy > 0 || me.y > gnd + .01) { me.vy -= G * 1.25 * dt; me.y += me.vy * dt; if (me.y <= gnd) { if (me.air && me.vy < -3) me.shake = Math.max(me.shake, .25); me.y = gnd; me.vy = 0; me.air = false; } else me.air = true; }
   else { me.y = gnd; me.vy = 0; me.air = false; }
   if (!alive && me.st) me.st = 0;
@@ -765,7 +793,7 @@ function update(dt) {
   const moved = !lastSent || Math.abs(st.p[0] - lastSent.p[0]) + Math.abs(st.p[1] - lastSent.p[1]) > .02 || Math.abs(st.y - lastSent.y) > .02 || Math.abs(st.q - lastSent.q) > .03 || st.w !== lastSent.w || Math.abs(st.v - lastSent.v) > .05 || st.s !== lastSent.s;
   if (!ctx.solo && sendT <= 0 && (moved || sendT < -.45)) { ctx.pub(st); lastSent = st; sendT = me.air ? .06 : .1; }
   if (now - histT > 60) { histT = now; pushHist(myId(), me.x, me.z, me.y, me.st, me.yaw); }
-  stepPeers(dt); stepDummies(dt); stepNades(dt); stepParts(dt); stepLoot(dt);
+  stepPeers(dt); stepDummies(dt); stepNades(dt); stepParts(dt); stepLoot(dt); HEAL.step(dt, healAt);
 }
 // Ritmo da imagem na arena pública: se o celular não acompanha, baixa a nitidez aos poucos e, por último, desliga a gravação.
 const pace = { t: 0, n: 0, from: 0, hitch: 0, step: 0, all: 0, since: 0 }, SHARP = [1.5, 1.2, 1, .8];
@@ -774,13 +802,15 @@ function keepPace() {
   const now = performance.now(), gap = now - pace.t; pace.t = now; if (gap > 1500) { pace.from = now; pace.n = 0; return; } // tela estava parada ou escondida
   pace.n++; pace.all++; if (gap > 120) pace.hitch++;
   if (now - pace.from > 4000) { const fps = pace.n * 1000 / (now - pace.from); pace.from = now; pace.n = 0;
-    if (fps < 34 && now - pace.since > 5000) { if (pace.step < SHARP.length - 1) { pace.step++; if (SHARP[pace.step] < V.renderer.getPixelRatio()) V.renderer.setPixelRatio(SHARP[pace.step]); } else if (fps < 26) ctx.link.slow?.(); } }
+    if (fps < 34 && now - pace.since > 5000) { if (pace.step < SHARP.length - 1) { pace.step++; if (Math.min(SHARP[pace.step], devicePixelRatio) < V.renderer.getPixelRatio()) V.renderer.setPixelRatio(Math.min(SHARP[pace.step], devicePixelRatio)); } else if (fps < 26) ctx.link.slow?.(); } }
   if (now - pace.since > 45000) { ctx.link.pace?.({ fps: Math.round(pace.all * 1000 / (now - pace.since)), hitch: pace.hitch, step: pace.step }); pace.since = now; pace.all = pace.hitch = 0; }
 }
+// Mapa com acabamento próprio (honor-map.js na qualidade Alta) desenha a cena do jeito dele.
+function paint() { if (MAP.draw) MAP.draw(V.renderer, scene, cam, FX.overlay); else { V.renderer.render(scene, cam); FX.overlay(V.renderer, cam); } }
 function render(dt) {
   if (ctx?.link) keepPace();
   update(dt);
-  V.renderer.render(scene, cam);
+  ctx?.link?.frame?.(dt, cam); paint();
 }
 
 // ================= Tiro =================
@@ -903,6 +933,9 @@ function draw2d(g) {
 function place(x, y, z, yaw) { Object.assign(me, { x, y, z, vx: 0, vy: 0, vz: 0, air: false }); if (yaw !== undefined) me.yaw = yaw; }
 function nudge(dx, dz) { const p = { x: me.x + dx, z: me.z + dz }; collide(p, RAD, me.y, STANCE[me.st].h + .2); me.x = p.x; me.z = p.z; }
 
+// Troca a qualidade gráfica sem sair da partida: a cena é montada de novo no mesmo lugar.
+function remake() { const old = SCENES[MAPKEY]; for (const P of peers.values()) scene.remove(P.A.root); if (warmed) scene.remove(warmed); clearWorldFX(); delete SCENES[MAPKEY]; useMap(MAPKEY); const keep = [...fxRoot.children]; sceneFor(MAPKEY); for (const o of keep) fxRoot.add(o); for (const o of loots.values()) scene.add(o); MAP.dispose?.(old); const r = V.renderer; r.shadowMap.needsUpdate = true; r.setPixelRatio(Math.min(MAP.sharp || 1.5, devicePixelRatio)); resetPace(0); }
+
 // ================= Início e fim =================
 // Arena pública: desenha uma vez, ainda na tela de carregamento, tudo o que pode aparecer (personagens, armas, granada, caixa e efeitos).
 // Sem isso o celular prepara cada modelo na primeira vez que ele surge, e o jogo trava por um instante no meio da partida.
@@ -911,37 +944,37 @@ async function warm() {
   const wait = () => new Promise(ok => setTimeout(ok, 0)), r = V.renderer;
   try {
     for (const k in CHAR_MODELS) { await prepareLight(CHAR_MODELS[k].scene); await wait(); }
-    cam.position.set(me.x, EYE, me.z); cam.rotation.set(0, me.yaw, 0); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix();
-    for (const P of peers.values()) { P.A.root.traverse(o => { if (o.isMesh) o.castShadow = false; }); P.A.root.position.set(P.cur.x, 0, P.cur.z); show(P.A, true); } // a sombra do mapa é fixa: personagem não entra nela
+    const low = groundAt(me.x, me.z, me.y); cam.position.set(me.x, low + EYE, me.z); cam.rotation.set(0, me.yaw, 0); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix();
+    for (const P of peers.values()) { P.A.root.traverse(o => { if (o.isMesh) o.castShadow = false; }); P.A.root.position.set(P.cur.x, P.cur.y || 0, P.cur.z); show(P.A, true); } // a sombra do mapa é fixa: personagem não entra nela
     if (warmed) { warmed.visible = true; scene.add(warmed); } else {
       const g = warmed = new THREE.Group();
       for (const k in CHARS) { const A = makeAvatar({ name: '', color: '#fff', char: k }, false); g.add(A.root); }
       for (const k of WKEYS) { const h = { gunAt: new THREE.Group() }; setAvatarGun(h, k); if (h.gun) { await prepareLight(h.gun); g.add(h.gunAt); } await wait(); }
-      const n = V.nadeClone(); if (n) g.add(n); if (V.makeLoot) g.add(V.makeLoot('warm'));
+      const n = V.nadeClone(); if (n) g.add(n); if (V.makeLoot) g.add(V.makeLoot('warm')); if (ctx.link.canHeal) g.add(HEAL.sample());
       const TX = V.fxTex(); if (TX) for (const k of ['smoke', 'spark']) g.add(new THREE.Sprite(new THREE.SpriteMaterial({ map: TX[k], transparent: true, depthWrite: false, blending: k === 'smoke' ? THREE.NormalBlending : THREE.AdditiveBlending })));
       g.add(new THREE.Mesh(new THREE.CylinderGeometry(.006, .012, 1, 5, 1, true), tracerMat()), new THREE.Mesh(new THREE.PlaneGeometry(.09, .09), new THREE.MeshBasicMaterial({ map: TEX.hole, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 })));
       g.traverse(o => { o.frustumCulled = false; if (o.isMesh) o.castShadow = false; }); scene.add(g);
     }
-    warmed.position.set(me.x - Math.sin(me.yaw) * 6, 0, me.z - Math.cos(me.yaw) * 6);
-    for (let i = 0; i < 2; i++) { r.render(scene, cam); await wait(); }
+    warmed.position.set(me.x - Math.sin(me.yaw) * 6, low, me.z - Math.cos(me.yaw) * 6);
+    await Promise.race([FX.load(r), new Promise(ok => setTimeout(ok, 6000))]); // internet lenta: entra com os efeitos antigos e troca quando chegar
+    for (let i = 0; i < 2; i++) { paint(); await wait(); }
   } catch (e) { console.warn('preparo da arena', e); }
   if (warmed) scene.remove(warmed); // fica guardado: assim nada do que foi preparado é descartado
 }
 async function start(c) {
-  ctx = c; if (!built) build(); await loadChars();
+  ctx = c; if (!built) build(); await loadChars(); useMap(ctx.room().map || 'patio');
   const r = V.renderer; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; r.shadowMap.autoUpdate = false; r.shadowMap.needsUpdate = true;
-  const lite = ctx.link?.lite | 0; if (lite) r.shadowMap.enabled = false; // celular em que a arena já fechou sozinha
-  r.setPixelRatio(Math.min([1.5, 1, .8][lite], devicePixelRatio));
-  if (!bound) { bindInput(); bound = true; }
+  const lite = ctx.link?.lite | 0; if (lite && !WORLD) r.shadowMap.enabled = false; // celular em que a arena já fechou sozinha
+  r.setPixelRatio(Math.min([MAP.sharp || 1.5, 1, .8][lite], devicePixelRatio)); if (!bound) { bindInput(); bound = true; }
   // limpa a rodada anterior
   for (const P of peers.values()) scene.remove(P.A.root); peers.clear(); hist.clear(); clearLoot(); clearDummies();
   for (const N of nadesLive) N.m && fxRoot.remove(N.m); nadesLive.length = 0;
   clearWorldFX();hurtArc=[];
+  sceneFor(MAPKEY);
   input.joy = input.look = input.fireLook = null; input.keys = {}; input.dx = input.dy = 0;
-  useMap(ctx.room().map || 'patio'); sceneFor(MAPKEY);
   const players = roomPlayers(), mine = players.find(p => p.id === myId());
   const sp = ctx.solo ? { x: SPAWN_A[0][0], z: SPAWN_A[0][1], yaw: yawTo(SPAWN_A[0][0], SPAWN_A[0][1]) } : spawnFor(mine || players[0], players);
-  Object.assign(me, { x: sp.x, z: sp.z, y: 0, vy: 0, st: 0, eyeH: EYE, air: false, yaw: sp.yaw, pitch: 0, vx: 0, vz: 0, kick: 0, kickYaw: 0, shake: 0, deadT: 0, eye: EYE, run: false, runK: 0, foot: 0 }); stanceUI();
+  Object.assign(me, { x: sp.x, z: sp.z, y: WORLD ? groundAt(sp.x, sp.z, 20) : 0, vy: 0, st: 0, eyeH: EYE, air: false, yaw: sp.yaw, pitch: 0, vx: 0, vz: 0, kick: 0, kickYaw: 0, shake: 0, deadT: 0, eye: EYE, run: false, runK: 0, foot: 0 }); stanceUI();
   for (const p of players) if (p.id !== myId()) peer(p.id);
   if (ctx.solo) makeDummies();
   lastSent = null; sendT = 0; pushHist(myId(), me.x, me.z);
@@ -949,7 +982,7 @@ async function start(c) {
   resetPace(lite); V.setGyro(false); V.setWorld(render); on = true;
   if (!ctx.solo) ctx.pub({ t: 's', i: myId(), p: [+me.x.toFixed(2), +me.z.toFixed(2)], y: +me.yaw.toFixed(2), q: 0, w: Math.max(0, WKEYS.indexOf(ctx.wp())) });
 }
-function clearWorldFX(){for(const P of parts){P.s.parent?.remove(P.s);P.s.material.dispose()}parts.length=0;for(const T of tracers){T.m.parent?.remove(T.m);T.m.geometry.dispose();T.m.material.dispose()}tracers.length=0;for(const o of decals){o.parent?.remove(o);o.geometry.dispose();o.material.dispose()}decals=[];}
+function clearWorldFX(){FX.clear();HEAL.clear();for(const P of parts){P.s.parent?.remove(P.s);P.s.material.dispose()}parts.length=0;for(const T of tracers){T.m.parent?.remove(T.m);T.m.geometry.dispose();T.m.material.dispose()}tracers.length=0;for(const o of decals){o.parent?.remove(o);o.geometry.dispose();o.material.dispose()}decals=[];}
 function stop() {
   if (!on) return; clearWorldFX(); on = false; V.setWorld(null); V.setGyro(true); V.walk(0);
   const r = V.renderer; if (r) { r.shadowMap.enabled = false; r.setPixelRatio(Math.min(2, devicePixelRatio)); }
@@ -960,7 +993,7 @@ function stop() {
 function onNet(d) { if (!on || !d) return; if (d.t === 's') onState(d); else if (d.t === 'f') onRemoteFire(d); else if (d.t === 'n') onRemoteNade(d); }
 
 window.ARENA = {
-  start, stop, onNet, fire, throwNade, aimLock, draw2d, hurtFrom, respawn, place, nudge, get me() { return me; },
+  start, stop, onNet, fire, throwNade, aimLock, draw2d, hurtFrom, respawn, place, nudge, heal, remake, forget(k) { delete SCENES[k]; }, get cam() { return cam; }, get world() { return WORLD; }, get me() { return me; },
   checkShot, checkNade, near, posOf, jump, stance, get stanceNow() { return me.st; }, addLoot, removeLoot, clearLoot,
   get on() { return on; }, MAPS: MAP_KEYS, get map() { return MAPKEY; }, CHARS: Object.keys(CHARS), loadChars,
   _debug: { me, peers, hist, get BOXES() { return BOXES; }, get SOLID() { return SOLID; }, get SPAWN_F() { return SPAWN_F; }, get SPAWN_A() { return SPAWN_A; }, get PATROL() { return PATROL; }, rayMap, rayPlayer, collide, dummies, pose: poseAvatar, set botsOff(v) { botsOff = !!v; } },

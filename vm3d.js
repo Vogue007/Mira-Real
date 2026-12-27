@@ -2,6 +2,7 @@
 // coice, clarão, recarga, troca de arma e mira (ADS).
 // A página principal chama window.VM3.* e, a cada quadro, VM3.sync({...}).
 import * as THREE from 'three'; // mapeado no importmap da página
+import { FX } from './combat-fx.js?v=1';
 import { slim, mobile } from './slim-textures.js?v=1';
 import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/meshopt_decoder.module.js';
@@ -97,7 +98,7 @@ async function init(canvas, onProgress) {
   try { await lootInit(loader); } catch (e) { console.warn('loot', e); }
   resize(); addEventListener('resize', resize);
   setWeapon(st.wp, true);
-  enableSensors();
+  enableSensors(); FX.load(renderer); // chega por trás, sem segurar a entrada na partida
   requestAnimationFrame(loop);
 }
 
@@ -186,13 +187,13 @@ function loop(now) {
 
   anim.flashT=Math.max(0,anim.flashT-dt);
   const F=FX_STYLE[st.wp],fade=anim.flashT/F.life;
-  flash.visible=anim.flashT>0&&!st.hidden;flashLight.intensity=flash.visible&&!reduceFX()?2.8*fade:0;
+  flash.visible=anim.flashT>0&&!st.hidden;flashLight.intensity=flash.visible&&!reduceFX()?2.8*fade:0;if(flash.userData.off)flash.visible=false;
   if(flash.visible){const k=F.flash*(.62+.38*fade);flash.scale.set(k,k,1);flash.material.opacity=reduceFX()?.36:.8*fade;}
   fxStep(dt); tracerStep(dt); laserStep(); lootStep(dt); holesStep(dt);
   renderer.autoClear = false; renderer.clear();
   if (world) { try { world(dt, now); } catch (e) { console.warn('arena', e); } renderer.clearDepth(); }
   else if (lootRender()) renderer.clearDepth();
-  renderer.render(scene, camera);
+  renderer.render(scene, camera); FX.overlay(renderer, camera, 'view');
   if (window.CLIP && CLIP.on) CLIP.paint(renderer.domElement); // clipe: copia o quadro logo depois do render
 }
 
@@ -437,14 +438,16 @@ function spawn(kind, pos, vel, life, s0, s1, color, opacity = 1) {
   parts.push({ sp, vel, life, max: life, s0, s1, kind, op: opacity, spin: (Math.random() - .5) * 2 });
 }
 const _v = new THREE.Vector3(), _q = new THREE.Quaternion();
+const VIEW_FX={pistol:'view_small',mpistol:'view_small',rifle:'view_auto',smg:'view_auto',carbine:'view_auto',sniper:'view_heavy'};
 function muzzleFx() {
   const pos=flash.getWorldPosition(new THREE.Vector3());cur.getWorldQuaternion(_q);
-  const fwd=new THREE.Vector3(-1,0,0).applyQuaternion(_q),F=FX_STYLE[st.wp],quiet=reduceFX();
-  for(let i=0;i<(quiet?2:F.sparks);i++){const v=fwd.clone().multiplyScalar(.65+Math.random()*1.25).add(new THREE.Vector3((Math.random()-.5)*.8,(Math.random()-.2)*.65,(Math.random()-.5)*.8));
+  const fwd=new THREE.Vector3(-1,0,0).applyQuaternion(_q),F=FX_STYLE[st.wp],quiet=reduceFX(),done=FX.play(VIEW_FX[st.wp]||'view_auto',pos,fwd,1,'view');
+  flash.userData.off=done;
+  if(!done)for(let i=0;i<(quiet?2:F.sparks);i++){const v=fwd.clone().multiplyScalar(.65+Math.random()*1.25).add(new THREE.Vector3((Math.random()-.5)*.8,(Math.random()-.2)*.65,(Math.random()-.5)*.8));
     spawn('spark',pos,v,.09+Math.random()*.13,.01+Math.random()*.008,.002,F.color,quiet?.4:.85);}
   // Arena already draws the world tracer; avoid duplicating it in the foreground.
   if(!world&&!quiet)tracer(pos);
-  if(!quiet)for(let i=0;i<F.smoke;i++)spawn('smoke',pos.clone().addScaledVector(fwd,.015*i),fwd.clone().multiplyScalar(.22+Math.random()*.18).add(new THREE.Vector3(0,.1,0)),.36+Math.random()*.32,.025,.11,0xd8d8d8,.22);
+  if(!done&&!quiet)for(let i=0;i<F.smoke;i++)spawn('smoke',pos.clone().addScaledVector(fwd,.015*i),fwd.clone().multiplyScalar(.22+Math.random()*.18).add(new THREE.Vector3(0,.1,0)),.36+Math.random()*.32,.025,.11,0xd8d8d8,.22);
   if(quiet)return;
   if(shells.length>=14){const old=shells.shift();fxRoot.remove(old.m);}
   const small=st.wp==='pistol'||st.wp==='mpistol',key=small?'small':'large';
@@ -467,6 +470,8 @@ function nadeThrow(fuse) {
 }
 function explode(at) {
   const p = at || new THREE.Vector3(0, -.4, -4.2);
+  boomLight.position.copy(p).add(new THREE.Vector3(0, .5, 1)); boomLight.intensity = 60; boomT = .45;
+  if (FX.play('explosion', p, null, .62, 'view')) return;
   spawn('fire', p, new THREE.Vector3(0, .3, 0), .38, .6, 3.2, 0xffb24a);
   spawn('fire', p, new THREE.Vector3(0, .5, 0), .55, .4, 2.2, 0xff6a1a);
   for (let i = 0; i < 46; i++) { const v = new THREE.Vector3((Math.random() - .5), Math.random() * .9 + .1, (Math.random() - .5)).normalize().multiplyScalar(3 + Math.random() * 6);
@@ -474,10 +479,10 @@ function explode(at) {
   for (let i = 0; i < 22; i++) { const v = new THREE.Vector3((Math.random() - .5) * 1.4, .25 + Math.random() * .6, (Math.random() - .5) * 1.4);
     const g = 0x666666 + Math.floor(Math.random() * 0x30) * 0x010101;
     spawn('smoke', p.clone().add(new THREE.Vector3((Math.random() - .5) * .6, Math.random() * .3, (Math.random() - .5) * .6)), v, 2.8 + Math.random() * 2.2, .5 + Math.random() * .4, 2.6 + Math.random() * 1.6, g, .75); }
-  boomLight.position.copy(p).add(new THREE.Vector3(0, .5, 1)); boomLight.intensity = 60; boomT = .45;
 }
 let boomT = 0;
 function fxStep(dt) {
+  FX.step(dt);
   for (let i = parts.length - 1; i >= 0; i--) { const P = parts[i]; P.life -= dt; if (P.life <= 0) { fxRoot.remove(P.sp); P.sp.material.dispose(); parts.splice(i, 1); continue; }
     const k = 1 - P.life / P.max; P.sp.position.addScaledVector(P.vel, dt);
     if (P.kind === 'spark') P.vel.y -= 4 * dt; else P.vel.multiplyScalar(1 - dt * (P.kind === 'smoke' ? .6 : 2));
@@ -651,6 +656,7 @@ function holesStep(dt) {
 }
 function clearHoles(){for(const o of HOLES.list.concat(HOLES.puffs)){o.parent?.remove(o);if(o.isMesh)o.geometry.dispose();o.material.dispose()}HOLES.list=[];HOLES.puffs=[]}
 function resetCombatFX(){
+  FX.clear();
   for(const P of parts){fxRoot.remove(P.sp);P.sp.material.dispose()}parts.length=0;
   for(const S of shells)fxRoot.remove(S.m);shells.length=0;
   if(nade){fxRoot.remove(nade.m);nade=null}if(tracerM)tracerM.visible=false;
