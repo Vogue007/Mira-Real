@@ -31,3 +31,8 @@ Código:
 ## Vale Verde 330 m, Obelisco e Campo de Honra (`assets/honor/`)
 - Texturas de chão, pedra, madeira, telhado, folhas e céu: **ambientCG** (https://ambientcg.com), licença CC0 1.0 (domínio público). Recortadas, recoloridas e compactadas em WebP por nós.
 - Modelos do mapa, obelisco, praça, cúpula, magia e todos os sons do Campo de Honra: criados por código neste projeto, sem material de terceiros.
+
+## Vozes de dor (`assets/voz/`)
+Gravações reais do Freesound, obtidas pela coleção FSD50K. Alterações em todas: trechos recortados, volume igualado e conversão para MP3.
+- Voz feminina (`f1` a `f5`, `f-queda`): **dying female** (https://freesound.org/s/345049/) e **dying coughs** (https://freesound.org/s/326891/) por **11linda**, licença CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/)
+- Voz masculina (`m1` a `m5`, `m-queda`): **human grunts 2** (https://freesound.org/s/218894/) por **Halgrimm**, licença CC0 1.0 (domínio público)
