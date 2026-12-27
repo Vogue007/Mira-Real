@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/meshopt_decoder.module.js';
 import { MAPS, MAP_KEYS, boxGeo } from './maps.js?v=14';
-import { prepare as prepareLight, detail } from './light-models.js?v=1';
+import { prepare as prepareLight, detail } from './light-models.js?v=2';
 import { FX } from './combat-fx.js?v=1';
 import { PRONE_LIFT } from './prone-ground.js?v=2';
 import * as SkeletonUtils from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/utils/SkeletonUtils.js';
