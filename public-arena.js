@@ -204,7 +204,7 @@ const on = {
   heal(m) { if (!inGame) return; if (window.ARENA?.on) ARENA.heal(m.i, true); if (m.i !== id.id || !heals) return; heals.n--; heals.on = performance.now() + m.ms; healSound(true); $('game').classList.add('healing'); drawHeals(); },
   healend(m) { if (!inGame) return; if (window.ARENA?.on) ARENA.heal(m.i, false, m.ok); if (m.i !== id.id || !heals) return; heals.on = 0; $('game').classList.remove('healing'); if (m.ok) healSound(false); if (!ending) G.status(m.ok ? 'Vida recuperada' : 'Recarga de vida interrompida', 1300); drawHeals(); },
   boxes(m) { v2 = true; boxes = new Map(m.b.map(b => [b[0], b])); if (inGame) showBoxes(); },
-  box(m) { boxes.set(m.b[0], m.b); if (!inGame) return; showBoxes(); if (window.ARENA?.on && Math.hypot(m.b[1] - ARENA.me.x, m.b[2] - ARENA.me.z) < 40) G.feed('📦 Caixa de munição no chão — vá até ela!'); },
+  box(m) { boxes.set(m.b[0], m.b); if (!inGame) return; showBoxes(); if (window.ARENA?.on && Math.hypot(m.b[1] - ARENA.me.x, m.b[2] - ARENA.me.z) < 40) G.feed('Caixa de munição no chão — vá até ela!'); },
   unbox(m) { boxes.delete(m.id); if (window.ARENA?.on) ARENA.removeLoot(m.id, !!m.by); },
   loot(m) { if (inGame) { G.loot(Object.fromEntries(WEAPONS.map((k, i) => [k, m.mags[i]]))); if (m.n != null) G.nades(m.n); } },
   nade(m) { if (window.ARENA?.on) ARENA.onNet({ t: 'n', i: m.i, o: m.o, v: m.v, f: 2000 }); },

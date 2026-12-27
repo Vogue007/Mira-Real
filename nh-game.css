@@ -75,7 +75,7 @@
   #game.public #bPause{position:absolute;left:calc(var(--sl) + var(--mp) + 10px);top:0;width:44px;height:44px;min-width:44px}
   #game.public #timer{min-height:38px;font-size:20px;letter-spacing:0;font-variant-numeric:tabular-nums}
   #game.public.sv #alive{display:none}
-  #game.public #feed{left:calc(var(--sl) + 190px);right:auto;top:calc(var(--st) + 100px);transform:none;justify-items:start;max-width:min(250px,30vw);text-align:left;font-size:12px}
+  #game.public #feed{left:var(--sl);right:auto;top:calc(var(--st) + var(--mp) + 42px);transform:none;justify-items:start;max-width:min(250px,30vw);text-align:left;font-size:12px}
   #game.public #status{bottom:calc(var(--sb) + 48px);max-width:38vw;font-size:14px}
   /* direita: vivos, abates e acumulado; logo abaixo, as armas */
   #game.public #pubHud{left:auto;right:var(--sr);top:var(--st);transform:none;max-width:44vw;padding:4px 10px;border-right:3px solid #ffc557;border-radius:7px 0 0 7px;background:#0b0c10cc;text-align:right;white-space:normal;font-variant-numeric:tabular-nums}
@@ -144,7 +144,7 @@
   #cart.nh .ctCol .ctRows div{padding:7px 12px}#cart.nh .ctCol p{font-size:13px;line-height:1.4}
   #cart.nh .ctPack{min-height:118px}
 }
-@media (orientation:portrait){#cart.nh nav button{font-size:14px;padding:0 8px}}
+@media (orientation:portrait) and (max-width:560px){#cart.nh header{flex-wrap:wrap;gap:0}#cart.nh nav{flex-basis:100%}#cart.nh nav button{min-height:46px;font-size:14px;padding:0 6px}}
 #pubEntry .peA:has(>:nth-child(3)){grid-template-columns:minmax(0,1fr) auto auto}#pubRow .ctStrip button{min-width:max-content;white-space:nowrap}
 @media (max-width:420px){#pubEntry .peA:has(>:nth-child(3)){grid-template-columns:1fr}}
 /* Arsenal: a peça vista e a equipada nunca se confundem */
@@ -165,3 +165,7 @@
   #account{--alto:112px}#account .art{top:0;height:128px;opacity:.75}#account .art video.banner{object-position:50% 22%}
   #account .intro{height:112px;padding:0 0 10px}#account h1{font-size:34px}
 }
+/* Cancelada não é vitória nem derrota; e as quatro ações do eliminado cabem numa linha */
+#pubResult.sv.off h1{color:#e6ebf1}
+@media (orientation:landscape) and (max-height:520px){#pubResult.sv .prActs:has(>:nth-child(4))>*{flex:1 1 90px;min-width:0;padding-inline:6px;font-size:13px}#pubResult.sv .prActs:has(>:nth-child(4))>#prAgain{flex-basis:100%;font-size:20px}}
+@media (orientation:portrait) and (max-width:420px){#pub.filas #pubT{font-size:21px;white-space:nowrap}#pub.filas #pubChip{padding:3px 7px;font-size:11px;white-space:nowrap}#pub.filas .pubBal{min-width:0;max-width:88px}#pub.filas .pubBal p{white-space:normal;line-height:1.15}}

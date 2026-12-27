@@ -926,7 +926,7 @@ function draw2d(g) {
   if (near) { _v.set(near.position.x, near.position.y + .6, near.position.z).project(cam); const behind = _v.z > 1, onS = !behind && Math.abs(_v.x) < .92 && Math.abs(_v.y) < .92;
     let x = (_v.x + 1) / 2 * W, y = (1 - _v.y) / 2 * H; if (behind) { x = W - x; y = H - y; }
     g.save(); g.font = '700 12px system-ui'; g.textAlign = 'center'; g.fillStyle = 'rgba(120,240,255,.95)';
-    if (onS) g.fillText('📦 ' + Math.round(nd) + ' m', x, y - 30);
+    if (onS) g.fillText('◆ ' + Math.round(nd) + ' m', x, y - 30);
     else { const m = 34, cx = W / 2, cy = H / 2, dx = x - cx, dy = y - cy, kk = Math.min((W / 2 - m) / Math.abs(dx || 1e-3), (H / 2 - m) / Math.abs(dy || 1e-3)), ax = cx + dx * kk, ay = cy + dy * kk, an = Math.atan2(dy, dx);
       g.translate(ax, ay); g.fillText(Math.round(nd) + ' m', 0, an > 0 ? -16 : 24); g.rotate(an); g.beginPath(); g.moveTo(14, 0); g.lineTo(-8, -10); g.lineTo(-3, 0); g.lineTo(-8, 10); g.closePath(); g.fill(); }
     g.restore(); }
