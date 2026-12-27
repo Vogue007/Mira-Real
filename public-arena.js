@@ -62,7 +62,7 @@ function cards() {
   arenas.forEach((a, i) => { const c = box.children[i], b = c.querySelector('button'), full = a.players >= a.capacity;
     c.querySelector('p').textContent = `${a.players} / ${a.capacity} jogadores` + (a.npcs ? ` + ${a.npcs} NPCs` : '') + (a.left != null ? ` · ${Math.ceil(a.left / 60000)} min restantes` : '');
     b.disabled = full || a.expired || want !== null || active !== null; b.textContent = full ? 'Cheia' : a.expired ? 'Encerrando' : 'Entrar'; });
-  $('pubNpc').hidden = !arenas.some(a => a.npcs); $('pubResume').hidden = active === null || inGame;
+  $('pubNpc').hidden = !arenas.some(a => a.npcs); if (H) $('pubNpc').textContent = 'Junto com os jogadores há NPCs, adversários controlados pelo computador, que caçam quem está jogando.'; // no mapa novo a quantidade varia $('pubResume').hidden = active === null || inGame;
 }
 export function open() { build(); wanted = true; clip = null; $('pubClip').hidden = true; G.show('pub'); $('pub').scrollTop = 0; message(ws?.readyState === 1 ? '' : 'Conectando…'); connect(); cards(); }
 function close() { hideResult(); wanted = false; want = null; drop(); G.show('menu'); }
