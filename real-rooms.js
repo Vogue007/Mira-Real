@@ -2,9 +2,9 @@
 // O servidor decide rodadas, acertos e prêmio; esta página só mostra e envia comandos. O endereço vem do config.js
 // (salasReal) e só existe na homologação. O acesso ao jogo é por window.NHG, como na arena pública.
 import { showResult, hideResult } from './public-result.js?v=5';
-import { MAPS, prizeOf, pushState, enablePush } from './challenge-invites.js?v=1';
+import { MAPS, feeOf, prizeOf, pushState, enablePush } from './challenge-invites.js?v=1';
 const G = window.NHG, $ = id => document.getElementById(id), W = () => window.NHW, SERVER = window.NH_CONFIG?.salasReal;
-const WEAPONS = ['pistol', 'rifle', 'sniper', 'mpistol', 'smg', 'carbine'], STAKES = [1, 5, 10, 20, 50];
+const WEAPONS = ['pistol', 'rifle', 'sniper', 'mpistol', 'smg', 'carbine'], STAKES = [5, 10, 20, 50, 100, 250, 500, 1000];
 const nc = n => Number(n).toLocaleString(window.NHI18N?.locale || 'pt-BR', { maximumFractionDigits: 2 }) + ' NC', tr = s => window.NHI18N ? NHI18N.tr(s) : s;
 const ERRORS = {
   no_points: 'Seu saldo em NC não basta para esse desafio.', kyc: 'Para desafios valendo NC, verifique sua conta (18+) na carteira.', paused: 'Sua conta está em pausa. Você pode voltar quando a pausa terminar.',
@@ -30,7 +30,7 @@ function build() {
 <div id="srNew"><h2>Onde jogar</h2><div class="options" id="srWorld" role="group" aria-label="Onde jogar"><button type="button" data-v="arena">Arena 3D</button><button type="button" data-v="camera">Câmera</button></div>
 <div id="srMapBox"><h2>Mapa</h2><div class="options" id="srMap" role="group" aria-label="Mapa">${MAPS.map(([k, n]) => `<button type="button" class="notr" data-v="${k}">${n}</button>`).join('')}</div></div>
 <h2>Participantes</h2><div class="options" id="srSize" role="group" aria-label="Participantes">${[1, 2, 3, 4, 5].map(n => `<button type="button" class="notr" data-v="${n}">${n}x${n}</button>`).join('')}</div>
-<h2>Entrada de cada jogador</h2><div class="options" id="srStake" role="group" aria-label="Entrada de cada jogador">${STAKES.map(n => `<button type="button" class="notr" data-v="${n}">${n} NC</button>`).join('')}</div>
+<h2>Entrada de cada jogador</h2><div class="options" id="srStake" role="group" aria-label="Entrada de cada jogador">${STAKES.map(n => `<button type="button" class="notr" data-v="${n}">${nc(n)}</button>`).join('')}</div><label class="srOther"><span>Outro valor</span><input id="srOther" class="notr" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="Outro valor"></label>
 <div class="ficha srSum" id="srNewSum"></div><button type="button" class="gold" id="srCreate">Criar sala</button><p class="srFine">Criar a sala não desconta nada. Cada jogador confirma a própria entrada.</p>
 <div id="srTeamBox"><h2>Meu time</h2><p>Guarde o apelido dos amigos e chame todos com um toque.</p><div id="srFriends"></div><form id="srAdd"><input id="srAddN" class="notr" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Apelido do amigo" aria-label="Apelido do amigo"><button>Guardar</button></form><button type="button" id="srPush" hidden></button><p id="srPushP" class="srFine" hidden></p></div>
 <div id="srMine" hidden><h2>Prêmios em conferência</h2><div id="srMineL"></div></div></div>
@@ -39,6 +39,7 @@ function build() {
 <div id="srColors" hidden><h2>Cores das camisetas</h2><p>Escolha a cor da camiseta de cada jogador. O servidor usa essas cores para conferir as fotos dos acertos.</p><div id="srColL"></div><button type="button" id="srColOk">Confirmar cores</button></div>
 <button type="button" class="gold" id="srPay"></button><button type="button" class="gold" id="srStart">Iniciar partida</button><p id="srWait" role="status"></p><button type="button" id="srTeam">Trocar de equipe</button><button type="button" class="link" id="srLeave">Sair da sala</button></div></div></main>`;
   document.body.insertBefore(s, $('game'));
+  $('srOther').oninput = e => { const v = +(e.target.value = e.target.value.replace(/\D/g, '')), c = Math.min(limit(), Math.max(me?.limits?.min || 1, v)); if (!v) return; form.stake = c; if (v > c) e.target.value = c; draw(); };
   $('srAdd').onsubmit = e => { e.preventDefault(); const nick = $('srAddN').value.trim(); if (nick) send({ t: 'friend', nick, on: true }); };
   $('srPush').onclick = async () => { $('srPush').disabled = true; try { await enablePush(); } catch (e) { console.warn('avisos', e); message('Não consegui ligar os avisos neste aparelho.'); } $('srPush').disabled = false; drawPush(); }; addEventListener('nh:avisos', drawPush);
   $('srCall').onclick = () => { const l = callable(), free = vacant(self().team); if (l.length > free) return pick(self().team); for (const nick of l) send({ t: 'invite', nick, team: self().team }); };
@@ -54,18 +55,20 @@ function build() {
 const message = t => { if ($('srMsg')) $('srMsg').textContent = t || ''; };
 const self = () => room?.players.find(p => p.id === me?.id), others = () => room.players.filter(p => p.id !== me.id);
 function summary(box, o) { // antes de pagar: quanto sai, quanto pode voltar, a taxa e como o resultado é conferido
-  const pot = o.stake * o.size * 2, rows = [['Entrada de cada jogador', nc(o.stake)], ['Total da partida', nc(pot)], [`Taxa da NEEWHONOR (${Math.round(o.rake * 100)}%)`, nc(Math.round(pot * o.rake * 100) / 100)], ['Prêmio de cada vencedor', nc(prizeOf(o))]], dl = el('dl');
+  const pot = o.stake * o.size * 2, rows = [['Entrada de cada jogador', nc(o.stake)], ['Pote', nc(pot)], [`Taxa: ${Math.round(o.rake * 100)}% do lucro de cada vencedor`, nc(feeOf(o))], ['Cada vencedor recebe', nc(prizeOf(o))]], dl = el('dl');
   for (const [k, v] of rows) { const d = el('div'); d.append(el('dt', '', k), el('dd', '', v)); dl.append(d); }
   box.replaceChildren(dl, el('p', '', 'Melhor de 3. Se ninguém vencer a série, todos recebem a entrada de volta.'), ...(o.world === 'arena' ? [el('p', '', 'O servidor decide movimentos, tiros e vencedor. O prêmio cai na hora.')] :
     [el('p', '', `Cada acerto envia uma foto da pessoa na mira. Só a equipe da NEEWHONOR vê, e ela é apagada quando o prêmio é resolvido.`), el('p', '', `O prêmio fica guardado por até ${o.hold} minutos. Quem perdeu pode confirmar ou contestar.`)]));
 }
+const limit = () => { const L = me?.limits; return L ? form.world === 'camera' ? L.camera_max : L.max : 1000; };
 function draw() {
   if (!$('salas')) return; const L = me?.limits, real = W()?.info?.real_money;
   $('srBalP').textContent = real ? 'Saldo da sua carteira NeewCoin.' : 'NC de teste: sem valor em dinheiro.'; $('srNc').textContent = me ? nc(me.nc) : '…';
   $('salas').classList.toggle('inRoom', !!room); $('srNew').hidden = !!room; $('srRoom').hidden = !room; if (room) return drawRoom();
-  if (L) { if (!L.camera && form.world === 'camera') form.world = 'arena'; const max = form.world === 'camera' ? L.camera_max : L.max; if (form.stake > max) form.stake = STAKES.filter(v => v <= max).pop() || L.min; for (const b of $('srStake').children) b.hidden = +b.dataset.v > max || +b.dataset.v < L.min; $('srWorld').children[1].disabled = !L.camera; }
+  if (L) { if (!L.camera && form.world === 'camera') form.world = 'arena'; const max = limit(); if (form.stake > max) form.stake = STAKES.filter(v => v <= max).pop() || L.min; for (const b of $('srStake').children) b.hidden = +b.dataset.v > max || +b.dataset.v < L.min; $('srWorld').children[1].disabled = !L.camera; }
   for (const [box, v] of [['srWorld', form.world], ['srMap', form.map], ['srSize', form.size], ['srStake', form.stake]]) for (const b of $(box).children) b.setAttribute('aria-pressed', b.dataset.v === String(v));
   for (const b of $('srMap').children) { const has = !me?.maps || me.maps.includes(b.dataset.v); b.disabled = !has; b.textContent = tr(MAPS.find(m => m[0] === b.dataset.v)[1]) + (has ? '' : ' · ' + tr('em breve')); }
+  if (document.activeElement !== $('srOther')) $('srOther').value = STAKES.includes(form.stake) ? '' : form.stake;
   drawFriends(); drawPush(); $('srMapBox').hidden = form.world === 'camera'; summary($('srNewSum'), { ...form, rake: L?.rake ?? .2, hold: L?.hold ?? 15 }); $('srCreate').disabled = !me; drawMine();
 }
 function drawRoom() {
@@ -198,20 +201,20 @@ const on = {
   miss(m) { ammo(m); },
   end(m) { balance(m.balance); stop(); const win = m.won, prize = win ? m.held != null ? m.prize : m.payout : m.stake;
     const sub = m.reason === 'forfeit' ? win ? 'A outra equipe abandonou a partida.' : 'Sua equipe abandonou a partida.' : win ? 'Sua equipe venceu a série.' : 'Sua equipe perdeu a série.';
-    result({ kind: win ? 'win' : 'lose', prize, balance: m.balance, entry: m.stake, text: { title: win ? 'VITÓRIA' : 'DERROTA', label: win && m.held != null ? 'Prêmio guardado' : undefined,
+    result({ kind: win ? 'win' : 'lose', prize, balance: m.balance, entry: m.stake, fee: win ? m.fee : 0, text: { title: win ? 'VITÓRIA' : 'DERROTA', label: win && m.held != null ? 'Prêmio guardado' : undefined,
       sub: `${tr(sub)} ${m.wins[m.team]} x ${m.wins[1 - m.team]}. ${m.review ? tr('A equipe da NEEWHONOR vai conferir esta partida antes de liberar o prêmio.') : m.held != null ? tr(win ? 'O prêmio sai quando a outra equipe confirmar ou quando o prazo acabar.' : 'Confirme ou conteste o resultado na tela das salas.') : ''}` } }); },
   refund(m) { balance(m.balance); stop(); const why = { draw: 'Ninguém venceu a série.', not_loaded: 'O jogo não abriu para todos.', abandoned: 'As duas equipes saíram.' }[m.reason] || 'A partida foi interrompida.';
     result({ kind: 'safe', prize: m.stake, balance: m.balance, entry: m.stake, text: { title: 'ENTRADA DEVOLVIDA', sub: tr(why) + ' ' + tr(m.pending ? 'Sua entrada volta para a carteira em alguns minutos.' : 'Sua entrada voltou para a carteira.') } }); },
 };
 function result(r) {
   loadMine(); draw(); const done = () => { hideResult(); draw(); };
-  showResult({ into: 'salas', unit: W()?.info?.real_money ? 'NC' : 'NC de teste', ...r, text: { again: 'Jogar outra nesta sala', close: 'Sair da sala', ...r.text } }, { again: done, close: () => { hideResult(); room ? send({ t: 'leave' }) : draw(); }, clip() {} }, G.sfx, G.myFile()); $('prAgain').disabled = false;
+  showResult({ into: 'salas', unit: W()?.info?.real_money ? 'NC' : 'NC de teste', ...r, text: { again: 'Jogar outra nesta sala', close: 'Sair da sala', ...r.text } }, { again: done, close: () => { hideResult(); room ? send({ t: 'leave' }) : draw(); }, clip() {} }, G.sfx, G.myFile()); $('prAgain').disabled = false; if (r.fee) $('prFeeBox').firstElementChild.textContent = 'Taxa';
 }
 
 // ================= Partida =================
 const WCOLOR = (mate) => mate ? '#1e63e5' : '#e53935';
 const tally = w => { const t = self()?.team ?? 0; return `${w[t]} x ${w[1 - t]}`; }; // minha equipe sempre primeiro
-function score(w) { $('pubHud').textContent = `${tr('Rodada')} ${round} · ${tally(w)}`; }
+function score(w) { $('pubHud').textContent = `${tr('Pote')} ${nc(room.stake * room.size * 2)} · R${round} · ${tally(w)}`; }
 function hp(list) { for (const [i, v] of list) { const p = G.room.players.find(x => x.id === i); if (p) p.hp = v; if (i === me.id && alive && v > 0) G.hp(v); } }
 function down(by) { alive = false; G.down(by); }
 const home = turn => { if (window.ARENA?.on && spawn) ARENA.place(spawn[0], spawn[3] || 0, spawn[1], turn ? spawn[2] : undefined); };

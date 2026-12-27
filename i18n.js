@@ -4,6 +4,13 @@
 (function () {
 const D = [
 // Salas em modo Real
+["Pote", "Pot", "Pozo"],
+["do lucro de cada vencedor", "of each winner's profit", "de la ganancia de cada ganador"],
+["Cada vencedor recebe", "Each winner gets", "Cada ganador recibe"],
+["=Taxa", "Fee", "Comisión"],
+["Taxa:", "Fee:", "Comisión:"],
+["Taxa de administração", "Administration fee", "Comisión de administración"],
+["Outro valor", "Other amount", "Otro valor"],
 ["Escolher desafio", "Choose challenge", "Elegir desafío"],
 ["Escolha o valor, o mapa e chame seu time: de 1x1 a 5x5.", "Choose the amount and the map and call your team: 1v1 to 5v5.", "Elige el valor, el mapa y llama a tu equipo: de 1x1 a 5x5."],
 ["Desafio privado", "Private challenge", "Desafío privado"],

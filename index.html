@@ -2622,7 +2622,7 @@ const KIND={withdraw:'Saque',withdraw_back:'Saque devolvido',adjust:'Ajuste',bon
 async function drawHist(){const W=NW();if(!W||!W.user)return;let h;try{h=await W.history()}catch(e){return}
   if(!h||!h.length){const p=document.createElement('p');p.textContent='Sem movimentações ainda.';$('wHist').replaceChildren(p);return}
   $('wHist').replaceChildren(...h.map(r=>{const d=document.createElement('div'),v=Number(r.amount),mt=r.meta||{};
-    const what=(KIND[r.kind]||r.kind)+(mt.name?': '+mt.name:mt.kind==='arena'?' · Desafio modo Real':mt.code?' · sala '+mt.code:'')+(mt.provider?' · '+(PROV[mt.provider]||mt.provider):'');
+    const what=(r.kind==='prize'&&v<0?'Taxa de administração':KIND[r.kind]||r.kind)+(mt.name?': '+mt.name:mt.kind==='arena'?' · Desafio modo Real':mt.code?' · sala '+mt.code:'')+(mt.provider?' · '+(PROV[mt.provider]||mt.provider):'');
     d.innerHTML='<span></span><b></b>';d.querySelector('span').textContent=new Date(r.created_at).toLocaleDateString(window.NHI18N?NHI18N.locale:'pt-BR',{day:'2-digit',month:'2-digit'})+' · '+what;
     const b=d.querySelector('b');b.textContent=(v>0?'+':'')+nc(v);b.className=v>0?'in':'out';return d}))}
 /* ---- saque (KYC + chave Pix + pedido) ---- */

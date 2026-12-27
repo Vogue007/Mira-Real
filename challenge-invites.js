@@ -39,12 +39,12 @@ function dialog() {
 }
 function answer(t) { const i = shown; hide(); if (i) send({ t, id: i.id }); next(); }
 function hide() { shown = null; clearInterval(tick); const d = document.getElementById('cvDlg'); if (d?.open) d.close(); }
-export const prizeOf = i => { const pot = i.stake * i.size * 2; return Math.floor((pot - Math.round(pot * i.rake * 100) / 100) / i.size * 100) / 100; };
+export const feeOf = i => Math.round(i.stake * i.rake * 100) / 100, prizeOf = i => Math.round((i.stake * 2 - feeOf(i)) * 100) / 100; // a taxa é só sobre o lucro de quem vence
 function next() {
   if (shown || !visible()) { if (shown && G.running) { queue.unshift(shown); hide(); } return; } queue = queue.filter(i => i.until > Date.now()); if (!queue.length || document.querySelector('dialog[open]')) return;
   const i = shown = queue.shift(), d = dialog(), $ = k => document.getElementById(k), clock = () => { const s = Math.ceil((i.until - Date.now()) / 1000); if (s <= 0) { hide(); return next(); } $('cvLeft').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
-  $('cvFrom').textContent = i.from; const rows = [['Participantes', `${i.size}x${i.size} · ${i.size * 2} ${tr('jogadores')}`], ['Onde jogar', i.world === 'camera' ? tr('Câmera') : tr(MAPS.find(m => m[0] === i.map)?.[1] || i.map)], ['Entrada de cada jogador', nc(i.stake)], ['Prêmio de cada vencedor', nc(prizeOf(i))], ['Convite termina em', '']];
-  $('cvRows').replaceChildren(...rows.map(([k, v], n) => { const r = document.createElement('div'), a = document.createElement('dt'), b = document.createElement('dd'); a.textContent = k; b.textContent = v; b.className = 'notr'; if (n === 4) b.id = 'cvLeft'; r.append(a, b); return r; }));
+  $('cvFrom').textContent = i.from; const rows = [['Participantes', `${i.size}x${i.size} · ${i.size * 2} ${tr('jogadores')}`], ['Onde jogar', i.world === 'camera' ? tr('Câmera') : tr(MAPS.find(m => m[0] === i.map)?.[1] || i.map)], ['Entrada de cada jogador', nc(i.stake)], ['Pote', nc(i.stake * i.size * 2)], ['Cada vencedor recebe', nc(prizeOf(i))], ['Convite termina em', '']];
+  $('cvRows').replaceChildren(...rows.map(([k, v], n) => { const r = document.createElement('div'), a = document.createElement('dt'), b = document.createElement('dd'); a.textContent = k; b.textContent = v; b.className = 'notr'; if (n === 5) b.id = 'cvLeft'; r.append(a, b); return r; }));
   $('cvNote').textContent = 'Ao aceitar, a entrada sai da sua carteira e você vai para a sala. Se a partida não começar, ela volta.'; $('cvYes').textContent = `${tr('Aceitar por')} ${nc(i.stake)}`;
   d.showModal(); clock(); tick = setInterval(clock, 1000); try { navigator.vibrate?.([120, 60, 120]); } catch (e) {}
 }

@@ -46,5 +46,6 @@
 .cvAct{display:grid;grid-template-columns:1.6fr 1fr;gap:8px}.cvAct button{margin:0;min-height:52px}#cvDlg .link{min-height:44px;margin:0}
 @media(orientation:landscape) and (min-width:560px){#srPick{width:min(560px,calc(100vw - 32px))}#cvDlg{width:min(620px,calc(100vw - 32px))}#srTeamBox{grid-column:1/-1!important}#srPickL{grid-template-columns:1fr 1fr}#cvRows{grid-template-columns:1fr 1fr;gap:6px 22px}}
 /* dentro da sala: o saldo sobe para o topo e a lista de jogadores aparece sem rolar */
-#salas main{position:relative}#salas.inRoom h1{display:none}#srMsg:empty{min-height:0;margin-top:-14px}
+#salas main{position:relative}#salas.inRoom .pg>h1{display:none}#srMsg:empty{min-height:0;margin-top:-14px}
 #salas.inRoom .srBal{position:absolute;top:calc(env(safe-area-inset-top) + 10px);right:84px;flex-direction:column;align-items:flex-end;gap:0;padding:0;border:0;background:none;box-shadow:none}#salas.inRoom .srBal strong{order:-1;font-size:22px;line-height:1}#salas.inRoom .srBal p{margin:2px 0 0;max-width:150px;font-size:12px;line-height:1.15;text-align:right}
+#srStake{display:grid;grid-template-columns:repeat(4,1fr)}#srStake button{padding:0 4px;min-width:0;white-space:nowrap}#salas #srNew .srOther{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#c3cedd}.srOther input{width:110px;min-height:46px;box-sizing:border-box;padding:0 12px;border-radius:10px;border:1px solid #43536b;background:#0b1422;color:#fff;font:700 16px DM,sans-serif;text-align:right}
