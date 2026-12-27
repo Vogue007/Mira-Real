@@ -757,6 +757,7 @@ function throwNade(n, cb) {
   if (!on) return; const pitch = me.pitch + .12, fx = -Math.sin(me.yaw) * Math.cos(pitch), fy = Math.sin(pitch), fz = -Math.cos(me.yaw) * Math.cos(pitch);
   const o = [me.x + fx * .4 + Math.cos(me.yaw) * .15, me.eye - .1, me.z + fz * .4 - Math.sin(me.yaw) * .15], sp = 14;
   const v = [fx * sp + me.vx * .5, fy * sp + 2.2, fz * sp + me.vz * .5];
+  if (ctx.link) { ctx.link.nade(me.yaw, me.pitch, o, [me.vx * .5, me.vz * .5]); addNade(o, v, NADE_FUSE, null); return; } // o servidor decide quem foi atingido
   addNade(o, v, NADE_FUSE, (hits, p) => {
     for (const h of hits) if (h.dummy) { const D = dummies.find(q => q.id === h.id); if (D && D.alive) { D.hp -= Math.round(60 * h.k); if (D.hp <= 0) { D.alive = false; D.back = 4; D.A.tag.visible = false; h.kill = true; } } }
     for (const h of hits) { _v.set(h.x, 1.6, h.z).project(cam); h.sx = (_v.x + 1) / 2 * innerWidth; h.sy = (1 - _v.y) / 2 * innerHeight; h.vis = _v.z < 1; }
