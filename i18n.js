@@ -5,6 +5,8 @@
 const D = [
 ["Faltam NC para o Desafio modo Real. Escolha quanto comprar.", "You need more NC for the Real Challenge. Choose how much to buy.", "Te faltan NC para el Desafío modo Real. Elige cuánto comprar."],
 ["Desafio modo Real","Real Challenge","Desafío modo Real"],
+["Arenas públicas","Public arenas","Arenas públicas"],
+["Teste — sem valor real","Test — no real value","Prueba — sin valor real"],
 ["Valendo NC da sua carteira, só contra pessoas","Play for NC from your wallet, people only","Por NC de tu cartera, solo contra personas"],
 ["Não consegui abrir o Desafio modo Real. Verifique a internet.","Could not open the Real Challenge. Check your connection.","No pude abrir el Desafío modo Real. Revisa tu internet."],
 ["Só jogadores de verdade, em rodadas de 10 minutos. Quem elimina fica com o valor do adversário. No fim, a NEEWHONOR fica com 20% do seu ganho.","Real players only, in 10-minute rounds. Eliminate an opponent and you take their amount. At the end, NEEWHONOR keeps 20% of your winnings.","Solo jugadores reales, en rondas de 10 minutos. Quien elimina se queda con el valor del rival. Al final, NEEWHONOR se queda con el 20% de tu ganancia."],
