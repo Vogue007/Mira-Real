@@ -453,12 +453,14 @@ TABS.jogadores = async () => {
 };
 async function openUser(id) {
   let u; try { u = await rpc('adm_user', { p_user: id }); } catch (e) { toast(e.message, true); return; }
+  const c = await rpc('adm_contact', { p_user: id }).catch(() => null);
   const k = u.kyc, pk = u.key;
   const html = `<p class="dim" style="margin:0">${esc(u.email)} · ${esc(u.nick || 'sem apelido')} ${u.admin ? '· <span class="badge b-acc">admin</span>' : ''}</p>
     <div class="tiles" style="margin:0"><div class="tile"><div class="k">Saldo</div><div class="v">${nc(u.balance)}</div></div><div class="tile"><div class="k">Pode sacar</div><div class="v">${nc(u.withdrawable)}</div></div></div>
     <div class="grid2">
       <div><h3>Verificação ${k ? badge('k', k.status) : ''}</h3>${k ? `<dl class="kv"><dt>Nome</dt><dd>${esc(k.full_name)}</dd><dt>CPF</dt><dd>${cpfFmt(k.cpf)}</dd><dt>Nascimento</dt><dd>${dOnly(k.birth_date)}</dd><dt>Celular</dt><dd>${esc(k.phone)}</dd>${k.note ? `<dt>Motivo</dt><dd>${esc(k.note)}</dd>` : ''}</dl>` : '<p class="dim">Não enviou</p>'}</div>
       <div><h3>Chave Pix</h3>${pk ? `<dl class="kv"><dt>Tipo</dt><dd>${KEYT[pk.key_type] || esc(pk.key_type)}</dd><dt>Chave</dt><dd class="copy">${esc(pk.pix_key)}</dd><dt>Trocas</dt><dd>${pk.changes}</dd><dt>Atualizada</dt><dd>${dt(pk.updated_at)}</dd></dl>` : '<p class="dim">Não cadastrou</p>'}
+        ${c ? `<h3>Contato</h3><dl class="kv"><dt>País</dt><dd>${esc(c.country)}</dd><dt>Cidade</dt><dd>${esc(c.city)}</dd><dt>Telefone</dt><dd class="copy">${esc(c.phone)}</dd></dl>` : ''}
         <dl class="kv"><dt>Criado</dt><dd>${dt(u.created_at)}</dd><dt>Último login</dt><dd>${dt(u.last_sign_in_at)}</dd><dt>ID</dt><dd class="copy">${esc(u.id)}</dd></dl></div>
     </div>
     <div class="acts"><button class="main" id="uAdj">Ajustar saldo</button><button id="uNick">Trocar apelido</button></div>
