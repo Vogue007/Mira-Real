@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/meshopt_decoder.module.js';
 import { MAPS, MAP_KEYS, boxGeo } from './maps.js?v=14';
-import { proneGroundOffset } from './prone-ground.js?v=1';
+import { PRONE_LIFT } from './prone-ground.js?v=2';
 import * as SkeletonUtils from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/utils/SkeletonUtils.js';
 
 const V = window.VM3;
@@ -165,9 +165,14 @@ function makeCharAvatar(p, ally) {
   const m = C.rigged ? SkeletonUtils.clone(C.scene) : C.scene.clone();
   m.scale.setScalar(C.scale); m.position.y = C.y0; m.rotation.y = Math.PI; body.add(m); // os modelos olham para +Z; o jogo usa -Z
   const A = { root, up: new THREE.Group(), legs: null, body, model: m, gunAt: new THREE.Group(), gun: null, wp: null, phase: 0, char: p.char, st: 0 };
-  if (C.rigged) { const bn = {}, want = { rA: /(RightArm|upperarm_r)$/, rF: /(RightForeArm|lowerarm_r)$/, rH: /(RightHand|hand_r)$/, lA: /(LeftArm|upperarm_l)$/, lF: /(LeftForeArm|lowerarm_l)$/, lH: /(LeftHand|hand_l)$/, chest: /(Spine2|spine_03)$/ };
+  if (C.rigged) { const bn = {}, want = { rA: /(RightArm|upperarm_r)$/, rF: /(RightForeArm|lowerarm_r)$/, rH: /(RightHand|hand_r)$/, lA: /(LeftArm|upperarm_l)$/, lF: /(LeftForeArm|lowerarm_l)$/, lH: /(LeftHand|hand_l)$/, chest: /(Spine2|spine_03)$/, head: /(Head|head)$/, neck: /(Neck|neck_01)$/ };
     m.traverse(o => { if (o.isBone) for (const k in want) if (!bn[k] && want[k].test(o.name)) bn[k] = o; });
-    if (Object.keys(want).every(k => bn[k])) { A.bones = bn; bn.fing = { R: {}, L: {} };
+    if (Object.keys(want).every(k => bn[k])) { A.bones = bn; bn.arms = [bn.rA, bn.rF, bn.rH, bn.lA, bn.lF, bn.lH].map(b => [b, b.quaternion.clone()]);
+      const leg = {}; m.traverse(o => { const q = o.isBone && /(Left|Right)(UpLeg|Leg|Foot)$/.exec(o.name); if (q) leg[q[1][0] + q[2]] = o; });
+      if (Object.keys(leg).length === 6) bn.legs = ['L', 'R'].map(h => [leg[h + 'UpLeg'], leg[h + 'Leg'], leg[h + 'Foot'], h === 'R' ? 1 : -1]);
+      bn.spine = []; for (let b = bn.chest; b && !/(Hips|pelvis)$/.test(b.name); b = b.parent) bn.spine.unshift(b);
+      root.updateMatrixWorld(true); bn.look = new THREE.Vector3(0, 0, -1).applyQuaternion(bn.head.getWorldQuaternion(new THREE.Quaternion()).invert()); // para onde o rosto aponta, no espaço da cabeça
+      bn.fing = { R: {}, L: {} };
       m.traverse(o => { const r = o.isBone && /(Right|Left)Hand(Thumb|Index|Middle|Ring|Pinky)([123])$/.exec(o.name); if (r) (bn.fing[r[1][0]][r[2]] ||= [])[r[3] - 1] = o; });
       for (const h of ['R', 'L']) for (const k of ['Index', 'Middle', 'Ring', 'Pinky', 'Thumb']) { const f = bn.fing && bn.fing[h][k]; if (!f || f.length < 3 || !f[0] || !f[1] || !f[2]) { bn.fing = null; break; } }
       if (bn.fing) { bn.fingRest = new Map(); for (const h of ['R', 'L']) for (const k in bn.fing[h]) for (const b of bn.fing[h][k]) bn.fingRest.set(b, b.quaternion.clone()); } }
@@ -185,13 +190,13 @@ function makeCharAvatar(p, ally) {
   return A;
 }
 // animações por postura: [parado, andando] (em pé usa andar/correr)
-const STANCE_CLIPS = [null, ['squat_stance', 'cautious_crouch_walk_forward'], ['prone_idle', 'prone_crawl']];
+const STANCE_CLIPS = [null, ['squat_stance', 'cautious_crouch_walk_forward'], ['prone_idle', 'prone_idle']]; // deitado andando: corpo na pose deitada e pernas pelo crawlLegs
 function charAnim(A, k, dt) { // k = velocidade / velocidade máxima da postura
   if (!A.mixer) { A.phase += dt * 9 * k; A.body.position.y = Math.abs(Math.sin(A.phase)) * .04 * Math.min(1, k); return; }
   const st = A.st | 0, pair = STANCE_CLIPS[st], has = pair && A.acts[pair[0]] && A.acts[pair[1]];
   const mv = THREE.MathUtils.clamp(k / .12, 0, 1);
   for (const key in A.acts) A.acts[key]._w = 0;
-  if (has) { const idle = A.acts[pair[0]], go = A.acts[pair[1]]; if (st === 1) { idle.timeScale = 0; idle.time = idle.getClip().duration * .45; } idle._w = 1 - mv; go._w = mv; go.timeScale = .6 + k * .6; }
+  if (has) { const idle = A.acts[pair[0]], go = A.acts[pair[1]]; if (st === 1) { idle.timeScale = 0; idle.time = idle.getClip().duration * .45; } idle._w = 1 - mv; go._w += mv; if (st === 1) go.timeScale = .6 + k * .6; }
   else {
     const w = ((A.char === 'luna' || A.char === 'maya') && A.acts.walking_woman) || A.acts.walking, r = A.acts.running, run = st ? 0 : THREE.MathUtils.clamp((k - .55) / .3, 0, 1);
     if (w) { w._w = 1 - run; w.timeScale = mv < .05 ? 0 : (.5 + k) * mv; if (mv < .05) w.time = .02; }
@@ -201,7 +206,7 @@ function charAnim(A, k, dt) { // k = velocidade / velocidade máxima da postura
   const f = Math.min(1, dt * 8);
   for (const key in A.acts) { const a = A.acts[key], cur = a.getEffectiveWeight(); a.setEffectiveWeight(cur + (a._w - cur) * f); }
   A.mixer.update(dt);
-  if (A.char === 'luna' && st === 2 && has) { const target = proneGroundOffset(A.acts.prone_idle, A.acts.prone_crawl); A.body.position.y += (target - A.body.position.y) * Math.min(1, dt * 40); } // deitada: encosta no chão
+  if (st === 2 && has) { A.body.position.y += ((PRONE_LIFT[A.char] || 0) - A.body.position.y) * Math.min(1, dt * 40); A.phase += dt * 7 * Math.min(1.2, k); A.crawl = (A.crawl || 0) + (mv - (A.crawl || 0)) * f; crawlLegs(A); } // deitado: encosta no chão
   if (A.rest) { // parado em pé: pernas e tronco voltam para a pose reta (sem perna torta)
     const want = st === 0 ? 1 - mv : 0; A.idle += (want - A.idle) * f;
     if (A.idle > .01) for (const [b, q, pos] of A.rest) { b.quaternion.slerp(q, A.idle); if (pos) b.position.lerp(pos, A.idle); } }
@@ -232,7 +237,7 @@ const GRIP = {
   carbine: { R: [0, -.033, .113], L: [0, .038, -.15], wR: [.01, -.06, .163], wL: [-.03, -.06, -.11] },
 };
 // onde a arma fica em relação ao peito: [frente, direita, cima] por postura
-const HOLD = [[.24, .13, -.06], [.24, .13, -.06], [.3, .08, .0]], HOLD_P = [[.3, .04, .0], [.3, .04, .0], [.36, .04, .02]]; // armas longas (coronha no ombro) / pistolas (braços esticados)
+const HOLD = [[.24, .13, -.01], [.24, .13, -.01], [.3, .08, .0]], HOLD_P = [[.34, .03, .06], [.34, .03, .06], [.36, .04, .02]]; // armas longas (coronha no ombro) / pistolas (braços esticados)
 const _ik = { a: new THREE.Vector3(), b: new THREE.Vector3(), c: new THREE.Vector3(), d: new THREE.Vector3(), e: new THREE.Vector3(), n: new THREE.Vector3(), t: new THREE.Vector3(), q: new THREE.Quaternion(), w: new THREE.Quaternion(), p: new THREE.Quaternion() };
 function aimBone(bone, pivot, from, to) { // gira o osso para que "from" vá até "to" (em volta de "pivot")
   const v1 = _ik.d.subVectors(from, pivot).normalize(), v2 = _ik.e.subVectors(to, pivot).normalize();
@@ -250,20 +255,54 @@ function ik2(up, lo, end, target, pole) {
   const b2 = lo.getWorldPosition(new THREE.Vector3()), c2 = end.getWorldPosition(new THREE.Vector3());
   aimBone(lo, b2, c2, hand);
 }
+// Rastejar: a animação pronta erguia o tronco nos antebraços a cada passada, e aqui os braços seguram a arma (o corpo flutuava).
+// O corpo fica na pose deitada e cada perna, por vez, puxa o joelho para o lado e empurra, sempre rente ao chão.
+function crawlLegs(A) {
+  const L = A.bones && A.bones.legs; if (!L) return; A.root.updateMatrixWorld(true);
+  const yaw = A.root.rotation.y, fwd = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw)), right = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw)), y = A.root.position.y;
+  worldRot(A.bones.spine[0].parent, new THREE.Quaternion().setFromAxisAngle(fwd, Math.sin(A.phase) * .07 * A.crawl));
+  for (const [u, l, ft, sg] of L) { const k = (.5 - .5 * Math.cos(A.phase + (sg > 0 ? Math.PI : 0))) * A.crawl, hip = u.getWorldPosition(new THREE.Vector3()), to = ft.getWorldPosition(new THREE.Vector3());
+    to.addScaledVector(fwd, .02 + .4 * k).addScaledVector(right, sg * .1 * k); to.y = y + .14;
+    ik2(u, l, ft, to, hip.clone().addScaledVector(fwd, -.3).addScaledVector(right, sg).setY(y + .1)); }
+}
+// Tronco e cabeça viram para onde a arma aponta: a animação de agachar olha de lado e fazia os braços se cruzarem.
+// Com arma longa o ombro direito fica um pouco para trás; com pistola o peito fica de frente.
+const UP = new THREE.Vector3(0, 1, 0);
+function aimBody(A, B, yaw, q, st, pist, fwd) {
+  const sR = B.rA.getWorldPosition(_ik.a), sL = B.lA.getWorldPosition(_ik.b), rx = sR.x - sL.x, rz = sR.z - sL.z;
+  const turn = angDiff(yaw - (st === 2 ? 0 : pist ? .08 : .42), Math.atan2(-rz, rx)), n = B.spine.length, right = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
+  for (const b of B.spine) { worldRot(b, new THREE.Quaternion().setFromAxisAngle(UP, turn / n)); if (st < 2 && q) worldRot(b, new THREE.Quaternion().setFromAxisAngle(right, q * .55 / n)); }
+  const look = B.look.clone().applyQuaternion(B.head.getWorldQuaternion(new THREE.Quaternion())), qh = new THREE.Quaternion().setFromUnitVectors(look, fwd);
+  const half = new THREE.Quaternion().slerp(qh, .45); worldRot(B.neck, half);
+  look.copy(B.look).applyQuaternion(B.head.getWorldQuaternion(new THREE.Quaternion())); worldRot(B.head, new THREE.Quaternion().slerp(qh.setFromUnitVectors(look, fwd), .95));
+}
+// Ponta do cano no mundo: medida uma vez em cada arma (média dos vértices da frente).
+const MUZZLE = {};
+function muzzleOf(A) {
+  const g = A.gun; if (!g) return null; g.updateWorldMatrix(true, true);
+  let m = MUZZLE[A.wp];
+  if (!m) { const inv = g.matrixWorld.clone().invert(), f = new THREE.Vector3(0, 0, -1).applyQuaternion(g.quaternion.clone().invert()), v = new THREE.Vector3(), M = new THREE.Matrix4(), S = new THREE.Vector3(); let top = -Infinity, n = 0;
+    const each = fn => g.traverse(o => { const P = o.isMesh && o.geometry.attributes.position; if (!P) return; M.multiplyMatrices(inv, o.matrixWorld); for (let i = 0; i < P.count; i++) fn(v.fromBufferAttribute(P, i).applyMatrix4(M)); });
+    each(p => { top = Math.max(top, p.dot(f)); }); each(p => { if (p.dot(f) > top - .012) { S.add(p); n++; } }); if (!n) return null; m = MUZZLE[A.wp] = S.divideScalar(n); }
+  return g.localToWorld(m.clone());
+}
 function holdGun(A) {
   const B = A.bones; if (!B || !A.gun) return;
+  for (const [b, r] of B.arms) b.quaternion.copy(r); // braços partem da pose de descanso, não da animação
   A.root.updateMatrixWorld(true);
   const yaw = A.root.rotation.y, q = A.aimQ || 0, st = A.st | 0, HT = A.wp === 'pistol' || A.wp === 'mpistol' ? HOLD_P : HOLD, H = HT[st] || HT[0];
-  const fwd = new THREE.Vector3(-Math.sin(yaw) * Math.cos(q), Math.sin(q), -Math.cos(yaw) * Math.cos(q)), right = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw)), upv = new THREE.Vector3(0, 1, 0);
+  const fwd = new THREE.Vector3(-Math.sin(yaw) * Math.cos(q), Math.sin(q), -Math.cos(yaw) * Math.cos(q)), right = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw)), upv = new THREE.Vector3(0, 1, 0), pist = A.wp === 'pistol' || A.wp === 'mpistol';
+  aimBody(A, B, yaw, q, st, pist, fwd);
   const T = B.chest.getWorldPosition(new THREE.Vector3()).addScaledVector(fwd, H[0]).addScaledVector(right, H[1]).addScaledVector(upv, H[2]);
   A.gunAt.position.copy(A.root.worldToLocal(T)); A.gunAt.rotation.set(q, 0, 0); A.gunAt.updateMatrixWorld(true);
   const G = GRIP[A.wp] || GRIP.pistol, s = A.gunS || 1, at = v => A.gunAt.localToWorld(new THREE.Vector3((v[0] - G.R[0]) * s, (v[1] - G.R[1]) * s, (v[2] - G.R[2]) * s));
   const down = upv.clone().multiplyScalar(-.7);
   const sR = B.rA.getWorldPosition(new THREE.Vector3()), sL = B.lA.getWorldPosition(new THREE.Vector3());
-  const poleR = sR.clone().add(down).addScaledVector(right, .45).addScaledVector(fwd, -.15), poleL = sL.clone().add(down).addScaledVector(right, -.45).addScaledVector(fwd, -.05);
+  if (st === 2) down.multiplyScalar(.6); // deitado: cotovelos abertos, apoiados no chão
+  const poleR = sR.clone().add(down).addScaledVector(right, st === 2 ? .8 : .45).addScaledVector(fwd, -.15), poleL = sL.clone().add(down).addScaledVector(right, st === 2 ? -.8 : pist ? -.45 : -.25).addScaledVector(fwd, -.05);
   ik2(B.rA, B.rF, B.rH, at(G.wR), poleR);
   ik2(B.lA, B.lF, B.lH, at(G.wL), poleL);
-  if (B.fing && (!cam || cam.position.distanceToSquared(A.root.position) < 196)) { const gq = A.gunAt.getWorldQuaternion(new THREE.Quaternion()), pist = A.wp === 'pistol' || A.wp === 'mpistol';
+  if (B.fing && (!cam || cam.position.distanceToSquared(A.root.position) < 196)) { const gq = A.gunAt.getWorldQuaternion(new THREE.Quaternion());
     gripHand(B, 'R', at(G.cR || G.R), gq, HANDS.R, s, poleR); gripHand(B, 'L', at(G.cL || G.L), gq, pist ? HANDS.Lp : HANDS.L, s, poleL); }
 }
 // ================= Mão fechada na arma (pulso girado + dedos dobrados) =================
@@ -271,8 +310,8 @@ function holdGun(A) {
 // curl = dobra de cada falange [1,2,3] em graus; o indicador direito fica quase reto, no gatilho.
 const HANDS = {
   R: { f: [0, -.25, -1], n: [-1, 0, 0], r: .016, fr: .35, u: .04, curl: { Index: [12, 28, 18], Middle: [80, 95, 60], Ring: [82, 95, 60], Pinky: [84, 95, 60], Thumb: [22, 22, 15] } }, // empunhadura (aperto de mão)
-  L: { f: [1, 0, -.15], n: [0, 1, 0], r: .022, fr: .45, curl: { Index: [60, 70, 45], Middle: [62, 72, 45], Ring: [64, 74, 45], Pinky: [66, 74, 45], Thumb: [18, 18, 10] } }, // por baixo do guarda-mão
-  Lp: { f: [0, -1, -.35], n: [1, 0, 0], r: .03, fr: 1.1, u: .02, curl: { Index: [55, 65, 40], Middle: [58, 68, 40], Ring: [60, 70, 40], Pinky: [62, 70, 40], Thumb: [15, 15, 10] } }, // pistola: mão de apoio por fora da outra
+  L: { f: [.75, .1, -.7], n: [-.1, 1, 0], r: .022, fr: .45, curl: { Index: [60, 70, 45], Middle: [62, 72, 45], Ring: [64, 74, 45], Pinky: [66, 74, 45], Thumb: [18, 18, 10] } }, // por baixo do guarda-mão
+  Lp: { f: [.35, -.45, -1], n: [1, 0, .3], r: .034, fr: .55, u: .018, curl: { Index: [55, 65, 40], Middle: [58, 68, 40], Ring: [60, 70, 40], Pinky: [62, 70, 40], Thumb: [15, 15, 10] } }, // pistola: mão de apoio por fora da outra
 };
 const _g = { m1: new THREE.Matrix4(), m2: new THREE.Matrix4(), q: new THREE.Quaternion(), w: new THREE.Quaternion(), p: new THREE.Quaternion(), a: new THREE.Vector3(), b: new THREE.Vector3(), c: new THREE.Vector3(), d: new THREE.Vector3() };
 function worldRot(bone, q) { // aplica a rotação q (no mundo) ao osso
@@ -295,8 +334,12 @@ function gripHand(B, h, grip, gq, P, s, pole) {
   // 1) gira a mão; 2) leva o pulso até onde a palma encosta no cabo; 3) gira de novo (o braço mudou)
   let c = orient();
   const wrist = grip.clone().addScaledVector(nd, -(P.r * s + c.len * .14)).addScaledVector(fd, -c.len * P.fr).addScaledVector(td, P.u || 0);
-  if (h === 'R') ik2(B.rA, B.rF, B.rH, wrist, pole); else ik2(B.lA, B.lF, B.lH, wrist, pole);
+  const lo = h === 'R' ? B.rF : B.lF; ik2(h === 'R' ? B.rA : B.lA, lo, c.H, wrist, pole);
   c = orient();
+  // metade do giro do pulso vai para o antebraço, senão a pele torce toda no punho
+  const rest = B.arms[h === 'R' ? 2 : 5][1], ax = c.H.position.clone().normalize(), rel = _g.p.copy(rest).invert(); rel.premultiply(c.H.quaternion);
+  let tw = 2 * Math.atan2(ax.x * rel.x + ax.y * rel.y + ax.z * rel.z, rel.w); tw = Math.atan2(Math.sin(tw), Math.cos(tw));
+  worldRot(lo, new THREE.Quaternion().setFromAxisAngle(c.H.getWorldPosition(new THREE.Vector3()).sub(lo.getWorldPosition(new THREE.Vector3())).normalize(), tw * .5)); c = orient();
   // dedos: partem sempre da pose de descanso (não da animação, senão tremem) e dobram em volta do eixo do polegar, na direção da palma
   const sg = h === 'R' ? 1 : -1, F = B.fing[h];
   for (const k in F) for (const b of F[k]) b.quaternion.copy(B.fingRest.get(b)); F.Index[0].parent.updateMatrixWorld(true);
@@ -447,11 +490,11 @@ function stepParts(dt) {
   for (let i = tracers.length - 1; i >= 0; i--) { const T = tracers[i]; T.t += dt; const k = T.t / T.life; if (k >= 1) { T.m.parent?.remove(T.m); T.m.geometry.dispose(); T.m.material.dispose(); tracers.splice(i, 1); continue; } T.m.material.opacity = .9 * (1 - k); }
 }
 const tracerMat = () => new THREE.MeshBasicMaterial({ color: 0xffe3a0, transparent: true, opacity: .9, blending: THREE.AdditiveBlending, depthWrite: false });
-function tracer(a, b) {
+function tracer(a, b, gap = 1.2) { // gap: distância do cano onde o risco começa
   if(reducedWorldFX())return;
   if(tracers.length>=20){const old=tracers.shift();old.m.parent?.remove(old.m);old.m.geometry.dispose();old.m.material.dispose()}
   const d = new THREE.Vector3().subVectors(b, a), L = d.length(); if (L < .5) return;
-  const offset=Math.min(.35,1.2/L),start=a.clone().addScaledVector(d,offset),len=Math.min(L*(1-offset),Math.max(.4,Math.min(5,L*.42)));
+  const offset=Math.min(.35,gap/L),start=a.clone().addScaledVector(d,offset),len=Math.min(L*(1-offset),Math.max(.4,Math.min(5,L*.42)));
   const m = new THREE.Mesh(new THREE.CylinderGeometry(.006, .012, len, 5, 1, true), tracerMat());
   m.position.copy(start).addScaledVector(d.normalize(), len / 2); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d); fxRoot.add(m);
   tracers.push({ m, t: 0, life: .095 });
@@ -536,8 +579,8 @@ function botFire(D, seen) {
   let d = [aim[0] - o[0], aim[1] - o[1], aim[2] - o[2]]; const L = Math.hypot(...d); d = d.map(q => q / L);
   let e; if (hit) e = aim; else { const w = rayMap(o, d, 80); e = o.map((v, i) => v + d[i] * Math.min(w.t, 80)); if (w.box) impact(e, boxNormal(w.box, e), false); else if (w.t < 80) impact(e, [0, 1, 0], false); }
   // risco da bala saindo da arma do boneco
-  const mz = D.A.gun ? D.A.gun.localToWorld(new THREE.Vector3(0, 0, D.wp === 'pistol' ? -.2 : -.6)) : new THREE.Vector3(o[0] + d[0] * .5, o[1] - .25, o[2] + d[2] * .5);
-  tracer(mz, new THREE.Vector3(...e)); sprite('spark', mz, new THREE.Vector3(0, .3, 0), .06, .3, .08, 0xffd27a);
+  const mz = muzzleOf(D.A) || new THREE.Vector3(o[0] + d[0] * .5, o[1] - .25, o[2] + d[2] * .5);
+  tracer(mz, new THREE.Vector3(...e), .1); sprite('spark', mz, new THREE.Vector3(0, .3, 0), .06, .3, .08, 0xffd27a);
   ctx.sound(D.wp, Math.max(.05, Math.min(.7, 5 / Math.max(1, dist))));
   if (!hit) return;
   hurtArc.push({ x: D.x, z: D.z, t: performance.now() });
@@ -639,9 +682,9 @@ function stepSound(P, id, dist, moved, S) {
 function onRemoteFire(d) {
   const id = String(d.i || ''); if (id === myId()) return; const P = peers.get(id); if (!P) return;
   const o = d.o, e = d.e; if (!Array.isArray(o) || !Array.isArray(e)) return;
-  const a = new THREE.Vector3(+o[0], +o[1] - .2, +o[2]), b = new THREE.Vector3(+e[0], +e[1], +e[2]);
-  tracer(a, b); if (d.n) impact(e, d.n, false);
-  sprite('spark', a.clone().add(b.clone().sub(a).normalize().multiplyScalar(.6)), new THREE.Vector3(0, .3, 0), .06, .35, .1, 0xffd27a);
+  const a = (P.A.root.visible && muzzleOf(P.A)) || new THREE.Vector3(+o[0], +o[1] - .2, +o[2]), b = new THREE.Vector3(+e[0], +e[1], +e[2]);
+  tracer(a, b, .1); if (d.n) impact(e, d.n, false);
+  sprite('spark', a, new THREE.Vector3(0, .3, 0), .06, .35, .1, 0xffd27a);
   const dist = Math.hypot(a.x - me.x, a.z - me.z); if (ctx.link && dist > 80) return; ctx.sound(WKEYS.includes(d.w) ? d.w : 'pistol', Math.max(.05, Math.min(.8, 5 / Math.max(1, dist))));
 }
 function onRemoteNade(d) {
