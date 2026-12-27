@@ -122,7 +122,7 @@ body.nhLock .screen,body.nhLock #menu .menu{overflow:hidden}
   #menu:is(.authed,.guest) #bQuick{min-height:50px;padding-block:2px}
   #menu:is(.authed,.guest) .menu>:is(#bCreate,#nhArsenalBtn,#bProg),#menu:is(.authed,.guest) .menu .ficha>#wRow{min-height:44px;padding-block:2px}
   #menu.guest .intro p{display:none}
-  #menu:is(.authed,.guest) .menu #progDot{top:4px;right:5px}
+  #menu #bProg>#progDot{top:4px;right:4px;width:8px;height:8px}
   #menu:is(.authed,.guest) .menu>#bProg{gap:7px;padding-inline:10px;font-size:13px}#menu .menu>#bProg>.nh-progress-label{padding-right:0;overflow-wrap:normal}
   #menu #bGuestAcc{min-height:32px}#menu #joinForm .field{gap:8px;padding:0 10px}#menu #joinCode{min-width:0;font-size:15px}
   #menu #wRow .id p{font-size:11px;white-space:nowrap}
