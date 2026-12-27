@@ -290,7 +290,7 @@ function honor(m) {
 // Só entra com o mapa certo carregado: sem ele, a tela mostraria paredes que não existem no servidor.
 async function ask(entry) {
   if (needMap) try { H = await loadHonor(); if (svLoad) await svLoad; } catch (e) { if (want === entry) { want = null; message('Não consegui baixar o mapa. Confira sua internet e tente de novo.'); cards(); } return; }
-  if (want === entry) send({ t: 'enter', entry, map: 'honra' });
+  if (want === entry) send({ t: 'enter', entry, map: 'honra', sv: 1 });
 }
 function finish() { unhold(); go?.(); go = null; ending = false; $('game').classList.remove('healing'); if (heals) heals.on = 0; kit = null; if (!inGame) return; inGame = false; clearTimeout(endT); field = null; H?.finish(); hideMap(); saveKill(); mark(false); G.stop(); G.show('pub'); getVideos(); drawVideo(); }
 function abandon() { finish(); close(); }
