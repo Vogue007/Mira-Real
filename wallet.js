@@ -25,7 +25,10 @@ W.refresh = async () => {
       // o apelido é da conta: o do cadastro (ou o deste aparelho) só entra se a conta ainda não tem um e ele está livre
       let p = null, sg = null; try { p = JSON.parse(localStorage.getItem('mr_profile') || 'null'); sg = JSON.parse(localStorage.getItem('nh_signup') || 'null') } catch (e) {}
       if (p?.uid && p.uid !== W.user.id) p = null; // perfil de outra conta neste aparelho
-      W.info = await rpc('ensure_profile', { p_nick: sg?.nick || p?.name || null, p_color: p?.color || null });
+      const info = await rpc('ensure_profile', { p_nick: sg?.nick || p?.name || null, p_color: p?.color || null });
+      // país, cidade e telefone: null = a conta ainda não tem; undefined = não deu para saber (não bloqueia o jogo)
+      W.contact = await rpc('contact_info').then(c => c || null, () => undefined);
+      W.info = info;
       profiled = W.user.id;
       // convite: quem chegou por neewhonor.com/?c=CODIGO registra quem chamou (uma vez por aparelho)
       try { const c = localStorage.getItem('nh_ref'); if (c && !localStorage.getItem('nh_ref_done')) { await rpc('ref_claim', { p_code: c }); localStorage.setItem('nh_ref_done', '1'); } } catch (e) { console.warn('convite', e) }
@@ -83,6 +86,7 @@ W.sendCode = async (email, { nick, create = true } = {}) => {
 };
 W.nickCheck = nick => rpc('nick_check', { p_nick: nick }); // 'ok' | 'taken' | 'invalid'
 W.nickSet = async nick => { W.info = await rpc('nick_set', { p_nick: nick }); emit(); return W.info; };
+W.contactSet = async c => { W.contact = await rpc('contact_set', { p_country: c.country, p_city: c.city, p_phone: c.phone }); emit(); return W.contact; };
 W.verify = async (email, token) => {
   const { error } = await sb.auth.verifyOtp({ email, token, type: 'email' });
   if (error) throw authErr(error);
@@ -129,7 +133,7 @@ if (W.configured) {
     W.user = data.session?.user || null;
     sb.auth.onAuthStateChange((_ev, session) => {
       const u = session?.user || null;
-      if ((u && u.id) !== (W.user && W.user.id)) { W.user = u; W.info = null; W.refresh(); }
+      if ((u && u.id) !== (W.user && W.user.id)) { W.user = u; W.info = null; W.contact = undefined; W.refresh(); }
     });
     W.ready = true; emit(); W.refresh();
     // depósitos chegam pelo servidor: atualiza o saldo de tempos em tempos
