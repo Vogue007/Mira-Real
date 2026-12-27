@@ -461,7 +461,7 @@ async function openUser(id) {
       <div><h3>Chave Pix</h3>${pk ? `<dl class="kv"><dt>Tipo</dt><dd>${KEYT[pk.key_type] || esc(pk.key_type)}</dd><dt>Chave</dt><dd class="copy">${esc(pk.pix_key)}</dd><dt>Trocas</dt><dd>${pk.changes}</dd><dt>Atualizada</dt><dd>${dt(pk.updated_at)}</dd></dl>` : '<p class="dim">Não cadastrou</p>'}
         <dl class="kv"><dt>Criado</dt><dd>${dt(u.created_at)}</dd><dt>Último login</dt><dd>${dt(u.last_sign_in_at)}</dd><dt>ID</dt><dd class="copy">${esc(u.id)}</dd></dl></div>
     </div>
-    <div class="acts"><button class="main" id="uAdj">Ajustar saldo</button></div>
+    <div class="acts"><button class="main" id="uAdj">Ajustar saldo</button><button id="uNick">Trocar apelido</button></div>
     <h3>Extrato</h3><div class="scroll"><table><tr><th>Quando</th><th>O quê</th><th class="n">Valor</th></tr>
       ${u.history.map(h => `<tr><td>${dt(h.created_at)}</td><td>${esc(KIND[h.kind] || h.kind)}${h.meta?.name ? ': ' + esc(h.meta.name) : h.meta?.code ? ' · sala ' + esc(h.meta.code) : ''}${h.meta?.note ? ' · ' + esc(h.meta.note) : ''}</td><td class="n ${+h.amount < 0 ? 'err' : 'okc'}">${+h.amount > 0 ? '+' : ''}${num(h.amount)}</td></tr>`).join('') || '<tr><td colspan=3 class="dim">Sem movimentos</td></tr>'}</table></div>
     <h3>Depósitos</h3><div class="scroll"><table><tr><th>Quando</th><th>Meio</th><th>Status</th><th class="n">NC</th><th class="n">Cobrado</th></tr>
@@ -471,6 +471,13 @@ async function openUser(id) {
     <h3>Partidas</h3><div class="scroll"><table><tr><th>Quando</th><th>Sala</th><th>Tipo</th><th>Status</th><th class="n">Pagou</th><th class="n">Recebeu</th></tr>
       ${u.matches.map(m => `<tr><td>${dt(m.created_at)}</td><td>${esc(m.code)}</td><td>${MKIND[m.kind] || esc(m.kind)}</td><td>${badge('m', m.status)}</td><td class="n">${num(m.paid)}</td><td class="n">${m.payout == null ? '–' : num(m.payout)}</td></tr>`).join('') || '<tr><td colspan=6 class="dim">Nenhuma</td></tr>'}</table></div>`;
   ask({ title: 'Jogador', html, wide: true, noButtons: true });
+  $('uNick').onclick = async () => {
+    const r = await act({ title: 'Trocar apelido', ok: 'Trocar',
+      html: `<p class="dim" style="margin:0">${esc(u.email)} · apelido atual: ${esc(u.nick || 'sem apelido')}. Não gasta a troca do jogador. Fica registrado.</p>`,
+      fields: [{ name: 'nick', label: 'Novo apelido (2 a 12 caracteres)' }] },
+      v => rpc('adm_nick_set', { p_user: u.id, p_nick: v.nick }));
+    if (r) { toast('Apelido trocado: ' + r.nick); openUser(u.id); }
+  };
   $('uAdj').onclick = async () => {
     const r = await act({ title: 'Ajustar saldo', ok: 'Aplicar ajuste',
       html: `<p class="dim" style="margin:0">${esc(u.email)} · saldo atual ${nc(u.balance)}. Use número negativo para tirar moedas. Fica registrado.</p>`,
