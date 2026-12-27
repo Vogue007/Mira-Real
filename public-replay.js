@@ -11,7 +11,7 @@ export function showReplay(clip) {
   if (!clip?.frames?.length) return;
   current?.close();
   const wrap = document.createElement('div'); wrap.id = 'pubReplay';
-  const note = document.createElement('p'); note.textContent = 'Reconstrução aproximada dos últimos segundos, sem som.';
+  const note = document.createElement('p'); note.textContent = 'A gravação não chegou. Esta é uma reconstrução aproximada, sem som.';
   const canvas = document.createElement('canvas'), bar = document.createElement('div');
   const replayButton = document.createElement('button'), closeButton = document.createElement('button'); replayButton.type = closeButton.type = 'button'; replayButton.textContent = 'Rever'; closeButton.textContent = 'Fechar';
   bar.append(replayButton, closeButton); wrap.append(canvas, note, bar); document.getElementById('pub').appendChild(wrap);

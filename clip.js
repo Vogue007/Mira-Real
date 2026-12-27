@@ -6,6 +6,7 @@ const KEY = 'nh_clip', PERIOD = 20000, FPS = 24, MAXSIDE = 854;
 const $ = id => document.getElementById(id);
 const logo = new Image(); logo.src = 'assets/logo.png';
 let cv = null, g = null, stream = null, recs = [], timers = [], on = false, lastPaint = 0, mime = '', aud = null;
+let opt = {}; // side (lado maior), fps e bps: a arena pública usa uma gravação mais leve
 
 function enabled() { try { return localStorage.getItem(KEY) !== 'off'; } catch (e) { return true; } }
 function setEnabled(v) { try { localStorage.setItem(KEY, v ? 'on' : 'off'); } catch (e) {} }
@@ -26,7 +27,7 @@ function audioTrack() {
 }
 function newRec() {
   const r = { chunks: [], t0: performance.now(), mr: null };
-  try { r.mr = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 2500000 }); } catch (e) { return null; }
+  try { r.mr = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: opt.bps || 2500000, ...(opt.bps ? { audioBitsPerSecond: 64000 } : {}) }); } catch (e) { return null; }
   r.mr.ondataavailable = e => { if (e.data && e.data.size) r.chunks.push(e.data); };
   try { r.mr.start(1000); } catch (e) { return null; }
   return r;
@@ -48,13 +49,14 @@ addEventListener('resize', () => {
   if (!on) return; clearTimeout(rot);
   rot = setTimeout(() => { if (on && shapeChanged()) start(); }, 600);
 });
-function start() {
+function start(o) { // sem argumento repete a última configuração; null volta ao padrão
+  if (o !== undefined) opt = o || {};
   stop(true);
   if (!enabled() || !(mime = pickMime())) return false;
-  const k = Math.min(1, MAXSIDE / Math.max(innerWidth, innerHeight));
+  const k = Math.min(1, (opt.side || MAXSIDE) / Math.max(innerWidth, innerHeight));
   cv = document.createElement('canvas'); cv.width = Math.round(innerWidth * k / 2) * 2; cv.height = Math.round(innerHeight * k / 2) * 2;
   g = cv.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, cv.width, cv.height);
-  try { stream = cv.captureStream(FPS); } catch (e) { return false; }
+  try { stream = cv.captureStream(opt.fps || FPS); } catch (e) { return false; }
   const at = audioTrack(); if (at) { stream.addTrack(at); mime = pickMime(true); }
   on = true; recs = [newRec(), null];
   if (!recs[0]) { stop(true); return false; }
@@ -66,7 +68,7 @@ function start() {
 // desenha um quadro. gl = canvas WebGL logo depois do render (vm3d chama dentro do mesmo quadro)
 function paint(gl) {
   if (!on || !g) return;
-  const now = performance.now(); if (now - lastPaint < 1000 / FPS - 2) return; lastPaint = now;
+  const now = performance.now(); if (now - lastPaint < 1000 / (opt.fps || FPS) - 2) return; lastPaint = now;
   const W = cv.width, H = cv.height, s = W / innerWidth, game = $('game');
   const arena = game && game.classList.contains('arena');
   g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
@@ -109,6 +111,15 @@ function hud(W, H, s, game) {
   if (game && game.classList.contains('dead')) { g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(0, 0, W, H); }
 }
 
+// fecha só o gravador mais antigo (10 a 20 s) e devolve o vídeo; a gravação continua com o outro
+function grab() {
+  const i = recs.reduce((b, r, j) => r && (b < 0 || r.t0 < recs[b].t0) ? j : b, -1); if (!on || i < 0) return Promise.resolve(null);
+  const r = recs[i], secs = (performance.now() - r.t0) / 1000, type = (mime || 'video/webm').split(';')[0];
+  const done = new Promise(ok => { r.mr.addEventListener('stop', ok, { once: true }); setTimeout(ok, 4000); try { r.mr.stop(); } catch (e) { ok(); } });
+  recs[i] = newRec();
+  return done.then(() => { const blob = new Blob(r.chunks, { type }); return blob.size < 20000 ? null : { blob, type, secs }; });
+}
+
 // para tudo. keep=false descarta; senão devolve {blob,type,secs} do gravador mais antigo (10 a 20 s)
 function stop(discard) {
   on = false; timers.forEach(t => { clearInterval(t); clearTimeout(t); }); timers = [];
@@ -146,5 +157,5 @@ function save(c) {
   document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
 }
 
-window.CLIP = { start, stop, paint, share, save, supported, enabled, setEnabled, get on() { return on; } };
+window.CLIP = { start, stop, grab, paint, share, save, supported, enabled, setEnabled, get on() { return on; } };
 })();
