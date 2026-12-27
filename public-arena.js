@@ -94,13 +94,14 @@ function confirmEntry(entry) {
   G.nhModal('Confirmar entrada?', `Vamos descontar ${pts(entry)} pontos do seu saldo de demonstração. Você tem ${pts(have)} e fica com ${pts(have - entry)}. Sua carteira NeewCoin não é usada.`, 'Confirmar e entrar', () => { hideResult(); enter(entry); });
 }
 function confirmReal(entry) {
-  if (points == null) return message('Conectando…'); if (blocked) return fail(blocked); if (points < entry) return fail('no_points');
+  if (points == null) return message('Conectando…'); if (blocked) return fail(blocked); if (points < entry) return fail('no_points', entry);
   G.nhModal('Confirmar entrada?', `Vamos descontar ${pts(entry)} NC da sua carteira. Você tem ${pts(points)} NC e fica com ${pts(points - entry)} NC. Se for eliminado, você perde esse valor. Saindo antes de eliminar alguém, ele volta.`, 'Confirmar e entrar', () => { hideResult(); enter(entry); });
 }
 let blocked = null;
-function fail(code) { // erros que se resolvem na carteira levam até ela
+const store = need => { close(); G.openStore(need); }; // sem NC suficiente: direto para o carrinho da carteira
+function fail(code, entry = 10) { // erros que se resolvem na carteira levam até ela
   const text = REAL_ERRORS[code] || ERRORS[code] || ERRORS.invalid; message(text);
-  if (code === 'no_points' || code === 'kyc') G.nhModal(code === 'kyc' ? 'Verificação 18+' : 'Saldo insuficiente', text, 'Abrir carteira', () => { hideResult(); wanted = false; drop(); G.openWallet(); });
+  if (code === 'no_points' || code === 'kyc') G.nhModal(code === 'kyc' ? 'Verificação 18+' : 'Saldo insuficiente', text, 'Abrir carteira', () => { if (code === 'no_points') return store(entry - (points || 0)); close(); G.openWallet(); });
 }
 async function joinReal() {
   const w = ws, auth = await W()?.token?.().catch(() => null); if (w !== ws || !w) return;
@@ -136,7 +137,7 @@ const on = {
     if (real) { // a conta é o que vale: o servidor já devolve o lugar de quem caiu da conexão
       id = { id: m.id }; blocked = m.blocked || null; balance(m.balance); active = m.active; track = [];
       if (active !== null) { if (inGame) G.status('Conexão restabelecida', 1500); else message('Você ainda está em uma partida.'); cards(); return; }
-      if (inGame) over('A rodada terminou enquanto você estava desconectado.'); else message('Escolha uma arena para entrar.');
+      if (inGame) over('A rodada terminou enquanto você estava desconectado.'); else if (points < 10 && !blocked && !$('pubResult')) return store(10 - points); else message('Escolha uma arena para entrar.');
       cards(); if (want !== null) send({ t: 'enter', entry: want }); return;
     }
     id = { id: m.id, token: m.token }; keep(); balance(m.balance); if (want !== null) send({ t: 'enter', entry: want }); },

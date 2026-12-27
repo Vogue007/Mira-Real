@@ -3,6 +3,7 @@
 // Cada linha: [português, inglês, espanhol]. Começando com '=' só troca quando é o texto inteiro do elemento.
 (function () {
 const D = [
+["Faltam NC para o Desafio modo Real. Escolha quanto comprar.", "You need more NC for the Real Challenge. Choose how much to buy.", "Te faltan NC para el Desafío modo Real. Elige cuánto comprar."],
 ["Desafio modo Real","Real Challenge","Desafío modo Real"],
 ["Valendo NC da sua carteira, só contra pessoas","Play for NC from your wallet, people only","Por NC de tu cartera, solo contra personas"],
 ["Não consegui abrir o Desafio modo Real. Verifique a internet.","Could not open the Real Challenge. Check your connection.","No pude abrir el Desafío modo Real. Revisa tu internet."],

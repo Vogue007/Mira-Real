@@ -544,7 +544,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 .nh .saldo .id strong{font-size:40px;color:var(--gold)}
 .nh .saldo .id strong small{font-size:16px;color:var(--muted);letter-spacing:0;margin-left:6px;display:inline}
 .nh #wDaily{font-size:13px;padding:0 12px;min-height:44px}
-.nh #wDep{margin-top:10px}
+.nh #wDep{margin-top:10px}.nh #wBuy{scroll-margin-top:calc(76px + env(safe-area-inset-top))}
 .nh .pay{margin-top:12px;background:#0a121f;border:1px solid #33415a;border-radius:12px;padding:14px;display:grid;gap:10px;justify-items:center;text-align:center}
 .nh .pay img{width:200px;height:200px;background:#fff;border-radius:8px;padding:6px}
 .nh .pay .qr{width:220px;height:220px;background:#fff;border-radius:8px;margin:0 auto}.nh .pay .qr svg{width:100%;height:100%;display:block}
@@ -744,7 +744,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 <div id="wMain" hidden class="wal">
 <div class="ficha saldo"><div class="line"><div class="id"><p id="wWho"></p><strong><span id="wBig">0,00</span><small>NC</small></strong><p id="wMode"></p></div><button id="wDaily" type="button">Bônus diário</button></div></div>
 <div class="ficha saldo nxcard"><div class="line"><div class="id"><p>Carteira NX</p><strong><span id="wNx">0,00</span><small>NX</small></strong><p>Ganhos em convites, missões e no passe. Servem para munição e skins. Não podem ser sacados nem usados em desafios.</p></div></div></div>
-<div><h2>Depositar</h2><div class="field"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4"/><path d="m16.71 13.88.7.71-2.82 2.82"/></svg><input id="wAmt" inputmode="decimal" placeholder="Quantas NeewCoins" value="10" aria-label="Quantas NeewCoins"></div>
+<div id="wBuy"><h2>Depositar</h2><div class="field"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4"/><path d="m16.71 13.88.7.71-2.82 2.82"/></svg><input id="wAmt" inputmode="decimal" placeholder="Quantas NeewCoins" value="10" aria-label="Quantas NeewCoins"></div>
 <div id="wDep" class="options" role="group" aria-label="Forma de pagamento"><button type="button" data-p="pix">Pix</button><button type="button" data-p="usdt">USDT TRC20</button></div>
 <div id="wPay"></div><div role="alert" id="wErr2"></div></div>
 <div id="wWd"><h2>Sacar</h2><div id="wWdBody" class="wd"></div><div role="alert" id="wErr3"></div></div>
@@ -1535,7 +1535,9 @@ $('qmPublic').onclick=()=>{closeQuickModes();askSensors();if(typeof needAcc==='f
 $('qmReal').hidden=!(window.NH_CONFIG&&NH_CONFIG.arenaReal);
 $('qmReal').onclick=()=>{closeQuickModes();askSensors();if(needAcc('qmReal'))return;import('./public-arena.js?v=6').then(m=>m.open(true)).catch(e=>{console.warn('modo real',e);nhToast('Não consegui abrir o Desafio modo Real. Verifique a internet.')})};
 /* Arena pública: a rede e a tela ficam em public-arena.js; aqui só o acesso ao jogo */
-window.NHG={openWallet:()=>openWallet(),get room(){return room},get running(){return running},show,status,feed,esc,nhModal,nhToast,mkPlayer,myChar,
+window.NHG={openWallet:()=>openWallet(),
+  openStore(need){openWallet();$('wAmt').value=Math.max(1,Math.ceil(need||10));$('wBuy').scrollIntoView({block:'start'});nhToast('Faltam NC para o Desafio modo Real. Escolha quanto comprar.')}, // carrinho de NC, já com o que falta
+  get room(){return room},get running(){return running},show,status,feed,esc,nhModal,nhToast,mkPlayer,myChar,
   name:()=>(window.NHW&&NHW.info&&NHW.info.nick)||(prof&&prof.name)||me.name||'Recruta',
   start(id,r,link){solo=false;isHost=false;me.id=id;me.name=NHG.name();net=null;room=r;pubLink=link;return startGame()},
   stop(){pubLink=null;$('game').classList.remove('arena','dead','public');stopGame();$('vm').classList.remove('hide');isHost=false;solo=false;room={code:'',players:[],mode:'ffa',time:300,state:'lobby'}},
