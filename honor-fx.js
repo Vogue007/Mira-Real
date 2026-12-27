@@ -1,10 +1,11 @@
 // Obelisco de Honra, praça (Círculo de Honra) e a cúpula do Campo de Honra.
-// Só aparência: quem segura tiro e jogador são as caixas de honor-layout.js e as contas de honor-field.js.
+// Só aparência: quem segura tiro e jogador são as caixas do mapa e as contas de honor-field.js.
 import * as THREE from 'three';
-import { SHAFT, PLAZA_Y } from './honor-layout.js?v=1';
+import { PLAZA_Y } from './honor-place.js?v=1';
+import { SHAFT } from './honor-build.js?v=1';
 import { OBELISK } from './honor-config.js?v=1';
 import { at, rockGeometry } from './public-map.js?v=3';
-import { createMagic } from './honor-magic.js?v=1';
+import { createMagic } from './honor-magic.js?v=2';
 
 const GOLD = 0xffc45a, mix = (a, b, k) => a + (b - a) * k, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), smooth = (a, b, v) => { const k = clamp((v - a) / (b - a)); return k * k * (3 - 2 * k); };
 function rng(s) { return () => (s = s * 16807 % 2147483647) / 2147483647; }

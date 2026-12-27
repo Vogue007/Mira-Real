@@ -1,7 +1,8 @@
 // Magia do Obelisco de Honra: círculo de sinais no chão, anéis de runas, fitas de energia, centelhas e a aura do cristal.
 // Só luz somada à imagem, com teto baixo perto da altura dos olhos para nunca esconder um adversário.
 import * as THREE from 'three';
-import { SHAFT, PLAZA_Y } from './honor-layout.js?v=1';
+import { PLAZA_Y } from './honor-place.js?v=1';
+import { SHAFT } from './honor-build.js?v=1';
 
 const END = '\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n';
 export function createMagic(scene, { T, clock, rune, paint, core, beat }) {
