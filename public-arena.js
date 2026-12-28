@@ -15,9 +15,9 @@ const account = v => { try { if (v) localStorage.setItem(CONTA, JSON.stringify(v
 let SV = null, svLoad = null; const LAST = 'nh_sv_match', was = v => { try { if (v === undefined) return sessionStorage.getItem(LAST) || undefined; v ? sessionStorage.setItem(LAST, v) : sessionStorage.removeItem(LAST); v ? localStorage.setItem('nh_sv_live', Date.now()) : localStorage.removeItem('nh_sv_live'); } catch (e) {} };
 // Carteira de teste (Etapa 04): só com carteiraTeste no config.js do pacote de testes e com o servidor avisando. CT: public-wallet.js
 let CT = null, purse = false; const TESTE = !PAY && window.NH_CONFIG?.carteiraTeste, start = () => TESTE ? 0 : 10000;
-// Modo Extração (piloto): só é baixado quando o servidor das salas avisa (hello.extraction); no site oficial isso não acontece. X: public-extraction.js; option: a opção confirmada.
-let X = null, xLoad = null, option = null; const loadExtraction = () => xLoad ||= import('./public-extraction.js?v=1').then(m => X = m).catch(e => { xLoad = null; throw e; }), prompt = () => X && board?.mode === 'extracao' ? FQ.texts.pickExt() : FQ.texts.pick();
-const loadSurvival = () => svLoad ||= import('./public-survival.js?v=9').then(m => SV = m).catch(e => { svLoad = null; throw e; });
+// Modo Extração: só é baixado quando o servidor das salas avisa (hello.extraction). X: public-extraction.js; option: a opção confirmada.
+let X = null, xLoad = null, option = null; const loadExtraction = () => xLoad ||= import('./public-extraction.js?v=2').then(m => X = m).catch(e => { xLoad = null; throw e; }), prompt = () => X && board?.mode === 'extracao' ? FQ.texts.pickExt() : FQ.texts.pick();
+const loadSurvival = () => svLoad ||= import('./public-survival.js?v=11').then(m => SV = m).catch(e => { svLoad = null; throw e; });
 const unit = () => real || fila && PAY ? 'NC' : fila ? 'NC de teste' : 'pontos', address = () => real ? REAL_SERVER : fila ? FILAS : SERVER;
 const DELAY = 150, KEY = 'nh_pub';
 const pts = n => Number(n).toLocaleString(window.NHI18N?.locale || 'pt-BR', { maximumFractionDigits: 2 });
@@ -29,6 +29,7 @@ let id = null, want = null, active = null, inGame = false, ending = false, clip 
 import { showResult, hideResult, clipButton, quiet } from './public-result.js?v=5';
 import * as REC from './public-clip.js?v=3';
 import { PLACES, placeOf } from './honor-maps.js?v=2';
+import * as COIN from './coin-fx.js?v=1'; // valor em verde sobre a cabeça e moedas da eliminação
 import { showMap, hideMap, drawMap } from './public-minimap.js?v=3';
 let byNpc = false; // quem eliminou foi um NPC: não existe tela para gravar
 let server = 0, points = null, entryNow = 0; // server >= 3: granada e números da rodada
@@ -38,7 +39,7 @@ let v2 = false; // servidor com corrida e caixa de munição (avisa mandando 'bo
 let boxes = new Map(), stage = '', beat = 0, leaving = false, reported = null;
 let place = 'vale', maps = null; const PICK = 'nh_mapa', NIVEL = 'nh_nivel', NIVEIS = [['facil', 'Fácil'], ['moderado', 'Moderado'], ['dificil', 'Difícil']]; let niveis = null; // niveis: arenas do fácil e do difícil, quando o servidor do treino oferece; o moderado vem na lista de sempre
 // place: mapa desta partida (honor-maps.js); maps: arenas dos outros mapas, quando o servidor do treino oferece
-let q = 0, lastInput = 0, jumped = false, track = [], minOff = null, offAt = 0, latest = null, pots = new Map(), roster = new Map(), inflight = {};
+let q = 0, lastInput = 0, jumped = false, track = [], minOff = null, offAt = 0, latest = null, pots = new Map(), roster = new Map(), names = new Map(), inflight = {};
 try { id = JSON.parse(sessionStorage.getItem(KEY) || 'null'); } catch (e) {}
 function keep() { try { id ? sessionStorage.setItem(KEY, JSON.stringify(id)) : sessionStorage.removeItem(KEY); } catch (e) {} }
 // Marca de partida em andamento. Se a página abrir de novo e ela ainda estiver lá, o jogo fechou sozinho.
@@ -106,7 +107,7 @@ function cards() {
   $('pubNpc').hidden = !rows.some(a => a.npcs) || !N.hidden; $('pubResume').hidden = active === null || inGame;
 }
 export async function open(mode) {
-  const line = mode === 'filas' && !!FILAS; if (line) FQ ||= await import('./public-queue.js?v=9'); if (line && TESTE && !CT) { const w = await import('./public-wallet.js?v=3'); if (w.on) { CT = w; w.connect(askPurse); } } if (inGame) return;
+  const line = mode === 'filas' && !!FILAS; if (line) FQ ||= await import('./public-queue.js?v=10'); if (line && TESTE && !CT) { const w = await import('./public-wallet.js?v=3'); if (w.on) { CT = w; w.connect(askPurse); } } if (inGame) return;
   const next = mode === true && !!REAL_SERVER; if (line !== fila) { drop(); board?.hide(); id = active = want = points = match = null; arenas = []; if (line) board?.room(null); }
   if (next !== real) { drop(); id = active = want = points = null; arenas = []; keep(); } real = next; fila = line; if (real) { id = null; points = W()?.info ? W().balance() : null; } build(); if (fila) { board ||= FQ.createBoard($('pubCards'), { enter: confirmEntry, option: confirmOption, have: () => points, tab: k => { $('pubChip').textContent = k === 'extracao' ? FQ.texts.ext() : FQ.texts.test(); if (want === null && active === null) message(prompt()); }, cancel: () => send({ t: 'cancel' }), training: () => { send({ t: 'cancel' }); board.room(null); open(); } }); board.open(); } dress(); wanted = true; clip = null; $('pubClip').hidden = true; G.show('pub'); drawVideo(); $('pub').scrollTop = 0; message(ws?.readyState === 1 ? '' : 'Conectando…'); connect(); cards(); }
 function close() { hideResult(); if (fila && board?.mine) { send({ t: 'cancel' }); board.room(null); } wanted = false; want = null; drop(); G.show('menu'); }
@@ -134,8 +135,8 @@ function confirmEntry(entry) {
 }
 // Extração: mapa, custo e versão das regras vêm do servidor; a página devolve exatamente o que a pessoa viu.
 function confirmOption(c) {
-  if (!c || board.mine || active !== null || want !== null) return; const has = points; if (!X || has == null || CT && !purse) return message('Conectando…'); if (has < c.entry) return message(X.texts.no_points());
-  FQ.openEntry({ entry: c.entry, arena: c.arena, have: has, one: true, ext: c }, { ok: () => { hideResult(); if (ws?.readyState !== 1) { FQ.closeEntry(); return message('Conexão perdida. Tentando de novo…'); } enter(c.entry, c); }, back: sending => { if (sending) { want = null; send({ t: 'cancel' }); cards(); } }, training: () => { hideResult(); open(); } });
+  if (!c || board.mine || active !== null || want !== null) return; const has = points; if (!X || has == null || CT && !purse) return message('Conectando…'); if (PAY && blocked) return fail(blocked, c.entry); if (!PAY && has < c.entry) return message(X.texts.no_points());
+  FQ.openEntry({ entry: c.entry, arena: c.arena, have: has, one: true, ext: c, add: PAY ? FQ.texts.buy() : undefined }, { add: () => { hideResult(); store(c.entry - has); }, ok: () => { hideResult(); if (ws?.readyState !== 1) { FQ.closeEntry(); return message('Conexão perdida. Tentando de novo…'); } enter(c.entry, c); }, back: sending => { if (sending) { want = null; send({ t: 'cancel' }); cards(); } }, training: () => { hideResult(); open(); } });
 }
 function confirmReal(entry) {
   if (points == null) return message('Conectando…'); if (blocked) return fail(blocked);
@@ -185,7 +186,7 @@ function enter(entry, opt = null) {
 }
 const on = {
   hello(m) { if (fila && PAY !== !!m.real) { wanted = false; drop(); return message(ERRORS.old_page); } // carteira de verdade só com o servidor dela, e o contrário também
-    if (fila && m.survival) loadSurvival().then(drawVideo).catch(() => {}); else svLoad = SV = null; if (fila && m.extraction && m.survival && !PAY) loadExtraction().then(() => board?.mode === 'extracao' && message(prompt())).catch(() => {}); else xLoad = X = null; v2 = false; server = m.v | 0; honor(m); heals = m.heals ? { n: m.heals, on: 0, wait: 0 } : null; drawHeals(); if (reported) { send(reported); reported = null; } retry = 0; minOff = null; if (real) joinReal(); else if (fila && m.login) { if (CT && !m.wallet) { CT.unstrip(); CT = null; dress(); } joinFila(); } else if (fila && (m.wallet || CT)) joinPurse(m); else if (fila) send({ t: 'join', name: G.name(), char: G.myChar(), acct: account(), region: window.NH_CONFIG?.arenaRegiao, was: was() }); else if (id) send({ t: 'resume', ...id, name: G.name(), char: G.myChar() }); else { message('Escolha uma arena para entrar.'); }
+    if (fila && m.survival) loadSurvival().then(drawVideo).catch(() => {}); else svLoad = SV = null; if (fila && m.extraction && m.survival) loadExtraction().then(() => board?.mode === 'extracao' && message(prompt())).catch(() => {}); else xLoad = X = null; v2 = false; server = m.v | 0; honor(m); heals = m.heals ? { n: m.heals, on: 0, wait: 0 } : null; drawHeals(); if (reported) { send(reported); reported = null; } retry = 0; minOff = null; if (real) joinReal(); else if (fila && m.login) { if (CT && !m.wallet) { CT.unstrip(); CT = null; dress(); } joinFila(); } else if (fila && (m.wallet || CT)) joinPurse(m); else if (fila) send({ t: 'join', name: G.name(), char: G.myChar(), acct: account(), region: window.NH_CONFIG?.arenaRegiao, was: was() }); else if (id) send({ t: 'resume', ...id, name: G.name(), char: G.myChar() }); else { message('Escolha uma arena para entrar.'); }
     send({ t: 'list' }); clearInterval(listT); listT = setInterval(() => { if (!inGame && !document.hidden) send({ t: 'list' }); }, 2000); },
   list(m) { arenas = m.arenas; maps = m.maps || null; niveis = m.levels || null; cards(); },
   // ---- salas automáticas
@@ -245,8 +246,8 @@ const on = {
   entered(m) {
     FQ?.closeEntry(); place = m.arena || 'vale';
     if (fila) { const again = active !== null; active = m.entry; if (inGame) { if (go) send({ t: 'ready' }); return; } if (again && (match?.phase === 'running' || match?.phase === 'held')) { balance(m.balance); cards(); return; } }
-    active = entryNow = m.entry; want = null; balance(m.balance); q = 0; track = []; latest = null; pots.clear(); boxes.clear(); if (wanted) begin(m); },
-  roster(m) { roster = new Map(m.p.map(([i, name, char, npc]) => [i, { name, char, npc: !!npc }])); if (inGame) players(); },
+    active = entryNow = m.entry; want = null; balance(m.balance); q = 0; track = []; latest = null; COIN.clear(); names.clear(); pots.clear(); boxes.clear(); if (wanted) begin(m); },
+  roster(m) { roster = new Map(m.p.map(([i, name, char, npc]) => [i, { name, char, npc: !!npc }])); for (const [i, r] of roster) names.set(r.name, i); if (inGame) players(); },
   field(m) { field = m; if (H && inGame) H.setField(m); },
   rescue(m) { H?.rescued(m.ms); if (inGame) G.status('Você ficou preso e voltou para um lugar livre', 1600); },
   state(m) { state(m); },
@@ -259,7 +260,7 @@ const on = {
   miss(m) { ammo(m); },
   hurt(m) { if (inGame) G.hp(m.hp, m.by); },
   clip(m) { got?.(m); },
-  kill(m) { if (!inGame) return; if (SV) { keepKill(m.up); if (!v2) G.loot(Object.fromEntries(WEAPONS.map(k => [k, 1]))); return G.feed(SV.texts.kill(`<span class="nm">${G.esc(m.name)}</span>`, m.acquired, m.pot), 'kill'); } keepKill(m.up); if (m.last) G.status('Você foi o último em pé! A rodada termina em instantes.', 5500); if (!v2) G.loot(Object.fromEntries(WEAPONS.map(k => [k, 1]))); G.feed('Você eliminou ' + `<span class="nm">${G.esc(m.name)}</span>` + ' · +' + pts(m.acquired) + ' ' + unit(), 'kill'); },
+  kill(m) { if (!inGame) return; COIN.gain(m.acquired, window.ARENA?.on ? ARENA.posOf(names.get(m.name)) : null); if (SV) { keepKill(m.up); if (!v2) G.loot(Object.fromEntries(WEAPONS.map(k => [k, 1]))); return G.feed(SV.texts.kill(`<span class="nm">${G.esc(m.name)}</span>`, m.acquired, m.pot), 'kill'); } keepKill(m.up); if (m.last) G.status('Você foi o último em pé! A rodada termina em instantes.', 5500); if (!v2) G.loot(Object.fromEntries(WEAPONS.map(k => [k, 1]))); G.feed('Você eliminou ' + `<span class="nm">${G.esc(m.name)}</span>` + ` · <b class="cash">+${COIN.money(m.acquired)}</b>`, 'kill'); },
   feed(m) { if (inGame && m.by) G.feed(`<span class="nm">${G.esc(m.by)}</span> derrubou <span class="nm">${G.esc(m.victim)}</span>`, 'kill'); },
   out(m) {
     lasted = survived();
@@ -325,7 +326,7 @@ async function ask(entry) {
   if (want === entry && option) return send({ t: 'enter', entry, cat: option.cat, rev: option.rev, arena: option.arena, map: 'honra', sv: 1, maps: 1 });
   if (want === entry) send({ t: 'enter', entry, map: 'honra', sv: 1, maps: 1, arena: choice() && chosen() !== 'vale' ? chosen() : undefined, level: nivel() !== 'moderado' ? nivel() : undefined }); // maps: esta página sabe desenhar os três mapas
 }
-function finish() { unhold(); X?.finish(); go?.(); go = null; ending = false; $('game').classList.remove('healing'); if (heals) heals.on = 0; kit = null; if (!inGame) return; inGame = false; clearTimeout(endT); field = null; H?.finish(); hideMap(); saveKill(); mark(false); G.stop(); G.show('pub'); getVideos(); drawVideo(); }
+function finish() { unhold(); X?.finish(); go?.(); go = null; ending = false; $('game').classList.remove('healing'); if (heals) heals.on = 0; kit = null; if (!inGame) return; inGame = false; COIN.clear(); clearTimeout(endT); field = null; H?.finish(); hideMap(); saveKill(); mark(false); G.stop(); G.show('pub'); getVideos(); drawVideo(); }
 function abandon() { finish(); close(); }
 
 // ================= Partida =================
@@ -370,7 +371,7 @@ function state(m) {
   const now = performance.now(), off = now - m.n; minOff = minOff === null ? off : Math.min(off, minOff + (now - offAt) * .01); offAt = now; H?.setClock(minOff);
   if (m.left != null) G.room.endAt = Date.now() + m.left;
   if (!ending) X?.state(m); pots = new Map(m.v); if (!ending) G.hp(m.hp);
-  if (SV && m.k != null) SV.hud(m); else { const t = window.NHI18N?.tr || (s => s), nc = real || fila; NHUD.points($('pubHud'), { value: pts(m.pot), unit: nc ? 'NC' : 'PTS', label: 'TOP ' + Math.max(1, m.top.length), list: m.top.map(pts).join(' / '), say: t(nc ? 'Em jogo' : 'Seus pontos') + (fila ? ` (${unit()})` : '') }); }
+  const sum = COIN.money(COIN.total(m.pot)); if (SV && m.k != null) SV.hud(m, sum); else { const t = window.NHI18N?.tr || (s => s), nc = real || fila; NHUD.points($('pubHud'), { value: sum, unit: '', label: 'TOP ' + Math.max(1, m.top.length), list: m.top.map(pts).join(' / '), say: t(nc ? 'Em jogo' : 'Seus pontos') + (fila ? ` (${unit()})` : '') }); }
   if (!window.ARENA?.on) return;
   if (real) { const seen = new Set(m.p.map(p => p[0])); for (const i of roster.keys()) if (!seen.has(i) && i !== id.id) ARENA.onNet({ t: 's', i, gone: true }); }
   (H || { drawMap }).drawMap(ARENA.me, m.p.filter(p => pots.has(p[0])).map(p => [p[1], p[3]]), [...boxes.values()].map(b => [b[1], b[2]]));
@@ -409,8 +410,7 @@ const link = {
   reload(w) { send({ t: 'reload', w: WEAPONS.indexOf(w) }); },
   // valor em jogo sobre a cabeça: só de quem o servidor diz que está à vista
   tag(tag, i) {
-    const v = pots.get(i); if (v === undefined) return false; if (tag.userData.pts === v) return true;
-    const t = tag.material.map, c = t.image, g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height); const label = SV ? SV.tag(v) : pts(v) + (real ? ' NC' : ' pts'); g.strokeText(label, 128, 34); g.fillStyle = '#ffd76b'; g.fillText(label, 128, 34); t.needsUpdate = true; tag.userData.pts = v; return true;
+    const v = pots.get(i); if (v === undefined) return false; COIN.tag(tag, v); return true;
   },
   leave() { // devolve true quando a saída é tratada aqui
     if (!inGame) return false;

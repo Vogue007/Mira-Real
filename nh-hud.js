@@ -47,7 +47,7 @@ window.NHUD = (() => {
   // Barra da direita: { value, unit, label, list, say }
   function points(el, o) {
     if (!el.querySelector('.hv')) { el.classList.add('notr'); el.innerHTML = `${icon('trophy')}<b class="hv"></b><i class="hs"></i><small></small><span class="hl"></span><span class="sr"></span>`; }
-    text(el.querySelector('.hv'), `${o.value} ${o.unit}`); text(el.querySelector('small'), o.label); text(el.querySelector('.hl'), o.list); text(el.querySelector('.sr'), o.say);
+    text(el.querySelector('.hv'), `${o.value} ${o.unit}`.trim()); text(el.querySelector('small'), o.label); text(el.querySelector('.hl'), o.list); text(el.querySelector('.sr'), o.say);
     el.classList.toggle('long', (o.value + o.unit + o.label + o.list).length > 26);
   }
   // Direcional. dx e dy vão de -1 a 1

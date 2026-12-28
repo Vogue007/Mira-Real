@@ -1,18 +1,18 @@
-// Modo Extração das Arenas públicas (piloto): botão, contagem, avisos, som e textos.
+// Modo Extração das Arenas públicas: botão, contagem, avisos, som e textos.
 // Só é baixado quando o servidor avisa que o modo existe. O servidor decide tudo: aqui se pede e se mostra a resposta.
 const G = window.NHG, $ = id => document.getElementById(id), L = (pt, en, es) => ({ en, es })[window.NHI18N?.lang] || pt;
 const num = n => Number(n).toLocaleString(window.NHI18N?.locale || 'pt-BR', { maximumFractionDigits: 0 }), secs = ms => Math.max(0, Math.ceil(ms / 1000));
-const test = () => L('NC de teste', 'test NC', 'NC de prueba');
+const PAY = !!window.NH_CONFIG?.arenasValendo, unitOf = () => PAY ? 'NC' : L('NC de teste', 'test NC', 'NC de prueba'); // valendo NC da carteira
 export const texts = {
   changed: () => L('Esta opção mudou no servidor. Confira e confirme de novo. Nada foi descontado.', 'This option changed on the server. Check it and confirm again. Nothing was charged.', 'Esta opción cambió en el servidor. Revísala y confirma de nuevo. No se descontó nada.'),
   mode_off: () => L('O modo Extração está desligado agora. Nada foi descontado.', 'Extraction mode is off right now. Nothing was charged.', 'El modo Extracción está apagado ahora. No se descontó nada.'),
   map_unavailable: () => L('Este mapa está indisponível agora. Nada foi descontado, e você não vai para outro mapa.', 'This map is unavailable right now. Nothing was charged, and you will not be moved to another map.', 'Este mapa no está disponible ahora. No se descontó nada y no irás a otro mapa.'),
   mismatch: () => texts.changed(),
-  no_points: () => L('Saldo de teste insuficiente', 'Not enough test balance', 'Saldo de prueba insuficiente'),
+  no_points: () => PAY ? L('Saldo insuficiente', 'Not enough balance', 'Saldo insuficiente') : L('Saldo de teste insuficiente', 'Not enough test balance', 'Saldo de prueba insuficiente'),
   already_in: () => L('Você já está em uma fila ou partida.', 'You are already in a line or match.', 'Ya estás en una fila o partida.'),
   quit: () => L('Abandonar partida', 'Abandon match', 'Abandonar partida'),
   quitTitle: () => L('Abandonar a partida?', 'Abandon the match?', '¿Abandonar la partida?'),
-  quitText: () => L('Abandonar não é extrair. Seu personagem continua na arena, pode ser eliminado, e você perde o que acumulou. Para sair com os NCs de teste, use Extrair.', 'Abandoning is not extracting. Your character stays in the arena, can be eliminated, and you lose what you hold. To leave with your test NC, use Extract.', 'Abandonar no es extraer. Tu personaje sigue en la arena, puede ser eliminado y pierdes lo acumulado. Para salir con los NC de prueba, usa Extraer.'),
+  quitText: () => L('Abandonar não é extrair. Seu personagem continua na arena, pode ser eliminado, e você perde o que acumulou. Para sair com os seus NC, use Extrair.', 'Abandoning is not extracting. Your character stays in the arena, can be eliminated, and you lose what you hold. To leave with your NC, use Extract.', 'Abandonar no es extraer. Tu personaje sigue en la arena, puede ser eliminado y pierdes lo acumulado. Para salir con tus NC, usa Extraer.'),
 };
 // Por que parou, ou por que não começou.
 const STOP = {
@@ -25,7 +25,7 @@ const DENY = {
   solo: () => L('Fique parado no chão para extrair', 'Stand on the ground to extract', 'Quédate en el suelo para extraer'), zona: () => L('Volte para a área segura para extrair', 'Return to the safe area to extract', 'Vuelve al área segura para extraer'),
 };
 const UP = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5M5 22h14"/></svg>', RING = 2 * Math.PI * 21;
-const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'public-extraction.css?v=1'; document.head.append(css);
+const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'public-extraction.css?v=2'; document.head.append(css);
 
 let fx = null, fxLoad = null, on = false, match = null, me = null, box = null, mine = null, last = {}, tap = 0, asked = 0, said = {}, beat = 0, send = () => {}, paint = '';
 const others = new Map();
@@ -40,7 +40,7 @@ function start() { if (!on || mine || box.hidden) return; if (!last.k) return G.
 function cancel() { if (mine) send({ t: 'extcancel' }); }
 const set = (el, t) => { if (el.textContent !== t) el.textContent = t; };
 function draw() {
-  if (!box || box.hidden) return; const now = performance.now(), a = box.querySelector('#bExt'), r = box.querySelector('.run'), unit = test(); a.hidden = !!mine; r.hidden = !mine;
+  if (!box || box.hidden) return; const now = performance.now(), a = box.querySelector('#bExt'), r = box.querySelector('.run'), unit = unitOf(); a.hidden = !!mine; r.hidden = !mine;
   if (mine) { const left = Math.max(0, mine.until - now), k = 1 - left / (mine.until - mine.from); set(r.querySelector('strong'), String(secs(left))); r.querySelector('.go').style.strokeDashoffset = RING * k; set(r.querySelector('b'), L('Fique no círculo', 'Stay in the circle', 'Quédate en el círculo')); set(r.querySelector('small'), `${L('Você leva', 'You take', 'Te llevas')} ${num(last.pot || 0)} ${unit}`); set(r.querySelector('button'), L('Cancelar extração', 'Cancel extraction', 'Cancelar extracción')); return; }
   const shut = last.xc <= match.rules.ms, ready = last.k > 0 && !shut, warn = ready && last.xc <= match.rules.warnMs, key = matchMedia('(pointer:fine)').matches ? ' (X)' : '';
   a.classList.toggle('off', !ready); a.classList.toggle('warn', warn); a.setAttribute('aria-disabled', !ready);
