@@ -3,7 +3,7 @@ const api = window.NHLobbyBridge;
 const $ = id => document.getElementById(id);
 const menu = $('menu'), dialog = $('nhInspect'), art = menu.querySelector('.art');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-const files = {pistol:'pistol.glb',rifle:'arms_m4.glb',sniper:'rifle.glb',mpistol:'mpistol.glb',smg:'smg.glb',carbine:'carbine.glb'};
+const files = {pistol:'pistol.glb?v=2',rifle:'arms_m4.glb',sniper:'rifle.glb',mpistol:'mpistol.glb',smg:'smg.glb',carbine:'carbine.glb'};
 let mode = 'character', picked = '', studio, engine, epoch=0, frame=0, angle=0, pitch=0, drag=null;
 let heroKey='', heroLoading='', heroFailed='';
 function controls(on){$('nhGestureHint').hidden=!on}

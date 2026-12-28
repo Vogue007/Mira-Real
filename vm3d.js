@@ -14,7 +14,7 @@ const BASE = new URL('./models/', import.meta.url).href;
 // O cano dos modelos aponta para -X; giramos -90° em Y para ele apontar para a frente (-Z).
 // sight/sightX: altura e desvio lateral do centro da alça/retículo no modelo. Ao mirar, esse ponto vai para o centro da tela, onde fica a mira branca e para onde vai o tiro.
 const GUNS = {
-  pistol: { file: 'pistol.glb', len: 0.21, sight: 0.073, my: 0.033, port: 0.0, hip: [0.09, -0.09, -0.38], ads: [0, -0.052, -0.3], yaw: 0.06, kick: 0.05, rise: 0.11 },
+  pistol: { file: 'pistol.glb?v=2', len: 0.26, sight: 0.0686, my: 0.042, port: 0.0, laser: 0.0235, hip: [0.09, -0.09, -0.41], ads: [0, -0.052, -0.26], yaw: 0.06, kick: 0.05, rise: 0.11 },
   // fuzil: M4 com braços e animações próprias (tiro, recarga, sacar). Os braços dele também seguram as outras armas.
   rifle:  { file: 'arms_m4.glb', rig: true, len: 0.72, sight: 0.0943, sightX: -0.0028, my: 0.018, port: 0.05, hip: [0.12, -0.1, -0.42],  ads: [0, -0.065, -0.3], yaw: 0.04, kick: 0.012, rise: 0.015 },
   sniper: { file: 'rifle.glb',  len: 0.72, my: 0.008, port: 0.07, hip: [0.125, -0.085, -0.42], ads: [0, -0.04, -0.26], yaw: 0.05, kick: 0.07, rise: 0.12 },
@@ -204,7 +204,7 @@ const armCfg = { female: false, skin: 1 };
 // Empunhaduras medidas em cada modelo (metros, eixo da arma: frente = -Z).
 // g = cabo (mão direita); f = apoio (mão esquerda). t = inclinação do cabo (rad). kind: 'grip' (cabo vertical) | 'rail' (guarda-mão horizontal)
 const GRIPS = {
-  pistol: { R: { p: [0, -0.042, 0.058], t: -0.42, r: 0.016 }, L: { p: [0, -0.05, 0.062], t: -0.42, r: 0.027, kind: 'support' }, elbowR: [0.16, -0.3, 0.32], elbowL: [-0.2, -0.3, 0.3] },
+  pistol: { R: { p: [0, -0.046, 0.09], t: -0.42, r: 0.016 }, L: { p: [0, -0.054, 0.094], t: -0.42, r: 0.027, kind: 'support' }, elbowR: [0.16, -0.3, 0.32], elbowL: [-0.2, -0.3, 0.3] },
   rifle:  { R: { p: [0, -0.02, 0.147], t: -0.38, r: 0.017 }, L: { p: [0, 0.043, -0.067], r: 0.02, kind: 'rail' }, elbowR: [0.2, -0.3, 0.36], elbowL: [-0.16, -0.34, 0.05] },
   sniper: { R: { p: [0, -0.073, 0.153], t: -0.33, r: 0.017 }, L: { p: [0, 0.008, -0.13], r: 0.021, kind: 'rail' }, elbowR: [0.2, -0.3, 0.36], elbowL: [-0.16, -0.34, 0.08] },
   mpistol: { R: { p: [0, -0.038, 0.06], t: -0.42, r: 0.016 }, L: { p: [0, -0.046, 0.064], t: -0.42, r: 0.027, kind: 'support' }, elbowR: [0.16, -0.3, 0.32], elbowL: [-0.2, -0.3, 0.3] },
@@ -502,28 +502,29 @@ function fxStep(dt) {
 let laser = null;
 function setupLaser(k) {
   if (!laser) {
-    const mod = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.014, 0.02), new THREE.MeshStandardMaterial({ color: '#16171a', roughness: .5, metalness: .4 }));
     const lens = new THREE.Mesh(new THREE.CircleGeometry(0.003, 12), new THREE.MeshBasicMaterial({ color: 0xff2020 }));
     const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.0012, 0.004, 1, 8, 1, true), new THREE.MeshBasicMaterial({ color: 0xff2a2a, transparent: true, opacity: .9, blending: THREE.AdditiveBlending, depthWrite: false }));
     const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); const r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-    r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.2, 'rgba(255,40,40,1)'); r.addColorStop(1, 'rgba(255,0,0,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64);
-    const dot = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false }));
-    laser = { mod, lens, beam, dot }; scene.add(beam); scene.add(dot);
+    r.addColorStop(0, 'rgba(255,20,20,1)'); r.addColorStop(.42, 'rgba(255,20,20,1)'); r.addColorStop(.55, 'rgba(255,20,20,.4)'); r.addColorStop(1, 'rgba(255,0,0,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64);
+    const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace; // vermelho cheio (sem somar luz), para aparecer também contra parede clara e céu
+    const dot = new THREE.Sprite(new THREE.SpriteMaterial({ map, transparent: true, depthWrite: false, depthTest: false, toneMapped: false }));
+    laser = { lens, beam, dot }; scene.add(beam); scene.add(dot);
   }
   const on = k === 'pistol'; laser.beam.visible = laser.dot.visible = on;
-  if (on) { cur.add(laser.mod); laser.mod.position.set(cur.userData.muzzleZ + 0.035, -0.005, 0); cur.add(laser.lens); laser.lens.position.set(cur.userData.muzzleZ + 0.0195, -0.005, 0); laser.lens.rotation.y = -Math.PI / 2; }
-  else { laser.mod.parent && laser.mod.parent.remove(laser.mod); laser.lens.parent && laser.lens.parent.remove(laser.lens); }
+  if (on) { cur.add(laser.lens); laser.lens.position.set(cur.userData.muzzleZ - 0.0005, GUNS[k].laser, 0); /* na saída debaixo do cano */ laser.lens.rotation.y = -Math.PI / 2; }
+  else laser.lens.parent && laser.lens.parent.remove(laser.lens);
 }
 const _a = new THREE.Vector3(), _b = new THREE.Vector3();
 function laserStep() {
   if (!laser || st.wp !== 'pistol') return;
-  const vis = anim.hideK < .5; laser.beam.visible = laser.dot.visible = vis; if (!vis) return;
+  const vis = anim.hideK < .5; laser.beam.visible = vis; laser.dot.visible = vis && anim.adsK > .6; if (!vis) return;
   laser.lens.getWorldPosition(_a); cur.getWorldQuaternion(_q);
   // o laser aponta para onde a arma aponta, encontrando a mira lá longe
   _b.set(-1, 0, 0).applyQuaternion(_q).multiplyScalar(18).add(_a); _b.lerp(new THREE.Vector3(0, 0, -18), .85); // zerado na mira
   const d = _b.clone().sub(_a), L = d.length(); laser.beam.position.copy(_a).addScaledVector(d, .5); laser.beam.scale.set(1, L, 1);
   laser.beam.quaternion.setFromUnitVectors(Y, d.normalize());
-  laser.dot.position.copy(_b); const k = 0.32 + Math.random() * .06; laser.dot.scale.set(k, k, 1);
+  // ponto vermelho no centro da janela da mira; a câmera da arma só enxerga até 10 m, por isso ele fica a 9
+  laser.dot.position.copy(_b).multiplyScalar(9 / _b.length()); const k = 0.12; laser.dot.scale.set(k, k, 1);
 }
 
 // ================= Mundo AR: caixa de munição no chão onde o oponente caiu =================

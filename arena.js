@@ -237,7 +237,7 @@ function charRevive(A) {
 // ================= Mãos na arma (IK de dois ossos: ombro-cotovelo-pulso) =================
 // Ponto do cabo (mão direita) e do apoio (mão esquerda) em cada arma, e onde fica o pulso em relação a eles.
 const GRIP = {
-  pistol: { R: [0, -.042, .058], L: [0, -.05, .062], wR: [.01, -.05, .07], wL: [-.035, -.05, .07], },
+  pistol: { R: [0, -.046, .09], L: [0, -.054, .094], wR: [.01, -.05, .102], wL: [-.035, -.05, .102], },
   rifle: { R: [0, -.02, .147], L: [0, .02, -.067], wR: [.01, -.05, .197], wL: [-.03, -.06, -.027] },
   sniper: { R: [0, -.073, .153], L: [0, .008, -.13], wR: [.01, -.05, .2], wL: [-.03, -.07, -.05] },
   mpistol: { R: [0, -.038, .06], L: [0, -.046, .064], wR: [.01, -.05, .072], wL: [-.035, -.05, .072] },

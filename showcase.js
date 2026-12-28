@@ -7,7 +7,7 @@ import { MeshoptDecoder } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examp
 import { RoomEnvironment } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/environments/RoomEnvironment.js';
 
 const BASE = new URL('./models/', import.meta.url).href;
-const FILES = { pistol: 'pistol.glb', rifle: 'arms_m4.glb', sniper: 'rifle.glb', mpistol: 'mpistol.glb', smg: 'smg.glb', carbine: 'carbine.glb' };
+const FILES = { pistol: 'pistol.glb?v=2', rifle: 'arms_m4.glb', sniper: 'rifle.glb', mpistol: 'mpistol.glb', smg: 'smg.glb', carbine: 'carbine.glb' };
 // ajuste fino por arma: tamanho relativo e inclinação de apresentação
 const LOOK = { pistol: { s: 0.82, tilt: 0.12 }, rifle: { s: 1.0, tilt: 0.08 }, sniper: { s: 1.0, tilt: 0.08 }, mpistol: { s: 0.82, tilt: 0.12 }, smg: { s: 0.95, tilt: 0.08 }, carbine: { s: 0.98, tilt: 0.08 } };
 const KEYS = Object.keys(FILES);
