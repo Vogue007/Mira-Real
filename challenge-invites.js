@@ -3,7 +3,7 @@ import { PLACES } from './honor-maps.js?v=1';
 const SERVER = window.NH_CONFIG?.salasReal, G = window.NHG, W = () => window.NHW, tr = s => window.NHI18N ? NHI18N.tr(s) : s;
 const nc = n => Number(n).toLocaleString(window.NHI18N?.locale || 'pt-BR', { maximumFractionDigits: 2 }) + ' NC';
 export const MAPS = PLACES.map(p => [p.key, p.name, p.thumb]);
-const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'real-rooms.css?v=4'; document.head.append(css); // também veste a sala
+const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'real-rooms.css?v=5'; document.head.append(css); // também veste a sala
 let ws = null, user = null, retry = 0, retryT = 0, key = null, queue = [], shown = null, tick = 0, accept = null, asked = location.hash === '#convite', told = null;
 const send = m => { if (ws?.readyState === 1) ws.send(JSON.stringify(m)); }, visible = () => !document.hidden && !G.running;
 
@@ -44,9 +44,9 @@ export const feeOf = i => Math.round(i.stake * i.rake * 100) / 100, prizeOf = i 
 function next() {
   if (shown || !visible()) { if (shown && G.running) { queue.unshift(shown); hide(); } return; } queue = queue.filter(i => i.until > Date.now()); if (!queue.length || document.querySelector('dialog[open]')) return;
   const i = shown = queue.shift(), d = dialog(), $ = k => document.getElementById(k), clock = () => { const s = Math.ceil((i.until - Date.now()) / 1000); if (s <= 0) { hide(); return next(); } $('cvLeft').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
-  $('cvFrom').textContent = i.from; const rows = [['Participantes', `${i.size}x${i.size} · ${i.size * 2} ${tr('jogadores')}`], ['Onde jogar', i.world === 'camera' ? tr('Câmera') : tr(MAPS.find(m => m[0] === i.map)?.[1] || i.map)], ['Entrada de cada jogador', nc(i.stake)], ['Pote', nc(i.stake * i.size * 2)], ['Cada vencedor recebe', nc(prizeOf(i))], ['Convite termina em', '']];
-  $('cvRows').replaceChildren(...rows.map(([k, v], n) => { const r = document.createElement('div'), a = document.createElement('dt'), b = document.createElement('dd'); a.textContent = k; b.textContent = v; b.className = 'notr'; if (n === 5) b.id = 'cvLeft'; r.append(a, b); return r; }));
-  $('cvNote').textContent = 'Ao aceitar, a entrada sai da sua carteira e você vai para a sala. Se a partida não começar, ela volta.'; $('cvYes').textContent = `${tr('Aceitar por')} ${nc(i.stake)}`;
+  $('cvFrom').textContent = i.from; const rows = i.free ? [['Participantes', `${i.size}x${i.size} · ${i.size * 2} ${tr('jogadores')}`], ['Onde jogar', tr('Câmera')], ['Entrada', tr('Sem valor em NC')], ['Convite termina em', '']] : [['Participantes', `${i.size}x${i.size} · ${i.size * 2} ${tr('jogadores')}`], ['Onde jogar', i.world === 'camera' ? tr('Câmera') : tr(MAPS.find(m => m[0] === i.map)?.[1] || i.map)], ['Entrada de cada jogador', nc(i.stake)], ['Pote', nc(i.stake * i.size * 2)], ['Cada vencedor recebe', nc(prizeOf(i))], ['Convite termina em', '']], last = rows.length - 1;
+  $('cvRows').replaceChildren(...rows.map(([k, v], n) => { const r = document.createElement('div'), a = document.createElement('dt'), b = document.createElement('dd'); a.textContent = k; b.textContent = v; b.className = 'notr'; if (n === last) b.id = 'cvLeft'; r.append(a, b); return r; }));
+  $('cvNote').textContent = i.free ? 'Ao aceitar, você vai direto para a sala.' : 'Ao aceitar, a entrada sai da sua carteira e você vai para a sala. Se a partida não começar, ela volta.'; $('cvYes').textContent = i.free ? 'Aceitar desafio' : `${tr('Aceitar por')} ${nc(i.stake)}`;
   d.showModal(); clock(); tick = setInterval(clock, 1000); try { navigator.vibrate?.([120, 60, 120]); } catch (e) {}
 }
 
