@@ -427,6 +427,7 @@ function spawnFor(p, players) {
 // ================= Entrada: toque, teclado e mouse =================
 const input = { joy: null, look: null, fireLook: null, keys: {}, dx: 0, dy: 0, locked: false, mouseFire: false };
 let pad = null;
+const TURN = 2; // giro com Q e E, em radianos por segundo
 function sens() { return (input.locked ? .0022 : .0058) / (ctx.zoom() || 1) * (ctx.sensitivity?.() ?? 1); }
 function grabMouse() { if (input.locked || !pad.requestPointerLock) return; try { pad.requestPointerLock()?.catch?.(() => {}); } catch (_) {} }
 // No computador o mouse (ou touchpad) só vira a câmera preso ao jogo. Começar a andar pelo teclado também prende: sem isto,
@@ -460,7 +461,8 @@ function onMouseUp(e) { if (e.button === 0 && input.mouseFire) { ctx.setFiring(f
 // Dedo ou tecla que ficou "preso" (ligação, troca de app, giro do celular, conexão que caiu): para de andar e de atirar.
 function release() { input.joy = input.look = input.fireLook = null; input.keys = {}; input.dx = input.dy = 0; input.mouseFire = false; if (on) ctx.setFiring(false); }
 function onLock() { input.locked = document.pointerLockElement === pad; }
-function onKey(e) { const d = e.type === 'keydown'; const k = e.code; if(d && document.querySelector('dialog[open]')) return; if (/^(Key[WASD]|Arrow(Up|Down|Left|Right)|ShiftLeft)$/.test(k)) { input.keys[k] = d; e.preventDefault(); if (d && k !== 'ShiftLeft') grabOnWalk(e); }
+// Fora da partida ou digitando num campo, a tecla é do campo.
+function onKey(e) { const d = e.type === 'keydown'; const k = e.code; if (d && (!on || document.querySelector('dialog[open]') || e.target.closest?.('input,textarea,select'))) return; if (/^(Key[WASDQE]|Arrow(Up|Down|Left|Right)|ShiftLeft)$/.test(k)) { input.keys[k] = d; e.preventDefault(); if (d && k !== 'ShiftLeft') grabOnWalk(e); }
   if (on && d && !e.repeat) { if (k === 'Space') { jump(); e.preventDefault(); } if (k === 'KeyC') stance(); } }
 // Botões: PULAR e postura (abaixar -> deitar -> levantar)
 const STANCE_LABEL = ['ABAIXAR', 'DEITAR', 'LEVANTAR'];
@@ -762,6 +764,8 @@ function update(dt) {
   const alive = ctx.isAlive(myId());
   // olhar
   const s = sens(), dx = input.dx, dy = input.dy; input.dx = input.dy = 0;
+  const turn = ((input.keys.KeyQ ? 1 : 0) - (input.keys.KeyE ? 1 : 0)) * TURN * dt / (ctx.zoom() || 1) * (ctx.sensitivity?.() ?? 1); // Q e E viram sem mouse
+  if (alive && turn) { me.yaw += turn; V.look(THREE.MathUtils.radToDeg(turn), 0); }
   if (alive) { me.yaw -= dx * s; me.pitch = Math.max(-1.45, Math.min(1.45, me.pitch - dy * s)); V.look(THREE.MathUtils.radToDeg(dx * s) * -1, THREE.MathUtils.radToDeg(dy * s) * -1); }
   // andar
   let mx = 0, my = 0, push = false;

@@ -996,7 +996,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
   </div>
 </section>
 
-<script src="i18n.js?v=fit34"></script>
+<script src="i18n.js?v=fit35"></script>
 <script src="ar-calibration.js"></script>
 <script src="holo.js"></script>
 <script src="clip.js?v=3"></script>
@@ -1215,7 +1215,7 @@ let toastT=0;function nhToast(t){$('nhToast').textContent=t;clearTimeout(toastT)
 /* ajuda, ajustes e tutoriais em vídeo (botão ?) */
 const TUTS=[['01-jogar-agora','Jogue agora','Sua primeira partida'],['02-perfil','Crie seu perfil','Apelido, cidade e cor do perfil'],['03-criar-sala','Crie uma sala','Código, WhatsApp e regras da partida'],['04-modo-camera','Modo câmera','Realidade aumentada: mire em pessoas'],['05-arena-3d','Arena 3D','Controles, posturas e pulo'],['06-aposta','Desafio com NeewCoins','X1 valendo NeewCoins, do pote ao prêmio']];
 const TUT_DUR={'01-jogar-agora':'0:51','02-perfil':'0:47','03-criar-sala':'1:03','04-modo-camera':'1:13','05-arena-3d':'1:03','06-aposta':'1:08'};let tutI=-1;
-$('tutTxt').textContent='Aponte a câmera para o adversário e atire. Na sala, escolha a cor da camiseta dos outros jogadores. Todos devem confirmar antes de jogar. Use camisetas de cores diferentes e boa iluminação.\n\nCrie uma sala e mande o código, ou entre com o código de um amigo. De 2 a 10 jogadores.\n\nArena 3D: jogue sem câmera, num mapa virtual. Dedo esquerdo anda, dedo direito mira (arrastar o FOGO também mira). No computador: WASD, mouse e clique.';
+$('tutTxt').textContent='Aponte a câmera para o adversário e atire. Na sala, escolha a cor da camiseta dos outros jogadores. Todos devem confirmar antes de jogar. Use camisetas de cores diferentes e boa iluminação.\n\nCrie uma sala e mande o código, ou entre com o código de um amigo. De 2 a 10 jogadores.\n\nArena 3D: jogue sem câmera, num mapa virtual. Dedo esquerdo anda, dedo direito mira (arrastar o FOGO também mira). No computador: WASD, mouse e clique; Q e E viram a câmera.';
 function tutOpen(){$('tutList').innerHTML=TUTS.map(([k,t,d],i)=>`<button type="button" data-i="${i}"><img src="assets/tutoriais/${k}.jpg" alt="" loading="lazy"><span><b>${i+1}. ${t}</b><small>${d}</small></span><em>${TUT_DUR[k]||''}</em></button>`).join('');tutTab('set');$('tutSheet').classList.add('on')}
 function tutTab(k){for(const b of $('tutTabs').children)b.setAttribute('aria-selected',b.dataset.p===k);document.querySelectorAll('#tutSheet .tutPane').forEach(d=>d.hidden=d.dataset.p!==k)}
 $('tutTabs').onclick=e=>{const b=e.target.closest('[data-p]');if(b)tutTab(b.dataset.p)};
@@ -1633,7 +1633,7 @@ async function startGame(){
   $('loading').style.display='flex';
   if(arena){ // Arena 3D: sem câmera e sem detector de pessoas
     $('loadTxt').textContent='Carregando a arena…';$('loadSub').textContent='Na primeira vez pode levar alguns segundos.';
-    try{await load3D();if(!running||generation!==gameGeneration)return;if(solo)requireTrainingArsenal();await import('./arena.js?v=29');if(pubLink)await pubLink.prepare();if(!running||generation!==gameGeneration)return;
+    try{await load3D();if(!running||generation!==gameGeneration)return;if(solo)requireTrainingArsenal();await import('./arena.js?v=30');if(pubLink)await pubLink.prepare();if(!running||generation!==gameGeneration)return;
       await ARENA.start({me,link:pubLink,room:()=>room,solo,pub:m=>net&&net.pub('s',m),isFoe:id=>{const a=room.players.find(p=>p.id===me.id),b=room.players.find(p=>p.id===id);return solo||!a||!b||a.team!==b.team},
         isAlive:id=>id===me.id?myAlive():!!(room.players.find(p=>p.id===id)||{}).alive,zoom,aiming:()=>aiming,wp:()=>wp,sensitivity:()=>nhArenaSensitivity(aiming,WEAPONS[wp].zoom),
         botAcc:room.botAcc||1,setFiring:on=>{firing=on;fireHeld=false;if(on)tryFire()},setAim:on=>{if(on!==aiming)setAim(on)},sound:sndAt,groan:groanAt,touchLoot,botHit});if(pubLink&&pubLink.ready)await pubLink.ready()}
