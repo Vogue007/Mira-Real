@@ -12,8 +12,8 @@ async function didit(path: string, body?: unknown) {
 // Fluxo usado: o de DIDIT_WORKFLOW_ID ou, sem ele, o primeiro da conta com documento, prova de vida e rosto (o padrão tem preferência).
 async function workflow() {
   const id = Deno.env.get("DIDIT_WORKFLOW_ID"); if (id) return id;
-  const all = ((await didit("/workflows/")).results ?? []).filter(usable), w = all.find((x: { is_default?: boolean }) => x.is_default) ?? all[0];
-  if (!w) { console.error("didit: nenhum fluxo com documento, prova de vida e comparação do rosto"); throw new Error("A verificação ainda não está pronta. Tente de novo mais tarde."); }
+  const list = (await didit("/workflows/?limit=100")).results ?? [], all = list.filter(usable), w = all.find((x: { is_default?: boolean }) => x.is_default) ?? all[0];
+  if (!w) { console.error("didit: nenhum fluxo com documento, prova de vida e comparação do rosto. Recebidos:", list.length, JSON.stringify(list.slice(0, 10).map((x: Record<string, unknown>) => [x.status, x.features, x.is_archived, x.is_default, x.version, x.total_price, x.has_draft]))); throw new Error("A verificação ainda não está pronta. Tente de novo mais tarde."); }
   return w.workflow_id ?? w.uuid;
 }
 

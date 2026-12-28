@@ -15,8 +15,8 @@ const ok = (v: Any) => word(v?.status) === "approved";
 
 // O fluxo precisa estar publicado e ter documento (OCR), prova de vida e comparação do rosto. features vem como "OCR + LIVENESS + FACE_MATCH"; em outros pontos da API, como lista.
 export function usable(workflow: Any) {
-  const v = workflow?.features, f = (Array.isArray(v) ? v : String(v ?? "").split(/[+,]/)).map((x: Any) => String(x?.feature ?? x).trim().toUpperCase());
-  return !workflow?.is_archived && (workflow?.status ?? "published") === "published" && (f.includes("OCR") || f.includes("ID_VERIFICATION")) && f.includes("LIVENESS") && f.includes("FACE_MATCH");
+  const v = workflow?.features, f = (Array.isArray(v) ? v : String(v ?? "").split(/[+,]/)).map((x: Any) => String(x?.feature ?? x).trim().toUpperCase().replace(/[\s-]+/g, "_"));
+  return !workflow?.is_archived && word(workflow?.status ?? "published") === "published" && (f.includes("OCR") || f.includes("ID_VERIFICATION")) && f.includes("LIVENESS") && f.includes("FACE_MATCH");
 }
 
 // Aprova só se a sessão é desta conta, foi feita de verdade (não em teste) e as três etapas passaram.
