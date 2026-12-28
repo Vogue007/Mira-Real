@@ -1633,7 +1633,7 @@ async function startGame(){
   $('loading').style.display='flex';
   if(arena){ // Arena 3D: sem câmera e sem detector de pessoas
     $('loadTxt').textContent='Carregando a arena…';$('loadSub').textContent='Na primeira vez pode levar alguns segundos.';
-    try{await load3D();if(!running||generation!==gameGeneration)return;if(solo)requireTrainingArsenal();await import('./arena.js?v=30');if(pubLink)await pubLink.prepare();if(!running||generation!==gameGeneration)return;
+    try{await load3D();if(!running||generation!==gameGeneration)return;if(solo)requireTrainingArsenal();await import('./arena.js?v=31');if(pubLink)await pubLink.prepare();if(!running||generation!==gameGeneration)return;
       await ARENA.start({me,link:pubLink,room:()=>room,solo,pub:m=>net&&net.pub('s',m),isFoe:id=>{const a=room.players.find(p=>p.id===me.id),b=room.players.find(p=>p.id===id);return solo||!a||!b||a.team!==b.team},
         isAlive:id=>id===me.id?myAlive():!!(room.players.find(p=>p.id===id)||{}).alive,zoom,aiming:()=>aiming,wp:()=>wp,sensitivity:()=>nhArenaSensitivity(aiming,WEAPONS[wp].zoom),
         botAcc:room.botAcc||1,setFiring:on=>{firing=on;fireHeld=false;if(on)tryFire()},setAim:on=>{if(on!==aiming)setAim(on)},sound:sndAt,groan:groanAt,touchLoot,botHit});if(pubLink&&pubLink.ready)await pubLink.ready()}
@@ -1790,7 +1790,7 @@ function throwNade(){
 function drawWbar(){$('wbar').innerHTML=Object.entries(WEAPONS).map(([k,W])=>`<button data-w="${k}" class="${k===wp?'sel':''}" aria-label="${W.name}">${NHUD.icon(k)}<span>${W.short||W.name}</span></button>`).join('');$('nadeN').textContent=nades}
 const NEW_GUNS=['mpistol','smg','carbine'];
 /* vitrine das armas: só carrega ao entrar numa sala (no menu ela gastava uns 300 MB sem aparecer) */
-let showLoading=null;function loadShow(){showLoading||=import('./showcase.js?v=2').then(()=>{SHOW.mount([...$('wpick').querySelectorAll('canvas')]);$('lobby').classList.contains('on')?SHOW.play():SHOW.pause();SHOW.select(wp)}).catch(e=>{showLoading=null;console.warn('vitrine 3D',e)})}
+let showLoading=null;function loadShow(){showLoading||=import('./showcase.js?v=3').then(()=>{SHOW.mount([...$('wpick').querySelectorAll('canvas')]);$('lobby').classList.contains('on')?SHOW.play():SHOW.pause();SHOW.select(wp)}).catch(e=>{showLoading=null;console.warn('vitrine 3D',e)})}
 function drawPick(){const box=$('wpick');
   if(!box.children.length){box.innerHTML=Object.entries(WEAPONS).map(([k,W])=>`<button type="button" data-w="${k}">${NEW_GUNS.includes(k)?'<span class="novo">NOVA</span>':''}<span class="foto-arma"><canvas data-g="${k}"></canvas></span>${W.name}<small>${W.auto?'Auto':'Semi'} · ${Math.round(60000/W.rate)} tiros/min</small></button>`).join('');
     $('wdots').innerHTML=Object.keys(WEAPONS).map(()=>'<i></i>').join('');
@@ -1940,7 +1940,7 @@ $('trainingExit').onclick=leave;
 $('vm3').addEventListener('webglcontextlost',()=>{if(solo&&running)trainingFailure();else if(pubLink&&running)pubLink.lost()});
 let vm3Loading=null;
 function load3D(){if(window.VM3?.ready)return Promise.resolve();if(vm3Loading)return vm3Loading;
-  vm3Loading=import('./vm3d.js?v=16').then(()=>{try{VM3.setSkin(localStorage.getItem('nh_skin')||null)}catch(e){}return window.VM3.start($('vm3'))}).then(()=>{$('vm').style.visibility='hidden';window.VM3.setWeapon(wp);VM3.setArms(armsCfg());flushBoxes()})
+  vm3Loading=import('./vm3d.js?v=17').then(()=>{try{VM3.setSkin(localStorage.getItem('nh_skin')||null)}catch(e){}return window.VM3.start($('vm3'))}).then(()=>{$('vm').style.visibility='hidden';window.VM3.setWeapon(wp);VM3.setArms(armsCfg());flushBoxes()})
   .catch(e=>{console.warn('3D indisponível',e);vm3Loading=null;throw e});return vm3Loading}
 function askSensors(){try{const a=[window.DeviceOrientationEvent,window.DeviceMotionEvent];for(const E of a)if(E&&E.requestPermission)E.requestPermission().catch(()=>{})}catch(e){}}
 ['bCreate','bJoin','bSolo','bArena'].forEach(id=>$(id).addEventListener('click',askSensors));
@@ -2924,5 +2924,5 @@ window.NHLobbyBridge = {
 };
 }
 </script>
-<script type="module" src="nh-lobby.js?v=14.4"></script>
+<script type="module" src="nh-lobby.js?v=14.5"></script>
 </body>
