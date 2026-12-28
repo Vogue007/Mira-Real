@@ -7,7 +7,7 @@ const G = window.NHG, $ = id => document.getElementById(id), W = () => window.NH
 const WEAPONS = ['pistol', 'rifle', 'sniper', 'mpistol', 'smg', 'carbine'], STAKES = [5, 10, 20, 50, 100, 250, 500, 1000];
 const nc = n => Number(n).toLocaleString(window.NHI18N?.locale || 'pt-BR', { maximumFractionDigits: 2 }) + ' NC', tr = s => window.NHI18N ? NHI18N.tr(s) : s;
 const ERRORS = {
-  no_points: 'Seu saldo em NC não basta para esse desafio.', kyc: 'Para desafios valendo NC, verifique sua conta (18+) na carteira.', paused: 'Sua conta está em pausa. Você pode voltar quando a pausa terminar.',
+  no_points: 'Seu saldo em NC não basta para esse desafio.', kyc: 'Para jogar valendo NC, sua conta precisa da verificação 18+ aprovada. Envie seus dados na carteira, na parte Sacar. Se já enviou, aguarde a aprovação.', paused: 'Sua conta está em pausa. Você pode voltar quando a pausa terminar.',
   guest: 'O Desafio modo Real está abrindo aos poucos e ainda não chegou à sua conta.', bonus: 'Moedas de bônus não entram no Desafio modo Real. Use NC comprados ou ganhos.',
   country: 'O Desafio modo Real ainda não está liberado no seu país.', closed: 'O Desafio modo Real está fechado agora.', login: 'Entre na sua conta de novo para jogar valendo NC.', nick: 'Escolha um apelido no seu perfil antes de entrar.',
   elsewhere: 'Sua conta abriu o jogo em outro aparelho.', busy: 'Não consegui confirmar com a carteira. Se algo foi descontado, volta sozinho em alguns minutos.', already_in: 'Você já está em um desafio.', stake: 'Esse valor está fora do limite.',
