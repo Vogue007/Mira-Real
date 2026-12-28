@@ -11,8 +11,8 @@ serve(async (req) => {
   if (event.type === "checkout.session.completed" || event.type === "checkout.session.async_payment_succeeded") {
     const s = event.data.object as Stripe.Checkout.Session;
     if (s.payment_status === "paid" && s.metadata?.deposit_id) {
-      const { data: dep } = await admin().from("deposits").select("coins").eq("id", s.metadata.deposit_id).single();
-      if (dep && Math.round(Number(dep.coins) * 100) === s.amount_total) {
+      const { data: dep } = await admin().from("deposits").select("coins, fee").eq("id", s.metadata.deposit_id).single();
+      if (dep && Math.round((Number(dep.coins) + Number(dep.fee)) * 100) === s.amount_total) {
         const { error } = await admin().rpc("credit_deposit", { p_deposit: s.metadata.deposit_id, p_provider_ref: s.id });
         if (error) throw error;
       }

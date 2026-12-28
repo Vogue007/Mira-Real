@@ -8,15 +8,15 @@ const WEAPONS = ['pistol', 'rifle', 'sniper', 'mpistol', 'smg', 'carbine']; // m
 const COLORS = ['#e53935', '#1e63e5', '#2fa84f', '#f5d000', '#ff7a00', '#8e3bd1', '#f2f2f2'];
 // Desafio modo Real: mesma arena, valendo NC. O endereço do servidor vem do config.js e só existe na homologação.
 let real = false; const REAL_SERVER = window.NH_CONFIG?.arenaReal || null, W = () => window.NHW;
-// Arenas públicas com salas automáticas (Etapa 02), só com créditos de teste. Desligado enquanto o config.js não tiver arenaFilas.
-let fila = false, board = null, FQ = null, match = null, go = null; const FILAS = window.NH_CONFIG?.arenaFilas || null, CONTA = 'nh_fila_conta';
+// Arenas públicas com salas automáticas. PAY: valendo NC da carteira (arenasValendo no config.js). Sem isso, arenaFilas: só créditos de teste.
+let fila = false, board = null, FQ = null, match = null, go = null; const PAY = !!window.NH_CONFIG?.arenasValendo, FILAS = window.NH_CONFIG?.arenasValendo || window.NH_CONFIG?.arenaFilas || null, CONTA = 'nh_fila_conta';
 const account = v => { try { if (v) localStorage.setItem(CONTA, JSON.stringify(v)); else return JSON.parse(localStorage.getItem(CONTA) || 'null') || undefined; } catch (e) {} };
 // Sobrevivência (Etapa 03): só existe quando o servidor das salas avisa que a regra está ligada. SV: public-survival.js
 let SV = null, svLoad = null; const LAST = 'nh_sv_match', was = v => { try { if (v === undefined) return sessionStorage.getItem(LAST) || undefined; v ? sessionStorage.setItem(LAST, v) : sessionStorage.removeItem(LAST); v ? localStorage.setItem('nh_sv_live', Date.now()) : localStorage.removeItem('nh_sv_live'); } catch (e) {} };
 // Carteira de teste (Etapa 04): só com carteiraTeste no config.js do pacote de testes e com o servidor avisando. CT: public-wallet.js
-let CT = null, purse = false; const TESTE = window.NH_CONFIG?.carteiraTeste, start = () => TESTE ? 0 : 10000;
-const loadSurvival = () => svLoad ||= import('./public-survival.js?v=7').then(m => SV = m).catch(e => { svLoad = null; throw e; });
-const unit = () => real ? 'NC' : fila ? 'NC de teste' : 'pontos', address = () => real ? REAL_SERVER : fila ? FILAS : SERVER;
+let CT = null, purse = false; const TESTE = !PAY && window.NH_CONFIG?.carteiraTeste, start = () => TESTE ? 0 : 10000;
+const loadSurvival = () => svLoad ||= import('./public-survival.js?v=8').then(m => SV = m).catch(e => { svLoad = null; throw e; });
+const unit = () => real || fila && PAY ? 'NC' : fila ? 'NC de teste' : 'pontos', address = () => real ? REAL_SERVER : fila ? FILAS : SERVER;
 const DELAY = 150, KEY = 'nh_pub';
 const pts = n => Number(n).toLocaleString(window.NHI18N?.locale || 'pt-BR', { maximumFractionDigits: 2 });
 const ERRORS = { full: 'Essa arena está cheia. Escolha outra.', ending: 'Essa rodada está terminando. Tente de novo em alguns segundos.', no_points: 'Seus pontos de demonstração não bastam para essa entrada.', busy: 'O servidor está cheio agora. Tente de novo daqui a pouco.', old_page: 'Saiu uma versão nova do jogo. Feche o jogo e abra de novo.', invalid: 'Não consegui entrar. Tente de novo.' };
@@ -79,14 +79,14 @@ function build() {
 function dress() { // textos de cada modo
   $('pub').classList.toggle('filas', fila); const hd = $('pub').querySelector('.pubHd'), bal = $('pub').querySelector('.pubBal'); // nas salas públicas, título e saldo de teste ficam na barra do alto
   if (fila) { hd.prepend($('pubT')); hd.after(bal); } else { $('pubP').before($('pubT')); $('pubNote').before(bal); }
-  if (fila) { $('pubT').textContent = FQ.texts.title(); $('pubChip').textContent = FQ.texts.test(); $('pubBalP').textContent = CT ? CT.texts.free() : FQ.texts.balance(); $('pubPts').textContent = pts(points ?? start()) + ' NC'; if (CT) CT.strip($('pubRow')); return; } CT?.unstrip();
+  if (fila) { $('pubT').textContent = FQ.texts.title(); $('pubChip').textContent = FQ.texts.test(); $('pubBalP').textContent = CT ? CT.texts.free() : FQ.texts.balance(); $('pubPts').textContent = (PAY && points == null ? '…' : pts(points ?? start()) + ' NC'); if (CT) CT.strip($('pubRow')); return; } CT?.unstrip();
   $('pubT').textContent = real ? 'Desafio modo Real' : 'Treino Online';
   $('pubP').textContent = real ? 'Só jogadores de verdade, em rodadas de 10 minutos. Quem elimina fica com o valor do adversário. No fim, a NEEWHONOR fica com 20% do seu ganho.' : 'Treine em rodadas de 10 minutos. Quem elimina fica com os pontos do adversário.';
   $('pubBalP').textContent = !real ? 'Pontos de demonstração: não valem dinheiro e não saem da sua carteira.' : W()?.info?.real_money ? 'Saldo da sua carteira NeewCoin.' : 'NC de teste: sem valor em dinheiro.';
   $('pubPts').textContent = real ? points == null ? '…' : pts(points) + ' NC' : pts(points ?? 10000);
 }
 const message = t => { if ($('pubMsg')) $('pubMsg').textContent = t; };
-function balance(n) { if (n != null) points = n; if (n != null && $('pubPts')) $('pubPts').textContent = pts(n) + (real || fila ? ' NC' : ''); if (real && W()?.info) { W().info.balance = points; clearTimeout(refT); refT = setTimeout(() => W().refresh(), 1500); } }
+function balance(n) { if (n != null) points = n; if (n != null && $('pubPts')) $('pubPts').textContent = pts(n) + (real || fila ? ' NC' : ''); if ((real || fila && PAY) && n != null && W()?.info) { W().info.balance = points; clearTimeout(refT); refT = setTimeout(() => W().refresh(), 1500); } }
 let refT = 0;
 // Treino Online: o jogador escolhe o mapa; cada mapa tem as suas arenas. Nas salas públicas o mapa é o da categoria.
 const choice = () => !fila && !real && !!maps, chosen = () => { if (!choice()) return 'vale'; let k; try { k = localStorage.getItem(PICK); } catch (e) {} return k && (k === 'vale' || maps[k]) ? k : 'vale'; };
@@ -102,7 +102,7 @@ function cards() {
   $('pubNpc').hidden = !rows.some(a => a.npcs); $('pubResume').hidden = active === null || inGame;
 }
 export async function open(mode) {
-  const line = mode === 'filas' && !!FILAS; if (line) FQ ||= await import('./public-queue.js?v=6'); if (line && TESTE && !CT) { const w = await import('./public-wallet.js?v=3'); if (w.on) { CT = w; w.connect(askPurse); } } if (inGame) return;
+  const line = mode === 'filas' && !!FILAS; if (line) FQ ||= await import('./public-queue.js?v=7'); if (line && TESTE && !CT) { const w = await import('./public-wallet.js?v=3'); if (w.on) { CT = w; w.connect(askPurse); } } if (inGame) return;
   const next = mode === true && !!REAL_SERVER; if (line !== fila) { drop(); board?.hide(); id = active = want = points = match = null; arenas = []; if (line) board?.room(null); }
   if (next !== real) { drop(); id = active = want = points = null; arenas = []; keep(); } real = next; fila = line; if (real) { id = null; points = W()?.info ? W().balance() : null; } build(); if (fila) { board ||= FQ.createBoard($('pubCards'), { enter: confirmEntry, cancel: () => send({ t: 'cancel' }), training: () => { send({ t: 'cancel' }); board.room(null); open(); } }); board.open(); } dress(); wanted = true; clip = null; $('pubClip').hidden = true; G.show('pub'); drawVideo(); $('pub').scrollTop = 0; message(ws?.readyState === 1 ? '' : 'Conectando…'); connect(); cards(); }
 function close() { hideResult(); if (fila && board?.mine) { send({ t: 'cancel' }); board.room(null); } wanted = false; want = null; drop(); G.show('menu'); }
@@ -124,7 +124,7 @@ function connect() {
 // Toda entrada mostra antes quanto sai do saldo.
 function confirmEntry(entry) {
   if (real) return confirmReal(entry);
-  if (fila) { if (board.mine || active !== null || want !== null) return; const has = points ?? start(); if (CT && !purse) return message('Conectando…'); return FQ.openEntry({ entry, arena: board.arena(entry), have: has, one: !!SV, charge: CT?.texts.reserve(entry), add: CT?.texts.add() }, { add: () => { hideResult(); CT.open('loja', { need: entry - has, back: () => G.show('pub') }); }, ok: () => { hideResult(); if (ws?.readyState !== 1) { FQ.closeEntry(); return message('Conexão perdida. Tentando de novo…'); } enter(entry); }, back: sending => { if (sending) { want = null; send({ t: 'cancel' }); cards(); } }, training: () => { hideResult(); open(); } }); }
+  if (fila) { if (board.mine || active !== null || want !== null) return; if (PAY && points == null) return message('Conectando…'); if (PAY && blocked) return fail(blocked, entry); const has = points ?? start(); if (CT && !purse) return message('Conectando…'); return FQ.openEntry({ entry, arena: board.arena(entry), have: has, one: !!SV, charge: CT?.texts.reserve(entry), add: PAY ? FQ.texts.buy() : CT?.texts.add() }, { add: () => { hideResult(); if (PAY) return store(entry - has); CT.open('loja', { need: entry - has, back: () => G.show('pub') }); }, ok: () => { hideResult(); if (ws?.readyState !== 1) { FQ.closeEntry(); return message('Conexão perdida. Tentando de novo…'); } enter(entry); }, back: sending => { if (sending) { want = null; send({ t: 'cancel' }); cards(); } }, training: () => { hideResult(); open(); } }); }
   const have = points ?? 10000; if (have < entry) return message(ERRORS.no_points);
   G.nhModal('Confirmar entrada?', `${choice() ? `Mapa: ${placeOf(chosen()).name}. ` : ''}Vamos descontar ${pts(entry)} pontos do seu saldo de demonstração. Você tem ${pts(have)} e fica com ${pts(have - entry)}. Sua carteira NeewCoin não é usada.`, 'Confirmar e entrar', () => { hideResult(); enter(entry); });
 }
@@ -142,7 +142,7 @@ function fail(code, entry = 10) { // erros que se resolvem na carteira levam at�
 async function joinFila() {
   const w = ws; for (let i = 0; i < 40 && W() && !W().ready; i++) await new Promise(r => setTimeout(r, 100)); // a página pode ter acabado de abrir
   const auth = await W()?.token?.().catch(() => null); if (w !== ws || !w) return;
-  if (!auth) { wanted = false; drop(); return message(FQ.texts.login()); } send({ t: 'join', auth, char: G.myChar(), was: was(), wallet: CT ? 1 : undefined });
+  if (!auth) { wanted = false; drop(); return message(FQ.texts.login()); } send({ t: 'join', auth, char: G.myChar(), was: was(), wallet: CT ? 1 : undefined, real: PAY ? 1 : undefined });
 }
 async function joinPurse(m) { // com a carteira de teste, quem entra é a conta dela
   const w = ws; if (!CT || !m.wallet) return message('Saiu uma versão nova do jogo. Feche o jogo e abra de novo.');
@@ -152,7 +152,7 @@ async function joinReal() {
   const w = ws, auth = await W()?.token?.().catch(() => null); if (w !== ws || !w) return;
   if (!auth) { wanted = false; drop(); return message(REAL_ERRORS.login); } send({ t: 'join', auth, char: G.myChar() });
 }
-function result(r) { if (fila) r.unit = 'NC de teste'; if (real) r.unit = W()?.info?.real_money ? 'NC' : 'NC de teste'; finish(); message(fila ? FQ.texts.pick() : 'Escolha uma arena para entrar.'); cards();
+function result(r) { if (fila) r.unit = unit(); if (real) r.unit = W()?.info?.real_money ? 'NC' : 'NC de teste'; finish(); message(fila ? FQ.texts.pick() : 'Escolha uma arena para entrar.'); cards();
   showResult({ balance: points, ...r, entry: r.entry ?? (entryNow || 10) }, { again: () => confirmEntry(r.entry || entryNow || 10), close: () => { hideResult(); film = null; }, clip: () => { quiet(); if (film) REC.play(film); else if (clip) import('./public-replay.js?v=6').then(m => m.showReplay(clip, byNpc, H, SV?.texts.replay())).catch(() => message('Não consegui abrir o replay.')); } }, G.sfx, G.myFile()); }
 // ================= Gravação da eliminação =================
 // film: vídeo pronto para ver { blob, type, secs, note }. Quem elimina guarda o seu e manda uma cópia para quem caiu.
@@ -175,13 +175,14 @@ function enter(entry) {
   if (id) ask(entry); else if (real) return; else send({ t: 'join', name: G.name(), char: G.myChar() });
 }
 const on = {
-  hello(m) { if (fila && m.survival) loadSurvival().then(drawVideo).catch(() => {}); else svLoad = SV = null; v2 = false; server = m.v | 0; honor(m); heals = m.heals ? { n: m.heals, on: 0, wait: 0 } : null; drawHeals(); if (reported) { send(reported); reported = null; } retry = 0; minOff = null; if (real) joinReal(); else if (fila && m.login) { if (CT && !m.wallet) { CT.unstrip(); CT = null; dress(); } joinFila(); } else if (fila && (m.wallet || CT)) joinPurse(m); else if (fila) send({ t: 'join', name: G.name(), char: G.myChar(), acct: account(), region: window.NH_CONFIG?.arenaRegiao, was: was() }); else if (id) send({ t: 'resume', ...id, name: G.name(), char: G.myChar() }); else { message('Escolha uma arena para entrar.'); }
+  hello(m) { if (fila && PAY !== !!m.real) { wanted = false; drop(); return message(ERRORS.old_page); } // carteira de verdade só com o servidor dela, e o contrário também
+    if (fila && m.survival) loadSurvival().then(drawVideo).catch(() => {}); else svLoad = SV = null; v2 = false; server = m.v | 0; honor(m); heals = m.heals ? { n: m.heals, on: 0, wait: 0 } : null; drawHeals(); if (reported) { send(reported); reported = null; } retry = 0; minOff = null; if (real) joinReal(); else if (fila && m.login) { if (CT && !m.wallet) { CT.unstrip(); CT = null; dress(); } joinFila(); } else if (fila && (m.wallet || CT)) joinPurse(m); else if (fila) send({ t: 'join', name: G.name(), char: G.myChar(), acct: account(), region: window.NH_CONFIG?.arenaRegiao, was: was() }); else if (id) send({ t: 'resume', ...id, name: G.name(), char: G.myChar() }); else { message('Escolha uma arena para entrar.'); }
     send({ t: 'list' }); clearInterval(listT); listT = setInterval(() => { if (!inGame && !document.hidden) send({ t: 'list' }); }, 2000); },
   list(m) { arenas = m.arenas; maps = m.maps || null; cards(); },
   // ---- salas automáticas
   cats(m) { if (fila) board.cats(m.cats); },
   wallet(m) { asks.get(m.q)?.ok(m.d); },
-  purse(m) { if (!CT) return; purse = true; balance(m.disponivel); CT.purse(m); board?.held(m.reservado); }, // saldo e reservas da carteira de teste, a cada mudança
+  purse(m) { if (PAY) { balance(m.disponivel); return board?.held(m.reservado); } if (!CT) return; purse = true; balance(m.disponivel); CT.purse(m); board?.held(m.reservado); }, // saldo e reservas da carteira de teste, a cada mudança
   queue(m) { if (!fila) return; FQ.closeEntry(); want = null; const first = !board.mine; board.room(m); if (first && !inGame) $('pub').scrollTop = Math.max(0, $('pubRow').offsetTop - 70); if (!inGame) message(FQ.texts.wait()); cards(); },
   moved() { if (fila) G.nhToast(FQ.texts.moved()); },
   unqueued() { if (!fila) return; FQ.closeEntry(); want = null; board.room(null); message(FQ.texts.left()); cards(); },
@@ -196,10 +197,10 @@ const on = {
   cancelled(m) { active = null; match = null; was(null); balance(m.balance); clip = null; if (m.why === 'failure' && SV) return svResult({ how: 'cancelled', ...m }); over(FQ.texts.cancelled(m.why)); },
   joined(m) { seated = true; if (!inGame && m.active != null) place = m.arena || 'vale'; // sem aviso do servidor (modo Real, servidor antigo): Vale Verde
     if (fila) { // a conta de teste mora neste navegador: outra aba assume o mesmo lugar, sem criar outra vaga
-      if (CT) purse = true; id = { id: m.id }; if (m.key) account({ id: m.id, key: m.key }); balance(m.balance); active = m.active; track = []; if (want === null || active !== null) board.room(null);
+      if (CT) purse = true; blocked = m.blocked || null; id = { id: m.id }; if (m.key) account({ id: m.id, key: m.key }); balance(m.balance); active = m.active; track = []; if (want === null || active !== null) board.room(null);
       if (active !== null) { if (inGame) { clearTimeout(lostT); lostAt = 0; G.status('Conexão restabelecida', 1500); } else message(FQ.texts.playing()); cards(); return; }
       if (inGame) finish(); if (m.missed && svLoad) { was(null); svLoad.then(() => missed(m)).catch(() => {}); cards(); return; }
-      message(m.missed === 'eliminated_while_disconnected' ? 'Você foi eliminado enquanto estava desconectado.' : m.missed ? 'A rodada terminou enquanto você estava desconectado.' : FQ.texts.pick()); cards(); if (want !== null) ask(want); return;
+      message(m.missed === 'eliminated_while_disconnected' ? 'Você foi eliminado enquanto estava desconectado.' : m.missed ? 'A rodada terminou enquanto você estava desconectado.' : blocked ? REAL_ERRORS[blocked] : FQ.texts.pick()); cards(); if (want !== null) ask(want); return;
     }
     if (real) { // a conta é o que vale: o servidor já devolve o lugar de quem caiu da conexão
       id = { id: m.id }; blocked = m.blocked || null; balance(m.balance); active = m.active; track = [];
@@ -260,7 +261,7 @@ const on = {
   error(m) {
     FQ?.closeEntry();
     if (CT && m.error === 'wallet') { CT.account(true).then(() => ws?.close()).catch(() => message(CT.texts.off())); return; }
-    if (fila && m.error !== 'must_stay') { want = null; if (m.error === 'elsewhere') { wanted = false; active = null; board.room(null); if (inGame) finish(); drop(); message(REAL_ERRORS.elsewhere); } else { if (m.error === 'login') { wanted = false; if (inGame) finish(); drop(); } message(m.error === 'login' ? FQ.texts.login() : m.error === 'nick' ? REAL_ERRORS.nick : m.error === 'closed' ? FQ.texts.closed() : ERRORS[m.error] || ERRORS.invalid); } cards(); return; }
+    if (fila && m.error !== 'must_stay') { want = null; if (m.error === 'elsewhere') { wanted = false; active = null; board.room(null); if (inGame) finish(); drop(); message(REAL_ERRORS.elsewhere); } else { if (m.error === 'login') { wanted = false; if (inGame) finish(); drop(); } if (PAY && REAL_ERRORS[m.error] && !['login', 'nick'].includes(m.error)) fail(m.error, m.entry); else message(m.error === 'login' ? FQ.texts.login() : m.error === 'nick' ? REAL_ERRORS.nick : m.error === 'closed' ? FQ.texts.closed() : ERRORS[m.error] || ERRORS.invalid); } cards(); return; }
     if (real && m.error !== 'must_stay') { want = null; if (m.balance != null) balance(m.balance); if (m.error === 'elsewhere') { wanted = false; active = null; if (inGame) finish(); drop(); } fail(m.error); cards(); return; }
     if (m.error === 'unknown_session') { id = null; keep(); active = null; if (inGame) over('O servidor reiniciou e a partida terminou.'); else message('Escolha uma arena para entrar.'); if (want !== null) enter(want); else cards(); return; }
     if (m.error === 'must_stay') return G.nhModal('Sair no meio da rodada?', 'Você já eliminou alguém, então seu personagem fica parado na arena até o fim da rodada e pode ser eliminado. Dá para voltar enquanto ela não acabar.', 'Sair mesmo assim', abandon);
@@ -271,7 +272,7 @@ const on = {
 let kit = null;
 let tie = null; // empate dos dois últimos: o servidor confirma logo depois da queda
 let lasted = null; const survived = () => H && field && inGame ? Math.max(0, Math.min(field.ms, H.info.now - field.at)) : null; // pelo relógio do servidor
-function svResult(r) { const same = match && (!r.match || match.match === r.match), spot = placeOf(same ? match.arena || 'vale' : place).name, where = same ? `${spot} · ${FQ.title(match)}` : spot, time = r.how === 'cancelled' ? null : lasted; lasted = null; finish(); message(FQ.texts.pick()); cards(); shown = r.match || null; const own = r.how === 'last' || r.how === 'time' ? mine : null; SV.result({ balance: points, place: where, time, ...r }, { again: () => confirmEntry(r.entry), history: CT && (() => CT.open('extrato', { back: () => G.show('pub') })), close: () => { hideResult(); close(); }, clip: () => { quiet(); if (clip) import('./public-replay.js?v=6').then(m => m.showReplay(clip, false, H, SV?.texts.replay())).catch(() => message('Não consegui abrir o replay.')); }, video: () => { quiet(); const f = own ? film : films.get(shown); if (f) REC.play(f); } }, G.sfx, G.myFile());
+function svResult(r) { const same = match && (!r.match || match.match === r.match), spot = placeOf(same ? match.arena || 'vale' : place).name, where = same ? `${spot} · ${FQ.title(match)}` : spot, time = r.how === 'cancelled' ? null : lasted; lasted = null; finish(); message(FQ.texts.pick()); cards(); shown = r.match || null; const own = r.how === 'last' || r.how === 'time' ? mine : null; SV.result({ balance: points, place: where, time, ...r }, { again: () => confirmEntry(r.entry), history: PAY ? () => { close(); G.openWallet(); } : CT && (() => CT.open('extrato', { back: () => G.show('pub') })), close: () => { hideResult(); close(); }, clip: () => { quiet(); if (clip) import('./public-replay.js?v=6').then(m => m.showReplay(clip, false, H, SV?.texts.replay())).catch(() => message('Não consegui abrir o replay.')); }, video: () => { quiet(); const f = own ? film : films.get(shown); if (f) REC.play(f); } }, G.sfx, G.myFile());
   if (own) { SV.videoButton('making'); own.then(c => { if (mine !== own || shown !== r.match) return; if (c) film = { ...c, save: SV.texts.save(), note: SV.texts.mine() }; SV.videoButton(c ? 'mine' : null); }); } else if (r.how === 'out' || r.how === 'draw') SV.videoButton(films.has(shown) ? 'ready' : none.has(shown) ? 'none' : r.how === 'draw' && !r.later ? 'coming' : 'wait'); else SV.videoButton(null); }
 // ---- vídeo de quem eliminou: o servidor só libera depois que a partida termina. Fica nesta página até ela ser fechada.
 let shown = null, coming = new Map(); const films = new Map(), none = new Set(), lastFilm = () => [...films.values()].at(-1);

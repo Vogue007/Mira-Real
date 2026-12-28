@@ -110,6 +110,13 @@ W.wagerReport = (id, result) => after(rpc('wager_report', { p_match: id, p_resul
 W.wagerInfo = id => rpc('wager_info', { p_match: id });
 W.wdInfo = () => rpc('withdraw_info');
 W.kyc = (name, cpf, phone, birth) => rpc('kyc_submit', { p_name: name, p_cpf: cpf, p_phone: phone, p_birth: birth });
+// Verificação sem CPF: fotos num depósito privado, na pasta da própria conta.
+W.kycPhoto = async blob => { // enviada direto, com no-store: assim nenhuma cópia fica na rede do serviço depois de apagada
+  const bad = new Error('Não consegui enviar a foto. Verifique a internet e tente de novo.'), path = `${W.user.id}/${crypto.randomUUID()}.jpg`, { data } = await sb.auth.getSession(); let r;
+  try { r = await fetch(`${window.NH_CONFIG.supabaseUrl}/storage/v1/object/kyc/${path}`, { method: 'POST', headers: { apikey: window.NH_CONFIG.supabaseAnonKey, authorization: 'Bearer ' + data.session?.access_token, 'content-type': 'image/jpeg', 'cache-control': 'no-store', 'x-upsert': 'false' }, body: blob }); } catch (e) { throw bad; }
+  if (!r.ok) throw bad; return path; };
+W.kycPhotoDrop = async paths => { await sb.storage.from('kyc').remove(paths); };
+W.kycDoc = d => rpc('kyc_submit_doc', { p_name: d.name, p_type: d.type, p_number: d.number, p_country: d.country, p_birth: d.birth, p_files: d.files });
 W.keySet = (type, key) => rpc('payout_key_set', { p_type: type, p_key: key });
 W.withdraw = coins => after(rpc('withdraw_request', { p_coins: coins }));
 W.wdCancel = id => after(rpc('withdraw_cancel', { p_id: id }));
@@ -119,9 +126,19 @@ W.pixCheck = async (depositId, simulate) => {
   if (data?.status === 'pago') W.refresh();
   return data;
 };
-W.deposit = async (provider, coins) => {
+// Verificação automática (Didit): estado, começo e resultado.
+const kycCall = async body => {
+  const { data, error } = await sb.functions.invoke('didit', { body });
+  if (error) { let msg = error.message; try { msg = (await error.context.json()).error || msg } catch (e) {} throw new Error(msg); }
+  if (data?.error) throw new Error(data.error); return data;
+};
+W.kycAuto = () => rpc('kyc_auto_info');
+W.kycCheck = () => kycCall({ action: 'check' });
+W.kycStart = async lang => (await kycCall({ action: 'start', lang })).url;
+W.buyQuote = coins => rpc('buy_quote', { p_coins: coins }).catch(e => { if (/could not find the function/i.test(e.message)) return { coins, rate: 0, fee: 0, total: coins }; throw e; }); // banco ainda sem a taxa: não há o que cobrar
+W.deposit = async (provider, coins, fee = 0) => { // fee: a taxa que a pessoa viu; se o servidor cobrar outra, ele recusa
   const fn = { stripe: 'stripe-checkout', pix: 'pix-create', usdt: 'usdt-create' }[provider];
-  const { data, error } = await sb.functions.invoke(fn, { body: { coins } });
+  const { data, error } = await sb.functions.invoke(fn, { body: { coins, fee } });
   if (error) {
     let msg = error.message; try { msg = (await error.context.json()).error || msg } catch (e) {}
     throw new Error(msg);
