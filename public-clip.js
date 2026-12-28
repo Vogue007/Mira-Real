@@ -23,6 +23,6 @@ export function play(c) {
   if (c.save) { const keep = document.createElement('button'); keep.type = 'button'; keep.className = 'gold'; keep.textContent = c.save; keep.onclick = () => window.CLIP.share(c, 'NEEWHONOR'); bar.prepend(keep); wrap.classList.add('notr'); } // celular: abre o menu do aparelho com Salvar vídeo; computador: baixa o arquivo
   v.onloadedmetadata = () => { const d = Number.isFinite(v.duration) && v.duration > 0 ? v.duration : c.secs; from = Math.max(0, d - SHOW); if (from) go(); };
   v.onerror = () => { label.textContent = 'Este aparelho não conseguiu abrir a gravação.'; };
-  again.onclick = go; close.onclick = shut = () => { shut = null; v.pause(); URL.revokeObjectURL(v.src); v.removeAttribute('src'); wrap.remove(); };
+  again.onclick = go; close.onclick = shut = () => { shut = null; v.pause(); URL.revokeObjectURL(v.src); v.removeAttribute('src'); wrap.remove(); window.nhAudioKick?.(); };
   v.play().catch(() => {}); // dentro do toque: libera o som no iPhone
 }

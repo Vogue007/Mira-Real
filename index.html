@@ -999,7 +999,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 <script src="i18n.js?v=fit34"></script>
 <script src="ar-calibration.js"></script>
 <script src="holo.js"></script>
-<script src="clip.js?v=2"></script>
+<script src="clip.js?v=3"></script>
 <script src="config.js"></script>
 <script src="nh-hud.js?v=1"></script>
 <script src="countries.js"></script>
@@ -1622,7 +1622,7 @@ $('bChallenge').onclick=()=>{if(needAcc('bChallenge'))return;leave();setTimeout(
 const isArena=()=>room.world==='arena';
 let MS={kills:0,deaths:0,shots:0,hits:0,snipe:0}; // números desta partida (vão para o ranking)
 async function startGame(){
-  const generation=++gameGeneration;nhStopAmbience();dets=[];detAt=0;pops.length=0;sparks.length=0;nhResetCombat();vozLast.clear();loadVoices();
+  const generation=++gameGeneration;nhStopAmbience();dets=[];detAt=0;pops.length=0;sparks.length=0;nhResetCombat();vozLast.clear();loadVoices();window.nhAudioKick();
   trainingLoading=solo;
   $('game').classList.toggle('training',solo);
   $('trainingExit').style.display=solo&&!isArena()?'':'none';
@@ -1954,8 +1954,8 @@ function voiceTeam(){const p=room.players.find(p=>p.id===me.id);return room.mode
 function muEnc(s){const B=0x84,C=32635;let x=Math.max(-1,Math.min(1,s))*32767|0,sign=(x>>8)&0x80;if(sign)x=-x;if(x>C)x=C;x+=B;let e=7;for(let m=0x4000;(x&m)===0&&e>0;m>>=1)e--;const man=(x>>(e+3))&0x0f;return~(sign|(e<<4)|man)&0xff}
 const MU=new Float32Array(256);for(let i=0;i<256;i++){const u=~i&0xff,s=u&0x80,e=(u>>4)&7,m=u&0x0f;let x=((m<<3)+0x84)<<e;x-=0x84;MU[i]=(s?-x:x)/32768}
 async function micOn(){
-  if(mic)return true;const a=audio();if(!a)return false;
-  try{mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}catch(e){status('Permita o microfone para falar',1500);return false}
+  if(mic&&micNode)return true;const a=audio(true);if(!a)return false;
+  try{mic=mic||await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}catch(e){status('Permita o microfone para falar',1500);return false}
   const src=a.createMediaStreamSource(mic),proc=a.createScriptProcessor(2048,1,1),mute=a.createGain();mute.gain.value=0;
   const ratio=a.sampleRate/8000;let acc=[],pos=0;
   proc.onaudioprocess=ev=>{if(!talking||!net)return;const inp=ev.inputBuffer.getChannelData(0);
@@ -2014,8 +2014,37 @@ function deviceVibrate(duration){
   try{return typeof navigator.vibrate==='function'&&navigator.vibrate(duration)}catch(e){return false}
 }
 
-window.nhAudio=()=>audio()&&acOut?{ac,out:acOut}:null; // o clipe grava o som do jogo daqui
-function audio(){try{if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();
+/* O som volta sozinho: o iPhone interrompe o áudio da página (tela apagada, outro app, ligação, vídeo com som) e às vezes
+   deixa "running" sem sair som. Aqui ele é religado e, se não voltar, o motor de som é refeito no próximo toque.
+   https://bugs.webkit.org/show_bug.cgi?id=263627 e 276687 */
+const nhIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1;
+let acOff=0,acTry=0,acSeen=null,acFroze=-1,acBuilt=0,acBuilds=0; // parou em; primeira tentativa por toque; última leitura do relógio do som; onde ele travou
+function nhAudioState(e){if(e.target!==ac)return;if(ac.state==='running'){acTry=0;acSeen=null;nhSyncAmbience()}else acOff=performance.now()}
+function nhResume(c){try{c.resume()?.catch?.(()=>{})}catch(e){}}
+function nhAudioKick(){const c=ac;if(!c||document.hidden)return;acSeen=null;if(c.state!=='running')return nhResume(c);
+  const on=()=>{if(c===ac&&!document.hidden)nhResume(c)};try{c.suspend().then(on,on)}catch(e){}setTimeout(on,250)}
+window.nhAudioKick=()=>{if(nhIOS)nhAudioKick()};
+function nhFrozen(){ // diz "running", mas o relógio do som não anda
+  const now=performance.now();if(!ac||ac.state!=='running'){acSeen=null;return false}
+  if(!acSeen||acSeen.t!==ac.currentTime){acSeen={t:ac.currentTime,at:now};return false}return now-acSeen.at>900}
+function nhRebuildAudio(){
+  const now=performance.now();if(now-acBuilt<5000*(acBuilds+1)&&acBuilt)return;acBuilt=now;acBuilds++;
+  const old=ac;nhStopAmbience();ac=null;acTry=0;acSeen=null;acFroze=-1;micNode=null;for(const k in vPlay)delete vPlay[k];
+  audio(true);if(!ac){ac=old;return}try{old.close()?.catch?.(()=>{})}catch(e){}window.CLIP?.sound?.()}
+function nhWakeAudio(){ // em todo toque
+  if(!ac||document.hidden||navigator.userActivation&&!navigator.userActivation.isActive)return;const now=performance.now();
+  if(ac.state==='running'){if(ac.currentTime===acFroze)nhRebuildAudio();return}
+  if(!acTry){acTry=acOff=now;nhResume(ac)}else if(ac.state==='closed'||now-acTry>1200)nhRebuildAudio();else nhResume(ac)}
+for(const t of ['click','touchend','pointerup','keydown'])addEventListener(t,nhWakeAudio,{capture:true,passive:true});
+setInterval(()=>{if(!ac||document.hidden)return;if(ac.state!=='running'){if(running)nhResume(ac)}else if(nhFrozen()){acFroze=ac.currentTime;nhAudioKick()}},1000);
+function nhAudioBack(){acSeen=null;acTry=0;if(!ac||document.hidden)return;nhResume(ac)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)nhAudioBack();else if(nhIOS&&ac)try{ac.suspend().catch(()=>{})}catch(e){}});
+addEventListener('pageshow',nhAudioBack);addEventListener('focus',nhAudioBack);
+for(const t of ['pause','ended'])document.addEventListener(t,e=>{if(e.target.tagName==='VIDEO'&&!e.target.muted&&!e.target.srcObject)window.nhAudioKick()},true);
+
+// force: devolve o motor mesmo parado. Sem ele, um som pedido com o áudio interrompido é descartado, para não tocarem todos juntos na volta.
+window.nhAudio=()=>audio(true)&&acOut?{ac,out:acOut}:null; // o clipe grava o som do jogo daqui
+function audio(force){try{if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();acOff=performance.now();ac.onstatechange=nhAudioState;
   const comp=ac.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=6;comp.attack.value=.002;comp.release.value=.15;comp.connect(ac.destination);acOut=comp;
   master=ac.createGain();master.gain.value=.9;
   const sat=ac.createWaveShaper(),cv=new Float32Array(1024);for(let i=0;i<1024;i++){const x=i/511.5-1;cv[i]=Math.tanh(2.2*x)/Math.tanh(2.2)}sat.curve=cv;sat.oversample='2x';
@@ -2025,7 +2054,7 @@ function audio(){try{if(!ac){ac=new (window.AudioContext||window.webkitAudioCont
   // eco de ambiente aberto: resposta ao impulso gerada (cauda que decai em ~1,6 s com reflexões)
   const L=ac.sampleRate*1.6,ir=ac.createBuffer(2,L,ac.sampleRate);for(let c=0;c<2;c++){const x=ir.getChannelData(c);for(let i=0;i<L;i++){const t=i/L;x[i]=(Math.random()*2-1)*Math.pow(1-t,3.2)*(i<ac.sampleRate*.03?.2:1)}}
   verb=ac.createConvolver();verb.buffer=ir;verb.connect(fxBus)}
-  if(ac.state==='suspended')ac.resume()}catch(e){}return ac}
+  if(ac.state!=='running'&&ac.state!=='closed'&&!document.hidden)nhResume(ac)}catch(e){}return ac&&(force||ac.state==='running'||performance.now()-acOff<400)?ac:null}
 /* Quiet original procedural ambiences. No sound downloads, no gameplay information. */
 const NH_MAP_AMBIENCE={
   patio:{noise:620,q:.5,noiseGain:.13,tone:63,toneGain:.009,lfo:.19},
@@ -2087,7 +2116,7 @@ function nhRemoteStep(){if(!audio())return;const t=ac.currentTime+.005;noise(t,0
 function sndAt(kind,vol){VOL=Math.max(kind==='step'?.001:.02,Math.min(1,vol));try{kind==='boom'?boom():kind==='step'?nhRemoteStep():bang(kind)}finally{VOL=1}}
 /* Gemido de quem foi atingido: voz de mulher (Luna, Maya) ou de homem (Raven, Atlas, Kaio), num tom próprio de cada personagem. Gravações em assets/voz (CREDITS.md). */
 const VOZ={luna:['f',1.05],maya:['f',.96],raven:['m',1.06],atlas:['m',.9],kaio:['m',.99]},vozBuf={},vozLast=new Map();
-function loadVoices(){if(!audio())return;for(const s of 'fm')for(const n of [1,2,3,4,5,'-queda']){const k=s+n;if(k in vozBuf)continue;vozBuf[k]=null; // null: a caminho; se falhar, tenta de novo na próxima partida
+function loadVoices(){if(!audio(true))return;for(const s of 'fm')for(const n of [1,2,3,4,5,'-queda']){const k=s+n;if(k in vozBuf)continue;vozBuf[k]=null; // null: a caminho; se falhar, tenta de novo na próxima partida
   fetch('assets/voz/'+k+'.mp3').then(r=>{if(!r.ok)throw r.status;return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>ac.decodeAudioData(b,ok,no))).then(b=>vozBuf[k]=b).catch(()=>{delete vozBuf[k]})}}
 function groan(id,char,vol,down){if(!running||trainingLoading||!(vol>.02)||!audio())return;
   const now=performance.now(),last=vozLast.get(id);if(last&&(last.down?now-last.t<1500:!down&&now-last.t<420))return; // rajada não vira um coro; depois da queda, silêncio

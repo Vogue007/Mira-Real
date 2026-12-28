@@ -25,6 +25,10 @@ function audioTrack() {
   const A = window.nhAudio && window.nhAudio(); if (!A || !A.ac.createMediaStreamDestination) return null;
   try { const d = A.ac.createMediaStreamDestination(); A.out.connect(d); aud = { d, out: A.out }; return d.stream.getAudioTracks()[0] || null; } catch (e) { return null; }
 }
+// o motor de som foi refeito: as próximas gravações usam o novo; a que está em andamento segue como está
+function sound() {
+  if (!on || !stream || !aud) return; const v = stream.getVideoTracks(), at = audioTrack(); if (at) stream = new MediaStream([...v, at]);
+}
 function newRec() {
   const r = { chunks: [], t0: performance.now(), mr: null };
   try { r.mr = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: opt.bps || 2500000, ...(opt.bps ? { audioBitsPerSecond: 64000 } : {}) }); } catch (e) { return null; }
@@ -157,5 +161,5 @@ function save(c) {
   document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
 }
 
-window.CLIP = { start, stop, grab, paint, share, save, supported, enabled, setEnabled, get on() { return on; } };
+window.CLIP = { start, stop, grab, paint, sound, share, save, supported, enabled, setEnabled, get on() { return on; } };
 })();
