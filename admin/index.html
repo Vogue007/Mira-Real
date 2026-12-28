@@ -150,6 +150,8 @@ const nc = v => num(v) + ' NC';
 const brl = v => 'R$ ' + num(v);
 const dt = v => v ? new Date(v).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' }) : '–';
 const dOnly = v => v ? new Date(v + (String(v).length === 10 ? 'T12:00:00' : '')).toLocaleDateString('pt-BR') : '–';
+const DOCT = { passport: 'Passaporte', id_card: 'Identidade', driver: 'Carteira de motorista', residence: 'Autorização de residência' };
+const idRow = k => k.cpf ? `<dt>CPF</dt><dd>${cpfFmt(k.cpf)} <button class="sm" data-copy="${esc(k.cpf)}">Copiar</button></dd>` : `<dt>${DOCT[k.doc_type] || 'Documento'}</dt><dd>${esc(k.doc_number || '–')} · emitido em ${esc(k.doc_country || '–')} <button class="sm" data-copy="${esc(k.doc_number || '')}">Copiar</button></dd>`;
 const cpfFmt = c => c && c.length === 11 ? `${c.slice(0, 3)}.${c.slice(3, 6)}.${c.slice(6, 9)}-${c.slice(9)}` : esc(c);
 const short = id => String(id || '').slice(0, 8);
 async function rpc(fn, args) {
@@ -374,7 +376,7 @@ function wdCard(w) {
     ${warn.map(x => `<div class="warnc">⚠ ${esc(x)}</div>`).join('')}
     <dl class="kv">
       <dt>Nome</dt><dd>${esc(w.full_name)} <button class="sm" data-copy="${esc(w.full_name)}">Copiar</button></dd>
-      <dt>CPF</dt><dd>${cpfFmt(w.cpf)}</dd>
+      <dt>CPF</dt><dd>${w.cpf ? cpfFmt(w.cpf) : 'Não tem (verificado por documento)'}</dd>
       <dt>${usdt ? 'Endereço USDT' : 'Chave Pix'}</dt><dd><span class="copy">${esc(w.pix_key)}</span> <span class="dim">(${KEYT[w.key_type] || esc(w.key_type)})</span> <button class="sm" data-copy="${esc(w.pix_key)}">Copiar</button></dd>
       <dt>Valor</dt><dd>${usdt ? `${num(w.coins)} USDT (pago pela CoinPayments)` : `${brl(w.brl)} <button class="sm" data-copy="${num(w.brl)}">Copiar</button>`}</dd>
       ${w.provider_ref ? `<dt>CoinPayments</dt><dd>Enviado (${esc(w.provider_ref)}). Confirme no e-mail da CoinPayments para o USDT sair.</dd>` : ''}
@@ -418,18 +420,27 @@ TABS.kyc = async () => {
   view.innerHTML = `<div class="bar">${seg('st', [['submitted', 'Aguardando'], ['approved', 'Aprovadas'], ['rejected', 'Recusadas'], ['all', 'Todas']], kycStatus)}</div>
   <div class="cards">${list.map(k => `<div class="card">
     <div class="top"><h3 style="margin:0">${esc(k.full_name)}</h3>${badge('k', k.status)}<span class="dim" style="margin-left:auto">${dt(k.created_at)}</span></div>
-    <dl class="kv"><dt>CPF</dt><dd>${cpfFmt(k.cpf)} <button class="sm" data-copy="${esc(k.cpf)}">Copiar</button></dd>
+    ${+k.same_person ? '<div class="warnc">⚠ Outra conta tem o mesmo nome e nascimento</div>' : ''}
+    <dl class="kv">${idRow(k)}${k.home_country ? `<dt>País no cadastro</dt><dd>${esc(k.home_country)}</dd>` : ''}
       <dt>Nascimento</dt><dd>${dOnly(k.birth_date)} (${k.age} anos)</dd><dt>Celular</dt><dd>${esc(k.phone)}</dd><dt>E-mail</dt><dd>${esc(k.email)}</dd>
       <dt>Saldo</dt><dd>${nc(k.balance)}</dd>${k.note ? `<dt>Motivo</dt><dd>${esc(k.note)}</dd>` : ''}</dl>
-    <div class="acts">${k.status !== 'approved' ? `<button class="ok" data-ap="${k.user_id}">Aprovar</button>` : ''}${k.status !== 'rejected' ? `<button class="bad" data-rj="${k.user_id}">Recusar</button>` : ''}<button data-user="${k.user_id}">Ver jogador</button></div>
+    <div class="acts">${(k.files || []).length ? `<button data-fotos="${k.user_id}">Ver fotos (${k.files.length})</button>${k.status !== 'submitted' ? `<button class="bad" data-limpa="${k.user_id}">Apagar fotos</button>` : ''}` : ''}${k.status !== 'approved' ? `<button class="ok" data-ap="${k.user_id}">Aprovar</button>` : ''}${k.status !== 'rejected' ? `<button class="bad" data-rj="${k.user_id}">Recusar</button>` : ''}<button data-user="${k.user_id}">Ver jogador</button></div>
   </div>`).join('') || '<p class="empty">Nenhuma verificação aqui.</p>'}</div>
-  <p class="dim" style="font-size:14px">Dica: confira o CPF e o nome na consulta pública da Receita Federal antes de aprovar. Recusar faz o jogador enviar os dados de novo.</p>`;
+  <p class="dim" style="font-size:14px">Dica: com CPF, confira o nome na consulta pública da Receita Federal. Com documento, abra as fotos e confira nome, nascimento, número, validade e o rosto. As fotos são apagadas quando você decide. Recusar faz o jogador enviar os dados de novo.</p>`;
+  // Decidiu: as fotos saem do depósito e depois da ficha. Se falhar, o botão "Apagar fotos" continua lá.
+  const wipe = async u => { const k = list.find(x => x.user_id === u); if (!k?.files?.length) return; const { error } = await sb.storage.from('kyc').remove(k.files); if (error) throw new Error('Decisão salva, mas não consegui apagar as fotos. Use "Apagar fotos".'); await rpc('adm_kyc_photos_gone', { p_user: u }); };
+  view.querySelectorAll('[data-limpa]').forEach(b => b.onclick = async () => { try { await wipe(b.dataset.limpa); toast('Fotos apagadas'); } catch (e) { toast(e.message, true); } render(); });
+  view.querySelectorAll('[data-fotos]').forEach(b => b.onclick = async () => {
+    const k = list.find(x => x.user_id === b.dataset.fotos), { data, error } = await sb.storage.from('kyc').createSignedUrls(k.files, 300);
+    if (error || data.some(d => d.error)) return toast('Não consegui abrir as fotos.', true);
+    ask({ title: k.full_name, html: `<div style="display:grid;gap:10px;max-height:70vh;overflow:auto">${data.map(d => `<img src="${esc(d.signedUrl)}" alt="Foto enviada para a verificação" referrerpolicy="no-referrer" style="width:100%">`).join('')}</div>`, noButtons: true });
+  });
   onSeg('st', v => { kycStatus = v; render(); });
-  view.querySelectorAll('[data-ap]').forEach(b => b.onclick = async () => { try { await rpc('adm_kyc_set', { p_user: b.dataset.ap, p_status: 'approved', p_note: null }); toast('Verificação aprovada'); render(); } catch (e) { toast(e.message, true); } });
+  view.querySelectorAll('[data-ap]').forEach(b => b.onclick = async () => { try { await rpc('adm_kyc_set', { p_user: b.dataset.ap, p_status: 'approved', p_note: null }); await wipe(b.dataset.ap); toast('Verificação aprovada'); } catch (e) { toast(e.message, true); } render(); });
   view.querySelectorAll('[data-rj]').forEach(b => b.onclick = async () => {
     const r = await act({ title: 'Recusar verificação', ok: 'Recusar', danger: true, fields: [{ name: 'note', label: 'Motivo (o jogador vê)', type: 'textarea', placeholder: 'Ex.: o nome não bate com o CPF' }] },
       v => rpc('adm_kyc_set', { p_user: b.dataset.rj, p_status: 'rejected', p_note: v.note }));
-    if (r) { toast('Verificação recusada'); render(); }
+    if (r) { await wipe(b.dataset.rj).catch(e => toast(e.message, true)); toast('Verificação recusada'); render(); }
   });
   view.querySelectorAll('[data-user]').forEach(b => b.onclick = () => openUser(b.dataset.user));
 };
@@ -459,7 +470,7 @@ async function openUser(id) {
   const html = `<p class="dim" style="margin:0">${esc(u.email)} · ${esc(u.nick || 'sem apelido')} ${u.admin ? '· <span class="badge b-acc">admin</span>' : ''}</p>
     <div class="tiles" style="margin:0"><div class="tile"><div class="k">Saldo</div><div class="v">${nc(u.balance)}</div></div><div class="tile"><div class="k">Pode sacar</div><div class="v">${nc(u.withdrawable)}</div></div></div>
     <div class="grid2">
-      <div><h3>Verificação ${k ? badge('k', k.status) : ''}</h3>${k ? `<dl class="kv"><dt>Nome</dt><dd>${esc(k.full_name)}</dd><dt>CPF</dt><dd>${cpfFmt(k.cpf)}</dd><dt>Nascimento</dt><dd>${dOnly(k.birth_date)}</dd><dt>Celular</dt><dd>${esc(k.phone)}</dd>${k.note ? `<dt>Motivo</dt><dd>${esc(k.note)}</dd>` : ''}</dl>` : '<p class="dim">Não enviou</p>'}</div>
+      <div><h3>Verificação ${k ? badge('k', k.status) : ''}</h3>${k ? `<dl class="kv"><dt>Nome</dt><dd>${esc(k.full_name)}</dd>${idRow(k)}<dt>Nascimento</dt><dd>${dOnly(k.birth_date)}</dd><dt>Celular</dt><dd>${esc(k.phone)}</dd>${k.note ? `<dt>Motivo</dt><dd>${esc(k.note)}</dd>` : ''}</dl>` : '<p class="dim">Não enviou</p>'}</div>
       <div><h3>Chave Pix</h3>${pk ? `<dl class="kv"><dt>Tipo</dt><dd>${KEYT[pk.key_type] || esc(pk.key_type)}</dd><dt>Chave</dt><dd class="copy">${esc(pk.pix_key)}</dd><dt>Trocas</dt><dd>${pk.changes}</dd><dt>Atualizada</dt><dd>${dt(pk.updated_at)}</dd></dl>` : '<p class="dim">Não cadastrou</p>'}
         ${c ? `<h3>Contato</h3><dl class="kv"><dt>País</dt><dd>${esc(c.country)}</dd><dt>Cidade</dt><dd>${esc(c.city)}</dd><dt>Telefone</dt><dd class="copy">${esc(c.phone)}</dd></dl>` : ''}
         <dl class="kv"><dt>Criado</dt><dd>${dt(u.created_at)}</dd><dt>Último login</dt><dd>${dt(u.last_sign_in_at)}</dd><dt>ID</dt><dd class="copy">${esc(u.id)}</dd></dl></div>

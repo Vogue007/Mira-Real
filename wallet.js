@@ -107,6 +107,10 @@ W.wagerReport = (id, result) => after(rpc('wager_report', { p_match: id, p_resul
 W.wagerInfo = id => rpc('wager_info', { p_match: id });
 W.wdInfo = () => rpc('withdraw_info');
 W.kyc = (name, cpf, phone, birth) => rpc('kyc_submit', { p_name: name, p_cpf: cpf, p_phone: phone, p_birth: birth });
+// Verificação sem CPF: fotos num depósito privado, na pasta da própria conta.
+W.kycPhoto = async blob => { const path = `${W.user.id}/${crypto.randomUUID()}.jpg`, { error } = await sb.storage.from('kyc').upload(path, blob, { contentType: 'image/jpeg', upsert: false }); if (error) throw new Error('Não consegui enviar a foto. Verifique a internet e tente de novo.'); return path; };
+W.kycPhotoDrop = async paths => { await sb.storage.from('kyc').remove(paths); };
+W.kycDoc = d => rpc('kyc_submit_doc', { p_name: d.name, p_type: d.type, p_number: d.number, p_country: d.country, p_birth: d.birth, p_files: d.files });
 W.keySet = (type, key) => rpc('payout_key_set', { p_type: type, p_key: key });
 W.withdraw = coins => after(rpc('withdraw_request', { p_coins: coins }));
 W.wdCancel = id => after(rpc('withdraw_cancel', { p_id: id }));

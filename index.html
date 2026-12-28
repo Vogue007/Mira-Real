@@ -548,7 +548,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 .nh .pay code{font-size:12px;word-break:break-all;color:#cfe0ff;user-select:all;-webkit-user-select:all}
 .nh .pay button{width:100%}
 .nh .wd{display:grid;gap:12px}.nh .wd form{display:grid;gap:12px}.nh .wd label{font-size:13px;color:#aab6c8}.nh .wd .field input,.nh .wd .field select{flex:1;background:none;border:0;color:inherit;font:inherit;min-width:0}.nh .wd .field select option{color:#000}
-.nh .wd{background:#0a121fcc;border:1px solid #33415a;border-radius:12px;padding:14px}.nh .wd .chk{display:flex;gap:10px;align-items:center;font-size:13px;color:#d8e0ea}.nh .wd .chk input{width:20px;height:20px;flex:0 0 20px;min-height:0;padding:0;margin:0;accent-color:var(--gold)}.nh .wd .note{font-size:13px;color:#aab6c8;margin:0}.nh .wd .row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.nh .wd{background:#0a121fcc;border:1px solid #33415a;border-radius:12px;padding:14px}.nh .wd .kfoto{display:grid;gap:6px}.nh .wd .kfoto input{width:100%;min-height:44px;font-size:13px;color:inherit}.nh .wd .kfoto small{font:400 13px/1.35 DM;letter-spacing:0;text-transform:none;color:#aab6c8}.nh .wd [hidden]{display:none}.nh .wd .chk{display:flex;gap:10px;align-items:center;font-size:13px;color:#d8e0ea}.nh .wd .chk input{width:20px;height:20px;flex:0 0 20px;min-height:0;padding:0;margin:0;accent-color:var(--gold)}.nh .wd .note{font-size:13px;color:#aab6c8;margin:0}.nh .wd .row{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .nh .wtl{flex:1 0 100%;list-style:none;margin:6px 0 0;padding:0 0 0 4px;display:grid;gap:0}.nh .wtl li{position:relative;display:grid;grid-template-columns:18px 1fr;column-gap:8px;padding:0 0 10px;font-size:12px;color:var(--muted)}.nh .wtl li i{grid-row:span 2;transform:none;background:none;width:14px;height:14px;border-radius:50%;border:2px solid #3a4a62;margin-top:2px}.nh .wtl li.ok i{background:#3ddc84;border-color:#3ddc84}.nh .wtl li.bad i{background:var(--red,#ff4d5e);border-color:var(--red,#ff4d5e)}.nh .wtl li.ok span{color:var(--white)}.nh .wtl li small{font-size:11px;grid-column:2}
 .nh .wd .wl div{flex-wrap:wrap;display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:6px 0;border-bottom:1px solid #223047}.nh .wd .wl button{min-height:32px;font-size:12px;padding:0 10px}
 .nh .hist{display:grid;gap:6px;max-height:260px;overflow:auto}
@@ -995,7 +995,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
   </div>
 </section>
 
-<script src="i18n.js?v=maps28"></script>
+<script src="i18n.js?v=maps29"></script>
 <script src="ar-calibration.js"></script>
 <script src="holo.js"></script>
 <script src="clip.js?v=2"></script>
@@ -1003,7 +1003,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 <script src="nh-hud.js?v=1"></script>
 <script src="countries.js"></script>
 <script src="assets/vendor/qrcode.js"></script>
-<script type="module" src="wallet.js?v=2"></script>
+<script type="module" src="wallet.js?v=3"></script>
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.4/dist/mqtt.min.js"></script>
 <script>
 {
@@ -2623,38 +2623,44 @@ async function drawHist(){const W=NW();if(!W||!W.user)return;let h;try{h=await W
     d.innerHTML='<span></span><b></b>';d.querySelector('span').textContent=new Date(r.created_at).toLocaleDateString(window.NHI18N?NHI18N.locale:'pt-BR',{day:'2-digit',month:'2-digit'})+' · '+what;
     const b=d.querySelector('b');b.textContent=(v>0?'+':'')+nc(v);b.className=v>0?'in':'out';return d}))}
 /* ---- saque (KYC + chave Pix + pedido) ---- */
-let wdInfo=null,wdKeyEdit=false,wdCodeSent=false;
+let wdInfo=null,wdKeyEdit=false,wdCodeSent=false,wdDoc=null; // wdDoc: escolheu verificar sem CPF
 const KTYPE={cpf:'CPF',email:'E-mail',phone:'Telefone',random:'Chave aleatória',usdt_trc20:'Carteira USDT TRC20'},WST={requested:'Em análise',paid:'Pago',rejected:'Recusado',cancelled:'Cancelado'};
 function el(h){const t=document.createElement('template');t.innerHTML=h.trim();return t.content.firstElementChild}
 function fld(id,label,attrs){return '<div><label for="'+id+'">'+label+'</label><div class="field"><input id="'+id+'" '+(attrs||'')+'></div></div>'}
 async function drawWd(){const W=NW(),box=$('wWdBody');if(!W||!W.user||!W.wdInfo)return;
   try{wdInfo=await W.wdInfo()}catch(e){$('wErr3').textContent=e.message;return}
   const i=wdInfo,parts=[];box.replaceChildren();$('wErr3').textContent='';
+  const sent=()=>{nhToast('Dados enviados. A equipe vai conferir e liberar.');drawWd()},turned=n=>{if(i.kyc&&i.kyc.note){n.prepend(el('<p class="note"></p>'));n.firstChild.textContent='Verificação recusada: '+i.kyc.note}return n};
+  if((!i.kyc||i.kyc.status==='rejected')&&(wdDoc??(!!W.contact&&W.contact.country!=='BR'))){
+    try{const m=await import('./kyc-doc.js?v=1');box.replaceChildren(turned(m.form(W,{el,fld,done:sent,cpf:()=>{wdDoc=false;drawWd()},fail:t=>{$('wErr3').textContent=t}})))}
+    catch(e){$('wErr3').textContent='Não consegui abrir a verificação. Verifique a internet e tente de novo.'}
+    return}
   if(!i.kyc||i.kyc.status==='rejected'){
     const f=el('<form novalidate><p class="note">Para sacar ou jogar valendo NC, verifique sua conta uma vez. O Pix só é pago para o titular desta conta.</p>'+
       fld('kName','Nome completo (como no documento)','autocomplete="name" maxlength="120"')+fld('kCpf','CPF','inputmode="numeric" maxlength="14" placeholder="000.000.000-00"')+
       fld('kPhone','Celular com DDD','type="tel" autocomplete="tel" placeholder="(11) 91234-5678"')+fld('kBirth','Data de nascimento','type="date"')+
-      '<label class="chk"><input type="checkbox" id="kOk"><span>Tenho 18 anos ou mais e os dados são meus.</span></label><button class="gold" type="submit">Verificar conta</button></form>');
-    if(i.kyc&&i.kyc.note)f.prepend(el('<p class="note"></p>')),f.firstChild.textContent='Verificação recusada: '+i.kyc.note;
+      '<label class="chk"><input type="checkbox" id="kOk"><span>Tenho 18 anos ou mais e os dados são meus.</span></label><button class="gold" type="submit">Verificar conta</button><button type="button" id="kDoc">Não tenho CPF</button></form>');
+    turned(f);f.querySelector('#kDoc').onclick=()=>{wdDoc=true;drawWd()};
     f.onsubmit=async e=>{e.preventDefault();const b=f.querySelector('button');b.disabled=true;$('wErr3').textContent='';
       try{if(!$('kOk').checked)throw new Error('Confirme que tem 18 anos ou mais.');
-        await W.kyc($('kName').value,$('kCpf').value,$('kPhone').value,$('kBirth').value||null);nhToast('Dados enviados. A equipe vai conferir e liberar.');drawWd()}
+        await W.kyc($('kName').value,$('kCpf').value,$('kPhone').value,$('kBirth').value||null);sent()}
       catch(err){$('wErr3').textContent=err.message}finally{b.disabled=false}};
     box.append(f);return}
-  const who=el('<p class="note"></p>');who.textContent='Titular: '+i.kyc.name+' · CPF '+i.kyc.cpf;box.append(who);
+  const who=el('<p class="note"></p>');who.textContent='Titular: '+i.kyc.name+(i.kyc.cpf?' · CPF '+i.kyc.cpf:' · Documento final '+i.kyc.doc.end);box.append(who);
+  if(i.kyc.status==='submitted')box.append(el('<p class="note">Verificação enviada. A equipe ainda vai aprovar.</p>'));const noCpf=!i.kyc.cpf;
   if(!i.key||wdKeyEdit){
-    const f=el('<form novalidate>'+(i.key?'<p class="note">Para trocar a chave, confirme com o código que enviamos ao seu e-mail.</p>':'<p class="note">Cadastre a chave Pix que vai receber os saques. Ela precisa estar no seu nome.</p>')+
-      '<div><label for="kType">Tipo de chave</label><div class="field"><select id="kType"><option value="cpf">CPF</option><option value="email">E-mail</option><option value="phone">Telefone</option><option value="random">Chave aleatória</option><option value="usdt_trc20">Carteira USDT (TRC20)</option></select></div></div>'+
-      fld('kKey','Chave Pix','autocomplete="off" maxlength="80"')+(i.key?'<div id="kCodeBox" '+(wdCodeSent?'':'hidden')+'>'+fld('kCode','Código do e-mail','inputmode="numeric" maxlength="10" autocomplete="one-time-code" placeholder="123456"')+'</div>':'')+
+    const f=el('<form novalidate>'+(i.key?'<p class="note">Para trocar a chave, confirme com o código que enviamos ao seu e-mail.</p>':noCpf?'<p class="note">Cadastre a sua carteira USDT na rede TRC20. Um endereço errado faz o dinheiro se perder.</p>':'<p class="note">Cadastre a chave Pix que vai receber os saques. Ela precisa estar no seu nome.</p>')+
+      '<div'+(noCpf?' hidden':'')+'><label for="kType">Tipo de chave</label><div class="field"><select id="kType">'+(noCpf?'':'<option value="cpf">CPF</option><option value="email">E-mail</option><option value="phone">Telefone</option><option value="random">Chave aleatória</option>')+'<option value="usdt_trc20">Carteira USDT (TRC20)</option></select></div></div>'+
+      fld('kKey',noCpf?'Endereço USDT (TRC20)':'Chave Pix','autocomplete="off" maxlength="80"'+(noCpf?' placeholder="Endereço TRC20 (começa com T)"':''))+(i.key?'<div id="kCodeBox" '+(wdCodeSent?'':'hidden')+'>'+fld('kCode','Código do e-mail','inputmode="numeric" maxlength="10" autocomplete="one-time-code" placeholder="123456"')+'</div>':'')+
       '<button class="gold" type="submit"></button>'+(i.key?'<button type="button" id="kCancel">Cancelar</button>':'')+'</form>');
-    const sb=f.querySelector('button[type=submit]');sb.textContent=!i.key?'Salvar chave Pix':wdCodeSent?'Confirmar troca':'Enviar código para o e-mail';
+    const sb=f.querySelector('button[type=submit]');sb.textContent=!i.key?(noCpf?'Salvar carteira':'Salvar chave Pix'):wdCodeSent?'Confirmar troca':'Enviar código para o e-mail';
     f.querySelector('#kType').onchange=e=>{const v=e.target.value;$('kKey').placeholder=v==='cpf'?'Seu CPF':v==='usdt_trc20'?'Endereço TRC20 (começa com T)':''};
     f.onsubmit=async e=>{e.preventDefault();sb.disabled=true;$('wErr3').textContent='';
-      try{const t=$('kType').value,k=$('kKey').value.trim();if(!k)throw new Error('Digite a chave Pix.');
+      try{const t=$('kType').value,k=$('kKey').value.trim();if(!k)throw new Error(noCpf?'Digite o endereço USDT.':'Digite a chave Pix.');
         if(i.key&&!wdCodeSent){await W.sendCode(W.user.email);wdCodeSent=true;nhToast('Código enviado para '+W.user.email);
           const kv={t,k};await drawWd();$('kType').value=kv.t;$('kKey').value=kv.k;return}
         if(i.key){const c=$('kCode').value.trim();if(c.length<6)throw new Error('Digite o código que chegou no e-mail.');await W.verify(W.user.email,c)}
-        await W.keySet(t,k);wdKeyEdit=false;wdCodeSent=false;nhToast('Chave Pix salva');drawWd()}
+        await W.keySet(t,k);wdKeyEdit=false;wdCodeSent=false;nhToast(noCpf?'Carteira salva':'Chave Pix salva');drawWd()}
       catch(err){$('wErr3').textContent=err.message}finally{sb.disabled=false}};
     const c=f.querySelector('#kCancel');if(c)c.onclick=()=>{wdKeyEdit=false;wdCodeSent=false;drawWd()};
     box.append(f);if(!i.key)return}
