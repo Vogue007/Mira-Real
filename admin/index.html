@@ -124,6 +124,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:#1c2846}
       <button data-t="partidas">Partidas<span class="pill" id="pPartidas" hidden></span></button>
       <button data-t="contestacoes">Contestações<span class="pill" id="pCont" hidden></span></button>
       <button data-t="salas" id="tSalas" hidden>Salas Real<span class="pill" id="pSalas" hidden></span></button>
+      <button data-t="arenas" id="tArenas" hidden>Arenas valendo<span class="pill" id="pArenas" hidden></span></button>
       <button data-t="torneios">Torneios</button>
       <button data-t="regras">Regras e preços</button>
       <button data-t="residuos">Resíduos</button>
@@ -587,6 +588,21 @@ TABS.salas = async () => {
     if (await act({ title, html: `<p>${text} Isto não pode ser desfeito.</p>`, ok: 'Confirmar', fields: [{ name: 'note', label: 'Motivo da decisão', type: 'textarea' }] }, v => rpc('adm_room_real_decide', { p_match: b.dataset.sd, p_action: b.dataset.a, p_note: v.note }))) { toast('Feito'); render(); } });
 };
 
+// ---------------------------------------------------------------- Arenas públicas valendo NC (só onde o config.js tem arenasValendo)
+$('tArenas').hidden = !window.NH_CONFIG?.arenasValendo;
+const ARENA_ST = { open: 'Em jogo', settled: 'Paga', refunded: 'Devolvida', review: 'Precisa de decisão' };
+TABS.arenas = async () => {
+  const o = await rpc('adm_arena_pub'), c = o.control, stuck = m => m.status === 'review' || m.status === 'open' && Date.now() - new Date(m.started_at) > 36e5, n = o.matches.filter(stuck).length;
+  $('pArenas').hidden = !n; $('pArenas').textContent = n; const live = c.beat_at && Date.now() - new Date(c.beat_at) < 12e4;
+  view.innerHTML = `<div class="bar"><button class="${c.enabled ? 'bad' : 'ok'}" id="aSet">${c.enabled ? 'Pausar as arenas' : 'Religar as arenas'}</button><span class="dim">Servidor ${live ? 'no ar' : 'sem sinal'} · dinheiro real ${c.allow_real_money ? 'ligado' : 'desligado'} · sobras de empates: ${nc(o.residue)}</span></div>
+  <div class="panel dim" style="font-size:15px">A arena não cobra taxa: tudo o que entra na partida sai para os jogadores. Só a sobra de um empate que não divide certo fica com a empresa.</div>
+  ${o.problems.length ? `<div class="panel err">A conferência do livro-caixa achou ${o.problems.length} diferença(s). Pause as arenas e verifique.</div>` : ''}
+  <div class="cards">${o.matches.map(m => `<div class="card"><div class="top"><h3 style="margin:0">${esc(m.name || 'Partida')}</h3><span class="dim">${nc(m.entry)} por jogador · ${+m.players} jogadores · ${new Date(m.started_at).toLocaleString('pt-BR')}</span><b>${ARENA_ST[m.status] || esc(m.status)}</b></div>
+    ${Number(m.rest) ? `<p class="dim">Sobra do empate: ${nc(m.rest)}</p>` : ''}${stuck(m) ? `<div class="acts"><button class="bad" data-ar="${esc(m.id)}">Devolver a todos</button></div>` : ''}</div>`).join('') || '<p class="empty">Nenhuma partida ainda.</p>'}</div>`;
+  $('aSet').onclick = async () => { const to = !c.enabled; if (await act({ title: to ? 'Religar as arenas' : 'Pausar as arenas', html: `<p>${to ? 'Novas entradas voltam a ser aceitas.' : 'Ninguém entra mais. Quem já está jogando termina e recebe normalmente.'}</p>`, ok: 'Confirmar', danger: !to }, () => rpc('adm_arena_pub_set', { p_enabled: to }))) { toast('Feito'); render(); } };
+  view.querySelectorAll('[data-ar]').forEach(b => b.onclick = async () => { if (await act({ title: 'Devolver a todos', html: '<p>Quem ainda está na partida recebe a própria entrada de volta. Isto não pode ser desfeito.</p>', ok: 'Confirmar', danger: true }, () => rpc('adm_arena_pub_refund', { p_match: b.dataset.ar }))) { toast('Feito'); render(); } });
+};
+
 // ---------------------------------------------------------------- Contestações
 let cStatus = 'open';
 TABS.contestacoes = async () => {
@@ -667,13 +683,14 @@ const SET = [
   ['key_cooldown_hours', 'Espera depois de trocar a chave Pix (horas)', 'int'], ['signup_bonus', 'Bônus de cadastro (só com dinheiro real desligado)'], ['daily_bonus', 'Bônus diário (só com dinheiro real desligado)'],
 ];
 TABS.regras = async () => {
-  const [o, items] = await Promise.all([rpc('adm_overview'), rpc('adm_items')]);
+  const [o, items, buy] = await Promise.all([rpc('adm_overview'), rpc('adm_items'), rpc('adm_buy_fee', {}).catch(() => null)]); // buy: taxa da compra; null se o banco ainda não tem
   const s = o.settings;
   view.innerHTML = `<div class="grid2">
     <div class="panel" style="display:grid;gap:10px;align-content:start"><h2>Regras</h2>
       ${SET.map(([k, l, t]) => `<label>${esc(l)}<input data-s="${k}" inputmode="decimal" value="${t === 'pct' ? num(s[k] * 100, 2).replace(/,00$/, '') : t === 'int' ? s[k] : num(s[k])}"></label>`).join('')}
       <label class="chk"><input type="checkbox" id="sReal" ${s.real_money ? 'checked' : ''}> Dinheiro real ligado (depósitos e saques de verdade)</label>
       <p class="err" id="sErr"></p><button class="main" id="sSave">Salvar regras</button>
+      ${buy ? `<label>Taxa na compra de NC (%)<input id="sBuy" inputmode="decimal" value="${num(buy.fee * 100, 2).replace(/,00$/, '')}"></label><p class="dim" style="margin:0">Somada ao preço e mostrada ao jogador antes de pagar. Já recebido: ${nc(buy.total)}</p><button id="sBuyGo">Salvar taxa da compra</button>` : ''}
     </div>
     <div class="panel" style="align-content:start"><h2>Preços da loja</h2>
       <table><tr><th>Item</th><th class="n">Preço (NC)</th><th>À venda</th><th></th></tr>
@@ -681,6 +698,8 @@ TABS.regras = async () => {
       </table></div>
   </div>`;
   const val = x => { x = String(x).trim(); return Number(x.includes(',') ? x.replace(/\./g, '').replace(',', '.') : x); };
+  if (buy) $('sBuyGo').onclick = async () => { const v = Math.round(val($('sBuy').value) * 100) / 10000; if (!(v >= 0 && v <= .5)) return toast('Use de 0 a 50%', true); if (v === Number(buy.fee)) return toast('Nada mudou');
+    if (await act({ title: 'Mudar a taxa da compra', html: `<p>Cada compra nova de NC passa a ter ${num(v * 100)}% de taxa. Pedidos já criados não mudam.</p>`, ok: 'Sim, mudar', danger: true }, () => rpc('adm_buy_fee', { p_fee: v }))) { toast('Taxa salva'); render(); } };
   $('sSave').onclick = async () => {
     $('sErr').textContent = '';
     const patch = {};
