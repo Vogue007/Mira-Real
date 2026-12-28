@@ -522,7 +522,7 @@ const D = [
 ["Volte ao menu e tente novamente. Se necessário, recarregue a página.", "Return to the menu and try again. Reload the page if needed.", "Vuelve al menú e inténtalo de nuevo. Recarga la página si es necesario."],
 ["Cor da camiseta", "Shirt color", "Color de la camiseta"],
 ["É a cor que você está vestindo. O modo câmera reconhece você por ela.", "This is the color you are wearing. Camera mode recognizes you by it.", "Es el color que llevas puesto. El modo cámara te reconoce por él."],
-["Toque para pular", "Tap to skip", "Toca para saltar"],["Reconectar","Reconnect","Reconectar"],["Você ainda tem uma partida em andamento","You still have a match in progress","Todavía tienes una partida en curso"],
+["Reconectar","Reconnect","Reconectar"],["Você ainda tem uma partida em andamento","You still have a match in progress","Todavía tienes una partida en curso"],
 ["Tom de pele dos braços", "Arm skin tone", "Tono de piel de los brazos"],
 ["Apelido, cidade e cor do perfil", "Nickname, city and profile color", "Apodo, ciudad y color del perfil"],
 ["Identificação na câmera", "Camera identification", "Identificación por cámara"],

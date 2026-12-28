@@ -5,9 +5,6 @@
   const video = intro.querySelector('video');
   const gate = document.getElementById('rotOv');
   const rotate = document.getElementById('rotGo');
-  const bar = document.getElementById('introProgress');
-  const fill = document.getElementById('introFill');
-  const number = document.getElementById('introPct');
   const portrait = matchMedia('(orientation: portrait)');
   const mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
     (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) ||
@@ -18,19 +15,17 @@
   const duration = still ? 900 : 4000;
   let elapsed = 0, last = null, frame = 0, finished = false, started = false, playing = false, ready = false, fallbackAt = 0, playAttempt = 0;
   window.nhIntroActive = true;
+  // Celulares compridos usam a versão panorâmica: enche a tela sem faixas nos lados e sem cortar o logotipo.
+  const long = Math.max(innerWidth, innerHeight), short = Math.min(innerWidth, innerHeight);
+  const clip = 'assets/' + (long / short > 1.95 ? 'intro-panoramica' : 'intro-horizontal');
+  video.poster = clip + '.jpg'; video.src = clip + '.mp4';
   const blocked = () => mobile && portrait.matches;
   const canRun = () => !blocked() && !document.hidden && !finished;
   rotate.hidden = ios || typeof screen.orientation?.lock !== 'function';
   if (ios) document.getElementById('rotTxt').textContent = 'Para continuar, vire o celular. Se necessário, desative o bloqueio de rotação na Central de Controle.';
-  function progress(value) {
-    const pct = Math.min(100, Math.max(0, Math.floor(value)));
-    fill.style.width = value + '%';
-    number.textContent = pct + '%';
-    bar.setAttribute('aria-valuenow', String(pct));
-  }
   function finish() {
     if (finished) return;
-    finished = true; progress(100);
+    finished = true;
     cancelAnimationFrame(frame); video.pause();
     intro.classList.add('sai');
     setTimeout(() => {
@@ -47,7 +42,6 @@
     if (ready) {
       if (last !== null) elapsed += Math.max(0, now - last);
       last = now;
-      progress(Math.min(100, elapsed / duration * 100));
       if (elapsed >= duration) { finish(); return; }
     }
     frame = requestAnimationFrame(tick);
@@ -65,7 +59,6 @@
       try { await video.play(); } catch (_) { if (attempt === playAttempt) ready = true; }
     } finally { if (attempt === playAttempt) playing = false; }
   }
-  intro.addEventListener('click', () => { if (canRun() && ready) finish(); }); // um toque pula
   video.addEventListener('playing', () => { if (canRun()) ready = true; else video.pause(); });
   video.addEventListener('error', () => { ready = true; });
   function sync() {
@@ -99,5 +92,5 @@
     sync();
   });
   window.nhRot = sync; // existing screen transitions keep enforcing landscape
-  progress(0); sync();
+  sync();
 })();
