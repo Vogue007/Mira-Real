@@ -1,7 +1,7 @@
 // Acabamento da qualidade Alta: a cena vai para uma imagem HDR e volta para a tela com brilho seletivo,
 // sombra de contato, distorção da luz ao ver através da cúpula de perto e cor de cinema.
 import * as THREE from 'three';
-import { PLAZA_Y } from './honor-place.js?v=1';
+import { PLAZA_Y } from './honor-place.js?v=2';
 
 export function createPost(renderer) {
   const size = new THREE.Vector2(), cam2 = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)), scene2 = new THREE.Scene(), empty = new THREE.Scene(); quad.frustumCulled = false; scene2.add(quad);
