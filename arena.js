@@ -428,9 +428,16 @@ function spawnFor(p, players) {
 const input = { joy: null, look: null, fireLook: null, keys: {}, dx: 0, dy: 0, locked: false, mouseFire: false };
 let pad = null;
 function sens() { return (input.locked ? .0022 : .0058) / (ctx.zoom() || 1) * (ctx.sensitivity?.() ?? 1); }
+function grabMouse() { if (input.locked || !pad.requestPointerLock) return; try { pad.requestPointerLock()?.catch?.(() => {}); } catch (_) {} }
+// No computador o mouse (ou touchpad) só vira a câmera preso ao jogo. Começar a andar pelo teclado também prende: sem isto,
+// quem ainda não clicou na tela anda com W e a câmera não vira. Com menu ou aviso por cima do jogo, o cursor continua livre.
+function grabOnWalk(e) {
+  if (!on || e.repeat || input.locked || !matchMedia('(any-pointer: fine)').matches || !ctx.isAlive(myId())) return;
+  if (document.elementFromPoint(innerWidth / 2, innerHeight / 2) === pad) grabMouse();
+}
 function onPadDown(e) {
   if (!on) return; e.preventDefault();
-  if (e.pointerType === 'mouse') { if (!input.locked && pad.requestPointerLock) { try { pad.requestPointerLock(); } catch (_) {} } return; }
+  if (e.pointerType === 'mouse') { grabMouse(); return; }
   const left = e.clientX < innerWidth * .45;
   if (left && !input.joy) input.joy = { id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY };
   else if (!input.look) input.look = { id: e.pointerId, x: e.clientX, y: e.clientY };
@@ -453,7 +460,7 @@ function onMouseUp(e) { if (e.button === 0 && input.mouseFire) { ctx.setFiring(f
 // Dedo ou tecla que ficou "preso" (ligação, troca de app, giro do celular, conexão que caiu): para de andar e de atirar.
 function release() { input.joy = input.look = input.fireLook = null; input.keys = {}; input.dx = input.dy = 0; input.mouseFire = false; if (on) ctx.setFiring(false); }
 function onLock() { input.locked = document.pointerLockElement === pad; }
-function onKey(e) { const d = e.type === 'keydown'; const k = e.code; if(d && document.querySelector('dialog[open]')) return; if (/^(Key[WASD]|Arrow(Up|Down|Left|Right)|ShiftLeft)$/.test(k)) { input.keys[k] = d; e.preventDefault(); }
+function onKey(e) { const d = e.type === 'keydown'; const k = e.code; if(d && document.querySelector('dialog[open]')) return; if (/^(Key[WASD]|Arrow(Up|Down|Left|Right)|ShiftLeft)$/.test(k)) { input.keys[k] = d; e.preventDefault(); if (d && k !== 'ShiftLeft') grabOnWalk(e); }
   if (on && d && !e.repeat) { if (k === 'Space') { jump(); e.preventDefault(); } if (k === 'KeyC') stance(); } }
 // Botões: PULAR e postura (abaixar -> deitar -> levantar)
 const STANCE_LABEL = ['ABAIXAR', 'DEITAR', 'LEVANTAR'];
