@@ -126,6 +126,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:#1c2846}
       <button data-t="torneios">Torneios</button>
       <button data-t="regras">Regras e preços</button>
       <button data-t="residuos">Resíduos</button>
+      <button data-t="indicacoes" hidden>Indicações</button>
       <button data-t="registro">Registro</button>
     </nav>
   </div></header>
@@ -691,6 +692,26 @@ TABS.residuos = async () => {
     ${r.entries.map(l => `<tr><td>${dt(l.at)}</td><td style="font-size:12px">${esc(short(l.match))}</td><td>${int(l.entry)} NC</td><td>${int(l.players)}</td><td>+${int(l.amount)} NC</td></tr>`).join('') || '<tr><td colspan=5 class="empty">Nenhuma sobra até agora</td></tr>'}
   </table></div>`;
 };
+// ---------------------------------------------------------------- Indicações (só onde o config.js tem "afiliados")
+if (C.afiliados) document.querySelector('[data-t=indicacoes]').hidden = false;
+TABS.indicacoes = async () => {
+  if (!C.afiliados) { view.innerHTML = '<p class="empty">O programa Indique e ganhe está desligado.</p>'; return; }
+  const r = await rpc('adm_aff'); if (cur !== 'indicacoes') return;
+  const K = { cpa: 'Bônus de ativação', deposit: 'Depósitos', win: 'Vitórias privadas' }, m = c => nc(c / 100), d = v => v ? v.split('-').reverse().join('/') : '';
+  const S = { reserved: 'Reservado', processing: 'Em processamento', paid: 'Pago', failed: 'Falhou', returned: 'Devolvido', cancelled: 'Cancelado' };
+  view.innerHTML = `<p class="dim">${r.mode === 'test' ? '<b>Modo de teste: valores fictícios.</b>' : r.mode === 'off' ? '<b>Programa desligado.</b>' : '<b>Modo real, com pagamentos desligados.</b>'} Fuso: ${esc(r.config.tz || 'não definido')}. Política: ${esc(r.policy.name)}.</p>
+  ${r.problems.length ? `<div class="warnc">⚠ A conferência achou ${r.problems.length} diferença(s): ${r.problems.map(p => esc(p.problem + ' ' + p.ref)).join(' · ')}</div>` : '<p class="dim">Conferência com o livro-caixa: tudo fecha.</p>'}
+  <div class="panel scroll" style="padding:4px"><table><tr><th>Origem</th><th>Comissões</th><th>Valor</th><th>Estornado</th></tr>${Object.keys(K).map(k => `<tr><td>${K[k]}</td><td>${r.origins[k].count}</td><td>${m(r.origins[k].cents)}</td><td>${m(r.origins[k].reversed)}</td></tr>`).join('')}</table></div>
+  <h2>Estornos em revisão</h2><div class="panel scroll" style="padding:4px"><table><tr><th>Quando</th><th>Indicador</th><th>Origem</th><th>Valor</th><th>Motivo</th><th></th></tr>${r.reviews.map(a => `<tr><td>${dt(a.at)}</td><td>${esc(a.nick)}</td><td>${K[a.kind]}</td><td>${m(a.cents)}</td><td>${esc(a.reason)}</td><td><button class="sm" data-rv="${a.id}">Decidir</button></td></tr>`).join('') || '<tr><td colspan=6 class="empty">Nada para revisar</td></tr>'}</table></div>
+  <h2>Saques de sexta-feira</h2><div class="panel scroll" style="padding:4px"><table><tr><th>Indicador</th><th>Valor</th><th>Estado</th><th>Pedido</th><th>Pagamento</th><th>Comprovante</th></tr>${r.payouts.map(p => `<tr><td>${esc(p.nick)}</td><td>${m(p.cents)}</td><td>${S[p.status]}${p.uncertain ? ' (conferir com o provedor)' : ''}</td><td>${d(p.request_on)}</td><td>${d(p.pay_on)}</td><td class="copy" style="font-size:12px">${esc(p.provider_ref || '')}</td></tr>`).join('') || '<tr><td colspan=6 class="empty">Nenhum pedido</td></tr>'}</table></div>`;
+  view.querySelectorAll('[data-rv]').forEach(b => b.onclick = async () => {
+    const ok = await act({ title: 'Decidir estorno', ok: 'Registrar decisão', html: '<p>O valor já saiu para pagamento, então nada é descontado do saldo do indicador.</p>',
+      fields: [{ name: 'rec', label: 'O valor foi devolvido por fora (desmarcado: a empresa assume)', type: 'check' }, { name: 'note', label: 'Motivo', type: 'textarea' }] },
+      v => rpc('adm_aff_review', { p_id: +b.dataset.rv, p_action: v.rec ? 'recovered' : 'absorbed', p_note: v.note }));
+    if (ok) { toast('Decisão registrada'); render(); }
+  });
+};
+
 // ---------------------------------------------------------------- Registro
 TABS.registro = async () => {
   const list = await rpc('adm_log', { p_limit: 300 });

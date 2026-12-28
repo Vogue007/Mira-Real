@@ -13,6 +13,8 @@ const D = [
 ["=Treino Online", "Online Training", "Entrenamiento Online"],
 ["=Arena pública", "Public arena", "Arena pública"],
 ["=Indique e ganhe", "Refer and earn", "Invita y gana"],
+["=Abrir", "Open", "Abrir"],
+["=Convide amigos e acompanhe suas comissões.", "Invite friends and follow your commissions.", "Invita a amigos y sigue tus comisiones."],
 ["Estamos preparando esta novidade.", "We are getting this ready.", "Estamos preparando esta novedad."],
 ["Vale Verde com jogadores e NPCs", "Green Valley with players and NPCs", "Vale Verde con jugadores y NPC"],
 ["Pontos de demonstração · sem valor real", "Demo points · no real value", "Puntos de demostración · sin valor real"],
