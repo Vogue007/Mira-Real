@@ -20,7 +20,7 @@ const sum = k => Object.values(home.origins).reduce((s, o) => s + o[k], 0);
 async function run(act) { if (busy) return; busy = true; box.setAttribute('aria-busy', 'true'); say(''); try { await act(); } catch (e) { console.warn('indicações', e); say(why(e)); } finally { busy = false; box.removeAttribute('aria-busy'); } }
 
 function build() {
-  if (box) return; const css = el('link'); css.rel = 'stylesheet'; css.href = 'affiliate.css?v=1'; document.head.append(css);
+  if (box) return; const css = el('link'); css.rel = 'stylesheet'; css.href = 'affiliate.css?v=2'; document.head.append(css);
   box = el('section', 'screen nh notr'); box.id = 'aff'; box.innerHTML = '<main><header><button type="button" class="ajuda"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg></button><nav></nav></header><div class="pg"><p class="afSim" hidden></p><h1></h1><div class="afBody"></div><p class="afMsg" role="status"></p></div></main>';
   box.querySelector('.ajuda').onclick = () => view === 'pedir' ? go('resumo') : G.show('menu'); document.body.insertBefore(box, document.getElementById('game')); addEventListener('nhlang', () => box.classList.contains('on') && home && go(view, true));
 }
@@ -39,7 +39,12 @@ async function go(where, keep) {
 function share() {
   const url = link(), wrap = el('div', 'afLink'), info = el('div'), acts = el('div', 'afActs'), qr = el('div', 'afQr');
   info.append(el('small', '', L('Seu código', 'Your code', 'Tu código')), el('strong', '', home.code), el('span', '', url.replace(/^https?:\/\//, '')));
-  acts.append(button(L('Copiar link', 'Copy link', 'Copiar enlace'), async () => { try { await navigator.clipboard.writeText(url); G.nhToast(L('Link copiado', 'Link copied', 'Enlace copiado')); } catch (e) { say(url); } }), button(L('Compartilhar', 'Share', 'Compartir'), async () => { const text = L('Vem jogar NEEWHONOR comigo:', 'Come play NEEWHONOR with me:', 'Ven a jugar NEEWHONOR conmigo:'); if (navigator.share) { try { await navigator.share({ text, url }); } catch (e) {} } else window.open('https://wa.me/?text=' + encodeURIComponent(text + ' ' + url), '_blank', 'noopener'); }, 'afGo'));
+  const label = L('Copiar link', 'Copy link', 'Copiar enlace'), done = L('Link copiado', 'Link copied', 'Enlace copiado'); let back = 0;
+  const copy = button(label, async () => {
+    try { await navigator.clipboard.writeText(url); } catch (e) { say(L('Não consegui copiar. Segure o link para copiar: ', 'Could not copy. Press and hold the link to copy: ', 'No se pudo copiar. Mantén pulsado el enlace para copiarlo: ') + url); box.querySelector('.afMsg').scrollIntoView({ block: 'nearest' }); return; }
+    say(''); copy.textContent = '✓ ' + done; copy.classList.add('afDone'); G.nhToast(done); clearTimeout(back); back = setTimeout(() => { copy.textContent = label; copy.classList.remove('afDone'); }, 3000);
+  });
+  acts.append(copy, button(L('Compartilhar', 'Share', 'Compartir'), async () => { const text = L('Vem jogar NEEWHONOR comigo:', 'Come play NEEWHONOR with me:', 'Ven a jugar NEEWHONOR conmigo:'); if (navigator.share) { try { await navigator.share({ text, url }); } catch (e) {} } else window.open('https://wa.me/?text=' + encodeURIComponent(text + ' ' + url), '_blank', 'noopener'); }, 'afGo'));
   try { const q = window.qrcode(0, 'M'); q.addData(url); q.make(); qr.innerHTML = q.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); qr.setAttribute('role', 'img'); qr.setAttribute('aria-label', L('QR Code do seu link', 'QR code of your link', 'Código QR de tu enlace')); } catch (e) { qr.hidden = true; }
   wrap.append(info, qr, acts); return wrap;
 }
