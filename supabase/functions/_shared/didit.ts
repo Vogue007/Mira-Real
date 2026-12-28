@@ -10,24 +10,26 @@ const cpfOk = (c: string) => {
   return d(9) === Number(c[9]) && d(10) === Number(c[10]);
 };
 const kind = (t: unknown) => { const s = String(t ?? "").toLowerCase(); return /passport/.test(s) ? "passport" : /driv/.test(s) ? "driver" : /residen/.test(s) ? "residence" : "id_card"; };
-const ok = (v: Any) => String(v?.status ?? "").toLowerCase() === "approved";
+const word = (v: unknown) => String(v ?? "").toLowerCase().replace(/_/g, " ");
+const ok = (v: Any) => word(v?.status) === "approved";
 
-// O fluxo precisa ter documento, prova de vida e comparação do rosto.
+// O fluxo precisa estar publicado e ter documento (OCR), prova de vida e comparação do rosto. features vem como "OCR + LIVENESS + FACE_MATCH"; em outros pontos da API, como lista.
 export function usable(workflow: Any) {
-  const f = (workflow?.features ?? []).map((x: Any) => String(x?.feature ?? x).toUpperCase());
-  return !workflow?.is_archived && ["ID_VERIFICATION", "LIVENESS", "FACE_MATCH"].every((n) => f.includes(n));
+  const v = workflow?.features, f = (Array.isArray(v) ? v : String(v ?? "").split(/[+,]/)).map((x: Any) => String(x?.feature ?? x).trim().toUpperCase());
+  return !workflow?.is_archived && (workflow?.status ?? "published") === "published" && (f.includes("OCR") || f.includes("ID_VERIFICATION")) && f.includes("LIVENESS") && f.includes("FACE_MATCH");
 }
 
 // Aprova só se a sessão é desta conta, foi feita de verdade (não em teste) e as três etapas passaram.
 export function outcome(d: Any, user: string, live: boolean): { status: string; data?: Record<string, string> } {
   if (d?.vendor_data !== user) throw new Error("a verificação é de outra conta");
-  const s = String(d.status ?? "").toLowerCase();
+  const s = word(d.status);
   if (s === "declined") return { status: "declined" };
   if (s === "expired" || s === "abandoned" || s === "kyc expired") return { status: "expired" };
   if (s === "in review") return { status: "review" };
   if (s !== "approved") return { status: "pending" };
   const id = (d.id_verifications ?? []).find((v: Any) => ok(v) && (v.verification_method ?? "document") === "document");
-  if (live && d.environment !== "live") return { status: "declined" };
+  if (live && d.environment === "sandbox") return { status: "declined" };
+  if (live && d.environment !== "live") { console.error("didit: resposta sem dizer se é de verdade ou de teste"); return { status: "review" }; }
   if (!id || !(d.liveness_checks ?? []).some(ok) || !(d.face_matches ?? []).some(ok)) return { status: "review" };
   const country = alpha2(id.issuing_state), cpf = country === "BR" ? [id.personal_number, id.document_number].map(digits).find(cpfOk) ?? "" : "";
   return { status: "approved", data: { name: id.full_name || [id.first_name, id.last_name].filter(Boolean).join(" "), birth: String(id.date_of_birth ?? ""), doc_type: kind(id.document_type), doc_number: String(id.document_number || id.personal_number || ""), doc_country: country, cpf } };
