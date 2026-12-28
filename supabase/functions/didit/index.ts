@@ -6,7 +6,7 @@ import { outcome, usable } from "../_shared/didit.ts";
 const API = "https://verification.didit.me/v3";
 async function didit(path: string, body?: unknown) {
   const r = await fetch(API + path, { method: body ? "POST" : "GET", headers: { "x-api-key": env("DIDIT_API_KEY"), "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined, signal: AbortSignal.timeout(15000) });
-  if (!r.ok) { console.error("didit", path.split("/")[1], r.status, r.status === 400 ? (await r.text()).slice(0, 300) : ""); throw new Error("A verificação está fora do ar agora. Tente de novo em alguns minutos."); }
+  if (!r.ok) { console.error("didit", path.split("/")[1], r.status, [400, 403].includes(r.status) ? (await r.text()).slice(0, 300) : ""); throw new Error("A verificação está fora do ar agora. Tente de novo em alguns minutos."); }
   return await r.json();
 }
 // Fluxo usado: o de DIDIT_WORKFLOW_ID ou, sem ele, o primeiro da conta com documento, prova de vida e rosto (o padrão tem preferência).
