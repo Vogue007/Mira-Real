@@ -135,7 +135,7 @@ const kycCall = async body => {
 W.kycAuto = () => rpc('kyc_auto_info');
 W.kycCheck = () => kycCall({ action: 'check' });
 W.kycStart = async lang => (await kycCall({ action: 'start', lang })).url;
-W.buyQuote = coins => rpc('buy_quote', { p_coins: coins });
+W.buyQuote = coins => rpc('buy_quote', { p_coins: coins }).catch(e => { if (/could not find the function/i.test(e.message)) return { coins, rate: 0, fee: 0, total: coins }; throw e; }); // banco ainda sem a taxa: não há o que cobrar
 W.deposit = async (provider, coins, fee = 0) => { // fee: a taxa que a pessoa viu; se o servidor cobrar outra, ele recusa
   const fn = { stripe: 'stripe-checkout', pix: 'pix-create', usdt: 'usdt-create' }[provider];
   const { data, error } = await sb.functions.invoke(fn, { body: { coins, fee } });
