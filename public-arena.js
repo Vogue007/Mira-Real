@@ -25,7 +25,7 @@ const REAL_ERRORS = { no_points: 'Seu saldo em NC não basta para esse desafio.'
 let ws = null, wanted = false, retry = 0, retryT = 0, listT = 0;
 let id = null, want = null, active = null, inGame = false, ending = false, clip = null, arenas = [];
 import { showResult, hideResult, clipButton, quiet } from './public-result.js?v=5';
-import * as REC from './public-clip.js?v=2';
+import * as REC from './public-clip.js?v=3';
 import { PLACES, placeOf } from './honor-maps.js?v=2';
 import { showMap, hideMap, drawMap } from './public-minimap.js?v=3';
 let byNpc = false; // quem eliminou foi um NPC: não existe tela para gravar
