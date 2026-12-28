@@ -48,7 +48,7 @@
 #menu #bQuick{background:linear-gradient(110deg,#ffdb8d,#f6ba48 70%,#d99a2e);border-color:#ffe0a2;color:#15110a;box-shadow:0 4px 18px #ffbf3c2b}
 #menu #bQuick b{line-height:1.1}
 #menu .menu>:is(#bSolo,#bArena){position:relative;isolation:isolate;overflow:hidden;border-color:#9c845450;color:#f8f2e6;background-color:#1b2024;background-repeat:no-repeat;background-size:cover;background-position:center;flex-wrap:wrap;min-height:88px;padding:12px}
-#menu .menu>#bSolo{background-image:linear-gradient(90deg,#101318f0,#12161cdd 44%,#10131870),url("assets/modos/camera-real.jpg")}
+#menu .menu>#bSolo{background-image:linear-gradient(90deg,#101318f0,#12161cdd 44%,#10131870),url("assets/modos/camera-dupla.jpg")}
 #menu .menu>#bArena{background-image:linear-gradient(90deg,#101318f2,#12161cdb 44%,#10131870),url("assets/modos/arena.jpg")}
 #menu .menu>:is(#bSolo,#bArena)>svg:first-child{color:#ffd47d;flex-shrink:0}
 #menu .menu>:is(#bSolo,#bArena)>span{color:#e2d9c6;max-width:100%;margin-left:0;overflow-wrap:anywhere}
