@@ -34,7 +34,8 @@ let H = null, field = null; // H: honor-play.js, quando o servidor usa o mapa do
 let heals = null, healT = 0; // recarga de vida, se o servidor tiver: { n: usos, on: fim da magia, wait: fim da espera }
 let v2 = false; // servidor com corrida e caixa de munição (avisa mandando 'boxes' na entrada)
 let boxes = new Map(), stage = '', beat = 0, leaving = false, reported = null;
-let place = 'vale', maps = null; const PICK = 'nh_mapa'; // place: mapa desta partida (honor-maps.js); maps: arenas dos outros mapas, quando o servidor do treino oferece
+let place = 'vale', maps = null; const PICK = 'nh_mapa', NIVEL = 'nh_nivel', NIVEIS = [['facil', 'Fácil'], ['moderado', 'Moderado'], ['dificil', 'Difícil']]; let niveis = null; // niveis: arenas do fácil e do difícil, quando o servidor do treino oferece; o moderado vem na lista de sempre
+// place: mapa desta partida (honor-maps.js); maps: arenas dos outros mapas, quando o servidor do treino oferece
 let q = 0, lastInput = 0, jumped = false, track = [], minOff = null, offAt = 0, latest = null, pots = new Map(), roster = new Map(), inflight = {};
 try { id = JSON.parse(sessionStorage.getItem(KEY) || 'null'); } catch (e) {}
 function keep() { try { id ? sessionStorage.setItem(KEY, JSON.stringify(id)) : sessionStorage.removeItem(KEY); } catch (e) {} }
@@ -59,7 +60,7 @@ function build() {
 <p id="pubP">Treine em rodadas de 10 minutos. Quem elimina fica com os pontos do adversário.</p>
 <div class="ficha pubBal"><p id="pubBalP">Pontos de demonstração: não valem dinheiro e não saem da sua carteira.</p><strong id="pubPts">10.000</strong></div>
 <p id="pubNote" hidden>O jogo fechou sozinho neste celular. Deixei o gráfico mais leve para a arena abrir.</p>
-<div id="pubRow"><p id="pubMsg" role="status">Conectando…</p><p id="pubNpc" hidden>NPCs são adversários controlados pelo computador.</p><button type="button" id="pubResume" hidden>Voltar para a partida</button><button type="button" id="pubClip" hidden>Ver como você caiu</button><button type="button" id="pubVideo" class="notr" hidden></button></div>
+<div id="pubRow"><p id="pubMsg" role="status">Conectando…</p><p id="pubNpc" hidden>NPCs são adversários controlados pelo computador.</p><div id="pubNiv" role="radiogroup" aria-label="Nível dos NPCs" hidden><span>Nível dos NPCs</span></div><button type="button" id="pubResume" hidden>Voltar para a partida</button><button type="button" id="pubClip" hidden>Ver como você caiu</button><button type="button" id="pubVideo" class="notr" hidden></button></div>
 <div id="pubMaps" role="radiogroup" aria-label="Mapa" hidden></div>
 <div id="pubCards"></div></div></main>`;
   document.body.insertBefore(s, $('game'));
@@ -67,6 +68,9 @@ function build() {
   cfg.onclick = e => { if (e.target === cfg || e.target.closest('.gold')) cfg.close(); }; $('pubGear').onclick = () => { cfg.showModal(); loadHonor().catch(() => { cfg.close(); G.nhToast('Não consegui abrir os ajustes. Verifique a internet.'); }); };
   $('pubBack').onclick = close; $('pubResume').onclick = () => begin(); $('pubClip').onclick = () => clip && import('./public-replay.js?v=6').then(m => m.showReplay(clip, byNpc, H, SV?.texts.replay())).catch(() => message('Não consegui abrir o replay.'));
   $('pubVideo').onclick = () => lastFilm() && REC.play(lastFilm());
+  $('pubNiv').insertAdjacentHTML('beforeend', NIVEIS.map(([k, name]) => `<button type="button" role="radio" data-nivel="${k}">${name}</button>`).join(''));
+  $('pubNiv').onclick = e => { const b = e.target.closest('[data-nivel]'); if (!b || want !== null || active !== null) return; try { localStorage.setItem(NIVEL, b.dataset.nivel); } catch (_) {} cards(); };
+  $('pubNiv').onkeydown = e => { const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (!d) return; e.preventDefault(); const b = $('pubNiv').querySelector(`[data-nivel="${NIVEIS[(NIVEIS.findIndex(n => n[0] === nivel()) + d + 3) % 3][0]}"]`); b.click(); b.focus(); };
   $('pubMaps').innerHTML = PLACES.map(p => `<button type="button" role="radio" data-map="${p.key}"><img src="${p.thumb}" alt="" loading="lazy" width="480" height="270"><span><b>${p.name}</b><small>${p.about}</small></span></button>`).join('');
   $('pubMaps').onclick = e => { const b = e.target.closest('[data-map]'); if (!b || want !== null || active !== null) return; try { localStorage.setItem(PICK, b.dataset.map); } catch (_) {} cards(); };
   $('pubMaps').onkeydown = e => { const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (!d) return; e.preventDefault(); const l = [...$('pubMaps').children], b = l[(l.findIndex(x => x.dataset.map === chosen()) + d + l.length) % l.length]; b.click(); b.focus(); };
@@ -85,8 +89,11 @@ function balance(n) { if (n != null) points = n; if (n != null && $('pubPts')) $
 let refT = 0;
 // Treino Online: o jogador escolhe o mapa; cada mapa tem as suas arenas. Nas salas públicas o mapa é o da categoria.
 const choice = () => !fila && !real && !!maps, chosen = () => { if (!choice()) return 'vale'; let k; try { k = localStorage.getItem(PICK); } catch (e) {} return k && (k === 'vale' || maps[k]) ? k : 'vale'; };
+// Nível dos NPCs, também só do Treino Online: cada nível tem as suas arenas, e o moderado é o treino de sempre.
+const levels = () => !fila && !real && !!niveis, nivel = () => { if (!levels()) return 'moderado'; let k; try { k = localStorage.getItem(NIVEL); } catch (e) {} return NIVEIS.some(n => n[0] === k) && (k === 'moderado' || niveis[k]) ? k : 'moderado'; };
 function cards() {
-  const box = $('pubCards'); if (!box) return; const M = $('pubMaps'), mine = chosen(), rows = mine === 'vale' ? arenas : maps[mine]; M.hidden = !choice();
+  const box = $('pubCards'); if (!box) return; const M = $('pubMaps'), N = $('pubNiv'), mine = chosen(), lv = nivel(), from = lv === 'moderado' ? { arenas, maps } : niveis[lv], rows = mine === 'vale' ? from.arenas : from.maps[mine]; M.hidden = !choice(); N.hidden = !levels() || active !== null;
+  if (!N.hidden) for (const b of N.querySelectorAll('button')) { const on = b.dataset.nivel === lv; b.setAttribute('aria-checked', on); b.tabIndex = on ? 0 : -1; b.disabled = want !== null; }
   if (!M.hidden) for (const b of M.children) { const on = b.dataset.map === mine; b.hidden = b.dataset.map !== 'vale' && !maps[b.dataset.map]; b.setAttribute('aria-checked', on); b.tabIndex = on ? 0 : -1; b.disabled = want !== null || active !== null; }
   if (fila) { $('pubNpc').hidden = true; $('pubResume').hidden = active === null || inGame; board?.busy(want !== null || active !== null); return; }
   if (box.children.length !== rows.length || box.dataset.real !== String(real)) box.innerHTML = rows.map(a => `<div class="ficha"><b>Entrada: ${a.entry}${real ? ' NC' : ''}</b><p></p><button type="button" data-entry="${a.entry}">Entrar</button></div>`).join('');
@@ -94,14 +101,14 @@ function cards() {
   rows.forEach((a, i) => { const c = box.children[i], b = c.querySelector('button'), full = a.players >= a.capacity;
     c.querySelector('p').textContent = `${a.players} / ${a.capacity} jogadores` + (a.npcs ? ` + ${a.npcs} NPCs` : '') + (a.left != null ? ` · ${Math.ceil(a.left / 60000)} min restantes` : '');
     b.disabled = full || a.expired || want !== null || active !== null; b.textContent = full ? 'Cheia' : a.expired ? 'Encerrando' : 'Entrar'; });
-  $('pubNpc').hidden = !rows.some(a => a.npcs); $('pubResume').hidden = active === null || inGame;
+  $('pubNpc').hidden = !rows.some(a => a.npcs) || !N.hidden; $('pubResume').hidden = active === null || inGame;
 }
 export async function open(mode) {
   const line = mode === 'filas' && !!FILAS; if (line) FQ ||= await import('./public-queue.js?v=8'); if (line && TESTE && !CT) { const w = await import('./public-wallet.js?v=3'); if (w.on) { CT = w; w.connect(askPurse); } } if (inGame) return;
   const next = mode === true && !!REAL_SERVER; if (line !== fila) { drop(); board?.hide(); id = active = want = points = match = null; arenas = []; if (line) board?.room(null); }
   if (next !== real) { drop(); id = active = want = points = null; arenas = []; keep(); } real = next; fila = line; if (real) { id = null; points = W()?.info ? W().balance() : null; } build(); if (fila) { board ||= FQ.createBoard($('pubCards'), { enter: confirmEntry, cancel: () => send({ t: 'cancel' }), training: () => { send({ t: 'cancel' }); board.room(null); open(); } }); board.open(); } dress(); wanted = true; clip = null; $('pubClip').hidden = true; G.show('pub'); drawVideo(); $('pub').scrollTop = 0; message(ws?.readyState === 1 ? '' : 'Conectando…'); connect(); cards(); }
 function close() { hideResult(); if (fila && board?.mine) { send({ t: 'cancel' }); board.room(null); } wanted = false; want = null; drop(); G.show('menu'); }
-function drop() { maps = null; unhold(); svLoad = SV = null; $('game').classList.remove('sv'); clearTimeout(retryT); clearInterval(listT); const w = ws; ws = null; w?.close(); unseat(); }
+function drop() { maps = niveis = null; unhold(); svLoad = SV = null; $('game').classList.remove('sv'); clearTimeout(retryT); clearInterval(listT); const w = ws; ws = null; w?.close(); unseat(); }
 
 // ================= Conexão =================
 // Carteira de teste nas contas do site: o pedido vai pela mesma conexão, depois de a conta ser conferida. Sem resposta, a tela da carteira oferece tentar de novo.
@@ -121,7 +128,7 @@ function confirmEntry(entry) {
   if (real) return confirmReal(entry);
   if (fila) { if (board.mine || active !== null || want !== null) return; if (PAY && points == null) return message('Conectando…'); if (PAY && blocked) return fail(blocked, entry); const has = points ?? start(); if (CT && !purse) return message('Conectando…'); return FQ.openEntry({ entry, arena: board.arena(entry), have: has, one: !!SV, charge: CT?.texts.reserve(entry), add: PAY ? FQ.texts.buy() : CT?.texts.add() }, { add: () => { hideResult(); if (PAY) return store(entry - has); CT.open('loja', { need: entry - has, back: () => G.show('pub') }); }, ok: () => { hideResult(); if (ws?.readyState !== 1) { FQ.closeEntry(); return message('Conexão perdida. Tentando de novo…'); } enter(entry); }, back: sending => { if (sending) { want = null; send({ t: 'cancel' }); cards(); } }, training: () => { hideResult(); open(); } }); }
   const have = points ?? 10000; if (have < entry) return message(ERRORS.no_points);
-  G.nhModal('Confirmar entrada?', `${choice() ? `Mapa: ${placeOf(chosen()).name}. ` : ''}Vamos descontar ${pts(entry)} pontos do seu saldo de demonstração. Você tem ${pts(have)} e fica com ${pts(have - entry)}. Sua carteira NeewCoin não é usada.`, 'Confirmar e entrar', () => { hideResult(); enter(entry); });
+  G.nhModal('Confirmar entrada?', `${choice() ? `Mapa: ${placeOf(chosen()).name}. ` : ''}${levels() ? `Nível dos NPCs (computador): ${NIVEIS.find(n => n[0] === nivel())[1]}. ` : ''}Vamos descontar ${pts(entry)} pontos do seu saldo de demonstração. Você tem ${pts(have)} e fica com ${pts(have - entry)}. Sua carteira NeewCoin não é usada.`, 'Confirmar e entrar', () => { hideResult(); enter(entry); });
 }
 function confirmReal(entry) {
   if (points == null) return message('Conectando…'); if (blocked) return fail(blocked);
@@ -173,7 +180,7 @@ const on = {
   hello(m) { if (fila && PAY !== !!m.real) { wanted = false; drop(); return message(ERRORS.old_page); } // carteira de verdade só com o servidor dela, e o contrário também
     if (fila && m.survival) loadSurvival().then(drawVideo).catch(() => {}); else svLoad = SV = null; v2 = false; server = m.v | 0; honor(m); heals = m.heals ? { n: m.heals, on: 0, wait: 0 } : null; drawHeals(); if (reported) { send(reported); reported = null; } retry = 0; minOff = null; if (real) joinReal(); else if (fila && m.login) { if (CT && !m.wallet) { CT.unstrip(); CT = null; dress(); } joinFila(); } else if (fila && (m.wallet || CT)) joinPurse(m); else if (fila) send({ t: 'join', name: G.name(), char: G.myChar(), acct: account(), region: window.NH_CONFIG?.arenaRegiao, was: was() }); else if (id) send({ t: 'resume', ...id, name: G.name(), char: G.myChar() }); else { message('Escolha uma arena para entrar.'); }
     send({ t: 'list' }); clearInterval(listT); listT = setInterval(() => { if (!inGame && !document.hidden) send({ t: 'list' }); }, 2000); },
-  list(m) { arenas = m.arenas; maps = m.maps || null; cards(); },
+  list(m) { arenas = m.arenas; maps = m.maps || null; niveis = m.levels || null; cards(); },
   // ---- salas automáticas
   cats(m) { if (fila) board.cats(m.cats); },
   wallet(m) { asks.get(m.q)?.ok(m.d); },
@@ -300,7 +307,7 @@ function honor(m) {
 // Só entra com o mapa certo carregado: sem ele, a tela mostraria paredes que não existem no servidor.
 async function ask(entry) {
   if (needMap) try { H = await loadHonor(); await H.fetchPlace(fila ? board.arena(entry) : chosen()); if (svLoad) await svLoad; } catch (e) { if (want === entry) { want = null; message('Não consegui baixar o mapa. Confira sua internet e tente de novo.'); cards(); } return; }
-  if (want === entry) send({ t: 'enter', entry, map: 'honra', sv: 1, maps: 1, arena: choice() && chosen() !== 'vale' ? chosen() : undefined }); // maps: esta página sabe desenhar os três mapas
+  if (want === entry) send({ t: 'enter', entry, map: 'honra', sv: 1, maps: 1, arena: choice() && chosen() !== 'vale' ? chosen() : undefined, level: nivel() !== 'moderado' ? nivel() : undefined }); // maps: esta página sabe desenhar os três mapas
 }
 function finish() { unhold(); go?.(); go = null; ending = false; $('game').classList.remove('healing'); if (heals) heals.on = 0; kit = null; if (!inGame) return; inGame = false; clearTimeout(endT); field = null; H?.finish(); hideMap(); saveKill(); mark(false); G.stop(); G.show('pub'); getVideos(); drawVideo(); }
 function abandon() { finish(); close(); }
