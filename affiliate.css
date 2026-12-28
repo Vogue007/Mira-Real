@@ -16,7 +16,7 @@
 .afLink{display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:12px;align-items:center;padding:14px;border:1px solid #d9a44180;border-radius:12px;background:#0b0c10}
 .afLink>div:first-child{display:grid;gap:2px;min-width:0}#aff .afLink small{color:#c3cad6;font-size:14px}.afLink strong{font:italic 700 34px/1 BC,sans-serif;letter-spacing:.06em;color:#ffdf8d;user-select:text;-webkit-user-select:text}.afLink span{font-size:14px;color:#fff;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
 .afQr{padding:4px;border-radius:8px;background:#fff}.afQr svg{display:block;width:100%;height:auto}
-.afActs{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px}#aff .afActs button{min-height:50px;font-size:16px}
+.afActs{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px}#aff .afActs button{min-height:50px;font-size:16px}#aff .afActs .afDone{background:#123a26;border-color:#4fd08a;color:#b9f5d2;font-weight:700}
 .afBig{display:grid;grid-template-columns:1fr 1fr;gap:8px}.afBig div{display:grid;gap:2px;padding:12px 14px;border:1px solid #ffffff24;border-radius:12px;background:#0b0c10}.afBig .on{border-color:#ffca5c;background:#2a1f08}
 .afBig span{color:#fff;font-weight:700;font-size:15px}.afBig strong{font:italic 700 32px/1.05 BC,sans-serif;color:#ffdf8d;font-variant-numeric:tabular-nums}
 .afKinds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#aff .afKinds button{display:grid;gap:2px;align-content:space-between;justify-content:stretch;padding:10px;background:#0b0c10;border-color:#ffffff24;text-align:left}

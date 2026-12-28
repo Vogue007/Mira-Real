@@ -142,3 +142,11 @@
   #game.hd .ctl#bTalk{left:14px;top:110px;right:auto;bottom:auto}#game.hd .ctl#bShop{left:86px;top:110px;right:auto;bottom:auto}
 }
 #game.hd #ammotxt::after{transform:translateY(calc(-1*var(--u)))}
+/* Valor acumulado: verde e com $, no total do alto, nos avisos e nas moedas da eliminação (coin-fx.js) */
+#game.hd.public #pubHud .hv{color:#3dff74;font-size:calc(20*var(--u));text-shadow:0 0 calc(7*var(--u)) #17e05799,0 1px 2px #000}
+#game .cash{color:#3dff74}
+#coinFx{position:fixed;inset:0;z-index:4;overflow:hidden;pointer-events:none}
+#coinFx i{position:absolute;left:-13px;top:-13px;width:26px;height:26px;border-radius:50%;box-sizing:border-box;border:2px solid #b06f00;background:radial-gradient(circle at 34% 28%,#fff6bf,#ffd23a 42%,#e59a00);will-change:transform}
+#coinFx i::before{content:"$";position:absolute;inset:0;display:grid;place-items:center;font:900 15px/1 system-ui,sans-serif;color:#7a4700}
+#coinFx b{position:absolute;color:#3dff74;font:900 26px/1 system-ui,sans-serif;-webkit-text-stroke:4px #001608;paint-order:stroke fill;transform:translate(-50%,-50%);animation:coinUp 1.3s ease-out both}
+@keyframes coinUp{0%{opacity:0;transform:translate(-50%,-10%) scale(.6)}15%,65%{opacity:1;transform:translate(-50%,-80%) scale(1.1)}100%{opacity:0;transform:translate(-50%,-150%)}}
