@@ -37,3 +37,4 @@ Gravações reais do Freesound, obtidas pela coleção FSD50K. Alterações em t
 - Voz feminina (`f1` a `f5`, `f-queda`): **dying female** (https://freesound.org/s/345049/) e **dying coughs** (https://freesound.org/s/326891/) por **11linda**, licença CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/)
 - Voz masculina (`m1` a `m5`, `m-queda`): **human grunts 2** (https://freesound.org/s/218894/) por **Halgrimm**, licença CC0 1.0 (domínio público)
 - Morro do Sol e Área Industrial (`morro-map.js`, `industrial-map.js`): fachadas, reboco, asfalto, chapas e folhas de palmeira geradas por código neste projeto (`tools/mapas`), junto com as texturas CC0 acima.
+- Comércios do Morro do Sol e veículos (`morro-shops.js`, `honor-vehicles.js`): modelos feitos por código neste projeto; letreiros, produtos e cartazes desenhados em `tools/mapas/comercio.py`, com nomes inventados. Letras: Lilita One, Pacifico, Bebas Neue e Lobster (OFL 1.1) e Permanent Marker (Apache 2.0).

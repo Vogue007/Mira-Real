@@ -1,15 +1,16 @@
-// Sobrevivência das arenas públicas de teste (Etapa 03): textos, placar no jogo e tela de resultado.
+// Sobrevivência das arenas públicas: textos, placar no jogo e tela de resultado.
 // Só aparece quando o servidor avisa que a regra está ligada. O servidor decide tudo; aqui só se mostra o que ele mandou.
 import { showResult } from './public-result.js?v=5';
 const L = (pt, en, es) => ({ en, es })[window.NHI18N?.lang] || pt, $ = id => document.getElementById(id);
 const pts = n => Number(n).toLocaleString(window.NHI18N?.locale || 'pt-BR', { maximumFractionDigits: 0 });
-const nc = n => `${pts(n)} ${L('NC de teste', 'test NC', 'NC de prueba')}`, signed = n => (n > 0 ? '+' : n < 0 ? '−' : '') + pts(Math.abs(n));
+const PAY = !!window.NH_CONFIG?.arenasValendo, unit = () => PAY ? 'NC' : L('NC de teste', 'test NC', 'NC de prueba'); // valendo NC da carteira
+const nc = n => `${pts(n)} ${unit()}`, signed = n => (n > 0 ? '+' : n < 0 ? '−' : '') + pts(Math.abs(n));
 export const texts = {
   sim: () => L('Simulação — sem valor real', 'Simulation — no real value', 'Simulación — sin valor real'),
   rule: () => L('Você tem uma vida. Quem elimina herda tudo o que a pessoa acumulou.', 'You have one life. Whoever eliminates a player inherits everything they had.', 'Tienes una vida. Quien elimina hereda todo lo acumulado.'),
   last: () => L('Último sobrevivente', 'Last survivor', 'Último sobreviviente'),
   review: () => L('Resultado em revisão', 'Result under review', 'Resultado en revisión'),
-  cancelled: () => L('Partida cancelada. Não houve vencedor, e a entrada de teste foi devolvida.', 'Match cancelled. There was no winner, and the test entry was returned.', 'Partida cancelada. No hubo ganador y la entrada de prueba fue devuelta.'),
+  cancelled: () => PAY ? L('Partida cancelada. Não houve vencedor, e sua entrada volta para a carteira.', 'Match cancelled. There was no winner, and your entry goes back to your wallet.', 'Partida cancelada. No hubo ganador y tu entrada vuelve a la cartera.') : L('Partida cancelada. Não houve vencedor, e a entrada de teste foi devolvida.', 'Match cancelled. There was no winner, and the test entry was returned.', 'Partida cancelada. No hubo ganador y la entrada de prueba fue devuelta.'),
   holding: () => L('A partida parou por uma falha. Aguarde o servidor restabelecer: ela volta de onde estava.', 'The match stopped because of a failure. Please wait for the server: it will continue where it stopped.', 'La partida se detuvo por una falla. Espera al servidor: seguirá donde estaba.'),
   gone: () => L('A partida não voltou em 10 minutos. Quando a conexão voltar, mostramos o que aconteceu. Se ela foi cancelada, sua entrada é devolvida.', 'The match did not come back in 10 minutes. When the connection returns, we will show what happened. If it was cancelled, your entry is returned.', 'La partida no volvió en 10 minutos. Cuando vuelva la conexión, mostraremos qué pasó. Si se canceló, tu entrada se devuelve.'),
   settled: m => m.why === 'draw' ? `${L('Empate confirmado', 'Draw confirmed', 'Empate confirmado')}: +${nc(m.amount)}` : `${L('Partida cancelada. Entrada devolvida', 'Match cancelled. Entry returned', 'Partida cancelada. Entrada devuelta')}: ${nc(m.amount)}`,
@@ -22,7 +23,7 @@ export const texts = {
 };
 export function hud(m) { // vivos no lugar da contagem de jogadores; o tempo é o relógio do jogo
   if (m.al != null) window.NHUD.people($('alive'), m.al, 0);
-  window.NHUD.points($('pubHud'), { value: pts(m.pot), unit: L('NC TESTE', 'TEST NC', 'NC PRUEBA'), label: L('ABATES', 'KILLS', 'BAJAS'), list: String(m.k ?? 0), say: L('Acumulado provisório', 'Provisional total', 'Acumulado provisional') }); // ainda em disputa: não é saldo
+  window.NHUD.points($('pubHud'), { value: pts(m.pot), unit: PAY ? 'NC' : L('NC TESTE', 'TEST NC', 'NC PRUEBA'), label: L('ABATES', 'KILLS', 'BAJAS'), list: String(m.k ?? 0), say: L('Acumulado provisório', 'Provisional total', 'Acumulado provisional') }); // ainda em disputa: não é saldo
 }
 const clock = ms => { const s = Math.floor(ms / 1000); return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; };
 const set = (el, t) => { if (el.textContent !== t) el.textContent = t; };
@@ -48,20 +49,20 @@ export const tag = v => `${pts(v)} NC`;
 // o: { how: 'out' | 'last' | 'time' | 'draw' | 'review' | 'cancelled', result, start, kills, lost, by, nade, balance, entry, clip }
 export function result(o, act, sfx, char) {
   const draw = o.how === 'draw', out = o.how === 'out', start = o.start ?? o.entry, review = o.how === 'review' || o.review, off = o.how === 'cancelled';
-  showResult({ kind: out ? 'lose' : o.how === 'last' ? 'win' : 'safe', sign: '', wave: true, prize: out ? o.lost : off ? o.returned || 0 : o.result || 0, entry: o.entry, kills: o.kills, balance: o.balance, by: o.by, nade: o.nade, clip: o.clip, unit: L('NC de teste', 'test NC', 'NC de prueba') }, act, sfx, char);
+  showResult({ kind: out ? 'lose' : o.how === 'last' ? 'win' : 'safe', sign: '', wave: true, prize: out ? o.lost : off ? o.returned || 0 : o.result || 0, entry: o.entry, kills: o.kills, balance: o.balance, by: o.by, nade: o.nade, clip: o.clip, unit: unit() }, act, sfx, char);
   const box = $('pubResult'); box.classList.add('notr', 'sv'); box.classList.toggle('off', !!(off || review || draw)); const label = (id, t) => { $(id).parentNode.querySelector('dt').textContent = t; };
   const vid = document.createElement('button'); vid.type = 'button'; vid.id = 'prVideo'; vid.hidden = true; vid.onclick = act.video; $('prClip').after(vid);
   $('prTitle').textContent = draw ? L('Empate', 'Draw', 'Empate') : off ? L('Partida cancelada', 'Match cancelled', 'Partida cancelada') : out ? L('Você foi eliminado', 'You were eliminated', 'Fuiste eliminado') : o.how === 'review' ? L('Em revisão', 'Under review', 'En revisión') : o.how === 'last' ? L('Vitória', 'Victory', 'Victoria') : L('Você sobreviveu', 'You survived', 'Sobreviviste');
   $('prSub').textContent = draw ? tied(o) + (o.later ? ' ' + L('Entra no seu saldo quando a partida terminar.', 'It is added to your balance when the match ends.', 'Entra en tu saldo cuando termine la partida.') : '') : off ? (o.why === 'server' ? L('O servidor falhou antes de a partida começar.', 'The server failed before the match started.', 'El servidor falló antes de que empezara la partida.') : L('O servidor não voltou em 10 minutos. Não houve vencedor.', 'The server did not come back in 10 minutes. There was no winner.', 'El servidor no volvió en 10 minutos. No hubo ganador.')) : out ? (review ? L('Vocês se eliminaram ao mesmo tempo. O valor ficou em revisão.', 'You eliminated each other at the same time. The amount is under review.', 'Se eliminaron al mismo tiempo. El valor quedó en revisión.') : (o.nade ? L('Granada de ', 'Grenade from ', 'Granada de ') : L('Quem te eliminou: ', 'Eliminated by: ', 'Te eliminó: ')) + o.by) : o.how === 'review' ? L('Esta partida teve um caso sem regra definida. O valor abaixo não está confirmado.', 'This match had a case with no defined rule. The amount below is not confirmed.', 'Esta partida tuvo un caso sin regla definida. El valor no está confirmado.') : o.how === 'last' ? texts.last() : L('Tempo esgotado', 'Time is up', 'Tiempo agotado');
   $('prLabel').textContent = off ? (o.returned ? L('Entrada devolvida', 'Entry returned', 'Entrada devuelta') : L('Devolução em processamento', 'Refund in progress', 'Devolución en proceso')) : draw ? (o.group > 2 ? L('Sua parte', 'Your share', 'Tu parte') : L('Sua metade', 'Your half', 'Tu mitad')) : out ? (review ? L('Acumulado em revisão', 'Amount under review', 'Acumulado en revisión') : L('Acumulado transferido', 'Amount transferred', 'Acumulado transferido')) : o.how === 'review' ? L('Acumulado não confirmado', 'Unconfirmed amount', 'Acumulado sin confirmar') : L('Seu resultado', 'Your result', 'Tu resultado'); $('prValue').hidden = $('prUnit').hidden = off && !o.returned; // sem confirmação do servidor, nenhum valor
   label('prKills', L('Abates diretos', 'Direct kills', 'Bajas directas')); label('prEntry', L('Entrada', 'Entry', 'Entrada')); $('prEntry').textContent = pts(start); $('prKills').parentNode.hidden = o.kills == null;
-  const fee = $('prFeeBox'), change = !off && !review; fee.hidden = !change; label('prFee', L('Variação', 'Change', 'Variación')); $('prFee').textContent = signed((out ? 0 : o.result) - start); label('prBalance', act.history ? L('Disponível', 'Available', 'Disponible') : L('Saldo de teste', 'Test balance', 'Saldo de prueba'));
+  const fee = $('prFeeBox'), change = !off && !review; fee.hidden = !change; label('prFee', L('Variação', 'Change', 'Variación')); $('prFee').textContent = signed((out ? 0 : o.result) - start); label('prBalance', act.history || PAY ? L('Disponível', 'Available', 'Disponible') : L('Saldo de teste', 'Test balance', 'Saldo de prueba'));
   if (act.history) { const h = document.createElement('button'); h.type = 'button'; h.textContent = L('Ver extrato', 'See history', 'Ver extracto'); h.onclick = act.history; $('prClose').before(h); }
   $('prAgain').disabled = false; // o resumo da entrada diz quando falta saldo
   const line = (id, t, val, after) => { const d = document.createElement('div'); d.innerHTML = '<dt></dt><dd></dd>'; d.firstChild.textContent = t; d.lastChild.textContent = val; d.id = id; after.after(d); };
   if (change) line('prNet', L('Resultado', 'Result', 'Resultado'), pts(out ? 0 : o.result), $('prEntry').parentNode); // já inclui a entrada; a variação é a diferença
   if (o.time != null) line('prTime', L('Tempo de jogo', 'Time played', 'Tiempo de juego'), clock(o.time), $('prKills').parentNode);
   if (o.place) { const w = document.createElement('p'); w.className = 'prPlace'; w.textContent = o.place; $('prTitle').before(w); }
-  const sim = document.createElement('p'); sim.className = 'svSim'; sim.textContent = texts.sim(); box.querySelector('dl').after(sim);
+  if (!PAY) { const sim = document.createElement('p'); sim.className = 'svSim'; sim.textContent = texts.sim(); box.querySelector('dl').after(sim); }
   $('prAgain').textContent = L('Buscar próxima partida', 'Find next match', 'Buscar próxima partida'); $('prClose').textContent = L('Voltar ao início', 'Back to start', 'Volver al inicio');
 }

@@ -1,0 +1,227 @@
+/* Telas que cabem inteiras com o celular deitado: perfil, conta, ajuda, ajustes, instalar, resultado e sala de treino.
+   Carrega por último. A rolagem continua ligada só como reserva (teclado aberto, letra aumentada no aparelho). */
+#account,#lobby{--sl:max(14px,env(safe-area-inset-left));--sr:max(14px,env(safe-area-inset-right))}
+
+/* ===== Ajuda e ajustes, em abas ===== */
+#tutTabs,#lbTabs{display:flex;gap:4px;border-bottom:1px solid #ffffff1f}
+#tutTabs button,#lbTabs button{position:relative;flex:1 1 auto;min-width:0;min-height:44px;padding:4px 8px;border:0;border-radius:0;background:none;color:#c3cddb;font:700 14px/1.2 DM,sans-serif;cursor:pointer;justify-content:center}
+#tutTabs [aria-selected=true],#lbTabs [aria-selected=true]{color:#ffdc91;box-shadow:inset 0 -3px #ffca5c}
+#tutTabs button:focus-visible{outline:3px solid #fff;outline-offset:-3px}
+#tutSheet .tutPane{display:grid;gap:10px}#tutSheet .tutPane[hidden]{display:none}
+@media (orientation:landscape){
+  #tutSheet{padding:8px max(10px,env(safe-area-inset-right)) 8px max(10px,env(safe-area-inset-left))}
+  #tutSheet>div{width:min(860px,100%);padding:8px 14px 14px;gap:10px}
+  #tutSheet .tx{width:44px;height:44px}
+  #tutSheet .tutPane{min-height:min(210px,100dvh - 154px);align-content:start}
+  #tutList{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  #tutList button{gap:9px;padding:6px;position:relative}#tutList img{width:52px;height:78px}
+  #tutList b{font-size:16px;line-height:1.1}#tutList small{font-size:12px;line-height:1.25}#tutList em{position:absolute;right:6px;bottom:4px;font-size:12px}#tutList span{padding-bottom:14px}
+  #tutSheet .cred{font-size:13px;margin:0}
+}
+@media (orientation:landscape) and (max-height:360px){#tutList{gap:6px}#tutList img{width:42px;height:63px}#tutList b{font-size:15px}#tutList small{font-size:11px;line-height:1.15}}
+@media (orientation:landscape) and (max-width:760px){#tutSheet #tutTxt{font-size:13px;line-height:1.4}}
+
+/* ===== Áudio, controles e sensibilidade ===== */
+.nh-settings-head>h2{flex:1}
+@media (orientation:landscape){
+  #nhFeedbackDialog{width:min(820px,calc(100% - 24px))}
+  #nhFeedbackDialog .nh-setting-switch{height:29px;min-height:29px}
+  #nhFeedbackDialog .nh-feedback-list{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:repeat(3,auto)}
+  #nhFeedbackDialog .nh-volume-row{grid-row:1/4;grid-template-columns:repeat(3,minmax(0,1fr));align-content:space-between}
+  #nhFeedbackDialog .nh-volume-row .nh-setting-label{grid-column:1/3}
+  #nhFeedbackDialog .nh-volume-row button,#nhFeedbackDialog .nh-volume-row :is(#nhTestShot,#nhTestReload){grid-column:auto}
+  #nhFeedbackDialog .nh-feedback-row:has(#nhTestVibration){grid-template-columns:minmax(0,1fr) auto auto}
+  #nhFeedbackDialog .nh-feedback-row #nhTestVibration{grid-column:2;grid-row:1;width:auto}
+  #nhFeedbackDialog .nh-feedback-row:has(#nhVibrationInfo:not([hidden])) small{display:none}
+  /* controles: prévia à esquerda e tudo o mais à direita */
+  #nhControlsDialog[open]{display:grid;grid-template:"h t" auto "g g" auto "a a" auto/minmax(0,1fr) minmax(280px,46%);gap:10px 14px;align-content:start}
+  #nhControlsDialog .nh-settings-head{grid-area:h;margin:0}#nhControlsDialog .nh-ctl-tabs{grid-area:t;margin:0 58px 0 0}
+  #nhControlsDialog #nhControlsClose{position:absolute;width:44px;right:var(--pad,16px);top:var(--pad,16px)}
+  #nhControlsDialog .nh-ctl-grid{grid-area:g}#nhControlsDialog .nh-ctl-actions{grid-area:a;margin:0;grid-template-columns:repeat(3,minmax(0,1fr))}
+  #nhControlsDialog #nhCtlStatus{grid-column:1/-1;margin:0}
+  #nhControlsDialog .nh-ctl-hint{margin:5px 0 0}
+  #nhCtlStage[data-orientation=portrait]{width:auto;max-width:none;height:min(455px,calc(100dvh - 150px))}
+  /* sensibilidade */
+  #nhSensitivityDialog{width:min(760px,calc(100% - 24px))}
+  #nhSensitivityDialog .nh-ctl-actions{grid-template-columns:repeat(3,minmax(0,1fr))}#nhSensTrain{width:auto;margin:0}
+  #nhSensitivityDialog .nh-ctl-actions:has(#nhSensTrain[hidden]){grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (orientation:landscape) and (max-height:480px){
+  #nhFeedbackDialog,#nhControlsDialog,#nhSensitivityDialog{--pad:10px;padding:10px;max-height:calc(100dvh - 12px)}
+  #nhFeedbackDialog .nh-settings-head{margin-bottom:6px}#nhFeedbackDialog h2,#nhSensitivityDialog h2{font-size:23px}
+  #nhFeedbackDialog .nh-feedback-row{padding:5px 10px;gap:6px 10px;min-height:56px}#nhFeedbackDialog .nh-setting-label{gap:1px;font-size:14px}#nhFeedbackDialog .nh-feedback-list{gap:7px}
+  #nhFeedbackDialog button{font-size:13px;padding:6px 8px}
+  #nhFeedbackDialog .nh-feedback-footer{margin-top:8px}
+  :is(#nhFeedbackDialog #nhFeedbackStatus,#nhSensitivityDialog #nhSensStatus,#nhControlsDialog #nhCtlStatus):not(:empty){position:absolute;left:50%;bottom:62px;translate:-50% 0;margin:0;padding:8px 14px;border-radius:8px;background:#0a0b0ff2;border:1px solid #ffca5c80;text-align:center;pointer-events:none;width:max-content;max-width:80%}
+  #nhSensitivityDialog #nhSensStatus:empty{display:none}
+  #nhControlsDialog[open]{gap:8px 12px}
+  #nhControlsDialog .nh-ctl-grid{grid-template-columns:minmax(0,1.45fr) minmax(200px,1fr)}
+  #nhControlsDialog .nh-ctl-tabs label{gap:0;font-size:11px;line-height:1.2}#nhControlsDialog select{min-height:44px;padding:4px 8px}
+  #nhControlsDialog .nh-ctl-options{gap:2px;padding:4px 8px}#nhControlsDialog input[type=range]{min-height:24px}#nhControlsDialog .nh-ctl-options label{gap:1px;font-size:12px;line-height:1.2}
+  #nhCtlStage{max-width:calc((100dvh - 166px)*852/393)}#nhCtlStage[data-orientation=portrait]{height:calc(100dvh - 166px)}
+  #nhSensitivityDialog[open]{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,210px) 44px;gap:6px 10px;align-items:center}
+  #nhSensitivityDialog .nh-settings-head{display:contents}#nhSensitivityDialog h2{grid-column:1;grid-row:1}#nhSensitivityDialog>label{grid-column:2;grid-row:1;gap:0;font-size:11px;line-height:1.2}#nhSensitivityClose{grid-column:3;grid-row:1;width:44px}
+  #nhSensitivityDialog>:is(section,p.nh-sens-note,footer.nh-ctl-actions){grid-column:1/-1;margin:0}
+  #nhSensitivityDialog section{gap:6px 10px}#nhSensitivityDialog .nh-sens-row{padding:3px 10px}#nhSensitivityDialog .nh-sens-row label{min-height:26px}
+}
+@media (orientation:landscape) and (max-height:360px){#nhControlsDialog[open]{gap:5px 12px}#nhControlsDialog .nh-ctl-hint{margin-top:2px;font-size:11px}#nhFeedbackDialog .nh-feedback-row:has(#nhTestVibration) small{display:none}#signDlg .sgHead{margin-bottom:-6px}#signDlg form{gap:6px 18px}}
+
+/* ===== Entrar e criar conta ===== */
+@media (orientation:landscape){
+  #signDlg{width:min(720px,calc(100% - 24px))}
+  #signDlg form{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:10px 18px}
+  #signDlg form:has(#sgCtcBox[hidden]){grid-template-columns:minmax(0,1fr)}#signDlg form:has(#sgCtcBox[hidden])>*,#signDlg form:has(#sgNickBox[hidden])>#sgCtcBox{grid-column:1/-1}
+  #signDlg #sgCtcBox{grid-column:2;grid-row:1/3}#signDlg #sgErr{grid-column:1/-1}#signDlg #sgErr:empty{display:none}
+  #signDlg form:has(#sgCtcBox:not([hidden])) .sgLinks{align-self:center}
+  #signDlg:has(#sgCtcBox[hidden]){width:min(480px,calc(100% - 24px))}
+}
+@media (orientation:landscape) and (max-height:480px){
+  #signDlg{padding:8px 16px 12px;max-height:calc(100dvh - 12px)}
+  #signDlg h2{font-size:24px}#signDlg p{margin:3px 0 0;font-size:13px;line-height:1.3}#signDlg>p{margin:0;padding-right:54px}#signDlg form{margin-top:8px}
+  #signDlg label{margin-bottom:3px}#signDlg .sgRow{margin-bottom:6px}#signDlg .field,#signDlg .field :is(input,select){min-height:44px}
+  #signDlg #sgGo{min-height:48px;font-size:20px}#signDlg .sgLinks .link{min-height:44px}
+}
+
+/* ===== Instalar ===== */
+@media (orientation:landscape){
+  #instSheet{align-items:center;padding:6px max(12px,env(safe-area-inset-right)) 6px max(12px,env(safe-area-inset-left))}
+  #instSheet>div{width:min(100%,820px);max-height:100%;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:22px;border-bottom:1px solid #33415a;border-radius:18px;padding:14px 18px}
+  #instSheet :is(.inE,.inD){display:grid;gap:10px;align-content:center;min-width:0}
+  #instSheet .inE:has(#nhAndroidSheetDownload:not([hidden])) :is(.perks,.best){display:none}
+  #instSheet ol{gap:6px}#instSheet ol li{padding:7px 10px}
+}
+
+/* ===== Perfil ===== */
+@media (orientation:landscape){
+  #account{padding:0}#account main{width:100%;max-width:none;min-height:100dvh}
+  .nh#account:not(#menu) main{max-width:min(100%,1100px)}
+  #account .art{top:0;height:96px;opacity:.4}
+  #account main>header{left:var(--sl);right:var(--sr)}
+  #account main>.pg{min-height:0;padding:calc(56px + env(safe-area-inset-top)) var(--sr) max(8px,env(safe-area-inset-bottom)) var(--sl)}
+  #account .intro{position:absolute;z-index:1;left:50%;top:env(safe-area-inset-top);translate:-50% 0;height:56px;padding:0;margin:0;display:grid;align-content:center;pointer-events:none}
+  #account h1{font-size:28px;white-space:nowrap}
+  #account .invnote{margin:0}
+  #account #dados{flex:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);grid-template-rows:auto auto auto;gap:10px 22px;align-items:start}
+  #account #dados>*{min-width:0;margin:0}
+  #account .fotobox{grid-area:1/1}#account .acNome{grid-area:2/1/3/2;width:calc(50% - 5px)}#account .acCid{grid-area:2/1/3/2;width:calc(50% - 5px);justify-self:end}
+  #account #ctcRow{grid-area:3/1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;align-items:center}#account #ctcRow button{grid-area:1/2/3/3}#account #ctcRow :is(h2,p){margin:0}
+  #account .acCor{grid-area:1/2}#account .acBra{grid-area:2/2/3/3;width:calc(50% - 6px)}#account .acPele{grid-area:2/2/3/3;width:calc(50% - 6px);justify-self:end}
+  #account .acFim{grid-area:3/2;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;align-items:center}#account .acFim .gold{grid-column:2;grid-row:1}#account .acFim .link{grid-column:1;grid-row:1;min-height:44px}#account .acFim .link[hidden]+.priv{grid-column:1/-1}
+  #account .acFim:has(.link[hidden]) .gold{grid-column:1/-1}
+  #account .priv{grid-column:1/-1;margin:0}
+  #account .acPele .swatches{flex-wrap:nowrap}
+  #account label small{display:none}
+}
+@media (orientation:landscape) and (max-height:480px){
+  #account main>.pg{padding-top:calc(46px + env(safe-area-inset-top))}#account main>header{height:46px}#account .intro{height:46px}
+  #account .hubacc{position:absolute;z-index:1;top:calc(29px + env(safe-area-inset-top));left:50%;translate:-50% 0;margin:0;font-size:11px;white-space:nowrap}#account:has(.hubacc:not([hidden])) .intro{height:32px}#account h1{font-size:25px}
+  #account #phTxt,#account #ctcRow p,#account .priv{display:none}#account #ctcRow h2{grid-row:1/3}#account .acBra svg{display:none}
+  #account .fotobox{align-items:center}
+  #account #dados{row-gap:6px}#account h2,#account label{font-size:14px;margin-bottom:3px}#account p{font-size:12px;line-height:1.3;margin:0}
+  #account .phprev{width:58px;height:58px;min-height:58px}#account .phbtns{margin-top:4px}
+  #account .field input{min-height:44px}#account .field{min-height:44px}
+  #account #colors{margin:4px 0 0;gap:2px}#account #colors button{min-height:54px;padding:2px 0;gap:3px}#account #colors button:after{top:15px}#account #colors span{font-size:11px}
+  #account .options button{min-height:44px;padding:0 6px;font-size:13px}#account .swatches button{min-height:44px}
+  #account .gold{min-height:48px;font-size:20px}#account .priv{font-size:12px}
+}
+
+/* ===== Resultado das salas de treino ===== */
+@media (orientation:landscape){
+  #end{padding:max(8px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+  #end .card{max-width:1000px;gap:10px 12px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  #end .card>*{grid-row:auto}
+  #end .nh-result-hero{grid-column:1/-1;order:0;grid-template-columns:auto auto minmax(0,1fr);justify-items:start;align-items:center;gap:2px 14px;padding:8px 16px}
+  #end .nh-result-hero #endT{font-size:clamp(30px,5vw,48px);white-space:nowrap}#end .nh-result-hero #endSub{text-align:left}
+  #end .nh-result-performance{order:1;grid-row:auto}#end .nh-result-board{order:1;grid-row:auto}#end #endPrize{order:2}#end #contestBox{order:3}#end .nh-result-actions{order:5;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}#end .nh-result-actions #nhRetryQuick{grid-column:auto}
+  #end #endPrize:empty{display:none}#end #endPrize:not(:empty){padding:7px 12px;font-size:14px}
+  #end .nh-result-board .score:has(>:nth-child(5)){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+  /* clipe: uma terceira coluna, com o placar no meio */
+  #end .card:has(#clipBox:not([hidden])){grid-template-columns:minmax(0,.75fr) minmax(0,1.5fr) minmax(0,.95fr)}#end #clipBox:not([hidden]){order:1;grid-column:3;grid-row:2;padding:8px}#end .card:has(#clipBox:not([hidden])) .nh-result-board{grid-column:2;grid-row:2}#end .card:has(#clipBox:not([hidden])) .nh-result-performance{grid-column:1;grid-row:2}
+  #end .card:has(#clipBox:not([hidden])) .nh-result-stats{grid-template-columns:repeat(2,minmax(0,1fr))}#end #clipBox button{overflow-wrap:normal;font-size:11.5px;letter-spacing:-.3px;padding:4px 1px}
+  #end #clipBox video{max-height:min(26dvh,200px);object-fit:contain}
+  #end #contestBox:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:6px 10px}#end #contestBox>:is(#cForm,#cErr){grid-column:1/-1;margin:0}#end #contestBox p{margin:0}#end #cErr:empty{display:none}
+  #end #cClipL{display:flex;align-items:center;gap:8px;min-height:44px}#end #cClip{width:20px;height:20px;min-height:0;flex:none;margin:0}
+  #end .card:has(#cForm:not([hidden])) :is(.nh-result-performance,.nh-result-board,#clipBox,#endPrize){display:none}
+}
+@media (orientation:landscape) and (max-height:480px){
+  #end .card{gap:7px 10px}#end .nh-result-logo{width:32px;height:34px}#end .nh-result-hero{padding:4px 14px}#end .nh-result-hero #endT{font-size:32px}#end .nh-result-hero #endSub{font-size:13px;line-height:1.3}
+  #end :is(.nh-result-performance,.nh-result-board){padding:8px 10px}#end :is(.nh-result-performance,.nh-result-board) h2{margin:0 0 6px;font-size:14px}
+  #end .nh-result-stats>div{padding:6px 4px;gap:2px}#end .nh-result-stats dd{font-size:24px}
+  #end .nh-score-row{padding:3px 8px;gap:7px;min-height:30px}#end .nh-score-kills{display:flex;align-items:baseline;gap:4px}#end .nh-score-kills b{font-size:19px}#end .nh-score-name{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#end .nh-score-person{display:flex;gap:6px;align-items:baseline}
+  #end #endPrize:not(:empty){padding:3px 12px}#end .card{gap:6px 10px}
+  #end .card:has(#clipBox:not([hidden])) .nh-result-stats{grid-template-columns:minmax(0,1fr);gap:4px}#end .card:has(#clipBox:not([hidden])) .nh-result-stats>div{flex-direction:row;justify-content:space-between;align-items:center;padding:1px 9px;min-height:27px}#end .card:has(#clipBox:not([hidden])) .nh-result-stats dd{font-size:19px}#end .card:has(#clipBox:not([hidden])) .nh-result-performance h2{display:none}#end #clipBox:not([hidden]) video{max-height:22dvh}
+  #end #cNote{height:64px}#end #cForm{grid-template-columns:auto minmax(0,1fr);align-items:center}#end #cNote{grid-column:1/-1}
+  /* mais de quatro jogadores: linhas baixas em duas colunas */
+  #end .card:has(#score>:nth-child(5)) .nh-result-board h2{display:none}#end #score:has(>:nth-child(5)) .nh-score-row{min-height:25px;padding:0 7px;grid-template-columns:auto minmax(0,1fr) auto auto;gap:6px}#end #score:has(>:nth-child(5)) .nh-score-row .dot{width:9px;height:9px}#end #score:has(>:nth-child(5)) .nh-score-kills small{display:none}#end #score:has(>:nth-child(5)) .nh-score-person small{display:none}#end #score:has(>:nth-child(5)) .nh-score-hp{font-size:11px}
+  /* confirmação da partida e botões na mesma linha */
+  #end .card:has(#contestBox:not([hidden]) #cForm[hidden]):not(:has(#clipBox:not([hidden]))) #contestBox{grid-column:1}#end .card:has(#contestBox:not([hidden]) #cForm[hidden]):not(:has(#clipBox:not([hidden]))) .nh-result-actions{grid-column:2}
+  #end .card:has(#contestBox:not([hidden]) #cForm[hidden]):has(#clipBox:not([hidden])) #contestBox{grid-column:1/3}#end .card:has(#contestBox:not([hidden]) #cForm[hidden]):has(#clipBox:not([hidden])) .nh-result-actions{grid-column:3}
+  #end #contestBox .vbadge{font-size:12px;line-height:1.25}
+}
+
+/* ===== Sala de treino: jogadores à esquerda, opções em abas à direita ===== */
+#lobby .convite{flex-wrap:wrap}#lobby .lbFim{display:grid;gap:8px}
+#lbTabs button.falta:after{content:"";position:absolute;top:7px;right:4px;width:8px;height:8px;border-radius:50%;background:#ff5a4f}
+@media (orientation:portrait){#lbTabs{display:none}#lobby .lobby>:is(.lbE,.lbD){display:contents}#lobby .lbFim{order:9}#lobby .convite #bWa{width:100%}}
+@media (orientation:landscape){
+  #lobby{padding:0}#lobby main{width:100%;height:100dvh;min-height:0}.nh#lobby:not(#menu) main{max-width:min(100%,1100px)}
+  #lobby .art{height:100%;opacity:.35}
+  #lobby main>header{left:auto;right:var(--sr);height:52px;top:env(safe-area-inset-top)}#lobby main>header .marca{display:none}
+  #lobby main>.pg{height:100%;min-height:0;padding:env(safe-area-inset-top) var(--sr) max(8px,env(safe-area-inset-bottom)) var(--sl)}
+  #lobby .lobby{height:100%;min-height:0;padding:0;display:grid;grid-template-rows:52px minmax(0,1fr);grid-template-columns:minmax(0,38fr) minmax(0,62fr);gap:4px 16px}
+  #lobby .convite{grid-column:1/-1;flex-wrap:nowrap;justify-content:flex-start;gap:8px;padding-right:104px}
+  #lobby .convite>div{display:flex;align-items:center;gap:8px;margin-right:auto}#lobby .convite small{line-height:1.15;max-width:52px}
+  #lobby #roomCode{min-height:44px;font-size:34px;letter-spacing:3px;margin:0}
+  #lobby .convite :is(#bInvite,#bWa){width:auto;min-height:44px;padding:0 12px;font-size:13px;line-height:1.15}
+  #lobby .lbE{min-height:0;display:flex;flex-direction:column;gap:6px}#lobby .players{flex:1;min-height:0;overflow:auto;scrollbar-width:none}
+  #lobby .players h2{margin:0;min-height:32px}
+  #lobby #plist:has(>:nth-child(4)){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+  #lobby #plist:has(>:nth-child(4)) .line{margin:0;padding:2px 7px;display:grid;grid-template-columns:24px minmax(0,1fr);align-content:center;gap:0 7px;min-height:30px}#lobby #plist:has(>:nth-child(4)) .line:has(>span:empty) .id{grid-row:1/3;align-self:center}#lobby #plist:has(>:nth-child(4)) .avatar{width:24px;font-size:15px;grid-row:1/3}
+  #lobby #plist:has(>:nth-child(4)) .line>span{font-size:10px;line-height:1}#lobby #plist:has(>:nth-child(4)) .line>span:empty{display:none}#lobby #plist:has(>:nth-child(4)) strong{font-size:13px;line-height:1.15}
+  #lobby .lbE:has(#plist>:nth-child(2)) .aviso{display:none}
+  #lobby .aviso{margin:0;font-size:12px;line-height:1.3}
+  #lobby .lbFim{grid-template-columns:auto minmax(0,1fr);align-items:center}#lobby .lbFim #lobbyErr{grid-column:1/-1;margin:0}#lobby .lbFim #lobbyErr:empty{display:none}#lobby #bLeave{width:48px;min-height:48px;padding:0;gap:0;font-size:0;justify-content:center;border:1px solid #ffffff40;border-radius:8px;text-decoration:none}#lobby #bLeave svg{width:20px;height:20px}#lobby #bStart{line-height:1.15;padding:4px 10px;min-width:0;clip-path:none;font-size:14px}#lobby #bStart.gold{font-size:19px;letter-spacing:0;gap:6px;padding:4px 6px}#lobby #bStart span{min-width:0}
+  #lobby .lbD{min-height:0;display:flex;flex-direction:column;gap:8px;min-width:0}
+  #lobby .lbD>.lbP{display:none}
+  #lobby .lobby[data-v=jogo] .lbP[data-p=jogo],#lobby .lobby[data-v=arma] .lbP[data-p=arma],#lobby .lobby[data-v=mapa] .lbP[data-p=mapa],#lobby .lobby[data-v=op] .lbP[data-p=op],#lobby .lobby[data-v=cor] .lbP[data-p=cor],#lobby .lobby[data-v=nc] .lbP[data-p=nc]{display:block}
+  #lobby .lobby[data-v=jogo] .lbP[data-p=jogo]{display:grid;grid-template-columns:104px minmax(0,1fr);gap:2px 10px;align-items:center}#lobby .lbP[data-p=jogo] h2{margin:0;font-size:16px;line-height:1.1}#lobby .lbP[data-p=jogo] .fmtinfo{grid-column:2;margin:0;text-align:left;font-size:12px;line-height:1.25}
+  #lobby .lbP{min-width:0}#lobby .lbP>h2{margin:0 0 6px;font-size:16px}
+  #lobby .options button{min-height:44px;line-height:1.15;font-size:13px;padding:4px 8px}
+  #lobby .wnav{width:44px;height:44px;min-height:44px}
+  #lobby .mpick button{padding:0 0 6px}
+  #lobby #charHero{gap:14px;margin:0 0 8px}#lobby #charCard{width:clamp(78px,calc((100dvh - 210px)*.55),200px)}#lobby #cpick{grid-template-columns:repeat(5,minmax(44px,84px))}
+  /* cores: uma linha por jogador; quando não cabem todos, o resto passa para o lado */
+  #lobby .lobby[data-v=cor] .lbP[data-p=cor]{flex:1;min-height:0;display:grid;grid-template-rows:auto minmax(50px,1fr) auto;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;align-items:center;padding:0;border:0;background:none}
+  #lobby #arCalBox h2{display:none}#lobby #arCalBox p{margin:0;font-size:12px;line-height:1.3}#lobby #arCalBox>p:not(#arStatus),#lobby #arRows{grid-column:1/-1}
+  #lobby #arRows{align-self:stretch;display:grid;grid-auto-flow:column;grid-template-rows:repeat(auto-fill,50px);grid-auto-columns:100%;gap:5px 10px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none}#lobby #arRows:has(>:nth-child(3)){grid-auto-columns:95%}
+  #lobby .arCalRow{margin:0;padding:3px 8px;gap:0 8px;scroll-snap-align:start;grid-template-columns:minmax(64px,.7fr) minmax(0,1.2fr) minmax(0,1fr);grid-template-rows:1fr auto;align-items:center}
+  #lobby .arCalRow strong{font-size:13px;line-height:1.1;align-self:end;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#lobby .arCalRow small{grid-row:2;grid-column:1;font-size:10px;letter-spacing:0;align-self:start}
+  #lobby .arChoice{grid-row:1/3;gap:6px;min-width:0}#lobby .arChoice select{min-width:0;padding:4px 6px;font-size:13px}#lobby .arChoice .arDot{width:18px;height:18px;border-radius:50%;transform:none}
+  #lobby #arConfirm{min-height:46px;font-size:19px;margin:0;grid-column:2}#lobby #arStatus{grid-column:1;max-width:130px}
+  #lobby #bets{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media (orientation:landscape) and (max-height:480px){#lobby #worldInfo,#lobby #charCard{display:none}#lobby #charHero .ci{grid-template-columns:auto 1fr;gap:2px 10px;align-items:baseline;font-size:13px}#lobby #charHero .ci b{font-size:24px}#lobby #charHero #chTxt{grid-column:1/-1}#lobby #charBox>h2{display:none}#lobby #cpick{grid-template-columns:repeat(5,minmax(44px,calc((100dvh - 200px)*.62)));justify-content:center;padding-top:6px}#nhControlsDialog .nh-ctl-preview{font-size:6px;letter-spacing:-.2px;overflow-wrap:normal}#account #colors span{font-size:10px;letter-spacing:-.2px}}
+@media (orientation:landscape) and (min-height:600px){#lobby main>.pg{padding-top:20px;padding-bottom:20px}#lobby main>header{top:20px}#lobby .lobby{height:min(100%,600px);flex:none}#lobby .lobby[data-v=jogo] .lbD{gap:16px}}
+
+/* ===== Resultado das arenas e das salas: os raios do fundo não podem criar rolagem ===== */
+#pubResult{overflow:hidden}
+@media (orientation:landscape){#pubResult .prBody{min-height:0;max-height:100dvh;overflow:hidden auto;scrollbar-width:none}}
+@media (orientation:landscape) and (max-height:400px){
+  #pubResult:not(.sv) .prBody{gap:4px;padding:6px 16px}#pubResult:not(.sv) h1{font-size:40px;padding-top:2px}#pubResult:not(.sv) #prSub{margin:0;font-size:13px;line-height:1.3}
+  #pubResult:not(.sv) .prPrize{display:flex;align-items:baseline;gap:9px}#pubResult:not(.sv) .prPrize strong{font-size:42px}
+  #pubResult:not(.sv) .prActs{display:flex;flex-wrap:wrap;width:min(100%,460px)}#pubResult:not(.sv) .prActs>*{flex:1 1 120px}#pubResult:not(.sv) #prAgain{flex:1 1 100%;min-height:48px;font-size:20px}
+}
+
+#mapSheet #mpickSolo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}#mapSheet #mpickSolo button{display:grid;gap:5px;padding:0 0 6px;overflow:hidden;min-width:0}#mapSheet #mpickSolo img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover}
+
+/* ===== Ranking, missões, passe, skins e arsenal nos celulares mais baixos ===== */
+#prog details.pcard{position:relative}
+@media (orientation:landscape){#prog details.pcard[open] p{position:absolute;left:-1px;right:-1px;bottom:100%;z-index:3;padding:10px 14px;border:1px solid #ffca5c80;border-radius:12px;background:#17181d}}
+@media (orientation:landscape) and (max-height:400px){
+  #prog header{min-height:46px}#prog .ptabs button{min-height:46px}#prog .pg{padding-top:5px;padding-bottom:max(5px,env(safe-area-inset-bottom) - 10px)}#progBody{gap:5px}
+  #prog .rkgrid,#prog .rkside{gap:6px}#prog .pcard{padding-block:6px;gap:5px}#prog details.pcard{padding-block:0}
+  #prog .pod>div{padding-top:5px}#prog .pod .av{width:38px;height:38px}#prog .pod .pl0 .av{width:46px;height:46px}#prog .pod i{width:20px;height:20px;font-size:12px}#prog .pod .pl0{padding-bottom:14px}#prog .pod .pl1{padding-bottom:5px}#prog .pod .pl2{padding-bottom:2px}
+  #prog .mypos{min-height:40px;padding-block:3px;line-height:1.2}#prog .rklist{padding-block:0}#prog .rk{min-height:0;padding:5px 6px}
+  #prog .cel{min-height:62px;padding-block:3px}#prog .skt .im{height:clamp(64px,22vh,84px)}#prog .skc{width:120px}#prog .ski{gap:4px}#prog .ski h2{font-size:25px}
+  #nhInspect .nh-ins-head{margin:0}#nhInspect .nh-tabs{margin-bottom:4px}#nhInspect .nh-view{height:calc(100dvh - 190px)}#nhInspect .nh-detail{display:none}#nhInspect #nhEquipStatus{margin:2px 0 0;line-height:1.2}#nhInspect .nh-picks button{font-size:11px;letter-spacing:-.2px}#nhInspect .nh-apply{margin-top:4px;padding:0}#nhInspect .nh-picks{gap:5px}
+}

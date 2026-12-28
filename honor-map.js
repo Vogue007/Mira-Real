@@ -6,9 +6,10 @@ import * as THREE from 'three';
 import { Bag, at, crown, pineCrown, trunkGeometry, rockGeometry, noise, worldUV } from './public-map.js?v=3';
 import { SIZE, EDGE, ROADS, CREEK, CREEK_HALF, POND, TERRAIN, PLAZA_Y, BOXES, BUILDINGS, VEHICLES, FENCES, SANDBAGS, HAY, BRIDGES, BUSHES, REEDS, WORLD, roadDistance, trailDistance, waterDistance } from './honor-layout.js?v=1';
 import { OBELISK } from './honor-config.js?v=1';
-import { createFx } from './honor-fx.js?v=2';
-import { TIERS, TEX, SUN, HAZE, load as kitLoad, mix, clamp, smooth, rng, still, surface, wind, normalChunk, heightTexture, HEIGHT_GLSL, skyMesh, squareAt, ring, sorter, turnOf, block, terrainMeshes } from './honor-kit.js?v=1';
-export { TIERS, dispose } from './honor-kit.js?v=1';
+import { createFx } from './honor-fx.js?v=3';
+import { TIERS, TEX, SUN, HAZE, load as kitLoad, mix, clamp, smooth, rng, still, surface, wind, normalChunk, heightTexture, HEIGHT_GLSL, skyMesh, squareAt, ring, sorter, turnOf, block, terrainMeshes } from './honor-kit.js?v=2';
+import { createParts } from './honor-parts.js?v=2';
+export { TIERS, dispose } from './honor-kit.js?v=2';
 
 const SET = { key: 'vale', solo: ['grass', 'moss', 'dirt', 'gravel', 'rock', 'bark', 'birch', 'planks', 'boards', 'plaster', 'tiles', 'steel', 'paint', 'stone', 'obsidian', 'marble', 'gold', 'paving'], cards: ['oak', 'lime', 'birchleaf', 'pine', 'tuft', 'reed'] };
 export const load = (tier, onProgress) => kitLoad(tier, onProgress, SET);
@@ -94,7 +95,7 @@ function addGrass(scene, tier, clock) {
 }
 
 // ================= Construções e objetos =================
-function addObjects(scene, tier) {
+function addObjects(scene, tier, K) {
   const S = sorter(scene), M = {}, mat = (k, tex, o) => M[k] ||= surface(tier, tex, o), high = tier !== 'low';
   const house = v => mat('plaster' + v, 'plaster', { color: [0xfff1d8, 0xf0e2c8, 0xdfe5e2, 0xf6dcbc][v % 4] }), stone = mat('stone', 'stone', { bump: 1.3 }), wood = mat('wood', 'planks', { color: 0xf0d8b8 }), boards = mat('boards', 'boards', { color: 0xe6d6bd }), red = mat('red', 'boards', { color: 0xc07a5c }), tiles = mat('tiles', 'tiles', { side: THREE.DoubleSide }), rock = mat('rock', 'rock', { bump: 1.25 }), steel = mat('steel', 'steel', { rough: .9, metalness: .25 }), bark = mat('bark', 'bark'), dark = mat('dark', 'paving', { color: 0x4a4038 }), hay = mat('hay', 'dirt', { color: 0xffd98a }), bag = mat('bag', 'dirt', { color: 0xe2d2a8, bump: .6 }), rubber = mat('rubber', 'paving', { color: 0x37342f, rough: 1 }), floorM = mat('floor', 'planks', { color: 0xb59a7c });
   const paint = [0x9fb3bd, 0xc9b07a, 0xa9b38d].map((c, i) => mat('paint' + i, 'paint', { color: c, rough: .8, metalness: .3 })), R = rng(77);
@@ -131,14 +132,12 @@ function addObjects(scene, tier) {
     if (b.type === 'shed') local(b, block(b.w + .5, .1, b.d + .5, 2.4), steel, white, 0, 2.57, 0);
     if (b.type === 'silo') { local(b, new THREE.CylinderGeometry(1.42, 1.42, 7.5, 20, 1, false), steel, (x, y) => { const v = mix(.55, 1.1, smooth(0, 2, y - b.y)); return [v, v, v]; }, 0, 3.6, 0); local(b, new THREE.ConeGeometry(1.6, 1.3, 20), steel, [.9, .85, .8], 0, 8, 0); for (let i = 1; i < 6; i++) local(b, new THREE.CylinderGeometry(1.46, 1.46, .07, 20, 1), steel, [.6, .58, .55], 0, i * 1.25, 0); }
     if (b.type === 'well') { local(b, new THREE.CylinderGeometry(.8, .84, .95, 16, 1, true), stone, white, 0, .42, 0); const r = new THREE.RingGeometry(.52, .86, 16); r.rotateX(-Math.PI / 2); local(b, r, stone, [1.1, 1.05, 1], 0, .9, 0); const w = new THREE.CircleGeometry(.53, 16); w.rotateX(-Math.PI / 2); local(b, w, dark, [.25, .3, .32], 0, .72, 0); } }
-  // Veículos: chapa arredondada dentro das mesmas medidas que seguram o tiro
-  for (const v of VEHICLES) { const m = paint[(v.v + (v.type === 'car' ? 0 : v.type === 'pickup' ? 1 : 2)) % 3], glass = [.16, .19, .21];
-    const hull = (len, w, y0, y1, lx, lz, c = [1, 1, 1], taper = 0, mt = m) => { const g = block(len, y1 - y0, w, 1.6, lx, 6, 3, 4), P = g.attributes.position; for (let i = 0; i < P.count; i++) { const u = P.getX(i) / len * 2, t = P.getY(i) / (y1 - y0) + .5, q = P.getZ(i) / w * 2; P.setX(i, P.getX(i) * (1 - taper * t * .32 - .03 * q * q * Math.abs(u))); P.setZ(i, P.getZ(i) * (1 - (taper ? .12 : .05) * t - .05 * u * u)); P.setY(i, P.getY(i) - (t > .9 ? .05 * u * u * u * u : 0)); } g.computeVertexNormals(); local(v, g, mt, c, lx, (y0 + y1) / 2, lz); };
-    const wheel = (lx, lz, r) => { const g = new THREE.CylinderGeometry(r, r, .24, 18, 1); g.rotateX(Math.PI / 2); local(v, g, rubber, [1, 1, 1], lx, r - .02, lz); const c = new THREE.CylinderGeometry(r * .55, r * .55, .26, 12, 1); c.rotateX(Math.PI / 2); local(v, c, steel, [.7, .65, .6], lx, r - .02, lz); };
-    if (v.type === 'car') { hull(4.2, 1.72, .28, .92, 0, 0); hull(2.1, 1.46, .9, 1.44, -.25, 0, glass, .55, rubber); hull(1.35, 1.2, 1.4, 1.46, -.25, 0); for (const q of [-1.32, 1.32]) for (const k of [-.74, .74]) wheel(q, k, .32); for (const k of [-1, 1]) for (const e of [-1, 1]) local(v, block(.05, .13, .3, 1), steel, e > 0 ? [1.5, 1.4, 1.1] : [.9, .2, .12], e * 2.05, .72, k * .58); }
-    else if (v.type === 'pickup') { hull(5, 1.86, .3, 1.02, 0, 0); hull(1.6, 1.66, 1, 1.68, .35, 0, glass, .5, rubber); hull(1.1, 1.4, 1.63, 1.71, .35, 0); for (const k of [-1, 1]) local(v, block(1.95, .34, .1, 1.6), m, [.95, .95, .95], -1.5, 1.19, k * .88); local(v, block(.1, .34, 1.86, 1.6), m, [.95, .95, .95], -2.45, 1.19, 0); for (const q of [-1.5, 1.6]) for (const k of [-.8, .8]) wheel(q, k, .39); for (const k of [-1, 1]) local(v, block(.05, .16, .3, 1), steel, [1.5, 1.4, 1.1], 2.46, .82, k * .65); }
-    else if (v.type === 'tractor') { hull(1.9, .82, .3, 1.35, .95, 0); hull(1.2, 1, .3, 1.05, -.6, 0, [.8, .8, .8]); local(v, block(1.25, .1, 1.35, 1.6), m, [1, 1, 1], -.75, 2.1, 0); for (const u of [-1.3, -.2]) for (const k of [-.6, .6]) local(v, block(.07, 1.05, .07, 1), steel, [.7, .7, .7], u, 1.55, k); for (const k of [-.82, .82]) wheel(-.75, k, .72); for (const k of [-.62, .62]) wheel(1.45, k, .38); local(v, new THREE.CylinderGeometry(.05, .05, .7, 8), rubber, [1, 1, 1], 1.3, 1.65, .25); }
-    else { local(v, block(4.4, .14, 2.1, 1.4), wood, [.9, .86, .8], 0, .7, 0); local(v, block(4.2, .3, .9, 1.4), rubber, [.8, .8, .8], 0, .48, 0); for (const k of [-1, 1]) for (const y of [.88, 1.14]) local(v, block(4.4, .18, .06, 1.4), wood, [1, .95, .9], 0, y, k * 1.02); local(v, block(.06, .48, 2.1, 1.4), wood, [.9, .86, .8], 2.17, 1.02, 0); for (const q of [-.5, .45]) for (const k of [-.9, .9]) wheel(q, k, .36); } }
+  // Veículos largados há anos no vale, com ferrugem; as medidas são as que seguram o tiro
+  const OLD = [[.2, .27, .3], [.42, .33, .17], [.24, .3, .18]];
+  for (const v of VEHICLES) {
+    if (v.type === 'car' || v.type === 'pickup') K.vehicle(v, OLD[(v.v + (v.type === 'car' ? 0 : 1)) % 3], .8);
+    else if (v.type === 'tractor') K.tractor(v, [[.42, .05, .025], [.05, .16, .3], [.08, .22, .07]][v.v % 3]);
+    else { local(v, block(4.4, .14, 2.1, 1.4), wood, [.9, .86, .8], 0, .7, 0); local(v, block(4.2, .3, .9, 1.4), rubber, [.8, .8, .8], 0, .48, 0); for (const k of [-1, 1]) for (const y of [.88, 1.14]) local(v, block(4.4, .18, .06, 1.4), wood, [1, .95, .9], 0, y, k * 1.02); local(v, block(.06, .48, 2.1, 1.4), wood, [.9, .86, .8], 2.17, 1.02, 0); for (const q of [-.5, .45]) for (const k of [-.9, .9]) K.wheel(v, q, k, .36); } }
   for (const [x, z, c, s, y0] of HAY) { const o = { x, z, c, s, y: y0 ?? TERRAIN.at(x, z) }, g = new THREE.CylinderGeometry(.68, .68, 1.28, 20, 1); g.rotateZ(Math.PI / 2); local(o, g, hay, (px, py) => { const v = mix(.6, 1.1, smooth(0, .8, py - o.y)); return [v, v, v]; }, 0, .67, 0); for (const k of [-.35, 0, .35]) { const r = new THREE.CylinderGeometry(.69, .69, .03, 20, 1, true); r.rotateZ(Math.PI / 2); local(o, r, hay, [.6, .5, .4], k, .67, 0); } }
   for (const b of BOXES) if (b.kind === 'sandbag') { const L = b.hw * 2, base = TERRAIN.at(b.x, b.z), H = b.y1 - base, rows = Math.max(1, Math.round(H / .27)); for (let r = 0; r < rows; r++) { const n = Math.max(1, Math.round(L / .62)); for (let i = 0; i < n; i++) { const g = new THREE.SphereGeometry(.5, 8, 6), P = g.attributes.position; for (let q = 0; q < P.count; q++) P.setXYZ(q, Math.sign(P.getX(q)) * Math.pow(Math.abs(P.getX(q)) * 2, .55) / 2, P.getY(q), Math.sign(P.getZ(q)) * Math.pow(Math.abs(P.getZ(q)) * 2, .6) / 2); g.computeVertexNormals(); g.scale(L / n * 1.06, H / rows * 1.25, b.hd * 2 * (r % 2 ? .94 : 1)); const v = .8 + R() * .3; put(b, g, bag, [v, v * .97, v * .9], (i + .5) * L / n - L / 2 + (r % 2 ? .08 : -.05), base + (r + .5) * H / rows, 0, 0, (R() - .5) * .08); } } }
   S.flush();
@@ -174,9 +173,9 @@ export function build(tier, renderer) {
   const sun = new THREE.DirectionalLight(0xffd294, T.pbr ? 3.9 : 3.5), box = 172; sun.position.copy(SUN).multiplyScalar(260); sun.castShadow = true; sun.shadow.mapSize.set(T.shadow, T.shadow); Object.assign(sun.shadow.camera, { left: -box, right: box, top: 118, bottom: -118, near: 20, far: 520 }); sun.shadow.camera.updateProjectionMatrix(); sun.shadow.bias = -.0006; sun.shadow.normalBias = tier === 'high' ? .09 : .16; sun.shadow.radius = 1.6; scene.add(sun, sun.target);
   scene.add(new THREE.HemisphereLight(0xb9d0ee, 0x8d7a52, T.pbr ? 1.15 : 2));
   const fx = createFx(scene, { tier, T, TEX, SUN, HAZE, clock, surface, heightTexture, HEIGHT_GLSL });
-  addTerrain(scene, tier, fx); addSurroundings(scene, tier); addWater(scene, clock, tier); addObjects(scene, tier); const nature = addNature(scene, tier, clock), carpet = addGrass(scene, tier, clock);
+  const K = createParts(scene, tier); addTerrain(scene, tier, fx); addSurroundings(scene, tier); addWater(scene, clock, tier); addObjects(scene, tier, K); K.S.flush(); K.F.flush(); const nature = addNature(scene, tier, clock), carpet = addGrass(scene, tier, clock);
   let shadowDone = false;
-  const frame = cam => { if (!quiet) clock.value = performance.now() / 1000 % 3600; carpet(cam.position); nature.sort(cam.position); if (shadowDone === true) return; if (shadowDone === 1) { nature.settle(); shadowDone = true; } else shadowDone = 1; };
+  const frame = cam => { if (!quiet) clock.value = performance.now() / 1000 % 3600; carpet(cam.position); nature.sort(cam.position); if (shadowDone === true) return K.F.near(cam.position); if (shadowDone === 1) { nature.settle(); shadowDone = true; } else shadowDone = 1; };
   scene.onBeforeRender = (_r, _s, camera) => frame(camera);
   return { scene, sun, tier, honor: fx, clock, tex: TEX };
 }

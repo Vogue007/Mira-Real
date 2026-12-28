@@ -35,4 +35,5 @@
 @media(orientation:landscape) and (min-width:560px){
 #aff main{max-width:860px}#aff .pg{gap:8px;padding-top:calc(58px + env(safe-area-inset-top))}#aff h1{font-size:26px}#aff .afSim{padding:4px 12px;font-size:13px}#aff nav button{min-height:44px}
 .afBody:has(>.afCol){grid-template-columns:repeat(2,minmax(0,1fr))}.afCol{gap:8px}.afList:has(.afHead){grid-template-columns:repeat(2,minmax(0,1fr))}
+.afBody:has(>.afCol>.afRule){grid-template-columns:repeat(3,minmax(0,1fr))}#aff .afRule{padding:9px 11px;gap:4px}#aff .afRule h2{font-size:19px}#aff .afRule p{font-size:13px;line-height:1.32}#aff .afSmall{font-size:13px}
 }

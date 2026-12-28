@@ -1,6 +1,6 @@
 // Service worker do Neewhonor: abre rápido, guarda modelos e bibliotecas, e mostra notificações.
-const V = 'nh-v76-indique';
-const CORE = ['./', 'index.html', 'nh-lobby.css', 'nh-screens.css', 'nh-game.css', 'nh-hud.css', 'nh-hud.js', 'assets/hud/kit.webp', 'assets/hud/granada.webp', 'assets/hud/rajdhani-600.woff2', 'assets/hud/rajdhani-700.woff2', 'nh-lobby.js', 'i18n.js', 'intro-landscape.js', 'ar-calibration.js', 'clip.js', 'vm3d.js', 'combat-fx.js', 'arena.js', 'maps.js', 'prone-ground.js', 'public-arena.js', 'public-queue.js', 'public-survival.js', 'public-wallet.js', 'public-wallet.css', 'affiliate.js', 'affiliate.css', 'public-arena.css', 'public-result.js', 'public-clip.js', 'public-replay.js', 'public-map.js', 'public-map-layout.js', 'public-minimap.js', 'light-models.js', 'heal-fx.js', 'honor-play.js', 'honor-map.js', 'honor-kit.js', 'honor-parts.js', 'honor-build.js', 'honor-place.js', 'honor-maps.js', 'morro-layout.js', 'morro-map.js', 'industrial-layout.js', 'industrial-map.js', 'assets/honor/thumb_vale.webp', 'assets/honor/thumb_morro.webp', 'assets/honor/thumb_industrial.webp', 'honor-fx.js', 'honor-magic.js', 'honor-post.js', 'honor-sound.js', 'honor-field.js', 'honor-layout.js', 'honor-world.js', 'honor-config.js', 'assets/vendor/meshopt_simplifier.js', 'showcase.js', 'slim-textures.js', 'holo.js', 'config.js', 'countries.js', 'wallet.js', 'assets/vendor/qrcode.js', 'manifest.webmanifest', 'favicon.ico',
+const V = 'nh-v96-indique';
+const CORE = ['./', 'index.html', 'nh-lobby.css', 'nh-screens.css', 'nh-game.css', 'nh-hud.css', 'nh-wallet.css', 'nh-fit.css', 'nh-hud.js', 'assets/hud/kit.webp', 'assets/hud/granada.webp', 'assets/hud/rajdhani-600.woff2', 'assets/hud/rajdhani-700.woff2', 'nh-lobby.js', 'i18n.js', 'intro-landscape.js', 'ar-calibration.js', 'clip.js', 'vm3d.js', 'combat-fx.js', 'arena.js', 'maps.js', 'prone-ground.js', 'public-arena.js', 'kyc-doc.js', 'kyc-auto.js', 'real-rooms.js', 'real-rooms.css', 'challenge-invites.js', 'public-queue.js', 'public-survival.js', 'public-wallet.js', 'public-wallet.css', 'affiliate.js', 'affiliate.css', 'public-arena.css', 'public-result.js', 'public-clip.js', 'public-replay.js', 'public-map.js', 'public-map-layout.js', 'public-minimap.js', 'light-models.js', 'heal-fx.js', 'honor-play.js', 'honor-map.js', 'honor-kit.js', 'honor-parts.js', 'honor-vehicles.js', 'morro-shops.js', 'honor-build.js', 'honor-place.js', 'honor-maps.js', 'morro-layout.js', 'morro-map.js', 'industrial-layout.js', 'industrial-map.js', 'assets/honor/thumb_vale.webp', 'assets/honor/thumb_morro.webp', 'assets/honor/thumb_industrial.webp', 'honor-fx.js', 'honor-magic.js', 'honor-post.js', 'honor-sound.js', 'honor-field.js', 'honor-layout.js', 'honor-world.js', 'honor-config.js', 'assets/vendor/meshopt_simplifier.js', 'showcase.js', 'slim-textures.js', 'holo.js', 'config.js', 'countries.js', 'wallet.js', 'assets/vendor/qrcode.js', 'manifest.webmanifest', 'favicon.ico',
   'assets/logo.png', 'assets/herois.webp', 'assets/banner.jpg', 'assets/intro-horizontal.jpg', 'assets/sala.webp', 'assets/dm-400.ttf', 'assets/dm-700.ttf', 'assets/bc-700.ttf', 'assets/bc-700i.ttf',
   'assets/voz/f1.mp3', 'assets/voz/f2.mp3', 'assets/voz/f3.mp3', 'assets/voz/f4.mp3', 'assets/voz/f5.mp3', 'assets/voz/f-queda.mp3', 'assets/voz/m1.mp3', 'assets/voz/m2.mp3', 'assets/voz/m3.mp3', 'assets/voz/m4.mp3', 'assets/voz/m5.mp3', 'assets/voz/m-queda.mp3',
   'icons/icon-192.png', 'icons/icon-96.png', 'icons/badge-96.png'];
@@ -31,10 +31,16 @@ self.addEventListener('fetch', e => {
     return hit || net;
   }));
 });
+// Convite de desafio privado com o jogo fechado: o aviso vem do servidor das salas.
+self.addEventListener('push', e => {
+  let d = {}; try { d = e.data.json(); } catch (_) {}
+  const old = d.until && Date.now() > d.until, title = d.title || 'NEEWHONOR';
+  e.waitUntil(self.registration.showNotification(title, { body: old ? '' : d.body || '', icon: 'icons/icon-192.png', badge: 'icons/badge-96.png', tag: 'convite', renotify: true, vibrate: [120, 60, 120], data: { convite: true } }));
+});
 self.addEventListener('notificationclick', e => {
-  e.notification.close();
+  const convite = !!e.notification.data?.convite; e.notification.close();
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => {
-    for (const c of cs) if ('focus' in c) return c.focus();
-    return self.clients.openWindow('./');
+    for (const c of cs) if ('focus' in c) { if (convite) c.postMessage({ t: 'convite' }); return c.focus(); }
+    return self.clients.openWindow(convite ? './#convite' : './');
   }));
 });
