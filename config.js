@@ -6,5 +6,7 @@ window.NH_CONFIG = {
   // Arenas públicas (Bronze 10, Elite 20, Lendária 50) valendo NC da carteira, sem taxa na partida. Quem entra é decidido no banco. Apagar esta linha esconde o modo.
   arenasValendo: 'wss://arena.neewhonor.com/arenas-ws',
   // Desafio privado (Arena 3D e câmera), de 1x1 a 5x5, com NC da carteira. Quem entra é decidido no banco. Apagar esta linha esconde o modo.
-  salasReal: 'wss://arena.neewhonor.com/privado-ws'
+  salasReal: 'wss://arena.neewhonor.com/privado-ws',
+  // Indique e ganhe: comissões por indicado. Regras, saldos e saques ficam no banco (aff_config). Apagar esta linha volta para "Em breve".
+  afiliados: true
 };

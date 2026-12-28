@@ -916,7 +916,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 <section class="qmPane" data-m="qmCamera" hidden><div class="qmArt"><img src="assets/modos/camera-real.jpg" alt="" loading="lazy"><video muted loop playsinline preload="none" data-src="assets/modos/camera-real.mp4?v=trim4" poster="assets/modos/camera-real.jpg" aria-hidden="true" disablepictureinpicture></video><div class="qmCopy"><strong>Câmera do celular</strong><p>Realidade aumentada no lugar onde você está</p><span class="qmBal none">Não usa saldo</span></div></div>
 <button class="gold qmGo" id="qmCamera" type="button">Abrir modo câmera</button></section>
 <section class="qmPane" data-m="qmRefer" hidden><div class="qmArt"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg><div class="qmCopy"><strong>Indique e ganhe</strong><p>Estamos preparando esta novidade.</p></div></div>
-<p class="qmSoon" id="qmRefer">Em breve</p></section>
+<p class="qmSoon" id="qmRefer">Em breve</p><button class="gold qmGo" id="qmReferGo" type="button" hidden>Abrir</button></section>
 </div></div></dialog><dialog id="signDlg" aria-labelledby="sgT"><div class="sgHead"><h2 id="sgT">Crie sua conta</h2><button id="sgX" type="button" aria-label="Fechar">×</button></div><p id="sgP"></p>
 <form id="sgForm" novalidate>
 <div id="sgNickBox"><label for="sgNick">Apelido</label><div class="field"><input id="sgNick" maxlength="12" placeholder="Ex.: Lobo" autocomplete="nickname" autocapitalize="words" spellcheck="false" aria-describedby="sgNickMsg"></div><p id="sgNickMsg" class="nkMsg" role="status"></p></div>
@@ -1584,6 +1584,9 @@ $('qmReal').onclick=()=>{closeQuickModes();askSensors();if(needAcc('qmReal'))ret
 /* Partida que ainda pode ser recuperada: o servidor confere e devolve o mesmo lugar, sem entrada nova. */
 function drawRejoin(){let on=false;try{on=FILAS_ON&&Date.now()-(localStorage.getItem('nh_sv_live')||0)<12e5}catch(e){}$('bRejoin').hidden=!on;$('menu').classList.toggle('live',on)}
 $('bRejoin').onclick=()=>$('qmFilas').click();drawRejoin();
+/* Indique e ganhe: sem "afiliados" no config.js continua "Em breve". */
+if(window.NH_CONFIG&&NH_CONFIG.afiliados){$('qmRefer').style.display='none';$('qmReferGo').hidden=false;$('qmRefer').closest('.qmPane').querySelector('.qmCopy p').textContent='Convide amigos e acompanhe suas comissões.'}
+$('qmReferGo').onclick=()=>{closeQuickModes();if(needAcc('qmReferGo'))return;import('./affiliate.js?v=1').then(m=>m.open()).catch(e=>{console.warn('indicações',e);nhToast('Não consegui abrir. Verifique a internet.')})};
 $('qmFilas').hidden=!FILAS_ON;
 $('qmFilas').onclick=()=>{closeQuickModes();askSensors();if(needAcc('qmFilas'))return;import('./public-arena.js?v=26').then(m=>m.open('filas')).catch(e=>{console.warn('salas públicas',e);nhToast('Não consegui abrir a arena pública. Verifique a internet.')})};
 /* Arena pública: a rede e a tela ficam em public-arena.js; aqui só o acesso ao jogo */

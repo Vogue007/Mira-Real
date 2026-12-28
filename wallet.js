@@ -41,6 +41,7 @@ W.refresh = async () => {
 W.balance = () => W.info ? Number(W.info.balance) : 0;
 W.promo = () => W.info ? Number(W.info.promo || 0) : 0;
 W.refInfo = () => rpc('ref_info');
+W.aff = (fn, args) => rpc(fn, args); // Indique e ganhe (affiliate.js)
 W.report = r => rpc('report_result', { p: r });
 W.board = scope => rpc('leaderboard', { p_scope: scope, p_limit: 50 });
 W.missions = () => rpc('missions_today');

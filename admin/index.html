@@ -128,6 +128,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:#1c2846}
       <button data-t="torneios">Torneios</button>
       <button data-t="regras">Regras e preços</button>
       <button data-t="residuos">Resíduos</button>
+      <button data-t="indicacoes" hidden>Indicações</button>
       <button data-t="registro">Registro</button>
     </nav>
   </div></header>
@@ -177,7 +178,7 @@ const KIND = { withdraw: 'Saque', withdraw_back: 'Saque devolvido', withdraw_pai
 const PROV = { stripe: 'Cartão', pix: 'Pix', usdt: 'USDT' };
 const MKIND = { duel: 'X1', team: 'Equipes', ffa: 'Todos contra todos' };
 const KEYT = { cpf: 'CPF', email: 'E-mail', phone: 'Celular', random: 'Aleatória', usdt_trc20: 'USDT TRC20' };
-const ACT = { saque_pago: 'Saque marcado como pago', saque_usdt_enviado: 'Saque USDT enviado à CoinPayments', saque_recusado: 'Saque recusado', verificacao_approved: 'Verificação aprovada', verificacao_rejected: 'Verificação recusada',
+const ACT = { indicacao_pagar: 'Pagamento de indicação iniciado', indicacao_saque: 'Saque de indicação atualizado', indicacao_estorno: 'Estorno de compra (indicações)', indicacao_revisao: 'Estorno de indicação decidido', indicacao_config: 'Configuração das indicações', saque_pago: 'Saque marcado como pago', saque_usdt_enviado: 'Saque USDT enviado à CoinPayments', saque_recusado: 'Saque recusado', verificacao_approved: 'Verificação aprovada', verificacao_rejected: 'Verificação recusada',
   verificacao_submitted: 'Verificação reaberta', partida_resolvida: 'Partida resolvida', ajuste_saldo: 'Ajuste de saldo', configuracao: 'Regras alteradas', preco_item: 'Preço alterado', sala_real_decidir: 'Sala Real decidida', sala_real_fotos: 'Fotos de sala Real vistas' };
 
 // ---------------------------------------------------------------- janela (em vez de alert/prompt)
@@ -511,9 +512,13 @@ TABS.depositos = async () => {
   view.innerHTML = `<div class="bar">${seg('st', [['all', 'Todos'], ['paid', 'Pagos'], ['pending', 'Aguardando'], ['expired', 'Expirados'], ['failed', 'Falharam']], depStatus)}</div>
   <div class="panel scroll" style="padding:4px"><table><tr><th>Quando</th><th>Jogador</th><th>Meio</th><th>Status</th><th class="n">NC</th><th class="n">Cobrado</th><th>Pago em</th><th>ID no provedor</th></tr>
     ${list.map(d => `<tr class="click" data-user="${d.user_id}"><td>${dt(d.created_at)}</td><td>${esc(d.email)}</td><td>${PROV[d.provider] || esc(d.provider)}${d.test ? ' <span class="badge b-dim">teste</span>' : ''}</td><td>${badge('d', d.status)}</td>
-      <td class="n">${num(d.coins)}</td><td class="n">${d.local_amount ? esc(d.currency || '') + ' ' + num(d.local_amount) : '–'}</td><td>${dt(d.paid_at)}</td><td class="copy" style="font-size:12px">${esc(d.provider_ref || '')}</td></tr>`).join('') || '<tr><td colspan=8 class="empty">Nenhum depósito</td></tr>'}
+      <td class="n">${num(d.coins)}</td><td class="n">${d.local_amount ? esc(d.currency || '') + ' ' + num(d.local_amount) : '–'}</td><td>${dt(d.paid_at)}</td><td class="copy" style="font-size:12px">${esc(d.provider_ref || '')}${C.afiliados && d.status === 'paid' ? ` <button class="sm" data-rev="${d.id}">Estornada</button>` : ''}</td></tr>`).join('') || '<tr><td colspan=8 class="empty">Nenhum depósito</td></tr>'}
   </table></div>`;
   onSeg('st', v => { depStatus = v; render(); });
+  view.querySelectorAll('[data-rev]').forEach(b => b.onclick = async ev => { ev.stopPropagation(); const d = list.find(x => x.id === b.dataset.rev); let out;
+    const ok = await act({ title: 'Compra devolvida ou contestada', ok: 'Desfazer comissões', danger: true, html: `<p>Compra de ${nc(d.coins)}, de ${esc(d.email)}.</p><p class="dim">Isto desfaz só as comissões do Indique e ganhe que ela gerou. Não devolve dinheiro nem mexe na carteira do comprador.</p>`, fields: [{ name: 'nc', label: 'Quantos NC foram estornados (vazio: a compra inteira)' }, { name: 'why', label: 'Motivo', type: 'textarea' }] },
+      async v => { const c = v.nc ? Math.round(+v.nc.replace(',', '.') * 100) : null; if (v.nc && !(c > 0)) throw new Error('valor inválido'); out = await rpc('aff_deposit_reversed', { p_deposit: d.id, p_key: `painel:${d.id}:${c || 'total'}`, p_reason: v.why, p_cents: c }); });
+    if (ok) toast(out === 'ignored' ? 'Essa compra não tem comissão para desfazer' : 'Comissões desfeitas'); });
   view.querySelectorAll('[data-user]').forEach(b => b.onclick = () => openUser(b.dataset.user));
 };
 
@@ -748,6 +753,36 @@ TABS.residuos = async () => {
     ${r.entries.map(l => `<tr><td>${dt(l.at)}</td><td style="font-size:12px">${esc(short(l.match))}</td><td>${int(l.entry)} NC</td><td>${int(l.players)}</td><td>+${int(l.amount)} NC</td></tr>`).join('') || '<tr><td colspan=5 class="empty">Nenhuma sobra até agora</td></tr>'}
   </table></div>`;
 };
+// ---------------------------------------------------------------- Indicações (só onde o config.js tem "afiliados")
+if (C.afiliados) document.querySelector('[data-t=indicacoes]').hidden = false;
+TABS.indicacoes = async () => {
+  if (!C.afiliados) { view.innerHTML = '<p class="empty">O programa Indique e ganhe está desligado.</p>'; return; }
+  const r = await rpc('adm_aff'); if (cur !== 'indicacoes') return;
+  const K = { cpa: 'Bônus de ativação', deposit: 'Depósitos', win: 'Vitórias privadas' }, m = c => nc(c / 100), d = v => v ? v.split('-').reverse().join('/') : '';
+  const S = { reserved: 'Reservado', processing: 'Em processamento', paid: 'Pago', failed: 'Falhou', returned: 'Devolvido', cancelled: 'Cancelado' };
+  view.innerHTML = `<p class="dim">${r.mode === 'test' ? '<b>Modo de teste: valores fictícios.</b>' : r.mode === 'off' ? '<b>Programa desligado.</b>' : r.config.manual_payouts ? '<b>Valendo. Saques pagos à mão pela equipe.</b>' : '<b>Valendo. Pedidos de saque ainda fechados.</b>'} Fuso: ${esc(r.config.tz || 'não definido')}. Política: ${esc(r.policy.name)}.</p>
+  ${r.problems.length ? `<div class="warnc">⚠ A conferência achou ${r.problems.length} diferença(s): ${r.problems.map(p => esc(p.problem + ' ' + p.ref)).join(' · ')}</div>` : '<p class="dim">Conferência com o livro-caixa: tudo fecha.</p>'}
+  <div class="panel scroll" style="padding:4px"><table><tr><th>Origem</th><th>Comissões</th><th>Valor</th><th>Estornado</th></tr>${Object.keys(K).map(k => `<tr><td>${K[k]}</td><td>${r.origins[k].count}</td><td>${m(r.origins[k].cents)}</td><td>${m(r.origins[k].reversed)}</td></tr>`).join('')}</table></div>
+  <h2>Estornos em revisão</h2><div class="panel scroll" style="padding:4px"><table><tr><th>Quando</th><th>Indicador</th><th>Origem</th><th>Valor</th><th>Motivo</th><th></th></tr>${r.reviews.map(a => `<tr><td>${dt(a.at)}</td><td>${esc(a.nick)}</td><td>${K[a.kind]}</td><td>${m(a.cents)}</td><td>${esc(a.reason)}</td><td><button class="sm" data-rv="${a.id}">Decidir</button></td></tr>`).join('') || '<tr><td colspan=6 class="empty">Nada para revisar</td></tr>'}</table></div>
+  <h2>Saques de sexta-feira</h2>${r.mode === 'real' && !r.config.manual_payouts ? '<p class="dim">O pedido de saque ainda está fechado para os jogadores.</p>' : ''}
+  <div class="cards">${r.payouts.map(p => { const real = p.mode === 'real', usdt = p.key_type === 'usdt_trc20', on = p.status === 'processing'; return `<div class="card">
+    <div class="top"><span class="amt">${real && !usdt ? brl(p.brl) : m(p.cents)}</span><span class="dim">${real && !usdt ? m(p.cents) + ' · ' : ''}${S[p.status]}${p.uncertain ? ' (conferir com o provedor)' : ''}</span><span class="dim" style="margin-left:auto">Pedido ${d(p.request_on)} · pagar em ${d(p.pay_on)}</span></div>
+    <dl class="kv"><dt>Indicador</dt><dd>${esc(p.nick)}</dd>${real ? `<dt>Nome</dt><dd>${esc(p.full_name)}</dd><dt>CPF</dt><dd>${p.cpf ? cpfFmt(p.cpf) : 'Não tem (verificado por documento)'}</dd><dt>${usdt ? 'Endereço USDT' : 'Chave Pix'}</dt><dd><span class="copy">${esc(p.pay_key)}</span> <button class="sm" data-copy="${esc(p.pay_key)}">Copiar</button></dd>` : ''}${p.provider_ref ? `<dt>Comprovante</dt><dd class="copy">${esc(p.provider_ref)}</dd>` : ''}${p.note ? `<dt>Nota</dt><dd>${esc(p.note)}</dd>` : ''}</dl>
+    ${real ? `<div class="acts">${p.status === 'reserved' && p.due ? `<button class="ok" data-start="${p.id}">Começar pagamento</button>` : ''}${on ? `<button class="ok" data-paid="${p.id}">Marquei como pago</button><button class="bad" data-fail="${p.id}">Não paguei: devolver ao saldo</button>` : ''}${p.status === 'paid' ? `<button class="sm" data-back="${p.id}">O pagamento voltou</button>` : ''}</div>` : ''}</div>`; }).join('') || '<p class="empty">Nenhum pedido</p>'}</div>`;
+  const pay = id => r.payouts.find(p => p.id === id), amt = p => p.key_type === 'usdt_trc20' ? `${num(p.cents / 100)} USDT` : brl(p.brl), who = p => `<b>${amt(p)}</b> para <b>${esc(p.full_name)}</b> (chave <span class="copy">${esc(p.pay_key)}</span>)`;
+  const on = (k, cfg, fn, ok) => view.querySelectorAll(`[data-${k}]`).forEach(b => b.onclick = async () => { const p = pay(b.dataset[k]); if (await act(cfg(p), v => fn(p, v))) toast(ok); render(); });
+  on('start', p => ({ title: 'Começar pagamento', ok: 'Travar valor e começar', html: `<p>Você vai pagar ${who(p)}.</p><p class="dim">O valor fica travado. Só envie o dinheiro depois desta etapa.</p>`, fields: [] }), p => rpc('adm_aff_pay_start', { p_id: p.id, p_cents: p.cents }), 'Agora envie o pagamento e marque como pago');
+  on('paid', p => ({ title: 'Confirmar pagamento', ok: 'Confirmar pagamento', html: `<p>Você já enviou ${who(p)}?</p><p class="dim">Isto não envia dinheiro; só registra que você pagou.</p>`, fields: [{ name: 'ref', label: 'ID do Pix (E2E) ou da transação USDT' }] }), (p, v) => rpc('aff_payout_result', { p_id: p.id, p_result: 'paid', p_ref: v.ref }), 'Saque registrado como pago');
+  on('fail', p => ({ title: 'Devolver ao saldo', ok: 'Devolver ao saldo', danger: true, html: `<p>Confirme só se o dinheiro <b>não</b> saiu. ${m(p.cents)} voltam para o saldo de comissões.</p>`, fields: [{ name: 'note', label: 'Motivo', type: 'textarea' }] }), (p, v) => rpc('aff_payout_result', { p_id: p.id, p_result: 'failed', p_note: v.note }), 'Valor devolvido ao saldo');
+  on('back', p => ({ title: 'O pagamento voltou', ok: 'Devolver ao saldo', danger: true, html: `<p>Use quando o banco devolveu o dinheiro que você enviou. ${m(p.cents)} voltam para o saldo de comissões.</p>`, fields: [{ name: 'note', label: 'Motivo', type: 'textarea' }] }), (p, v) => rpc('aff_payout_result', { p_id: p.id, p_result: 'returned', p_note: v.note }), 'Valor devolvido ao saldo');
+  view.querySelectorAll('[data-rv]').forEach(b => b.onclick = async () => {
+    const ok = await act({ title: 'Decidir estorno', ok: 'Registrar decisão', html: '<p>O valor já saiu para pagamento, então nada é descontado do saldo do indicador.</p>',
+      fields: [{ name: 'rec', label: 'O valor foi devolvido por fora (desmarcado: a empresa assume)', type: 'check' }, { name: 'note', label: 'Motivo', type: 'textarea' }] },
+      v => rpc('adm_aff_review', { p_id: +b.dataset.rv, p_action: v.rec ? 'recovered' : 'absorbed', p_note: v.note }));
+    if (ok) { toast('Decisão registrada'); render(); }
+  });
+};
+
 // ---------------------------------------------------------------- Registro
 TABS.registro = async () => {
   const list = await rpc('adm_log', { p_limit: 300 });

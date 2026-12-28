@@ -1,0 +1,39 @@
+/* Indique e ganhe (affiliate.js). Só carregado quando a tela abre. */
+#aff{background:radial-gradient(120% 60% at 50% 0,#2a1f08,#08090c 62%)}
+#aff main{background:none}
+#aff .pg{display:grid;gap:12px;align-content:start;padding-top:calc(76px + env(safe-area-inset-top));padding-bottom:max(28px,env(safe-area-inset-bottom))}
+#aff p{margin:0;font-size:15px;line-height:1.45;color:#d5dbe5}#aff small{letter-spacing:0;text-transform:none}
+#aff h1{margin:0;font:italic 700 clamp(30px,8vw,40px)/1.05 BC,sans-serif;text-transform:uppercase;letter-spacing:0;color:#fff}
+#aff .afSim{padding:8px 12px;border:1px solid #d9a441;border-radius:10px;background:#0b0c10;color:#ffdf8d;font-weight:700;text-align:center}#aff .afSim[hidden]{display:none}
+#aff button{min-height:48px;padding:0 14px;border:1px solid #ffffff3d;background:#15171d;color:#fff;font-size:16px;justify-content:center}#aff header button{padding:0}
+#aff nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}#aff nav button{padding:0 4px;font-size:14px;line-height:1.15}
+#aff nav button[aria-current],#aff .afTabs button[aria-pressed=true]{background:#ffca5c;border-color:#ffca5c;color:#1a1206}
+#aff .afGo{min-height:54px;border:0;background:linear-gradient(105deg,#ffe39a,#ffb636);color:#161308;font-size:18px;font-weight:700}
+#aff[aria-busy] button{opacity:.65}
+.afBody,.afCol{display:grid;gap:12px;align-content:start;min-width:0}
+#aff .afMsg{color:#fff;font-weight:700;overflow-wrap:anywhere}#aff .afMsg:empty{display:none}
+#aff .afSmall{font-size:14px;color:#c3cad6}#aff .afStrong{color:#ffdf8d;font-weight:700;font-size:18px}#aff .afNote{padding:10px 12px;border-radius:10px;background:#3a2c08;color:#ffdf8d}
+.afLink{display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:12px;align-items:center;padding:14px;border:1px solid #d9a44180;border-radius:12px;background:#0b0c10}
+.afLink>div:first-child{display:grid;gap:2px;min-width:0}#aff .afLink small{color:#c3cad6;font-size:14px}.afLink strong{font:italic 700 34px/1 BC,sans-serif;letter-spacing:.06em;color:#ffdf8d;user-select:text;-webkit-user-select:text}.afLink span{font-size:14px;color:#fff;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
+.afQr{padding:4px;border-radius:8px;background:#fff}.afQr svg{display:block;width:100%;height:auto}
+.afActs{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px}#aff .afActs button{min-height:50px;font-size:16px}
+.afBig{display:grid;grid-template-columns:1fr 1fr;gap:8px}.afBig div{display:grid;gap:2px;padding:12px 14px;border:1px solid #ffffff24;border-radius:12px;background:#0b0c10}.afBig .on{border-color:#ffca5c;background:#2a1f08}
+.afBig span{color:#fff;font-weight:700;font-size:15px}.afBig strong{font:italic 700 32px/1.05 BC,sans-serif;color:#ffdf8d;font-variant-numeric:tabular-nums}
+.afKinds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#aff .afKinds button{display:grid;gap:2px;align-content:space-between;justify-content:stretch;padding:10px;background:#0b0c10;border-color:#ffffff24;text-align:left}
+.afKinds span{font-size:13px;line-height:1.25;color:#fff}.afKinds strong{font:700 18px DM,sans-serif;color:#ffdf8d;white-space:nowrap;font-variant-numeric:tabular-nums}#aff .afKinds small{font-size:13px;color:#c3cad6;font-weight:400}
+.afRows{display:grid;margin:0;border:1px solid #ffffff24;border-radius:12px;background:#0b0c10;overflow:hidden}.afRows div{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:10px 14px}.afRows div+div{border-top:1px solid #ffffff14}
+.afRows dt{min-width:0;color:#c3cad6;font-size:15px}.afRows dd{flex:none;margin:0;color:#fff;font:700 16px DM,sans-serif;font-variant-numeric:tabular-nums}.afRows .sum{background:#2a1f08}.afRows .sum dt,.afRows .sum dd{color:#ffdf8d;font-weight:700}.afRows .sum dd{font-size:20px}
+.afList{display:grid;gap:8px;margin:0;padding:0;list-style:none}.afList li{display:grid;gap:10px;padding:12px 14px;border:1px solid #ffffff24;border-radius:12px;background:#0b0c10;color:#fff}.afList .none{color:#c3cad6;text-align:center}
+.afHead{display:flex;justify-content:space-between;align-items:center;gap:10px}.afHead strong{font-size:17px}#aff .afHead small{font-size:14px;color:#c3cad6}#aff .afHead .ok{color:#6dffb8;font-weight:700}
+.afBar{display:grid;grid-template-columns:1fr auto;gap:4px 10px;font-size:14px;color:#c3cad6}.afBar b{color:#fff;font-variant-numeric:tabular-nums}.afBar .track{grid-column:1/-1;height:8px;border-radius:5px;background:#ffffff1f;overflow:hidden}.afBar i{display:block;height:100%;border-radius:5px;background:#ffca5c}
+.afTabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}#aff .afTabs button{flex:none;min-height:44px;font-size:14px}
+#aff .afMove{grid-template-columns:minmax(0,1fr) auto;align-items:center}.afMove div{display:grid;gap:2px}.afMove div:last-child{justify-items:end;text-align:right}.afMove strong{font-size:16px}#aff .afMove small{font-size:13px;color:#c3cad6}.afMove b{font:700 17px DM,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}.afMove .up{color:#6dffb8}
+#aff .afMove .s-available,#aff .afMove .s-paid{color:#6dffb8}#aff .afMove .s-reserved,#aff .afMove .s-processing,#aff .afMove .s-review{color:#ffdf8d}#aff .afMove .s-reversed{color:#ff9aa4}
+.afRule{display:grid;gap:6px;padding:14px;border:1px solid #ffffff24;border-radius:12px;background:#0b0c10}#aff .afRule h2{margin:0;font:italic 700 22px/1.1 BC,sans-serif;color:#ffdf8d}
+.afTools{padding:10px 14px;border:1px dashed #d9a44199;border-radius:12px;color:#ffdf8d}.afTools summary{min-height:32px;display:flex;align-items:center;font-weight:700;cursor:pointer}.afTools>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}#aff .afTools p{font-size:14px}#aff .afTools button{min-height:44px;padding:0 6px;font-size:14px}
+#aff :focus-visible{outline:3px solid #fff;outline-offset:2px}
+@media(orientation:landscape) and (min-width:560px){
+#aff main{max-width:860px}#aff .pg{gap:8px;padding-top:calc(58px + env(safe-area-inset-top))}#aff h1{font-size:26px}#aff .afSim{padding:4px 12px;font-size:13px}#aff nav button{min-height:44px}
+.afBody:has(>.afCol){grid-template-columns:repeat(2,minmax(0,1fr))}.afCol{gap:8px}.afList:has(.afHead){grid-template-columns:repeat(2,minmax(0,1fr))}
+.afBody:has(>.afCol>.afRule){grid-template-columns:repeat(3,minmax(0,1fr))}#aff .afRule{padding:9px 11px;gap:4px}#aff .afRule h2{font-size:19px}#aff .afRule p{font-size:13px;line-height:1.32}#aff .afSmall{font-size:13px}
+}
