@@ -25,6 +25,10 @@ serve(async (req) => {
   if (body.action === "start") {
     await run("kyc_auto_can", { p_user: user.id });
     const s = await didit("/session/", { workflow_id: await workflow(), vendor_data: user.id, callback: `${siteUrl()}/?carteira=verificacao`, language: ["pt", "en", "es"].includes(body.lang) ? body.lang : undefined });
+    if ((await settings()).real_money) { // chave de teste (sandbox) da Didit simula tudo: com dinheiro de verdade, ninguém chega a começar por ela
+      const where = s.environment ?? (await didit(`/session/${s.session_id}/decision/`).catch(() => null))?.environment;
+      console.log("didit: ambiente", where ?? "não informado"); if (where === "sandbox") throw new Error("A verificação ainda não está pronta. Tente de novo mais tarde.");
+    }
     await run("kyc_auto_begin", { p_session: s.session_id, p_user: user.id });
     if (!/^https:\/\/([a-z0-9-]+\.)*didit\.me\//.test(s.url)) throw new Error("endereço de verificação inesperado");
     return json({ url: s.url });
