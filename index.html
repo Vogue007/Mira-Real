@@ -995,7 +995,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
   </div>
 </section>
 
-<script src="i18n.js?v=maps30"></script>
+<script src="i18n.js?v=maps31"></script>
 <script src="ar-calibration.js"></script>
 <script src="holo.js"></script>
 <script src="clip.js?v=2"></script>
@@ -1003,7 +1003,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 <script src="nh-hud.js?v=1"></script>
 <script src="countries.js"></script>
 <script src="assets/vendor/qrcode.js"></script>
-<script type="module" src="wallet.js?v=5"></script>
+<script type="module" src="wallet.js?v=6"></script>
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.4/dist/mqtt.min.js"></script>
 <script>
 {
@@ -2645,10 +2645,13 @@ let wdInfo=null,wdKeyEdit=false,wdCodeSent=false,wdDoc=null; // wdDoc: escolheu 
 const KTYPE={cpf:'CPF',email:'E-mail',phone:'Telefone',random:'Chave aleatória',usdt_trc20:'Carteira USDT TRC20'},WST={requested:'Em análise',paid:'Pago',rejected:'Recusado',cancelled:'Cancelado'};
 function el(h){const t=document.createElement('template');t.innerHTML=h.trim();return t.content.firstElementChild}
 function fld(id,label,attrs){return '<div><label for="'+id+'">'+label+'</label><div class="field"><input id="'+id+'" '+(attrs||'')+'></div></div>'}
-async function drawWd(){const W=NW(),box=$('wWdBody');if(!W||!W.user||!W.wdInfo)return;
+addEventListener('nhkyc',()=>drawWd());
+async function drawWd(again){const W=NW(),box=$('wWdBody');if(!W||!W.user||!W.wdInfo)return;
   try{wdInfo=await W.wdInfo()}catch(e){$('wErr3').textContent=e.message;return}
   const i=wdInfo,parts=[];box.replaceChildren();$('wErr3').textContent='';
   const sent=()=>{nhToast('Dados enviados. A equipe vai conferir e liberar.');drawWd()},turned=n=>{if(i.kyc&&i.kyc.note){n.prepend(el('<p class="note"></p>'));n.firstChild.textContent='Verificação recusada: '+i.kyc.note}return n};
+  if(!i.kyc||i.kyc.status!=='approved'){let m,s;try{m=await import('./kyc-auto.js?v=1');s=await m.state(W)}catch(e){}
+    if(s&&s.on){if(s.status==='approved'){if(!again)return drawWd(true)}else{box.replaceChildren(m.card(W,s,{el,fail:t=>{$('wErr3').textContent=t}}));$('wErr3').textContent=s.error||'';return}}}
   if((!i.kyc||i.kyc.status==='rejected')&&(wdDoc??(!!W.contact&&W.contact.country!=='BR'))){
     try{const m=await import('./kyc-doc.js?v=1');box.replaceChildren(turned(m.form(W,{el,fld,done:sent,cpf:()=>{wdDoc=false;drawWd()},fail:t=>{$('wErr3').textContent=t}})))}
     catch(e){$('wErr3').textContent='Não consegui abrir a verificação. Verifique a internet e tente de novo.'}
@@ -2747,7 +2750,7 @@ $('wDep').onclick=async e=>{const b=e.target.closest('[data-p]');const W=NW();if
     $('wPay').appendChild(box)}
   catch(err){$('wErr2').textContent=err.message}finally{btns.forEach(x=>x.disabled=false)}};
 {const q=new URLSearchParams(location.search).get('carteira');if(q){history.replaceState(null,'',location.pathname+location.hash);
-  setTimeout(()=>{if(prof){openWallet();nhToast(q==='ok'?'Pagamento recebido. O saldo aparece em instantes.':'Pagamento cancelado.')}},400)}}
+  setTimeout(()=>{if(prof){openWallet();if(q==='verificacao')$('wWdBody').scrollIntoView({block:'center'});else nhToast(q==='ok'?'Pagamento recebido. O saldo aparece em instantes.':'Pagamento cancelado.')}},400)}}
 
 /* ---- desafio na sala ---- */
 function betMath(kind,amount,rake,size){const r=rake==null?.2:Number(rake);
