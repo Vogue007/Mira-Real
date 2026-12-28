@@ -19,11 +19,11 @@ export const texts = {
   mine: () => L('Gravação real da sua tela na última eliminação.', 'Real recording of your screen at your last elimination.', 'Grabación real de tu pantalla en tu última eliminación.'),
   theirs: () => L('Gravação real da tela de quem te eliminou:', 'Real recording of the screen of who eliminated you:', 'Grabación real de la pantalla de quien te eliminó:'),
   replay: () => L('Reconstrução aproximada, sem som, só com o que você podia ver.', 'Approximate reconstruction, without sound, showing only what you could see.', 'Reconstrucción aproximada, sin sonido, solo con lo que podías ver.'),
-  kill: (name, got, pot) => `${L('Você eliminou', 'You eliminated', 'Eliminaste a')} ${name} · +${nc(got)} · ${L('Acumulado', 'Total held', 'Acumulado')}: ${pts(pot)}`,
+  kill: (name, got, pot) => `${L('Você eliminou', 'You eliminated', 'Eliminaste a')} ${name} · <b class="cash">+$${pts(got)}</b> · ${L('Acumulado', 'Total held', 'Acumulado')}: <b class="cash">$${pts(pot)}</b>`,
 };
-export function hud(m) { // vivos no lugar da contagem de jogadores; o tempo é o relógio do jogo
+export function hud(m, sum) { // sum: o acumulado já escrito com $ // vivos no lugar da contagem de jogadores; o tempo é o relógio do jogo
   if (m.al != null) window.NHUD.people($('alive'), m.al, 0);
-  window.NHUD.points($('pubHud'), { value: pts(m.pot), unit: PAY ? 'NC' : L('NC TESTE', 'TEST NC', 'NC PRUEBA'), label: L('ABATES', 'KILLS', 'BAJAS'), list: String(m.k ?? 0), say: L('Acumulado provisório', 'Provisional total', 'Acumulado provisional') }); // ainda em disputa: não é saldo
+  window.NHUD.points($('pubHud'), { value: sum, unit: PAY ? '' : L('NC TESTE', 'TEST NC', 'NC PRUEBA'), label: L('ABATES', 'KILLS', 'BAJAS'), list: String(m.k ?? 0), say: L('Acumulado provisório', 'Provisional total', 'Acumulado provisional') }); // ainda em disputa: não é saldo
 }
 const clock = ms => { const s = Math.floor(ms / 1000); return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; };
 const set = (el, t) => { if (el.textContent !== t) el.textContent = t; };
@@ -44,7 +44,6 @@ export function videoButton(state) {
 }
 // Empate: dois ou mais que se eliminaram no mesmo instante dividem a soma por igual. A sobra existe só quando a conta não é exata.
 const tied = o => { const n = o.group > 2 ? o.group : 2, rest = o.sum ? o.sum - o.result * n : 0; return `${L('Eliminação simultânea.', 'Simultaneous elimination.', 'Eliminación simultánea.')} ${n > 2 ? L(`${n} jogadores se eliminaram ao mesmo tempo, e a soma foi dividida por igual.`, `${n} players eliminated each other at the same time, and the total was split equally.`, `${n} jugadores se eliminaron al mismo tiempo, y la suma se dividió por igual.`) : L('Vocês dois se eliminaram ao mesmo tempo, e a soma foi dividida por igual.', 'You eliminated each other at the same time, and the total was split equally.', 'Se eliminaron al mismo tiempo, y la suma se dividió por igual.')}${rest > 0 ? ' ' + L(`Sobra para o caixa da empresa: ${nc(rest)}.`, `Left over for the company: ${nc(rest)}.`, `Sobra para la caja de la empresa: ${nc(rest)}.`) : ''}`; };
-export const tag = v => `${pts(v)} NC`;
 
 // o: { how: 'out' | 'last' | 'time' | 'draw' | 'review' | 'cancelled', result, start, kills, lost, by, nade, balance, entry, clip }
 export function result(o, act, sfx, char) {
