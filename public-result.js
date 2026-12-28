@@ -6,6 +6,7 @@ let stopMusic = null, raf = 0;
 export function hideResult() { cancelAnimationFrame(raf); raf = 0; stopMusic?.(); stopMusic = null; $('pubResult')?.remove(); }
 
 // unit: 'NC' no Desafio modo Real; sem ele, pontos.
+// into: id da tela que recebe o resultado (padrão 'pub'); text: troca textos { title, sub, label, again, close }.
 // r: { kind: 'win' | 'safe' | 'lose', prize, entry, kills, fee, balance, by, nade, clip }; act: { again, clip, close }
 export function showResult(r, act, sfx, char) {
   hideResult(); const win = r.kind === 'win', lose = r.kind === 'lose', box = document.createElement('div');
@@ -16,13 +17,14 @@ export function showResult(r, act, sfx, char) {
 <div class="prPrize"><span id="prLabel"></span><strong id="prValue">0</strong><small id="prUnit">pontos de demonstração</small></div>
 <dl><div><dt>Eliminações</dt><dd id="prKills"></dd></div><div><dt>Entrada</dt><dd id="prEntry"></dd></div><div id="prFeeBox"><dt>Taxa de 20%</dt><dd id="prFee"></dd></div><div><dt>Saldo</dt><dd id="prBalance"></dd></div></dl>
 <div class="prActs"><button type="button" class="gold" id="prAgain">Entrar de novo</button><button type="button" id="prClip"></button><button type="button" id="prClose">Escolher outra arena</button></div></div>`;
-  $('pub').appendChild(box); box.querySelector('img').src = `assets/cards/${char}_s.webp`;
+  $(r.into || 'pub').appendChild(box); box.querySelector('img').src = `assets/cards/${char}_s.webp`;
   if (r.unit) $('prUnit').textContent = r.unit;
   $('prTitle').textContent = win ? 'VITÓRIA' : lose ? 'ELIMINADO' : 'VOCÊ SOBREVIVEU';
   $('prSub').textContent = win ? (r.last ? 'Você foi o último em pé.' : 'Você terminou a rodada em pé.') : lose ? (r.nade ? 'Granada de ' : 'Quem te eliminou: ') + r.by : 'A rodada acabou e sua entrada voltou.';
   $('prLabel').textContent = win ? 'Prêmio' : lose ? 'Você perdeu' : 'Devolvido';
   $('prKills').textContent = r.kills ?? 0; $('prKills').parentNode.hidden = r.kills == null; // servidor antigo não informa
   $('prEntry').textContent = pts(r.entry); $('prFee').textContent = pts(r.fee || 0); $('prFeeBox').hidden = !r.fee; $('prBalance').textContent = pts(r.balance);
+  for (const [k, i] of [['title', 'prTitle'], ['sub', 'prSub'], ['label', 'prLabel'], ['again', 'prAgain'], ['close', 'prClose']]) if (r.text?.[k]) $(i).textContent = r.text[k];
   clipButton(r.clip); $('prClip').onclick = act.clip; $('prClose').onclick = act.close; $('prAgain').onclick = act.again;
   $('prAgain').disabled = r.balance < r.entry;
   const value = $('prValue'), sign = r.sign ?? (win ? '+' : lose ? '−' : ''), end = t => value.textContent = sign + pts(t);

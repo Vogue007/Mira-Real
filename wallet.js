@@ -56,6 +56,9 @@ W.tournList = () => rpc('tourn_list');
 W.rgInfo = () => rpc('rg_info');
 W.rgLimit = v => rpc('rg_set_limit', { p_limit: v });
 W.rgPause = d => rpc('rg_pause', { p_days: d });
+// Salas em modo Real com câmera: prêmios em conferência e resposta de quem perdeu
+W.roomMine = () => rpc('room_real_mine');
+W.roomAnswer = (match, ok, note) => after(rpc('room_real_answer', { p_match: match, p_ok: ok, p_note: note || null }));
 W.paidWeek = () => rpc('paid_week');
 W.contest = async (match, note, clip) => {
   let path = null;
