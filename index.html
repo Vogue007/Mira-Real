@@ -714,8 +714,8 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 <form id="wLogin" hidden novalidate>
 <div><h2>Criar conta ou entrar</h2><p>Primeira vez? Digite seu e-mail: a conta é criada na hora, sem senha.</p></div>
 <div><label for="wEmail">E-mail</label><div class="field"><input id="wEmail" type="email" autocomplete="email" inputmode="email" placeholder="voce@email.com"></div></div>
-<div id="wCodeBox" hidden><p id="wSent">Enviamos um link de acesso para o seu e-mail. Abra o e-mail neste celular e toque no link para entrar.</p><label for="wCode">Se o e-mail trouxer um código, digite aqui</label><div class="field"><input id="wCode" inputmode="numeric" maxlength="10" autocomplete="one-time-code" placeholder="123456"></div></div>
-<button class="gold" type="submit" id="wSend">Receber link de acesso</button>
+<div id="wCodeBox" hidden><p id="wSent">Enviamos um código para o seu e-mail.</p><label for="wCode">Digite o código</label><div class="field"><input id="wCode" inputmode="numeric" maxlength="10" autocomplete="one-time-code" placeholder="123456"></div></div>
+<button class="gold" type="submit" id="wSend">Receber código</button>
 <div role="alert" id="wErr"></div>
 <p>Sua conta guarda a carteira e funciona em qualquer celular.</p>
 </form>
@@ -1003,7 +1003,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 <script src="nh-hud.js?v=1"></script>
 <script src="countries.js"></script>
 <script src="assets/vendor/qrcode.js"></script>
-<script type="module" src="wallet.js?v=2"></script>
+<script type="module" src="wallet.js?v=3"></script>
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.4/dist/mqtt.min.js"></script>
 <script>
 {
@@ -1122,7 +1122,7 @@ function openSign(act,mode='new',note=''){const W=NW(),semNome=!!(W&&W.user&&W.i
   drawSign();if(!$('signDlg').open)$('signDlg').showModal();if(SG.step!=='code'&&SG.step!=='contact'&&SG.mode==='new'&&$('sgNick').value&&W?.ready)sgNick.check()}
 function drawSign(){const W=NW(),code=SG.step==='code',nick=SG.step==='nick',ctc=SG.step==='contact',login=SG.mode==='login'&&!nick&&!ctc,on=!!(W&&W.ready),load=on&&!!W.user&&!W.info;
   $('sgT').textContent=ctc?(SG.edit?'Seus dados':'Complete sua conta'):nick?'Escolha seu apelido':code?'Confira seu e-mail':login?'Entrar na conta':'Crie sua conta';
-  $('sgP').textContent=ctc?(SG.edit?'Mantenha seu contato atualizado.':'Faltam só estes dados para jogar.'):nick?'O apelido é só seu: ninguém mais no jogo pode usar o mesmo.':code?'Digite o código que enviamos para '+SG.email+' ou toque no link do e-mail.':login?'Digite o e-mail da sua conta. Você recebe um código para entrar, sem senha.':(SG.note?SG.note+' ':'')+'O apelido é só seu e fica guardado na conta. Você pode trocar uma vez depois.';
+  $('sgP').textContent=ctc?(SG.edit?'Mantenha seu contato atualizado.':'Faltam só estes dados para jogar.'):nick?'O apelido é só seu: ninguém mais no jogo pode usar o mesmo.':code?'Digite o código que enviamos para '+SG.email+'.':login?'Digite o e-mail da sua conta. Você recebe um código para entrar, sem senha.':(SG.note?SG.note+' ':'')+'O apelido é só seu e fica guardado na conta. Você pode trocar uma vez depois.';
   $('sgNickBox').hidden=code||login||ctc;$('sgCtcBox').hidden=code||login||nick;$('sgMailBox').hidden=code||nick||ctc;$('sgCodeBox').hidden=!code;
   $('sgGo').disabled=SG.busy||!on||load;$('sgGo').textContent=!W?'Sem conexão':!on||load?'Conectando…':SG.busy?'Aguarde…':code?'Entrar':ctc?'Salvar':nick?'Salvar apelido':login?'Receber código':'Criar conta';
   $('sgResend').hidden=!code;$('sgSwap').hidden=nick||ctc;$('sgSwap').textContent=code?'Usar outro e-mail':login?'Criar conta':'Já tenho conta';
@@ -1311,10 +1311,20 @@ $('bJoin').onclick=()=>{if(needAcc('bJoin'))return;readName();const code=$('join
     if(Date.now()-hostSeen>20000&&room.state!=='ended'){menuErr('A conexão com o dono da sala caiu.');leave()}},3000);
 };
 function lobbyErr(t){$('lobbyErr').textContent=t}
+/* Salas em modo Real (servidor próprio, NC da carteira): só onde o config.js tem salasReal. Código de 6 letras = Real, de 4 = Treino. */
+const SALAS=window.NH_CONFIG&&NH_CONFIG.salasReal||null;
+if(SALAS){const salas=fn=>import('./real-rooms.js?v=4').then(fn).catch(e=>{console.warn('salas',e);nhToast('Não consegui abrir as salas do modo Real. Verifique a internet.')}),free=$('bCreate').onclick,join=$('bJoin').onclick;
+  $('joinCode').maxLength=6;
+  $('bCreate').onclick=()=>{if(!needAcc('bCreate'))salas(m=>m.choose(free))};
+  $('bJoin').onclick=()=>{const c=$('joinCode').value.trim().toUpperCase();if(c.length===6){if(!needAcc('bJoin'))salas(m=>m.enter(c));return}if(c.length===4)return join();menuErr('Digite o código da sala: 4 letras no Treino, 6 no Real.')};
+  try{const at=+sessionStorage.getItem('nh_sala');if(at&&Date.now()-at<6e5)whenAcc(()=>{if(!running)salas(m=>m.open())})}catch(e){}
+  /* Desafio com NC: a arena aberta (se houver) ou o desafio privado, com convites */
+  setTimeout(()=>{const b=$('qmReal'),arena=NH_CONFIG.arenaReal?b.onclick:null;b.hidden=false;b.textContent='Escolher desafio';document.querySelector('.qmPane[data-m=qmReal] p').textContent='Escolha o valor, o mapa e chame seu time: de 1x1 a 5x5.';b.onclick=()=>{closeQuickModes();askSensors();if(!needAcc('qmReal'))salas(m=>m.gate(arena))}});
+  whenAcc(()=>import('./challenge-invites.js?v=2').then(m=>m.start(card=>salas(r=>r.accept(card)))).catch(e=>console.warn('convites',e)))}
 // convite por link: .../#FX5L entra direto na sala (quem ainda não tem conta cria antes)
 let pendingJoin='';
 function autoJoin(){if(!pendingJoin||!prof)return;const c=pendingJoin;pendingJoin='';$('joinCode').value=c;setTimeout(()=>{if(!room.code&&!$('bJoin').disabled)$('bJoin').click()},150)}
-{const h=location.hash.slice(1).toUpperCase();if(/^[A-Z0-9]{4}$/.test(h)){$('joinCode').value=h;pendingJoin=h;
+{const h=location.hash.slice(1).toUpperCase();if((SALAS?/^([A-Z0-9]{4}|[A-Z0-9]{6})$/:/^[A-Z0-9]{4}$/).test(h)){$('joinCode').value=h;pendingJoin=h;
   whenAcc(()=>{if(prof)autoJoin();else{pendingJoin='';openSign('bJoin','new','Você foi chamado para a sala '+h+'.')}})}}
 function inviteUrl(){return location.origin+location.pathname+'#'+room.code}
 function clientRecv(d){
@@ -1397,7 +1407,7 @@ function onRoom(){
       d.querySelector('.avatar').textContent=Array.from(p.name||'?')[0].toUpperCase();d.querySelector('strong').textContent=p.name;
       d.querySelector('span').textContent=i===0?(p.id===me.id?'Dono (você)':'Dono'):(p.id===me.id?'Você':'');return d}));
     const arena=room.world==='arena';[...$('worlds').children].forEach(b=>{b.setAttribute('aria-pressed',b.dataset.world===(room.world||'ar'));b.disabled=!isHost||!!room.wager});
-    $('worldInfo').textContent=arena?'Mapa 3D, sem câmera: ande com o dedo esquerdo e mire com o direito. Desafios com NeewCoins na Arena chegam em breve.':room.wager?'Desafios com NeewCoins usam a câmera.':'';
+    $('worldInfo').textContent=arena?'Mapa 3D, sem câmera: ande com o dedo esquerdo e mire com o direito.'+(SALAS?'':' Desafios com NeewCoins na Arena chegam em breve.'):room.wager?'Desafios com NeewCoins usam a câmera.':'';
     drawMaps();drawChars();drawArCal();
     [...$('modes').children].forEach(b=>{b.setAttribute('aria-pressed',b.dataset.m===room.mode);b.disabled=!isHost||!!room.wager});
     [...$('times').children].forEach(b=>{b.setAttribute('aria-pressed',+b.dataset.t===room.time);b.disabled=!isHost});
@@ -1575,7 +1585,9 @@ window.NHG={openWallet:()=>openWallet(),
   down(by){myHp=0;drawHp();groan(me.id,myChar(),.85,true);firing=false;const p=room.players.find(x=>x.id===me.id);if(p)p.alive=false;status(by?'VOCÊ CAIU · '+by+' te acertou':'VOCÊ CAIU',4000);$('vm').classList.add('hide');$('game').classList.add('dead')},
   ammo(k,n){const I=inv[k];if(!I||reloading&&k===wp||I.ammo===n)return;I.ammo=Math.max(0,Math.min(WEAPONS[k].mag,n));drawAmmo()},
   kit(inv0,n){for(const k in inv){const v=inv0[k];if(v){inv[k].ammo=Math.max(0,Math.min(WEAPONS[k].mag,v[0]));inv[k].mags=v[1]}}drawAmmo();drawWbar();this.nades(n)}, // munição devolvida pelo servidor a quem reconectou
-  nades(n){nades=n;$('nadeN').textContent=n},myFile:()=>(CHARS.find(c=>c[0]===myChar())||CHARS[0])[2],
+  nades(n){nades=n;$('nadeN').textContent=n},
+  revive(){const p=room.players.find(x=>x.id===me.id);if(p)p.alive=true;firing=false;reloading=false;nhReloadToken++;myHp=MAX_HP;drawHp();nhResetCombat();$('game').classList.remove('dead');$('vm').classList.remove('hide');resetInv();drawAmmo();drawWbar();$('nadeN').textContent=nades}, // nova rodada das salas Real
+  stock(list){Object.keys(WEAPONS).forEach((k,i)=>{if(list[i])[inv[k].ammo,inv[k].mags]=list[i]});drawAmmo();drawWbar()},myFile:()=>(CHARS.find(c=>c[0]===myChar())||CHARS[0])[2],
   sfx(){return audio()&&{ac,bus:fxBus,verb,noise:noiseBuf}},
   loot(mags){let c=0;for(const k in inv){const n=mags[k]|0;inv[k].mags+=n;c+=n}drawAmmo();drawWbar();status('+'+c+' carregadores',1600);lootSnd();deviceVibrate([30,30,60])},
   groan:groanOf,confirm:(head,kill,dmg)=>nhConfirmImpact(head,kill,dmg,true),drawAlive};
@@ -1646,7 +1658,7 @@ async function startGame(){
   setTimeout(async()=>{if(!running||generation!==gameGeneration||isArena())return;
     if(!solo)try{await load3D()}catch(e){}
     if(!running||generation!==gameGeneration||isArena())return;
-    window.CLIP&&CLIP.start(null);
+    if(!pubLink)window.CLIP&&CLIP.start(null);
   },cameraMobile()?1600:0);
 }
 function loadScript(src){return new Promise((ok,no)=>{if(document.querySelector(`script[src="${src}"]`))return ok();const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('não carregou '+src));document.head.appendChild(s)})}
@@ -1679,6 +1691,10 @@ function targetAtCenter(){
 }
 const arSamples=new WeakMap();
 function arSample(d){if(!arSamples.has(d))arSamples.set(d,sampleShirt(d));return arSamples.get(d)}
+// recorte da pessoa na mira: prova do acerto nas salas em modo Real
+const camShot=document.createElement('canvas');
+function camPhoto(d){const[x,y,w,h]=d.bbox;camShot.height=176;camShot.width=Math.max(56,Math.min(140,Math.round(176*w/h)));
+  try{camShot.getContext('2d').drawImage(video,x,y,w,h,0,0,camShot.width,camShot.height);return camShot.toDataURL('image/jpeg',.6).split(',')[1]}catch(e){return null}}
 function sampleShirt(d){ // cor média do tronco (35%–60% da altura, meio da largura)
   const[bx,by,bw,bh]=d.bbox;samp.width=16;samp.height=16;
   try{sg.drawImage(video,bx+bw*.3,by+bh*.35,bw*.4,bh*.25,0,0,16,16);const px=sg.getImageData(0,0,16,16).data;let r=0,gg=0,b=0;for(let i=0;i<px.length;i+=4){r+=px[i];gg+=px[i+1];b+=px[i+2]}const n=px.length/4;return[r/n|0,gg/n|0,b/n|0]}catch(e){return null}
@@ -1714,7 +1730,7 @@ function frame(){
 function tryFire(){
   if(trainingLoading)return;
   const W=WEAPONS[wp],I=inv[wp],now=performance.now();if(reloading||now-lastShot<W.rate)return;
-  if(!myAlive()){return}
+  if(!myAlive()||pubLink&&pubLink.frozen){return}
   if(!W.auto&&fireHeld)return;fireHeld=true;
   if(I.ammo<=0){status('Sem munição — recarregue',900);click();if(I.mags>0)reload();return}
   lastShot=W.auto&&now-lastShot<W.rate*2?lastShot+W.rate:now;I.ammo--;drawAmmo();bang(wp); // automáticas: mantém a cadência certa mesmo com quadros irregulares
@@ -1727,7 +1743,8 @@ flash();vmAnim('fire',wp==='sniper'?450:W.auto?Math.min(90,W.rate):130);shotFeed
       else{prof.stats.hits++;MS.hits++;sendHost({t:'shot',w:wp,to:r.id,head:r.head,o:r.o,d:r.d})}}
     if(I.ammo===0&&I.mags>0)setTimeout(()=>{if(running&&inv[wp]===I&&I.ammo===0)reload()},250);return}
   const t=targetAtCenter();
-  if(t){const head=(innerHeight/2-t.y)<t.h*.18;const dmg=head?W.head:W.body;
+  if(pubLink)pubLink.cam(wp,t&&camPhoto(t.d)); // sala Real: o servidor confere a foto e decide o acerto
+  else if(t){const head=(innerHeight/2-t.y)<t.h*.18;const dmg=head?W.head:W.body;
     if(solo){nhConfirmImpact(head,false,dmg,false);pops.push({txt:String(dmg),x:innerWidth/2+(Math.random()*30-15),y:t.y+20,t:now,big:head});nhImpactSparks(now);soloStats.hits++}else{prof.stats.hits++;MS.hits++;sendHost({t:'shot',w:wp,head,to:t.to,rgb:t.rgb,...aimInfo(t.h)})}}
   else tryGrab();
   if(I.ammo===0&&I.mags>0)setTimeout(()=>{if(running&&inv[wp]===I&&I.ammo===0)reload()},250);
@@ -2601,7 +2618,7 @@ drawWalletRow();
 function openWallet(){const cur=document.querySelector('.screen.on');walletFrom=cur&&cur.id!=='wallet'?cur.id:'menu';show('wallet');$('wallet').scrollTop=0;
   $('wPay').innerHTML='';$('wErr2').textContent='';drawWallet();const W=NW();if(W&&W.user){W.refresh();drawHist();drawRg();wdKeyEdit=false;wdCodeSent=false;drawWd()}}
 function drawWallet(){const W=NW();$('wOff').hidden=!!W;$('wLogin').hidden=!W||!!W.user;$('wMain').hidden=!W||!W.user;
-  if(!W||!W.user){$('wCodeBox').hidden=!wEmailSent;$('wSend').textContent=wEmailSent?'Entrar com o código':'Receber link de acesso';return}
+  if(!W||!W.user){$('wCodeBox').hidden=!wEmailSent;$('wSend').textContent=wEmailSent?'Entrar com o código':'Receber código';return}
   const i=W.info||{};$('wWho').textContent=W.user.email||'';$('wBig').textContent=nc(i.balance);$('wNx').textContent=nc(i.promo||0);
   $('wMode').textContent=i.real_money?'Saldo em dólares (1 NC = US$ 1)':'Moedas de teste, sem valor em dinheiro';
   if(!i.real_money){const t=document.createElement('span');t.className='test';t.textContent='TESTE';$('wMode').appendChild(t)}
@@ -2609,7 +2626,7 @@ function drawWallet(){const W=NW();$('wOff').hidden=!!W;$('wLogin').hidden=!W||!
 $('bWallet').onclick=openWallet;
 $('wBack').onclick=()=>{if(walletFrom==='lobby'&&room.code){enterLobby()}else show(walletFrom==='lobby'?'menu':walletFrom)};
 $('wLogin').onsubmit=async e=>{e.preventDefault();const W=NW();if(!W)return;$('wErr').textContent='';const b=$('wSend');b.disabled=true;
-  try{if(!wEmailSent){const em=$('wEmail').value.trim();if(!/^\S+@\S+\.\S+$/.test(em))throw new Error('Digite um e-mail válido.');await W.sendCode(em);wEmailSent=em;nhToast('Link enviado para '+em)}
+  try{if(!wEmailSent){const em=$('wEmail').value.trim();if(!/^\S+@\S+\.\S+$/.test(em))throw new Error('Digite um e-mail válido.');await W.sendCode(em);wEmailSent=em;nhToast('Código enviado para '+em)}
     else{const c=$('wCode').value.trim();if(c.length<6)throw new Error('Digite o código que chegou no e-mail.');await W.verify(wEmailSent,c);wEmailSent='';$('wCode').value=''}}
   catch(err){$('wErr').textContent=err.message}finally{b.disabled=false;drawWallet()}};
 $('wEmail').oninput=()=>{if(wEmailSent){wEmailSent='';drawWallet()}};
@@ -2619,7 +2636,7 @@ const KIND={withdraw:'Saque',withdraw_back:'Saque devolvido',adjust:'Ajuste',bon
 async function drawHist(){const W=NW();if(!W||!W.user)return;let h;try{h=await W.history()}catch(e){return}
   if(!h||!h.length){const p=document.createElement('p');p.textContent='Sem movimentações ainda.';$('wHist').replaceChildren(p);return}
   $('wHist').replaceChildren(...h.map(r=>{const d=document.createElement('div'),v=Number(r.amount),mt=r.meta||{};
-    const what=(KIND[r.kind]||r.kind)+(mt.name?': '+mt.name:mt.kind==='arena'?' · Desafio modo Real':mt.code?' · sala '+mt.code:'')+(mt.provider?' · '+(PROV[mt.provider]||mt.provider):'');
+    const what=(r.kind==='prize'&&v<0?'Taxa de administração':KIND[r.kind]||r.kind)+(mt.name?': '+mt.name:mt.kind==='arena'?' · Desafio modo Real':mt.code?' · sala '+mt.code:'')+(mt.provider?' · '+(PROV[mt.provider]||mt.provider):'');
     d.innerHTML='<span></span><b></b>';d.querySelector('span').textContent=new Date(r.created_at).toLocaleDateString(window.NHI18N?NHI18N.locale:'pt-BR',{day:'2-digit',month:'2-digit'})+' · '+what;
     const b=d.querySelector('b');b.textContent=(v>0?'+':'')+nc(v);b.className=v>0?'in':'out';return d}))}
 /* ---- saque (KYC + chave Pix + pedido) ---- */
@@ -2731,7 +2748,7 @@ function betText(w){const m=betMath(w.kind,w.amount,w.rake,w.slots),pc=Math.roun
 function wagerSlots(){const w=room.wager;return!w?MAX_PLAYERS:w.kind==='duel'?2:w.kind==='team'?w.slots:MAX_PLAYERS}
 function wagerReady(){const w=room.wager;if(!w)return true;const n=room.players.length;
   return room.players.every(p=>w.paid&&w.paid[p.id])&&(w.kind==='duel'?n===2:w.kind==='team'?n===w.slots:n>=2)}
-function drawBet(){const W=NW(),w=room.wager,box=$('betBox');box.hidden=!W||solo||room.state!=='lobby'||room.world==='arena';if(box.hidden)return;
+function drawBet(){const W=NW(),w=room.wager,box=$('betBox');box.hidden=!W||solo||room.state!=='lobby'||room.world==='arena'||!!SALAS;if(box.hidden)return;
   [...$('bets').children].forEach(b=>{b.setAttribute('aria-pressed',(w?w.kind:betPick)===b.dataset.b);b.disabled=!isHost||!!w});
   $('betCfg').hidden=!isHost||!!w||!betPick;
   $('betSize').hidden=w?w.kind!=='team':!isHost||betPick!=='team';
