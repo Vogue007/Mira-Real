@@ -45,6 +45,16 @@ export async function readCoins(req: Request) {
   return { coins, body, s };
 }
 
+// Taxa da compra (settings.buy_fee), somada ao valor dos NC. A página manda a taxa que mostrou: se for outra, nada é cobrado.
+export async function buyFee(coins: number, body: { fee?: unknown }) {
+  const { data, error } = await admin().from("settings").select("buy_fee").single();
+  if (error) throw error;
+  const rate = Number(data.buy_fee);
+  if (Math.abs(rate - Number(body.fee ?? 0)) > 1e-9) throw new Error("O preço mudou. Feche e abra o jogo de novo para ver a taxa antes de pagar.");
+  const fee = Math.round(coins * rate * 100) / 100;
+  return { fee, total: Math.round((coins + fee) * 100) / 100 };
+}
+
 // Cotação do dólar do dia (PTAX venda do Banco Central), guardada em fx_rates.
 export async function usdBrl(): Promise<number> {
   const db = admin();

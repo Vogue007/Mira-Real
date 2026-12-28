@@ -548,7 +548,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 .nh .pay code{font-size:12px;word-break:break-all;color:#cfe0ff;user-select:all;-webkit-user-select:all}
 .nh .pay button{width:100%}
 .nh .wd{display:grid;gap:12px}.nh .wd form{display:grid;gap:12px}.nh .wd label{font-size:13px;color:#aab6c8}.nh .wd .field input,.nh .wd .field select{flex:1;background:none;border:0;color:inherit;font:inherit;min-width:0}.nh .wd .field select option{color:#000}
-.nh .wd{background:#0a121fcc;border:1px solid #33415a;border-radius:12px;padding:14px}.nh .wd .kfoto{display:grid;gap:6px}.nh .wd .kfoto input{width:100%;min-height:44px;font-size:13px;color:inherit}.nh .wd .kfoto small{font:400 13px/1.35 DM;letter-spacing:0;text-transform:none;color:#aab6c8}.nh .wd [hidden]{display:none}.nh .wd .chk{display:flex;gap:10px;align-items:center;font-size:13px;color:#d8e0ea}.nh .wd .chk input{width:20px;height:20px;flex:0 0 20px;min-height:0;padding:0;margin:0;accent-color:var(--gold)}.nh .wd .note{font-size:13px;color:#aab6c8;margin:0}.nh .wd .row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.nh .wd{background:#0a121fcc;border:1px solid #33415a;border-radius:12px;padding:14px}.nh .kfee{display:grid;gap:8px;margin:0}.nh .kfee div{display:flex;justify-content:space-between;gap:12px;font-size:14px}.nh .kfee dt{color:#aab6c8;white-space:nowrap}.nh .kfee dd{margin:0;text-align:right;font-weight:700}.nh .kfee div:last-child{border-top:1px solid #33415a;padding-top:8px;font-size:16px}.nh .wd .kfoto{display:grid;gap:6px}.nh .wd .kfoto input{width:100%;min-height:44px;font-size:13px;color:inherit}.nh .wd .kfoto small{font:400 13px/1.35 DM;letter-spacing:0;text-transform:none;color:#aab6c8}.nh .wd [hidden]{display:none}.nh .wd .chk{display:flex;gap:10px;align-items:center;font-size:13px;color:#d8e0ea}.nh .wd .chk input{width:20px;height:20px;flex:0 0 20px;min-height:0;padding:0;margin:0;accent-color:var(--gold)}.nh .wd .note{font-size:13px;color:#aab6c8;margin:0}.nh .wd .row{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .nh .wtl{flex:1 0 100%;list-style:none;margin:6px 0 0;padding:0 0 0 4px;display:grid;gap:0}.nh .wtl li{position:relative;display:grid;grid-template-columns:18px 1fr;column-gap:8px;padding:0 0 10px;font-size:12px;color:var(--muted)}.nh .wtl li i{grid-row:span 2;transform:none;background:none;width:14px;height:14px;border-radius:50%;border:2px solid #3a4a62;margin-top:2px}.nh .wtl li.ok i{background:#3ddc84;border-color:#3ddc84}.nh .wtl li.bad i{background:var(--red,#ff4d5e);border-color:var(--red,#ff4d5e)}.nh .wtl li.ok span{color:var(--white)}.nh .wtl li small{font-size:11px;grid-column:2}
 .nh .wd .wl div{flex-wrap:wrap;display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:6px 0;border-bottom:1px solid #223047}.nh .wd .wl button{min-height:32px;font-size:12px;padding:0 10px}
 .nh .hist{display:grid;gap:6px;max-height:260px;overflow:auto}
@@ -995,7 +995,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
   </div>
 </section>
 
-<script src="i18n.js?v=maps29"></script>
+<script src="i18n.js?v=maps30"></script>
 <script src="ar-calibration.js"></script>
 <script src="holo.js"></script>
 <script src="clip.js?v=2"></script>
@@ -1003,7 +1003,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 <script src="nh-hud.js?v=1"></script>
 <script src="countries.js"></script>
 <script src="assets/vendor/qrcode.js"></script>
-<script type="module" src="wallet.js?v=4"></script>
+<script type="module" src="wallet.js?v=5"></script>
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.4/dist/mqtt.min.js"></script>
 <script>
 {
@@ -2721,7 +2721,12 @@ $('wDep').onclick=async e=>{const b=e.target.closest('[data-p]');const W=NW();if
   if(rgData&&rgData.paused_until){$('wErr2').textContent='Sua conta está em pausa até '+new Date(rgData.paused_until).toLocaleString()+'.';return}
   if(rgData&&rgData.limit&&(+rgData.today)+coins>+rgData.limit){$('wErr2').textContent='Seu limite por dia é '+nc(rgData.limit)+' NC e você já usou '+nc(rgData.today)+' NC hoje.';return}
   const btns=[...$('wDep').children];btns.forEach(x=>x.disabled=true);
-  try{const r=await W.deposit(b.dataset.p,coins);if(b.dataset.p==='stripe'){location.href=r.url;return}
+  try{const q=await W.buyQuote(coins);
+    if(+q.fee>0){const c=el('<div class="pay"><dl class="kfee"></dl><button type="button" class="gold"></button><button type="button">Voltar</button></div>'),L=c.querySelector('dl');
+      for(const [k,v] of [['Você recebe',nc(q.coins)+' NC'],['Valor dos NC','US$ '+nc(q.coins)],['Taxa da compra ('+nc(q.rate*100).replace(/[.,]00$/,'')+'%)','US$ '+nc(q.fee)],['Total a pagar','US$ '+nc(q.total)+(b.dataset.p==='pix'&&q.brl?' (cerca de R$ '+nc(q.brl)+')':'')]]){const d=el('<div><dt></dt><dd></dd></div>');d.firstChild.textContent=k;d.lastChild.textContent=v;L.append(d)}
+      const [yes,no]=c.querySelectorAll('button');yes.textContent=b.dataset.p==='pix'?'Confirmar e gerar o Pix':'Confirmar e ver o endereço USDT';$('wPay').replaceChildren(c);
+      if(!await new Promise(ok=>{yes.onclick=()=>ok(true);no.onclick=()=>ok(false)})){$('wPay').innerHTML='';return}yes.disabled=true}
+    const r=await W.deposit(b.dataset.p,coins,+q.rate);$('wPay').innerHTML='';if(b.dataset.p==='stripe'){location.href=r.url;return}
     const box=document.createElement('div');box.className='pay';
     if(b.dataset.p==='pix'){box.innerHTML='<p></p><img alt="QR Code Pix"><code></code><button type="button">Copiar código Pix</button>';
       box.querySelector('p').textContent='Pague R$ '+nc(r.brl)+' (dólar do dia a R$ '+Number(r.rate).toLocaleString(window.NHI18N?NHI18N.locale:'pt-BR',{minimumFractionDigits:4})+')'+(r.test?' · modo de teste':'');

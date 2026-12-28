@@ -126,9 +126,10 @@ W.pixCheck = async (depositId, simulate) => {
   if (data?.status === 'pago') W.refresh();
   return data;
 };
-W.deposit = async (provider, coins) => {
+W.buyQuote = coins => rpc('buy_quote', { p_coins: coins });
+W.deposit = async (provider, coins, fee = 0) => { // fee: a taxa que a pessoa viu; se o servidor cobrar outra, ele recusa
   const fn = { stripe: 'stripe-checkout', pix: 'pix-create', usdt: 'usdt-create' }[provider];
-  const { data, error } = await sb.functions.invoke(fn, { body: { coins } });
+  const { data, error } = await sb.functions.invoke(fn, { body: { coins, fee } });
   if (error) {
     let msg = error.message; try { msg = (await error.context.json()).error || msg } catch (e) {}
     throw new Error(msg);

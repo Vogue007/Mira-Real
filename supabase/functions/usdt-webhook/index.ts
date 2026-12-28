@@ -21,10 +21,10 @@ serve(async (req) => {
     return json({ ok: true });
   }
 
-  const { data: dep } = await db.from("deposits").select("id,coins,status,provider_ref")
+  const { data: dep } = await db.from("deposits").select("id,coins,fee,status,provider_ref")
     .eq("provider", "usdt").eq("provider_ref", f.txn_id).maybeSingle();
   if (!dep) return json({ ignored: true });
-  if ((st >= 100 || st === 2) && f.currency1 === "USD" && Number(f.amount1) >= Number(dep.coins)) {
+  if ((st >= 100 || st === 2) && f.currency1 === "USD" && Math.round(Number(f.amount1) * 100) >= Math.round((Number(dep.coins) + Number(dep.fee)) * 100)) {
     const { error } = await db.rpc("credit_deposit", { p_deposit: dep.id, p_provider_ref: f.txn_id });
     if (error) throw error;
   } else if (st < 0 && dep.status === "pending") {
