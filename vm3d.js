@@ -604,7 +604,7 @@ function lootStep(dt) {
 function worldFov() { const land = innerWidth > innerHeight, LONG = 68, t = Math.tan(THREE.MathUtils.degToRad(LONG / 2));
   const v = land ? 2 * Math.atan(t * innerHeight / innerWidth) : THREE.MathUtils.degToRad(LONG); return 2 * Math.atan(Math.tan(v / 2) / (W3.zoom || 1)); }
 function lootRender() {
-  if (!W3.scene || (!W3.items.size && !HOLES.list.length && !HOLES.puffs.length)) return false;
+  if (!W3.scene || (!W3.items.size && !W3.extra && !HOLES.list.length && !HOLES.puffs.length)) return false;
   W3.cam.aspect = innerWidth / innerHeight; W3.cam.fov = THREE.MathUtils.radToDeg(worldFov()); W3.cam.updateProjectionMatrix();
   W3.cam.quaternion.copy(W3.q); renderer.render(W3.scene, W3.cam); return true;
 }
@@ -701,6 +701,8 @@ window.VM3 = {
   reload(ms, empty) { anim.reloadDur = ms / 1000; anim.reload = 1; const R = cur && cur.userData.rig; if (R) rigPlay(R, 'Reload', ms / 1000); }, // Reload_Empty puxa a alavanca junto do rosto e a mão cobre a tela; usamos a recarga normal sempre
   impact(wp) { addHole(wp); }, clearHoles,
   addLoot, removeLoot, clearLoot, lootAtCenter, lootHint, aimDir,
+  // alvos do treino pela câmera: usam a mesma cena presa na direção do celular
+  arWorld(on) { if (!W3.scene) return null; W3.extra = !!on; return { THREE, scene: W3.scene, cam: W3.cam, q: W3.q, fov: worldFov }; },
   fovV() { return worldFov(); },
   // ---- ganchos do modo Arena 3D (sem câmera) ----
   setWorld(fn) { world = fn || null; }, setGyro(on) { st.gyro = !!on; if (!on) mot.yawV = mot.pitchV = mot.rollV = 0; },
