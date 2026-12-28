@@ -1311,9 +1311,9 @@ $('bJoin').onclick=()=>{if(needAcc('bJoin'))return;readName();const code=$('join
     if(Date.now()-hostSeen>20000&&room.state!=='ended'){menuErr('A conexão com o dono da sala caiu.');leave()}},3000);
 };
 function lobbyErr(t){$('lobbyErr').textContent=t}
-/* Salas em modo Real (servidor próprio, NC da carteira): só onde o config.js tem salasReal (homologação). Código de 6 letras = Real, de 4 = Treino. */
+/* Salas em modo Real (servidor próprio, NC da carteira): só onde o config.js tem salasReal. Código de 6 letras = Real, de 4 = Treino. */
 const SALAS=window.NH_CONFIG&&NH_CONFIG.salasReal||null;
-if(SALAS){const salas=fn=>import('./real-rooms.js?v=3').then(fn).catch(e=>{console.warn('salas',e);nhToast('Não consegui abrir as salas do modo Real. Verifique a internet.')}),free=$('bCreate').onclick,join=$('bJoin').onclick;
+if(SALAS){const salas=fn=>import('./real-rooms.js?v=4').then(fn).catch(e=>{console.warn('salas',e);nhToast('Não consegui abrir as salas do modo Real. Verifique a internet.')}),free=$('bCreate').onclick,join=$('bJoin').onclick;
   $('joinCode').maxLength=6;
   $('bCreate').onclick=()=>{if(!needAcc('bCreate'))salas(m=>m.choose(free))};
   $('bJoin').onclick=()=>{const c=$('joinCode').value.trim().toUpperCase();if(c.length===6){if(!needAcc('bJoin'))salas(m=>m.enter(c));return}if(c.length===4)return join();menuErr('Digite o código da sala: 4 letras no Treino, 6 no Real.')};

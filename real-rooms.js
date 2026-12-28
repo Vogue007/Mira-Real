@@ -1,6 +1,6 @@
 // Salas privadas do Desafio modo Real: Arena 3D ou câmera, de 1x1 a 5x5, melhor de 3, valendo NC da carteira.
 // O servidor decide rodadas, acertos e prêmio; esta página só mostra e envia comandos. O endereço vem do config.js
-// (salasReal) e só existe na homologação. O acesso ao jogo é por window.NHG, como na arena pública.
+// (salasReal). O acesso ao jogo é por window.NHG, como na arena pública.
 import { showResult, hideResult } from './public-result.js?v=5';
 import { MAPS, feeOf, prizeOf, pushState, enablePush } from './challenge-invites.js?v=2';
 const G = window.NHG, $ = id => document.getElementById(id), W = () => window.NHW, SERVER = window.NH_CONFIG?.salasReal;
@@ -8,6 +8,7 @@ const WEAPONS = ['pistol', 'rifle', 'sniper', 'mpistol', 'smg', 'carbine'], STAK
 const nc = n => Number(n).toLocaleString(window.NHI18N?.locale || 'pt-BR', { maximumFractionDigits: 2 }) + ' NC', tr = s => window.NHI18N ? NHI18N.tr(s) : s;
 const ERRORS = {
   no_points: 'Seu saldo em NC não basta para esse desafio.', kyc: 'Para desafios valendo NC, verifique sua conta (18+) na carteira.', paused: 'Sua conta está em pausa. Você pode voltar quando a pausa terminar.',
+  guest: 'O Desafio modo Real está abrindo aos poucos e ainda não chegou à sua conta.', bonus: 'Moedas de bônus não entram no Desafio modo Real. Use NC comprados ou ganhos.',
   country: 'O Desafio modo Real ainda não está liberado no seu país.', closed: 'O Desafio modo Real está fechado agora.', login: 'Entre na sua conta de novo para jogar valendo NC.', nick: 'Escolha um apelido no seu perfil antes de entrar.',
   elsewhere: 'Sua conta abriu o jogo em outro aparelho.', busy: 'Não consegui confirmar com a carteira. Se algo foi descontado, volta sozinho em alguns minutos.', already_in: 'Você já está em um desafio.', stake: 'Esse valor está fora do limite.',
   no_room: 'Não encontrei essa sala. Confira o código.', started: 'Essa sala já começou a partida.', full: 'Essa sala ou equipe está cheia.', slow: 'Muitas tentativas. Espere um minuto.', paid: 'Quem já pagou não troca de equipe.',
