@@ -2,7 +2,7 @@
 // Cada mapa tem a sua cena (honor-map.js, morro-map.js, industrial-map.js) e usa estas peças.
 import * as THREE from 'three';
 import { Bag } from './public-map.js?v=3';
-import { TERRAIN } from './honor-place.js?v=1';
+import { TERRAIN } from './honor-place.js?v=2';
 import { GRID, SPAN } from './honor-build.js?v=1';
 
 export const SUN = new THREE.Vector3(-.74, .44, .5).normalize(), HAZE = new THREE.Color(0xd3c4a4); // sol e névoa do Vale Verde

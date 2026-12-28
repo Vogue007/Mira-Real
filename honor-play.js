@@ -2,11 +2,11 @@
 // O servidor decide o tamanho da área e a posição de cada um; aqui as mesmas contas servem só para mostrar sem atraso.
 import { FIELD } from './honor-config.js?v=1';
 import { SIZE } from './honor-build.js?v=1';
-import { KEY as PLACE, NAME, LAYOUT, BOXES, BUILDINGS, BUSHES, WORLD, usePlace } from './honor-place.js?v=1'; // sempre os do mapa em uso
-import { placeOf } from './honor-maps.js?v=1';
+import { KEY as PLACE, NAME, LAYOUT, BOXES, BUILDINGS, BUSHES, WORLD, usePlace } from './honor-place.js?v=2'; // sempre os do mapa em uso
+import { placeOf } from './honor-maps.js?v=2';
 import { progress, radiusAt, closingSpeed, nextLimit, pressIn } from './honor-field.js?v=1';
 import { createSounds } from './honor-sound.js?v=1';
-import { createPost } from './honor-post.js?v=2';
+import { createPost } from './honor-post.js?v=3';
 
 const tr = s => window.NHI18N ? NHI18N.tr(s) : s, smooth = (a, b, v) => { const k = Math.max(0, Math.min(1, (v - a) / (b - a))); return k * k * (3 - 2 * k); };
 // ================= Qualidade =================
