@@ -18,10 +18,15 @@ const ctx = { me, link, room: () => room, solo: false, pub: no, isFoe: id => id 
 // Na cópia publicada as texturas dos mapas vão juntas, num arquivo por qualidade (lab/publicar.py); direto do repositório são lidas uma a uma.
 const packs = {}, urls = new Map(), src = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src');
 Object.defineProperty(HTMLImageElement.prototype, 'src', { ...src, set(v) { src.set.call(this, urls.get(String(v).replace(/^.*(?=assets\/honor\/)/, '')) || v); } });
-const pack = dir => packs[dir] ||= fetch('lab/tex-' + dir + '.json').then(r => r.ok ? r.json() : {}).catch(() => ({})).then(d => { for (const k in d) { const b = atob(d[k]), u = new Uint8Array(b.length); for (let i = 0; i < u.length; i++) u[i] = b.charCodeAt(i); urls.set(k, URL.createObjectURL(new Blob([u], { type: 'image/webp' }))); } });
+const unpack = async (name, type) => { const r = await fetch('lab/' + name + '.json').catch(() => null); if (!r?.ok) return; const d = await r.json(); for (const k in d) { const b = atob(d[k]), u = new Uint8Array(b.length); for (let i = 0; i < u.length; i++) u[i] = b.charCodeAt(i); urls.set(k, URL.createObjectURL(new Blob([u], { type }))); } };
+const pack = dir => packs[dir] ||= unpack('tex-' + dir, 'image/webp');
+// Modelos e efeitos também vão em pacotes: a página isolada não entrega arquivos .glb, .efk e .wasm soltos.
+const local = u => urls.get(String(u?.url || u).split('?')[0].replace(/^.*?(?=(models|assets\/(fx|vendor))\/)/, '')), get = window.fetch, open0 = XMLHttpRequest.prototype.open;
+window.fetch = (u, o) => { const b = local(u); return b ? get.call(window, b) : get.call(window, u, o); };
+XMLHttpRequest.prototype.open = function (m, u, ...r) { return open0.call(this, m, local(u) || u, ...r); };
 
 export async function boot(say) {
-  if (MAPS) return; await import('../vm3d.js?v=16'); await VM3.start($('vm3'), k => say('Carregando armas: ' + Math.round(k * 100) + '%')); await import('../arena.js?v=28'); F = await import('../honor-play.js?v=4'); MAPS = (await import('../maps.js?v=14')).MAPS;
+  if (MAPS) return; say('Baixando modelos'); await Promise.all([unpack('modelos', 'model/gltf-binary'), unpack('pessoas', 'model/gltf-binary'), unpack('efeitos', 'application/wasm')]); await import('../vm3d.js?v=16'); await VM3.start($('vm3'), k => say('Carregando armas: ' + Math.round(k * 100) + '%')); await import('../arena.js?v=28'); F = await import('../honor-play.js?v=4'); MAPS = (await import('../maps.js?v=14')).MAPS;
   $('vm3').addEventListener('webglcontextlost', () => { window.LAB.lost = true; });
 }
 export async function open(map, tier, say) {
