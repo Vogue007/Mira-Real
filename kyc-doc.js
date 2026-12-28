@@ -9,20 +9,20 @@ export async function clean(file) { // a imagem redesenhada perde os dados escon
   return new Promise((ok, no) => c.toBlob(b => b ? ok(b) : no(new Error('Não consegui preparar essa foto. Tente outra.')), 'image/jpeg', .86));
 }
 const pick = (id, label, hint, need) => `<div class="kfoto"><label for="${id}">${label}</label><input type="file" id="${id}" accept="image/*"${need ? ' required' : ''}><small>${hint}</small></div>`;
-// W: carteira; el, fld: ajudantes da página; done: chamado depois de enviar; cpf: volta para o formulário com CPF
+// W: carteira; el, fld: ajudantes da página; done: chamado depois de enviar; cpf: volta para o formulário com CPF; só existe para quem é do Brasil
 export function form(W, { el, fld, done, cpf, fail }) {
   const lang = window.NHI18N?.locale || 'pt-BR', home = W.contact?.country;
-  const f = el(`<form novalidate><p class="note">Para jogar valendo NC ou sacar sem CPF, envie um documento com foto. O saque é em USDT (TRC20).</p>${
+  const f = el(`<form novalidate><p class="note">${cpf ? 'Para jogar valendo NC ou sacar sem CPF, envie um documento com foto.' : 'Para jogar valendo NC ou sacar, envie um documento com foto.'} O saque é em USDT (TRC20).</p>${
     fld('dName', 'Nome completo (como no documento, em letras latinas)', 'autocomplete="name" maxlength="120"')
     }<div><label for="dType">Tipo de documento</label><div class="field"><select id="dType">${TYPES.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select></div></div>
     <div><label for="dPais">País que emitiu o documento</label><div class="field"><select id="dPais"></select></div></div>${
     fld('dNum', 'Número do documento', 'autocomplete="off" maxlength="40"')}${fld('dBirth', 'Data de nascimento', 'type="date" autocomplete="bday"')}${
     pick('dF1', 'Foto do documento', 'Com o nome, a foto e a data de nascimento legíveis.', true)}${pick('dF2', 'Verso do documento', 'Só se o documento tiver verso.', false)}${
     pick('dF3', 'Sua foto segurando o documento', 'O rosto e o documento precisam aparecer.', true)
-    }<p class="note">Só a equipe NEEWHONOR vê as fotos, e elas são apagadas depois da decisão.</p><label class="chk"><input type="checkbox" id="dOk"><span>Tenho 18 anos ou mais e os dados são meus.</span></label><button class="gold" type="submit">Enviar para verificação</button><button type="button" id="dCpf">Tenho CPF</button></form>`);
-  const q = s => f.querySelector(s); q('#dPais').append(...NHPAIS.list(lang).map(([k, n]) => new Option(n, k))); q('#dPais').value = home || NHPAIS.guess(); q('#dCpf').onclick = cpf;
+    }<p class="note" id="dSafe">Só a equipe NEEWHONOR vê as fotos, e elas são apagadas depois da decisão.</p><label class="chk"><input type="checkbox" id="dOk"><span>Tenho 18 anos ou mais e os dados são meus.</span></label><button class="gold" type="submit">Enviar para verificação</button>${cpf ? '<button type="button" class="link" id="dCpf">Tenho CPF</button>' : ''}</form>`);
+  const q = s => f.querySelector(s); q('#dPais').append(...NHPAIS.list(lang).map(([k, n]) => new Option(n, k))); q('#dPais').value = home || NHPAIS.guess(); const back = q('#dCpf') || {}; back.onclick = cpf;
   f.onsubmit = async e => {
-    e.preventDefault(); const b = q('button[type=submit]'), text = b.textContent; b.disabled = q('#dCpf').disabled = true; fail(''); let sent = [];
+    e.preventDefault(); const b = q('button[type=submit]'), text = b.textContent; b.disabled = back.disabled = true; fail(''); let sent = [];
     try {
       if (!W.contact) throw new Error('Preencha antes seu país, cidade e telefone, em "Editar meus dados".');
       if (!q('#dName').value.trim() || !q('#dNum').value.trim() || !q('#dBirth').value) throw new Error('Preencha o nome, o número do documento e a data de nascimento.');
@@ -30,7 +30,7 @@ export function form(W, { el, fld, done, cpf, fail }) {
       if (!q('#dOk').checked) throw new Error('Confirme que tem 18 anos ou mais.');
       b.textContent = 'Enviando as fotos…'; const ready = []; for (const x of files) if (x) ready.push(await clean(x)); for (const x of ready) sent.push(await W.kycPhoto(x));
       await W.kycDoc({ name: q('#dName').value, type: q('#dType').value, number: q('#dNum').value, country: q('#dPais').value, birth: q('#dBirth').value, files: sent }); sent = []; done();
-    } catch (err) { if (sent.length) W.kycPhotoDrop(sent).catch(() => {}); fail(err.message); } finally { b.disabled = q('#dCpf').disabled = false; b.textContent = text; }
+    } catch (err) { if (sent.length) W.kycPhotoDrop(sent).catch(() => {}); fail(err.message); } finally { b.disabled = back.disabled = false; b.textContent = text; }
   };
   return f;
 }

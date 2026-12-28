@@ -1,0 +1,75 @@
+/* Carteira: tudo cabe na tela, sem rolar. Saldos de um lado, uma aba por vez do outro. A rolagem só volta com letra muito grande. */
+#wallet.nh{background:radial-gradient(90% 70% at 12% 0,#2b200b,#0a0d13 62%);--l:max(16px,env(safe-area-inset-left));--r:max(16px,env(safe-area-inset-right))}
+#wallet.nh.on{display:flex}
+#wallet.nh>main{flex:1;display:flex;flex-direction:column;max-width:none;width:100%;min-height:0;height:100%;margin:0}
+#wallet.nh header{position:static;flex:none;display:flex;align-items:center;gap:14px;width:auto;height:auto;margin:0;padding:max(4px,env(safe-area-inset-top)) var(--r) 0 var(--l);border-bottom:1px solid var(--line);background:#0b0c10f5}
+#wallet.nh h1{margin:0;font:italic 700 25px/1 BC,sans-serif;text-transform:uppercase;letter-spacing:0;color:var(--gold)}
+#wallet.nh nav{flex:1;display:flex;align-self:stretch;min-width:0}#wallet.nh nav[hidden]{display:none}
+#wallet.nh nav button{flex:1 1 auto;min-height:48px;padding:0 8px;justify-content:center;border:0;border-bottom:3px solid transparent;border-radius:0;background:none;color:#d5dbe5;font:700 15px DM,sans-serif;white-space:nowrap}
+#wallet.nh nav button[aria-selected=true]{border-color:#ffc557;color:#ffdc91}
+#wallet.nh header>:last-child{margin-left:auto}#wallet.nh header .hbtns{flex:none;gap:6px}#wallet.nh header .ajuda,#wallet.nh header .hbtns button{position:static;flex:none;width:44px;height:44px;margin:0 0 3px}
+#wallet.nh .pg{flex:1;min-height:0;width:100%;max-width:1080px;margin:0 auto;padding:12px var(--r) max(12px,env(safe-area-inset-bottom)) var(--l);display:flex;flex-direction:column}
+#wallet.nh [hidden]{display:none!important}
+#wMain{flex:1;min-height:0;display:grid;gap:14px;grid-template:minmax(0,1fr)/minmax(190px,30%) minmax(0,1fr)}
+.nh .wSide{min-height:0;display:flex;flex-direction:column;gap:8px}
+.nh .wCard{position:relative;display:grid;align-content:center;gap:2px;padding:10px 14px;border:1px solid #d9a4418c;background:#17160f;clip-path:polygon(0 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%)}
+.nh .wCard.nx{border-color:#5fe6ff66;background:#0f1d25}
+.nh .wCard p{margin:0;font-size:12.5px;line-height:1.3;color:#c3cad5;overflow-wrap:anywhere}#wWho{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nh .wCard strong{display:flex;align-items:baseline;gap:6px;font:700 34px/1.05 BC,sans-serif;color:var(--gold)}.nh .wCard.nx strong{font-size:26px;color:#5fe6ff}
+.nh .wCard strong small{font:700 15px BC,sans-serif;letter-spacing:0;color:inherit}
+.nh .wCard #wDaily{justify-content:center;margin-top:4px}
+.nh .wSide #wOut{margin:auto 0 0;align-self:flex-start;min-height:44px;padding:0 4px;font-size:14px}
+.nh .wPane{min-width:0;min-height:0;overflow-y:auto;scrollbar-width:none;display:flex;flex-direction:column;gap:8px;padding:12px 16px;border:1px solid var(--line);background:#11161fd9}
+.nh .wPane [role=alert]:empty{display:none}.nh .wPane [role=alert]{margin:0;font-size:14px;line-height:1.3}
+#wallet .wPane .note{margin:0;font-size:14px;line-height:1.35;color:#c3cad5}
+.nh .wForm,.nh .wPane .rg{flex:1;display:flex;flex-direction:column;justify-content:center;gap:10px}
+#wBuy:has(#wPay>*) .wForm{display:none}#wBuy:has(#wPay>*) #wPay{flex:1;min-height:0;display:grid}
+.nh .wForm label{font:700 16px DM,sans-serif}.nh .wForm .field input{font-size:22px;font-weight:700;min-width:0;flex:1}.nh .wForm .field b{color:var(--gold)}
+.nh .wPane .options{margin:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}.nh .wPane .options button{min-height:44px;justify-content:center;font-size:15px}.nh #wDep button.gold{font:italic 700 20px BC,sans-serif}
+/* confirmar e pagar */
+#wallet .pay{margin:0;padding:0;border:0;background:none;align-content:center;gap:12px}
+#wallet .pay:not(.qrpay){grid-template-columns:1fr 1fr}#wallet .pay .kfee{grid-column:1/-1;width:100%;gap:7px}#wallet .kfee dt{white-space:normal;text-align:left}#wallet .kfee div{font-size:15px}#wallet .kfee div:last-child{font-size:18px}#wallet .kfee div:last-child dd{color:var(--gold)}
+#wallet .pay:not(.qrpay) button{order:1;justify-content:center;line-height:1.1}#wallet .pay:not(.qrpay) button.gold{order:2}
+#wallet .qrpay{grid-template-columns:auto minmax(0,1fr);gap:16px;text-align:left}
+.nh .qrL{display:grid;gap:8px;justify-items:stretch;align-content:center}.nh .qrR{min-width:0;display:grid;gap:8px;align-content:center;justify-items:stretch}
+#wallet .qrpay :is(.qr,img){width:min(200px,calc(100dvh - 190px));height:min(200px,calc(100dvh - 190px));min-width:130px;min-height:130px}
+#wallet .qrpay p{margin:0;font-size:13.5px;line-height:1.35}#wallet .qrpay button{min-height:44px;justify-content:center}
+#wallet .qrpay code{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+/* sacar */
+#wallet .wd{flex:1;min-height:0;padding:0;border:0;background:none;display:flex;flex-direction:column;justify-content:center;gap:9px}
+#wallet .wd form{display:grid;grid-template-columns:1fr 1fr;gap:9px 12px;align-items:end}#wallet .wd form>:is(.note,.chk,.wNav,button,.field,.wd){grid-column:1/-1}#wallet .wd form>button.link{justify-self:start}
+#wallet .wd button{justify-content:center}#wallet .wd .link{min-height:44px;padding:0 2px;font-size:14px;align-self:flex-start}
+#wallet .wd .chk{font-size:14px;min-height:44px}
+.nh .wNav{display:flex;align-items:center;justify-content:space-between;gap:10px}.nh .wNav button{min-height:44px;padding:0 16px;justify-content:center}.nh .wNav button:disabled{opacity:.35}.nh .wNav span{font:700 14px DM,sans-serif;color:#c3cad5;white-space:nowrap}
+#wallet .wd .wNav button.gold{flex:1;width:auto;margin-left:6px}#wallet .wd form>[hidden]:has(#kType)+div{grid-column:1/-1}
+#wallet .wd form:has(>#kCancel)>button{grid-column:auto;min-height:48px;height:48px;font-size:17px;line-height:1.05}#wallet .wd form>#kCancel{order:1}#wallet .wd form>#kCancel+*,#wallet .wd form:has(>#kCancel)>button.gold{order:2}
+#wallet .wd .wl{display:flex;flex-direction:column;gap:8px}#wallet .wd .wl>div:not(.wNav){border:0;padding:0;align-items:center;font-size:16px}#wallet .wd .wl>div>.wtl{margin:4px 0}#wallet .wd .wl>div>button{min-height:44px;font-size:14px;padding:0 16px}
+#wallet .wtl li{font-size:14px;padding-bottom:7px}#wallet .wtl li small{font-size:12.5px}
+#wallet .wd .link{width:auto;flex:none}#wallet .wd .row{min-height:44px}#wallet .wd .row .note{min-width:0;overflow-wrap:anywhere}#wallet .wd .row button{flex:none;padding:0 14px}#wallet .wd .row .link{padding:0 2px}
+#wallet .wd form.wAsk>:is(.field,button){grid-column:auto}#wallet .wd .wAsk>*{align-self:center}#wallet #kBrl:empty{display:none}
+#wallet .wd .chk span{flex:1;text-align:left;display:block}#wallet .wd .wl .wNav{flex-wrap:nowrap}
+#wallet .wd .kfoto{gap:3px;align-self:start}#wallet .wd .kfoto input{padding:6px 0}
+/* extrato e limites */
+#wHist{flex:1;min-height:108px;overflow:hidden}#wHist p{color:#c3cad5}#wHist div{height:36px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;border-bottom:1px solid #243149}#wHist span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#c3cad5}#wHist b.in{color:#7fe0a0}#wHist b.out{color:#ff988c}
+#wallet .rg p{font-size:14px;line-height:1.4;color:#c3cad5}#wallet .rg input{min-height:44px;font-size:16px}#wallet :is(#rgSave,#rgPause button){min-height:44px}
+/* entrar */
+#wallet #wLogin{width:100%;max-width:440px;margin:auto;display:flex;flex-direction:column;gap:12px}#wallet #wLogin p{margin:4px 0 0;font-size:14px;line-height:1.35}#wallet #wLogin h2{margin:0}#wallet #wOff{margin:auto;max-width:440px;text-align:center}
+@media (orientation:landscape) and (max-height:520px){
+  .nh .wCard:has(#wDaily:not([hidden])) #wMode,.nh .wSide:has(#wDaily:not([hidden])) .nx p:last-child{display:none}
+  #wallet .wd form:has(#kCodeBox:not([hidden])){grid-template-columns:repeat(3,minmax(0,1fr))}#wallet .wd form:has(#kCodeBox:not([hidden]))>button.gold{grid-column:span 2}
+  #wallet .wtl{grid-template-columns:repeat(3,1fr);gap:8px}#wallet .wd form:has(.kfoto:not([hidden])){grid-template-columns:repeat(3,minmax(0,1fr))}#wallet .wd form .kfoto:nth-of-type(3){grid-column:auto}
+  #wallet .qrR{grid-template-columns:1fr 1fr}#wallet .qrR>:not(button),#wallet .qrR>button:only-of-type{grid-column:1/-1}
+  #wallet #wLogin{max-width:760px;display:grid;grid-template-columns:1fr 1fr;gap:12px 24px;align-items:center}#wallet #wLogin>:is(:first-child,:last-child){grid-column:1}#wallet #wLogin>:not(:first-child):not(:last-child){grid-column:2}#wallet #wLogin>:first-child{grid-row:1/3}#wallet #wLogin>:last-child{grid-row:3/5;align-self:start}
+}
+@media (orientation:landscape) and (max-height:372px){
+  #wallet.nh .pg{padding-top:8px}.nh .wPane{padding:8px 14px;gap:6px}.nh .wCard{padding:7px 12px}.nh .wCard strong{font-size:29px}.nh .wCard.nx strong{font-size:23px}.nh .wSide{gap:6px}
+  #wallet .wForm{gap:5px}#wallet .wForm .field{min-height:44px}
+  #wallet .wd,#wallet .wd form{row-gap:6px}.nh .wForm,.nh .wPane .rg{gap:7px}#wallet .wPane .note{font-size:13px}#wallet .wtl li{padding-bottom:3px}
+}
+@media (orientation:portrait){
+  #wallet.nh header{flex-wrap:wrap;gap:0 10px}#wallet.nh nav{order:3;flex-basis:100%}
+  #wMain{grid-template:auto minmax(0,1fr)/minmax(0,1fr)}.nh .wSide{display:grid;grid-template-columns:1fr 1fr}.nh .wSide #wOut{grid-column:1/-1;margin:0;justify-self:center}
+  .nh .wPane{padding:14px}.nh .wForm,.nh .wPane .rg,#wallet .wd{justify-content:flex-start}#wallet .wd form{grid-template-columns:minmax(0,1fr)}#wallet .wd form>*{grid-column:1!important}
+  #wallet .qrpay{grid-template-columns:minmax(0,1fr);justify-items:center}.nh .qrR{width:100%}#wallet .qrpay :is(.qr,img){width:180px;height:180px}
+}
+@media (orientation:landscape) and (min-height:600px){#wMain{max-height:560px}.nh .wCard strong{font-size:44px}.nh .wCard p{font-size:14px}}
