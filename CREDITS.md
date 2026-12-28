@@ -30,6 +30,7 @@ Código:
 
 ## Vale Verde 330 m, Obelisco e Campo de Honra (`assets/honor/`)
 - Texturas de chão, pedra, madeira, telhado, folhas e céu: **ambientCG** (https://ambientcg.com), licença CC0 1.0 (domínio público). Recortadas, recoloridas e compactadas em WebP por nós.
+- Grama do Vale Verde: **Grass Bermuda 01**, de Rico Cilliers, **Poly Haven** (https://polyhaven.com/a/grass_bermuda_01), licença CC0 1.0. Reduzida de 224 mil triângulos para uma versão de celular por tools/mapas/bermuda.py.
 - Modelos do mapa, obelisco, praça, cúpula, magia e todos os sons do Campo de Honra: criados por código neste projeto, sem material de terceiros.
 
 ## Vozes de dor (`assets/voz/`)

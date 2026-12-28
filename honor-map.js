@@ -9,9 +9,10 @@ import { OBELISK } from './honor-config.js?v=1';
 import { createFx } from './honor-fx.js?v=3';
 import { TIERS, TEX, SUN, HAZE, load as kitLoad, mix, clamp, smooth, rng, still, surface, wind, normalChunk, heightTexture, HEIGHT_GLSL, skyMesh, squareAt, ring, sorter, turnOf, block, terrainMeshes } from './honor-kit.js?v=2';
 import { createParts } from './honor-parts.js?v=2';
+import { addBermuda } from './honor-grass.js?v=1';
 export { TIERS, dispose } from './honor-kit.js?v=2';
 
-const SET = { key: 'vale', solo: ['grass', 'moss', 'dirt', 'gravel', 'rock', 'bark', 'birch', 'planks', 'boards', 'plaster', 'tiles', 'steel', 'paint', 'stone', 'obsidian', 'marble', 'gold', 'paving'], cards: ['oak', 'lime', 'birchleaf', 'pine', 'tuft', 'reed'] };
+const SET = { key: 'vale', solo: ['grass', 'moss', 'dirt', 'gravel', 'rock', 'bark', 'birch', 'planks', 'boards', 'plaster', 'tiles', 'steel', 'paint', 'stone', 'obsidian', 'marble', 'gold', 'paving'], cards: ['oak', 'lime', 'birchleaf', 'pine', 'tuft', 'bermuda', 'reed'] };
 export const load = (tier, onProgress) => kitLoad(tier, onProgress, SET);
 let maskCache = null;
 
@@ -173,7 +174,7 @@ export function build(tier, renderer) {
   const sun = new THREE.DirectionalLight(0xffd294, T.pbr ? 3.9 : 3.5), box = 172; sun.position.copy(SUN).multiplyScalar(260); sun.castShadow = true; sun.shadow.mapSize.set(T.shadow, T.shadow); Object.assign(sun.shadow.camera, { left: -box, right: box, top: 118, bottom: -118, near: 20, far: 520 }); sun.shadow.camera.updateProjectionMatrix(); sun.shadow.bias = -.0006; sun.shadow.normalBias = tier === 'high' ? .09 : .16; sun.shadow.radius = 1.6; scene.add(sun, sun.target);
   scene.add(new THREE.HemisphereLight(0xb9d0ee, 0x8d7a52, T.pbr ? 1.15 : 2));
   const fx = createFx(scene, { tier, T, TEX, SUN, HAZE, clock, surface, heightTexture, HEIGHT_GLSL });
-  const K = createParts(scene, tier); addTerrain(scene, tier, fx); addSurroundings(scene, tier); addWater(scene, clock, tier); addObjects(scene, tier, K); K.S.flush(); K.F.flush(); const nature = addNature(scene, tier, clock), carpet = addGrass(scene, tier, clock);
+  const K = createParts(scene, tier); addTerrain(scene, tier, fx); addSurroundings(scene, tier); addWater(scene, clock, tier); addObjects(scene, tier, K); K.S.flush(); K.F.flush(); const nature = addNature(scene, tier, clock), carpet = globalThis.NH_GRAMA_ANTIGA ? addGrass(scene, tier, clock) : addBermuda(scene, tier, clock, groundMask); // a bancada compara as duas; ao aprovar, sai o addGrass
   let shadowDone = false;
   const frame = cam => { if (!quiet) clock.value = performance.now() / 1000 % 3600; carpet(cam.position); nature.sort(cam.position); if (shadowDone === true) return K.F.near(cam.position); if (shadowDone === 1) { nature.settle(); shadowDone = true; } else shadowDone = 1; };
   scene.onBeforeRender = (_r, _s, camera) => frame(camera);
