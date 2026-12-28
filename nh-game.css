@@ -39,6 +39,7 @@
 #pubEntry .peA button{min-height:48px;padding:0 20px}#pubEntry .peA .gold{font-size:20px}#pubEntry .peA .gold:disabled{opacity:.75}
 @media (min-width:560px){#pubEntry .peB{grid-template-columns:minmax(0,4fr) minmax(0,5fr)}}
 @media (max-width:420px){#pubEntry .peA{grid-template-columns:1fr}}
+@media (max-height:430px) and (min-width:560px){.nh #pubEntry{width:min(760px,calc(100% - 24px))}#pubEntry .peH{padding:6px 20px}#pubEntry .emb{width:32px;height:36px}#pubEntry .peB{grid-template-columns:minmax(0,3fr) minmax(0,6fr);padding:8px 20px}#pubEntry dl div{padding:6px 0;gap:8px}#pubEntry dt{flex:1;min-width:0}#pubEntry dd{flex:none}#pubEntry ul{gap:4px}#pubEntry li{font-size:13px;line-height:1.28}#pubEntry .peA{padding:6px 20px 10px}#pubEntry .peA button{min-height:46px}}
 
 /* ===== Espera ===== */
 #pubCards.fila.espera .cats{display:none}

@@ -2,7 +2,7 @@
 // O servidor decide rodadas, acertos e prêmio; esta página só mostra e envia comandos. O endereço vem do config.js
 // (salasReal). O acesso ao jogo é por window.NHG, como na arena pública.
 import { showResult, hideResult } from './public-result.js?v=5';
-import { MAPS, feeOf, prizeOf, pushState, enablePush } from './challenge-invites.js?v=2';
+import { MAPS, feeOf, prizeOf, pushState, enablePush } from './challenge-invites.js?v=3';
 const G = window.NHG, $ = id => document.getElementById(id), W = () => window.NHW, SERVER = window.NH_CONFIG?.salasReal;
 const WEAPONS = ['pistol', 'rifle', 'sniper', 'mpistol', 'smg', 'carbine'], STAKES = [5, 10, 20, 50, 100, 250, 500, 1000];
 const nc = n => Number(n).toLocaleString(window.NHI18N?.locale || 'pt-BR', { maximumFractionDigits: 2 }) + ' NC', tr = s => window.NHI18N ? NHI18N.tr(s) : s;
@@ -17,7 +17,9 @@ const ERRORS = {
 };
 let ws = null, wanted = false, retry = 0, retryT = 0, me = null, room = null, want = null, mine = [], mineT = 0;
 let form = { world: 'arena', map: 'vale', size: 1, stake: 5 }, draft = {}, paying = false, camOk = false;
+let view = 'new', frPage = 0, pkPage = 0, minePage = 0, mineSeen = false, colWho = null; // aba aberta e páginas das listas
 let inGame = false, frozen = true, spawn = null, field = null, round = 0, alive = true, q = 0, lastInput = 0, helloOff = 0, H = null, friends = { team: [], muted: [] }, agreed = null, pickTeam = 0, jumped = false, track = [], minOff = null, offAt = 0, inflight = {}, resultT = 0, last = null, loaded = false;
+const TABS = [['new', 'Criar sala'], ['time', 'Meu time'], ['sala', 'Sala'], ['cores', 'Cores'], ['regras', 'Regras'], ['premios', 'Prêmios']], PANES = { new: 'srNew', time: 'srTeamBox', sala: 'srRoom', cores: 'srColors', regras: 'srRules', premios: 'srMine' };
 const send = m => { if (ws?.readyState === 1) ws.send(JSON.stringify(m)); };
 const remember = on => { try { on ? sessionStorage.setItem('nh_sala', Date.now()) : sessionStorage.removeItem('nh_sala'); } catch (e) {} }; // página reaberta no meio da sala volta para ela
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -26,65 +28,80 @@ const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls)
 function build() {
   if ($('salas')) return;
   const s = document.createElement('section'); s.className = 'screen nh'; s.id = 'salas';
-  s.innerHTML = `<main><header><div class="marca"><img src="assets/logo.png" alt=""><b>NEEW<span>HONOR</span></b></div><button type="button" class="ajuda" id="srBack" aria-label="Voltar"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg></button></header><div class="pg">
-<h1>Desafio privado</h1><div class="ficha srBal"><p id="srBalP"></p><strong id="srNc">…</strong></div><p id="srMsg" role="status"></p>
-<div id="srNew"><h2>Onde jogar</h2><div class="options" id="srWorld" role="group" aria-label="Onde jogar"><button type="button" data-v="arena">Arena 3D</button><button type="button" data-v="camera">Câmera</button></div>
-<div id="srMapBox"><h2>Mapa</h2><div class="options" id="srMap" role="group" aria-label="Mapa">${MAPS.map(([k, n, img]) => `<button type="button" class="notr" data-v="${k}"><img src="${img}" alt="" loading="lazy"><b>${n}</b></button>`).join('')}</div></div>
-<h2>Participantes</h2><div class="options" id="srSize" role="group" aria-label="Participantes">${[1, 2, 3, 4, 5].map(n => `<button type="button" class="notr" data-v="${n}">${n}x${n}</button>`).join('')}</div>
-<h2>Entrada de cada jogador</h2><div class="options" id="srStake" role="group" aria-label="Entrada de cada jogador">${STAKES.map(n => `<button type="button" class="notr" data-v="${n}">${nc(n)}</button>`).join('')}</div><label class="srOther"><span>Outro valor</span><input id="srOther" class="notr" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="Outro valor"></label>
-<div class="ficha srSum" id="srNewSum"></div><button type="button" class="gold" id="srCreate">Criar sala</button><p class="srFine">Criar a sala não desconta nada. Cada jogador confirma a própria entrada.</p>
-<div id="srTeamBox"><h2>Meu time</h2><p>Guarde o apelido dos amigos e chame todos com um toque.</p><div id="srFriends"></div><form id="srAdd"><input id="srAddN" class="notr" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Apelido do amigo" aria-label="Apelido do amigo"><button>Guardar</button></form><button type="button" id="srPush" hidden></button><p id="srPushP" class="srFine" hidden></p></div>
-<div id="srMine" hidden><h2>Prêmios em conferência</h2><div id="srMineL"></div></div></div>
-<div id="srRoom" hidden><div class="srCode"><div><small>Código da sala</small><strong class="notr" id="srCodeT"></strong></div><button type="button" id="srInvite">Enviar link</button></div>
-<div class="ficha srSum" id="srSum"></div><div class="srTeams" id="srTeams"></div><button type="button" id="srCall" hidden>Chamar meu time</button>
-<div id="srColors" hidden><h2>Cores das camisetas</h2><p>Escolha a cor da camiseta de cada jogador. O servidor usa essas cores para conferir as fotos dos acertos.</p><div id="srColL"></div><button type="button" id="srColOk">Confirmar cores</button></div>
-<button type="button" class="gold" id="srPay"></button><button type="button" class="gold" id="srStart">Iniciar partida</button><p id="srWait" role="status"></p><button type="button" id="srTeam">Trocar de equipe</button><button type="button" class="link" id="srLeave">Sair da sala</button></div></div></main>`;
+  s.innerHTML = `<main><header><h1 id="srH">Desafio privado</h1><div class="srCode"><small>Código da sala</small><strong class="notr" id="srCodeT"></strong></div><button type="button" id="srInvite">Enviar link</button><nav id="srTabs" role="tablist" aria-label="Desafio privado">${TABS.map(([k, n]) => `<button type="button" role="tab" id="srT_${k}" data-t="${k}" aria-controls="${PANES[k]}">${n}</button>`).join('')}</nav><div class="srBal"><small id="srBalP"></small><strong class="notr" id="srNc">…</strong></div><button type="button" class="ajuda" id="srBack" aria-label="Voltar"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg></button><button type="button" id="srLeave">Sair</button></header><div class="pg"><p id="srMsg" role="status"></p>
+<div class="srPane srTwo" id="srNew" role="tabpanel" aria-labelledby="srT_new"><div class="srPick"><div class="srRow"><div><h2>Onde jogar</h2><div class="options" id="srWorld" role="group" aria-label="Onde jogar"><button type="button" data-v="arena">Arena 3D</button><button type="button" data-v="camera">Câmera</button></div></div>
+<div><h2>Participantes</h2><div class="options" id="srSize" role="group" aria-label="Participantes">${[1, 2, 3, 4, 5].map(n => `<button type="button" class="notr" data-v="${n}">${n}x${n}</button>`).join('')}</div></div></div>
+<div id="srMapBox"><h2>Mapa</h2><div class="options" id="srMap" role="group" aria-label="Mapa">${MAPS.map(([k, n, img]) => `<button type="button" class="notr" data-v="${k}"><img src="${img}" alt="" loading="lazy"><b>${n}</b></button>`).join('')}</div></div><div id="srCamBox" class="srNotes" hidden></div>
+<div><h2>Entrada de cada jogador</h2><div class="options" id="srStake" role="group" aria-label="Entrada de cada jogador">${STAKES.map(n => `<button type="button" class="notr" data-v="${n}" aria-label="${nc(n)}">${n.toLocaleString(window.NHI18N?.locale || 'pt-BR')}</button>`).join('')}</div></div></div>
+<div class="ficha srSide"><label class="srOther"><span>Entrada</span><input id="srOther" class="notr" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="Outro valor"><b class="notr">NC</b></label><div class="srSum" id="srNewSum"></div><p class="srFine" id="srWhy">Criar a sala não desconta nada. Cada jogador confirma a própria entrada.</p><button type="button" class="gold" id="srCreate">Criar sala</button></div></div>
+<div class="srPane" id="srTeamBox" role="tabpanel" aria-labelledby="srT_time" hidden><div class="srTop"><form id="srAdd"><input id="srAddN" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Apelido do amigo" aria-label="Apelido do amigo"><button>Guardar</button></form><button type="button" id="srPush" hidden></button><p id="srPushP" hidden></p></div><div id="srFriends"></div><p id="srNone">Guarde o apelido dos amigos e chame todos com um toque.</p><div class="srNav" id="srFrNav"></div></div>
+<div class="srPane srNotes" id="srRules" role="tabpanel" aria-labelledby="srT_regras" hidden></div>
+<div class="srPane" id="srMine" role="tabpanel" aria-labelledby="srT_premios" hidden><h2>Prêmios em conferência</h2><div id="srMineL"></div><div class="srNav" id="srMineNav"></div></div>
+<div class="srPane srTwo" id="srRoom" role="tabpanel" aria-labelledby="srT_sala" hidden><div class="srTeams" id="srTeams"></div>
+<div class="ficha srSide"><div class="srSum" id="srSum"></div><p id="srWait" role="status"></p><button type="button" class="gold" id="srPay"></button><button type="button" class="gold" id="srColGo">Cores das camisetas</button><button type="button" class="gold" id="srStart">Iniciar partida</button><div class="srAct"><button type="button" id="srCall" hidden>Chamar meu time</button><button type="button" id="srTeam">Trocar de equipe</button></div></div></div>
+<div class="srPane" id="srColors" role="tabpanel" aria-labelledby="srT_cores" hidden><p>Escolha a cor da camiseta de cada jogador. O servidor usa essas cores para conferir as fotos dos acertos.</p><div id="srColL"></div><div class="srDots" id="srDots"></div><button type="button" class="gold" id="srColOk">Confirmar cores</button></div></div></main>`;
   document.body.insertBefore(s, $('game'));
   $('srOther').oninput = e => { const v = +(e.target.value = e.target.value.replace(/\D/g, '')), c = Math.min(limit(), Math.max(me?.limits?.min || 1, v)); if (!v) return; form.stake = c; if (v > c) e.target.value = c; draw(); };
   $('srAdd').onsubmit = e => { e.preventDefault(); const nick = $('srAddN').value.trim(); if (nick) send({ t: 'friend', nick, on: true }); };
   $('srPush').onclick = async () => { $('srPush').disabled = true; try { await enablePush(); } catch (e) { console.warn('avisos', e); message('Não consegui ligar os avisos neste aparelho.'); } $('srPush').disabled = false; drawPush(); }; addEventListener('nh:avisos', drawPush);
   $('srCall').onclick = () => { const l = callable(), free = vacant(self().team); if (l.length > free) return pick(self().team); for (const nick of l) send({ t: 'invite', nick, team: self().team }); };
+  $('srTabs').onclick = e => { const b = e.target.closest('[data-t]'); if (b) { view = b.dataset.t; message(''); draw(); } };
+  $('srTabs').onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return; const l = [...$('srTabs').children].filter(b => !b.hidden), b = l[(l.indexOf(document.activeElement) + d + l.length) % l.length]; b.click(); b.focus(); };
+  $('srColGo').onclick = () => { view = 'cores'; draw(); };
   $('srBack').onclick = () => room ? leaveRoom() : close();
   for (const [box, key, num] of [['srWorld', 'world'], ['srMap', 'map'], ['srSize', 'size', 1], ['srStake', 'stake', 1]]) $(box).onclick = e => { const b = e.target.closest('[data-v]'); if (b && !b.disabled) { form[key] = num ? +b.dataset.v : b.dataset.v; draw(); } };
-  $('srCreate').onclick = () => { if (!me) return message('Conectando…'); if (me.blocked) return fail(me.blocked); if (me.nc < form.stake) return fail('no_points', form.stake); send({ t: 'create', world: form.world, map: form.map, size: form.size, stake: form.stake }); };
+  $('srCreate').onclick = () => { if (!me) return message('Conectando…'); if (me.blocked === 'kyc') { close(); return G.openWallet('wd'); } if (me.blocked) return fail(me.blocked); if (me.nc < form.stake) return fail('no_points', form.stake); send({ t: 'create', world: form.world, map: form.map, size: form.size, stake: form.stake }); };
   $('srInvite').onclick = async () => { const url = location.origin + location.pathname + '#' + room.code, text = tr('Te desafiei no NEEWHONOR! Toque no link para entrar na minha sala') + ' ' + room.code + ': ' + url;
     if (navigator.share) try { await navigator.share({ text }); return; } catch (e) { if (e.name === 'AbortError') return; } try { await navigator.clipboard.writeText(text); G.nhToast('Convite copiado'); } catch (e) { G.nhModal('Copie manualmente', text); } };
   $('srPay').onclick = pay; $('srTeam').onclick = () => send({ t: 'team' }); $('srLeave').onclick = leaveRoom;
   $('srStart').onclick = () => { $('srStart').disabled = true; send({ t: 'start' }); };
-  $('srColOk').onclick = () => { if (self()?.marked) return send({ t: 'colors', marks: null }); const o = others(), m = Object.fromEntries(o.map(p => [p.id, draft[p.id]])); if (new Set(Object.values(m)).size !== o.length || Object.values(m).some(c => !c)) return fail('colors'); send({ t: 'colors', marks: m }); };
+  $('srColOk').onclick = () => { if (self()?.marked) return send({ t: 'colors', marks: null }); const o = others(), m = Object.fromEntries(o.map(p => [p.id, draft[p.id]])); if (new Set(Object.values(m)).size !== o.length || Object.values(m).some(c => !c)) return fail('colors'); view = 'sala'; send({ t: 'colors', marks: m }); };
 }
 const message = t => { if ($('srMsg')) $('srMsg').textContent = t || ''; };
 const self = () => room?.players.find(p => p.id === me?.id), others = () => room.players.filter(p => p.id !== me.id);
-function summary(box, o) { // antes de pagar: quanto sai, quanto pode voltar, a taxa e como o resultado é conferido
-  const pot = o.stake * o.size * 2, rows = [['Entrada de cada jogador', nc(o.stake)], ['Pote', nc(pot)], [`Taxa: ${Math.round(o.rake * 100)}% do lucro de cada vencedor`, nc(feeOf(o))], ['Cada vencedor recebe', nc(prizeOf(o))]], dl = el('dl');
-  for (const [k, v] of rows) { const d = el('div'); d.append(el('dt', '', k), el('dd', '', v)); dl.append(d); }
-  box.replaceChildren(dl, el('p', '', 'Melhor de 3. Se ninguém vencer a série, todos recebem a entrada de volta.'), ...(o.world === 'arena' ? [el('p', '', 'O servidor decide movimentos, tiros e vencedor. O prêmio cai na hora.')] :
-    [el('p', '', `Cada acerto envia uma foto da pessoa na mira. Só a equipe da NEEWHONOR vê, e ela é apagada quando o prêmio é resolvido.`), el('p', '', `O prêmio fica guardado por até ${o.hold} minutos. Quem perdeu pode confirmar ou contestar.`)]));
+function summary(box, o) { // antes de pagar: quanto sai, quanto pode voltar e a taxa. As regras ficam na aba e no aviso da câmera.
+  const rows = [['Entrada de cada jogador', nc(o.stake)], ['Pote', nc(o.stake * o.size * 2)], [`Taxa: ${Math.round(o.rake * 100)}% do lucro de cada vencedor`, nc(feeOf(o))], ['Cada vencedor recebe', nc(prizeOf(o))]], dl = el('dl');
+  for (const [k, v] of rows) { const d = el('div'); d.append(el('dt', '', k), el('dd', '', v)); dl.append(d); } box.replaceChildren(dl);
+}
+const SERIES = 'Melhor de 3. Se ninguém vencer a série, todos recebem a entrada de volta.';
+const notes = o => o.world === 'arena' ? ['O servidor decide movimentos, tiros e vencedor. O prêmio cai na hora.'] : ['Cada acerto envia uma foto da pessoa na mira. Só a equipe da NEEWHONOR vê, e ela é apagada quando o prêmio é resolvido.', `O prêmio fica guardado por até ${o.hold} minutos. Quem perdeu pode confirmar ou contestar.`];
+function pager(nav, total, per, page, go) { // listas longas em páginas, sem rolar
+  const n = Math.max(1, Math.ceil(total / per)); page = Math.min(page, n - 1); nav.hidden = n < 2;
+  nav.replaceChildren(...[['‹', 'Anterior', -1], null, ['›', 'Próximo', 1]].map(d => { if (!d) return el('span', 'notr', `${page + 1} / ${n}`); const b = el('button', '', d[0]); b.type = 'button'; b.setAttribute('aria-label', d[1]); b.disabled = page + d[2] < 0 || page + d[2] >= n; b.onclick = () => go(page + d[2]); return b; })); return page;
+}
+function drawTabs() {
+  const held = mine.filter(m => m.status === 'held').length, camera = room?.world === 'camera' && others().length > 0;
+  const on = { new: !room, time: !room, sala: !!room, cores: camera, regras: true, premios: !room && held > 0 };
+  if (!on[view]) view = room ? 'sala' : 'new';
+  for (const [k, n] of TABS) { const b = $('srT_' + k); b.hidden = !on[k]; b.setAttribute('aria-selected', k === view); b.tabIndex = k === view ? 0 : -1; $(PANES[k]).hidden = k !== view; b.classList.toggle('due', k === 'premios' || k === 'cores' && !self()?.marked); }
+  $('srRules').replaceChildren(...(room ? [] : [el('p', '', 'Criar a sala não desconta nada. Cada jogador confirma a própria entrada.')]), el('p', '', SERIES), ...notes(room || { ...form, hold: me?.limits?.hold ?? 15 }).map(t => el('p', '', t)), ...(W()?.info?.real_money ? [] : [el('p', '', 'NC de teste: sem valor em dinheiro.')]));
 }
 const limit = () => { const L = me?.limits; return L ? form.world === 'camera' ? L.camera_max : L.max : 1000; };
 function draw() {
   if (!$('salas')) return; const L = me?.limits, real = W()?.info?.real_money;
-  $('srBalP').textContent = real ? 'Saldo da sua carteira NeewCoin.' : 'NC de teste: sem valor em dinheiro.'; $('srNc').textContent = me ? nc(me.nc) : '…';
-  $('salas').classList.toggle('inRoom', !!room); $('srNew').hidden = !!room; $('srRoom').hidden = !room; if (room) return drawRoom();
+  $('srBalP').textContent = real ? 'Saldo' : 'NC de teste'; $('srNc').textContent = me ? nc(me.nc) : '…';
+  $('salas').classList.toggle('inRoom', !!room); drawTabs(); if (room) return drawRoom();
   if (L) { if (!L.camera && form.world === 'camera') form.world = 'arena'; const max = limit(); if (form.stake > max) form.stake = STAKES.filter(v => v <= max).pop() || L.min; for (const b of $('srStake').children) b.hidden = +b.dataset.v > max || +b.dataset.v < L.min; $('srWorld').children[1].disabled = !L.camera; }
   for (const [box, v] of [['srWorld', form.world], ['srMap', form.map], ['srSize', form.size], ['srStake', form.stake]]) for (const b of $(box).children) b.setAttribute('aria-pressed', b.dataset.v === String(v));
   for (const b of $('srMap').children) { const has = !me?.maps || me.maps.includes(b.dataset.v); b.disabled = !has; b.lastChild.textContent = tr(MAPS.find(m => m[0] === b.dataset.v)[1]) + (has ? '' : ' · ' + tr('em breve')); }
-  if (document.activeElement !== $('srOther')) $('srOther').value = STAKES.includes(form.stake) ? '' : form.stake;
-  drawFriends(); drawPush(); $('srMapBox').hidden = form.world === 'camera'; summary($('srNewSum'), { ...form, rake: L?.rake ?? .2, hold: L?.hold ?? 15 }); $('srCreate').disabled = !me; drawMine();
+  if (document.activeElement !== $('srOther')) $('srOther').value = form.stake;
+  drawFriends(); drawPush(); const cam = form.world === 'camera', kyc = me?.blocked === 'kyc'; $('srMapBox').hidden = cam; $('srCamBox').hidden = !cam; $('srCamBox').replaceChildren(...notes({ world: 'camera', hold: L?.hold ?? 15 }).map(t => el('p', '', t)));
+  $('srWhy').textContent = kyc ? 'Para jogar valendo NC, sua conta precisa da verificação 18+ aprovada. Se já enviou, aguarde.' : 'Criar a sala não desconta nada. Cada jogador confirma a própria entrada.'; $('srCreate').textContent = kyc ? 'Fazer verificação 18+' : 'Criar sala'; summary($('srNewSum'), { ...form, rake: L?.rake ?? .2, hold: L?.hold ?? 15 }); $('srCreate').disabled = !me; drawMine();
 }
 function drawRoom() {
   const my = self(), camera = room.world === 'camera', full = room.players.length === room.size * 2, lobby = room.state === 'lobby';
   $('srCodeT').textContent = room.code; summary($('srSum'), room);
   $('srSum').prepend(el('b', 'srWhat', camera ? `${tr('Câmera')} · ${room.size}x${room.size}` : `${tr('Arena 3D')} · ${tr(MAPS.find(m => m[0] === room.map)?.[1] || '')} · ${room.size}x${room.size}`));
   $('srTeams').replaceChildren(...[0, 1].map(t => { const box = el('div', 'ficha' + (my?.team === t ? ' my' : '')); box.append(el('h2', '', t ? 'Equipe 2' : 'Equipe 1'));
-    const list = room.players.filter(p => p.team === t); for (const p of list) { const d = el('div', 'srP'); d.append(el('b', 'notr', p.name), el('span', p.paid ? 'ok' : '', !p.here ? 'Sem conexão' : p.paid ? camera && !p.marked ? 'Falta confirmar as cores' : 'Entrada paga' : 'Falta pagar')); if (p.id === room.owner) d.firstChild.classList.add('own'); box.append(d); }
+    const list = room.players.filter(p => p.team === t), free = vacant(t); for (const p of list) { const d = el('div', 'srP'); d.append(el('b', 'notr', p.name), el('span', p.paid && p.here && (!camera || p.marked) ? 'ok' : '', !p.here ? 'Sem conexão' : p.paid ? camera && !p.marked ? 'Falta confirmar as cores' : 'Entrada paga' : 'Falta pagar')); if (p.id === room.owner) d.firstChild.classList.add('own'); box.append(d); }
     for (const i of room.invites.filter(i => i.team === t)) box.append(guestRow(i));
-    for (let i = vacant(t); i > 0; i--) { if (!lobby || t !== my?.team && room.owner !== me.id) { box.append(el('div', 'srP free', 'Vaga livre')); continue; } const b = el('button', 'srFree', 'Chamar jogador'); b.type = 'button'; b.onclick = () => pick(t); box.append(b); } return box; }));
+    if (free > 0) { const mineToCall = lobby && (t === my?.team || room.owner === me.id), b = el(mineToCall ? 'button' : 'div', mineToCall ? 'srFree' : 'srP free'); b.append(el('span', '', mineToCall ? 'Chamar jogador' : 'Vaga livre')); if (free > 1) b.append(el('em', 'notr', '×' + free)); if (mineToCall) { b.type = 'button'; b.onclick = () => pick(t); } box.append(b); } return box; }));
   $('srCall').hidden = !lobby || !my || !vacant(my.team) || !callable().length; if ($('srPick')?.open) drawPick();
+  $('srColGo').hidden = !lobby || !camera || !my?.paid || my.marked || others().length === 0;
   $('srPay').hidden = !lobby || !my || my.paid; $('srPay').disabled = paying; $('srPay').textContent = paying ? 'Confirmando…' : tr('Pagar entrada') + ': ' + nc(room.stake);
-  $('srStart').hidden = room.owner !== me.id || !lobby; $('srStart').disabled = !room.ready; $('srTeam').hidden = !lobby || !my || my.paid || paying || room.size * 2 === 2 && full;
-  $('srWait').textContent = !lobby ? 'Preparando a partida…' : !full ? 'Envie o código. A partida começa quando a sala encher.' : room.ready ? room.owner === me.id ? '' : 'Aguardando o dono iniciar.' : 'Aguardando todos ficarem prontos.';
-  $('srColors').hidden = !camera || others().length === 0; if (camera && others().length) drawColors(my);
+  $('srStart').hidden = room.owner !== me.id || !lobby || !my?.paid || !$('srColGo').hidden; $('srStart').disabled = !room.ready; $('srTeam').hidden = !lobby || !my || my.paid || paying || room.size * 2 === 2 && full;
+  $('srWait').textContent = !$('srColGo').hidden ? 'Escolha a cor da camiseta de cada jogador.' : !lobby ? 'Preparando a partida…' : !full ? 'Envie o código. A partida começa quando a sala encher.' : room.ready ? room.owner === me.id ? '' : 'Aguardando o dono iniciar.' : 'Aguardando todos ficarem prontos.';
+  if (camera && others().length) drawColors(my);
 }
 // ================= Meu time e convites =================
 const vacant = t => room.size - room.players.filter(p => p.team === t).length - room.invites.filter(i => i.team === t && i.state === 'sent').length;
@@ -93,33 +110,38 @@ function guestRow(i) {
   const d = el('div', 'srP srGuest'), text = i.state === 'no' ? 'Recusou' : i.state === 'late' ? 'Não respondeu' : i.how === 'phone' ? 'Avisado no celular' : i.how === 'game' ? 'Convite na tela' : 'Jogo fechado: envie o link'; d.append(el('b', 'notr', i.name), el('span', i.state === 'sent' ? '' : 'off', text));
   if (i.by === me.id || room.owner === me.id) { const b = el('button', '', '×'); b.type = 'button'; b.setAttribute('aria-label', tr('Cancelar convite') + ': ' + i.name); b.onclick = () => send({ t: 'uninvite', id: i.id }); d.append(b); } return d;
 }
+const perPage = (box, cols, row, least) => Math.max(least, cols * Math.floor((box.clientHeight + 8) / row)); // quantos cabem na altura livre
 function drawFriends() {
-  const box = $('srFriends'); box.replaceChildren(...friends.team.map(n => { const c = el('span', 'srChip'), b = el('button', '', '×'); c.append(el('b', 'notr', n), b); b.type = 'button'; b.setAttribute('aria-label', tr('Tirar do time') + ': ' + n); b.onclick = () => send({ t: 'friend', nick: n, on: false }); return c; }));
-  if (friends.muted.length) { const b = el('button', 'link', 'Voltar a receber convites de quem bloqueei'); b.type = 'button'; b.onclick = () => { for (const nick of friends.muted) send({ t: 'mute', nick, on: false }); }; box.append(b); }
+  const box = $('srFriends'), team = friends.team, per = perPage(box, 3, 52, 6); $('srNone').hidden = team.length > 0; frPage = pager($('srFrNav'), team.length, per, frPage, n => { frPage = n; drawFriends(); });
+  box.replaceChildren(...team.slice(frPage * per, frPage * per + per).map(n => { const c = el('span', 'srChip'), b = el('button', '', '×'); c.append(el('b', 'notr', n), b); b.type = 'button'; b.setAttribute('aria-label', tr('Tirar do time') + ': ' + n); b.onclick = () => send({ t: 'friend', nick: n, on: false }); return c; }));
+  if (friends.muted.length) { const b = el('button', 'link', 'Voltar a receber convites de quem bloqueei'); b.type = 'button'; b.onclick = () => { for (const nick of friends.muted) send({ t: 'mute', nick, on: false }); }; $('srFrNav').hidden = false; $('srFrNav').prepend(b); }
 }
 function drawPush() { if (!$('srPush')) return; const s = pushState(); $('srPush').hidden = s !== 'off'; $('srPush').textContent = 'Receber convites com o jogo fechado'; const p = $('srPushP'); p.hidden = !s || s === 'off'; p.textContent = s === 'on' ? 'Avisos ligados: os convites chegam mesmo com o jogo fechado.' : s === 'no' ? 'Os avisos estão bloqueados nas configurações do navegador.' : 'No iPhone, instale o jogo na tela de início para receber avisos.'; }
 function pick(team) {
   let d = $('srPick'); if (!d) { d = document.createElement('dialog'); d.id = 'srPick'; d.className = 'nh'; d.setAttribute('aria-labelledby', 'srPickT');
-    d.innerHTML = `<h2 id="srPickT"></h2><p id="srPickM" role="status"></p><div id="srPickL"></div><form id="srPickF"><input id="srPickN" class="notr" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Apelido do jogador" aria-label="Apelido do jogador"><button>Chamar</button></form><label><input type="checkbox" id="srPickK"> Guardar no meu time</label><button type="button" class="link" id="srPickX">Voltar</button>`; document.body.append(d);
+    d.innerHTML = `<h2 id="srPickT"></h2><p id="srPickM" role="status"></p><div id="srPickL"></div><div class="srNav" id="srPickNav"></div><form id="srPickF"><input id="srPickN" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Apelido do jogador" aria-label="Apelido do jogador"><button>Chamar</button></form><div class="srPkB"><label><input type="checkbox" id="srPickK"> Guardar no meu time</label><button type="button" class="link" id="srPickX">Voltar</button></div>`; document.body.append(d);
     $('srPickX').onclick = () => d.close(); d.onclick = e => { if (e.target === d) d.close(); };
     $('srPickF').onsubmit = e => { e.preventDefault(); const nick = $('srPickN').value.trim(); if (!nick) return; $('srPickM').textContent = ''; send({ t: 'invite', nick, team: pickTeam }); if ($('srPickK').checked && !friends.team.includes(nick)) send({ t: 'friend', nick, on: true }); $('srPickN').value = ''; }; }
-  pickTeam = team; $('srPickM').textContent = ''; drawPick(); d.showModal();
+  pickTeam = team; pkPage = 0; $('srPickM').textContent = ''; drawPick(); d.showModal();
 }
 function drawPick() {
   if (!vacant(pickTeam)) return $('srPick').close(); $('srPickT').textContent = `${tr('Chamar para a equipe')} ${pickTeam + 1}`;
-  $('srPickL').replaceChildren(...friends.team.map(n => { const b = el('button'), here = inRoom(n); b.type = 'button'; b.append(el('b', 'notr', n), el('span', '', here ? 'Na sala' : 'Chamar')); b.disabled = here; b.onclick = () => { $('srPickM').textContent = ''; send({ t: 'invite', nick: n, team: pickTeam }); }; return b; }));
+  pkPage = pager($('srPickNav'), friends.team.length, 4, pkPage, n => { pkPage = n; drawPick(); });
+  $('srPickL').replaceChildren(...friends.team.slice(pkPage * 4, pkPage * 4 + 4).map(n => { const b = el('button'), here = inRoom(n); b.type = 'button'; b.append(el('b', 'notr', n), el('span', '', here ? 'Na sala' : 'Chamar')); b.disabled = here; b.onclick = () => { $('srPickM').textContent = ''; send({ t: 'invite', nick: n, team: pickTeam }); }; return b; }));
 }
-function drawColors(my) {
-  $('srColL').replaceChildren(...others().map(p => { const row = el('div', 'srCol'), dots = el('div', 'srDots'); row.append(el('b', 'notr', p.name), dots);
-    for (const [name, c] of window.ARCal.palette) { const b = el('button'); b.type = 'button'; b.style.setProperty('--c', c); b.setAttribute('aria-label', name); b.setAttribute('aria-pressed', (my.marked ? room.marks?.[p.id] : draft[p.id]) === c); b.disabled = my.marked; b.onclick = () => { draft[p.id] = c; drawColors(my); }; dots.append(b); } return row; }));
-  $('srColOk').textContent = my.marked ? 'Mudar cores' : 'Confirmar cores';
+function drawColors(my) { // um jogador por vez: escolheu a cor, passa para o próximo sem cor
+  const list = others(), color = p => my.marked ? room.marks?.[p.id] : draft[p.id], next = () => list.find(p => !color(p)); if (!list.some(p => p.id === colWho)) colWho = (next() || list[0]).id;
+  $('srColL').replaceChildren(...list.map(p => { const b = el('button', 'srWho'), c = el('span'); b.type = 'button'; b.setAttribute('aria-pressed', p.id === colWho); if (color(p)) c.style.background = color(p); b.append(c, el('b', 'notr', p.name)); b.onclick = () => { colWho = p.id; drawColors(my); }; return b; }));
+  $('srDots').replaceChildren(...window.ARCal.palette.map(([name, c]) => { const b = el('button'), who = list.find(p => p.id === colWho); b.type = 'button'; b.style.setProperty('--c', c); b.setAttribute('aria-label', name); b.setAttribute('aria-pressed', color(who) === c); b.disabled = my.marked; b.onclick = () => { draft[colWho] = c; colWho = next()?.id || colWho; drawColors(my); }; return b; }));
+  $('srColOk').textContent = my.marked ? 'Mudar cores' : 'Confirmar cores'; $('srColOk').disabled = !my.marked && !!next();
 }
 
 // ================= Prêmios da câmera em conferência =================
 async function loadMine() { clearTimeout(mineT); try { mine = await W()?.roomMine?.() || []; } catch (e) { mine = []; } if (wanted && !inGame) { drawMine(); mineT = setTimeout(loadMine, 30_000); } }
 function drawMine() {
-  if (!$('srMine')) return; const open = mine.filter(m => m.status === 'held'); $('srMine').hidden = !open.length; if ($('srMineL').contains(document.activeElement) && document.activeElement.tagName === 'TEXTAREA') return;
-  $('srMineL').replaceChildren(...open.map(m => { const box = el('div', 'ficha srHeld'); box.append(el('b', '', m.won ? 'Você venceu' : 'Você perdeu'), el('span', 'notr', `${m.code} · ${nc(m.prize)}`));
+  if (!$('srMine')) return; const open = mine.filter(m => m.status === 'held'); if (!mineSeen && !room && open.some(m => !m.won && !m.answer)) { mineSeen = true; view = 'premios'; } drawTabs(); if ($('srMineL').contains(document.activeElement) && document.activeElement.tagName === 'TEXTAREA') return;
+  minePage = pager($('srMineNav'), open.length, 2, minePage, n => { minePage = n; drawMine(); });
+  $('srMineL').replaceChildren(...open.slice(minePage * 2, minePage * 2 + 2).map(m => { const box = el('div', 'ficha srHeld'); box.append(el('b', '', m.won ? 'Você venceu' : 'Você perdeu'), el('span', 'notr', `${m.code} · ${nc(m.prize)}`));
     box.append(el('p', '', m.review ? 'Em análise pela equipe da NEEWHONOR.' : m.won ? `O prêmio sai em até ${Math.ceil(m.release_ms / 60000)} minutos, ou antes se todos confirmarem.` : m.answer ? 'Resposta enviada.' : `Você tem ${Math.ceil(m.release_ms / 60000)} minutos para confirmar ou contestar.`));
     if (!m.won && !m.answer && m.release_ms > 0) { const row = el('div', 'srAct'), yes = el('button', '', 'Confirmar resultado'), no = el('button', '', 'Contestar'); yes.type = no.type = 'button'; row.append(yes, no); box.append(row);
       const answer = async (ok, note) => { yes.disabled = no.disabled = true; try { mine = await W().roomAnswer(m.match, ok, note); drawMine(); message(ok ? 'Resultado confirmado.' : 'Contestação enviada. O prêmio fica guardado até a equipe decidir.'); } catch (e) { yes.disabled = no.disabled = false; message(e.message); } };
@@ -144,7 +166,8 @@ export function choose(free) { // "Criar sala": Treino (de graça) ou Real (vale
   d.onclick = e => { const b = e.target.closest('[data-m]'); if (!b && e.target !== d) return; d.close(); if (b?.dataset.m === 'free') free(); else if (b?.dataset.m === 'real') open(); }; d.showModal();
 }
 export function enter(code) { want = code; open(); }
-export function open() { build(); wanted = true; G.show('salas'); $('salas').scrollTop = 0; hideResult(); message(ws?.readyState === 1 ? '' : 'Conectando…'); if (me && want && !room) { send({ t: 'enter', code: want }); want = null; } connect(); draw(); loadMine(); }
+export function open() { build(); wanted = true; G.show('salas'); view = room ? 'sala' : 'new'; mineSeen = false; $('salas').scrollTop = 0; hideResult(); message(ws?.readyState === 1 ? '' : 'Conectando…'); if (me && want && !room) { send({ t: 'enter', code: want }); want = null; } connect(); draw(); loadMine(); }
+addEventListener('resize', () => { if ($('salas')?.classList.contains('on') && !inGame && !room) drawFriends(); });
 function close() { wanted = false; want = agreed = null; room = null; clearTimeout(mineT); remember(false); drop(); G.show('menu'); }
 function drop() { clearTimeout(retryT); const w = ws; ws = null; me = null; w?.close(); }
 function leaveRoom() { const my = self(); if (room.state !== 'lobby') return fail('ending'); if (my?.paid) return G.nhModal('Sair da sala?', 'A partida ainda não começou. Sua entrada volta para a carteira.', 'Sair da sala', () => send({ t: 'leave' })); send({ t: 'leave' }); }
@@ -161,7 +184,7 @@ async function pay(agreedCard) {
   }
   if (!room) return; const o = { stake: room.stake, size: room.size, world: room.world };
   if (card) { paying = true; draw(); return send({ t: 'pay', ...o }); }
-  G.nhModal('Confirmar entrada?', `Vamos descontar ${nc(o.stake)} da sua carteira. Você tem ${nc(me.nc)} e fica com ${nc(me.nc - o.stake)}. Se sua equipe perder ou desistir depois do início, você perde esse valor. Saindo antes do início, ele volta.`, 'Confirmar e pagar', () => { if (!room) return; paying = true; draw(); send({ t: 'pay', ...o }); });
+  G.nhModal('Confirmar entrada?', `Vamos descontar ${nc(o.stake)} da sua carteira. Você tem ${nc(me.nc)} e fica com ${nc(me.nc - o.stake)}. Se sua equipe perder ou desistir depois do início, você perde esse valor. Saindo antes do início, ele volta.` + (o.world === 'camera' ? ' ' + notes(room).join(' ') : ''), 'Confirmar e pagar', () => { if (!room) return; paying = true; draw(); send({ t: 'pay', ...o }); });
 }
 function balance(n) { if (n == null || !me) return; me.nc = n; if (W()?.info) { W().info.balance = n; W().refresh(); } if ($('srNc')) $('srNc').textContent = nc(n); }
 
@@ -175,10 +198,10 @@ const on = {
   async hello(m) { minOff = null; helloOff = performance.now() - m.now; const w = ws, auth = await W()?.token?.().catch(() => null); if (w !== ws) return; if (!auth) { wanted = false; drop(); return fail('login'); } send({ t: 'join', auth, char: G.myChar() }); },
   joined(m) {
     retry = 0; me = { id: m.id, nc: Number(m.balance), blocked: m.blocked || null, limits: m.limits, maps: m.maps }; q = Date.now(); track = []; inflight = {}; message('');
-    if (!m.code) { if (inGame) { stop(); message('A partida terminou enquanto você estava desconectado.'); } room = null; remember(false); if (want) { send({ t: 'enter', code: want }); want = null; } else if (me.blocked) { agreed = null; message(ERRORS[me.blocked]); } }
+    if (!m.code) { if (inGame) { stop(); message('A partida terminou enquanto você estava desconectado.'); } room = null; remember(false); if (want) { send({ t: 'enter', code: want }); want = null; } else if (me.blocked) { agreed = null; if (me.blocked !== 'kyc') message(ERRORS[me.blocked]); } }
     draw();
   },
-  room(m) { const fresh = !room; room = m; want = null; remember(true); if (fresh) { draft = {}; message(''); if (!inGame) $('salas').scrollTop = 0; } if (inGame && m.state === 'lobby') stop(true); if (!inGame) draw();
+  room(m) { const fresh = !room; room = m; want = null; remember(true); if (fresh) { draft = {}; colWho = null; view = 'sala'; message(''); if (!inGame) $('salas').scrollTop = 0; } if (inGame && m.state === 'lobby') stop(true); if (!inGame) draw();
     if (agreed) { const c = agreed; agreed = null; if (c.code === m.code && c.stake === m.stake && c.size === m.size && c.world === m.world && c.map === m.map && !self()?.paid) pay(c); } },
   friends(m) { friends = { team: m.team, muted: m.muted }; if ($('srAddN') && friends.team.length) $('srAddN').value = ''; if (!inGame) draw(); },
   rescue(m) { H?.rescued(m.ms); if (inGame) G.status('Você ficou preso e voltou para um lugar livre', 1600); },
