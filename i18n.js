@@ -3,6 +3,16 @@
 // Cada linha: [português, inglês, espanhol]. Começando com '=' só troca quando é o texto inteiro do elemento.
 (function () {
 const D = [
+// Telas que cabem com o celular deitado
+["=Ajustes", "Settings", "Ajustes"],
+["=Créditos 3D", "3D credits", "Créditos 3D"],
+["=Como jogar", "How to play", "Cómo jugar"],
+["=Opções da sala", "Room options", "Opciones de la sala"],
+["=Partida", "Match", "Partida"],
+["=Arma", "Weapon", "Arma"],
+["=Personagem", "Character", "Personaje"],
+["=Desafio", "Challenge", "Desafío"],
+["=Tutoriais em vídeo", "Video tutorials", "Tutoriales en video"],
 // Salas em modo Real
 ["Pote", "Pot", "Pozo"],
 ["do lucro de cada vencedor", "of each winner's profit", "de la ganancia de cada ganador"],
@@ -505,12 +515,12 @@ const D = [
 ["Não consegui carregar o arsenal 3D.", "Unable to load the 3D arsenal.", "No se pudo cargar el arsenal 3D."],
 ["Volte ao menu e tente novamente. Se necessário, recarregue a página.", "Return to the menu and try again. Reload the page if needed.", "Vuelve al menú e inténtalo de nuevo. Recarga la página si es necesario."],
 ["Cor da camiseta", "Shirt color", "Color de la camiseta"],
-["Escolha a cor que você está vestindo. No modo câmera, os outros jogadores confirmam essa cor na sala, e a câmera a usa para reconhecer os acertos.", "Choose the color you are wearing. In camera mode, the other players confirm this color in the lobby, and the camera uses it to recognize hits.", "Elige el color que llevas puesto. En el modo cámara, los demás jugadores confirman ese color en la sala, y la cámara lo usa para reconocer los aciertos."],
+["É a cor que você está vestindo. O modo câmera reconhece você por ela.", "This is the color you are wearing. Camera mode recognizes you by it.", "Es el color que llevas puesto. El modo cámara te reconoce por él."],
 ["Toque para pular", "Tap to skip", "Toca para saltar"],["Reconectar","Reconnect","Reconectar"],["Você ainda tem uma partida em andamento","You still have a match in progress","Todavía tienes una partida en curso"],
 ["Tom de pele dos braços", "Arm skin tone", "Tono de piel de los brazos"],
 ["Apelido, cidade e cor do perfil", "Nickname, city and profile color", "Apodo, ciudad y color del perfil"],
 ["Identificação na câmera", "Camera identification", "Identificación por cámara"],
-["Escolha a cor da camiseta dos outros jogadores. Use cores diferentes e boa iluminação. O tom de pele é opcional e apenas visual.", "Choose the other players' shirt colors. Use different colors and good lighting. Skin tone is optional and visual only.", "Elige el color de camiseta de los demás jugadores. Usa colores distintos y buena iluminación. El tono de piel es opcional y solo visual."],
+["Escolha a cor da camiseta de cada jogador. O tom de pele é opcional.", "Choose each player's shirt color. Skin tone is optional.", "Elige el color de camiseta de cada jugador. El tono de piel es opcional."],
 ["Escolher cor da camiseta", "Select shirt color", "Elegir color de camiseta"],
 ["Cor da camiseta do jogador", "Player shirt color", "Color de camiseta del jugador"],
 ["Tom de pele opcional", "Optional skin tone", "Tono de piel opcional"],
