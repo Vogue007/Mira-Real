@@ -1,7 +1,7 @@
 // Arenas públicas de teste (Etapa 02): as três categorias, a sala em que o jogador espera e a contagem.
 // O servidor decide tudo (quem entra, quantos são, quando começa); aqui só se mostra o que ele mandou.
 import { FIELD } from './honor-config.js?v=1';
-import { placeOf, placeForEntry } from './honor-maps.js?v=1';
+import { placeOf, placeForEntry } from './honor-maps.js?v=2';
 const L = (pt, en, es) => ({ en, es })[window.NHI18N?.lang] || pt, LONG_WAIT = 120_000;
 export const NAMES = { 10: () => 'Bronze', 20: () => 'Elite', 50: () => L('Lendária', 'Legendary', 'Legendaria') };
 const people = () => L('jogadores', 'players', 'jugadores'), esc = n => String(n);

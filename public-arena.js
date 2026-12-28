@@ -26,7 +26,7 @@ let ws = null, wanted = false, retry = 0, retryT = 0, listT = 0;
 let id = null, want = null, active = null, inGame = false, ending = false, clip = null, arenas = [];
 import { showResult, hideResult, clipButton, quiet } from './public-result.js?v=5';
 import * as REC from './public-clip.js?v=2';
-import { PLACES, placeOf } from './honor-maps.js?v=1';
+import { PLACES, placeOf } from './honor-maps.js?v=2';
 import { showMap, hideMap, drawMap } from './public-minimap.js?v=3';
 let byNpc = false; // quem eliminou foi um NPC: não existe tela para gravar
 let server = 0, points = null, entryNow = 0; // server >= 3: granada e números da rodada
@@ -102,7 +102,7 @@ function cards() {
   $('pubNpc').hidden = !rows.some(a => a.npcs); $('pubResume').hidden = active === null || inGame;
 }
 export async function open(mode) {
-  const line = mode === 'filas' && !!FILAS; if (line) FQ ||= await import('./public-queue.js?v=5'); if (line && TESTE && !CT) { const w = await import('./public-wallet.js?v=3'); if (w.on) { CT = w; w.connect(askPurse); } } if (inGame) return;
+  const line = mode === 'filas' && !!FILAS; if (line) FQ ||= await import('./public-queue.js?v=6'); if (line && TESTE && !CT) { const w = await import('./public-wallet.js?v=3'); if (w.on) { CT = w; w.connect(askPurse); } } if (inGame) return;
   const next = mode === true && !!REAL_SERVER; if (line !== fila) { drop(); board?.hide(); id = active = want = points = match = null; arenas = []; if (line) board?.room(null); }
   if (next !== real) { drop(); id = active = want = points = null; arenas = []; keep(); } real = next; fila = line; if (real) { id = null; points = W()?.info ? W().balance() : null; } build(); if (fila) { board ||= FQ.createBoard($('pubCards'), { enter: confirmEntry, cancel: () => send({ t: 'cancel' }), training: () => { send({ t: 'cancel' }); board.room(null); open(); } }); board.open(); } dress(); wanted = true; clip = null; $('pubClip').hidden = true; G.show('pub'); drawVideo(); $('pub').scrollTop = 0; message(ws?.readyState === 1 ? '' : 'Conectando…'); connect(); cards(); }
 function close() { hideResult(); if (fila && board?.mine) { send({ t: 'cancel' }); board.room(null); } wanted = false; want = null; drop(); G.show('menu'); }
@@ -296,7 +296,7 @@ function over(text) { finish(); $('pubClip').hidden = !clip; message(text); card
 let endT = 0;
 // Servidor com o mapa novo: baixa os arquivos dele. O mapa antigo continua valendo para o servidor antigo.
 let honorLoad = null, needMap = false;
-function loadHonor() { return honorLoad ||= import('./honor-play.js?v=3').then(h => { H = h; build(); if (!$('pubCfg').querySelector('.honorGfx')) { h.qualityPicker($('pubCfg')); $('pubCfg').prepend($('pubCfg').querySelector('.honorGfx')); } return h; }).catch(e => { honorLoad = null; throw e; }); }
+function loadHonor() { return honorLoad ||= import('./honor-play.js?v=4').then(h => { H = h; build(); if (!$('pubCfg').querySelector('.honorGfx')) { h.qualityPicker($('pubCfg')); $('pubCfg').prepend($('pubCfg').querySelector('.honorGfx')); } return h; }).catch(e => { honorLoad = null; throw e; }); }
 function honor(m) {
   needMap = m.map === 'honra'; if (!needMap) { H = null; return; }
   loadHonor().then(h => { if (!needMap) return; H = h; if (m.dev && !/^(www\.)?neewhonor\.com$/.test(location.hostname)) import('./honor-dev.js').then(d => d.panel({ send, H, G, enter })).catch(() => {}); }).catch(() => {});
