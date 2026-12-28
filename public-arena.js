@@ -136,7 +136,7 @@ let blocked = null;
 const store = need => { close(); G.openStore(need); }; // sem NC suficiente: direto para o carrinho da carteira
 function fail(code, entry = 10) { // erros que se resolvem na carteira levam até ela
   const text = REAL_ERRORS[code] || ERRORS[code] || ERRORS.invalid; message(text);
-  if (code === 'no_points' || code === 'kyc') G.nhModal(code === 'kyc' ? 'Verificação 18+' : 'Saldo insuficiente', text, 'Abrir carteira', () => { if (code === 'no_points') return store(entry - (points || 0)); close(); G.openWallet(); });
+  if (code === 'no_points' || code === 'kyc') G.nhModal(code === 'kyc' ? 'Verificação 18+' : 'Saldo insuficiente', text, 'Abrir carteira', () => { if (code === 'no_points') return store(entry - (points || 0)); close(); G.openWallet(code === 'kyc' ? 'wd' : 'buy'); });
 }
 // Salas públicas no site oficial: a vaga pertence à conta. O servidor confere a sessão e lê o apelido do perfil; nada da carteira de verdade é usado.
 async function joinFila() {

@@ -152,7 +152,7 @@ function store(need) { close(); G.openStore(need); }
 function fail(code, stake = room?.stake || form.stake) {
   const text = ERRORS[code] || ERRORS.invalid; if ($('srPick')?.open) return void ($('srPickM').textContent = text); message(text); $('salas').scrollTop = 0;
   if (code === 'no_points') G.nhModal('Saldo insuficiente', text, 'Abrir carteira', () => { const need = Math.max(1, stake - (me?.nc || 0)); room && send({ t: 'leave' }); store(need); });
-  else if (code === 'kyc') G.nhModal('Verificação 18+', text, 'Abrir carteira', () => { room && send({ t: 'leave' }); close(); G.openWallet(); });
+  else if (code === 'kyc') G.nhModal('Verificação 18+', text, 'Abrir carteira', () => { room && send({ t: 'leave' }); close(); G.openWallet('wd'); });
 }
 async function pay(agreedCard) {
   const card = agreedCard?.code ? agreedCard : null; if (paying) return; if (me.blocked) return fail(me.blocked); if (me.nc < room.stake) return fail('no_points');
