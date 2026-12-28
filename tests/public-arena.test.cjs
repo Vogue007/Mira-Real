@@ -16,7 +16,7 @@ for (const n of /NAMES = \[([^\]]+)\]/.exec(fx)[1].match(/\w+/g)) assert(fs.exis
 assert.doesNotMatch(read('light-models.js').replace(/\/\/.*/g, ''), /userData/, 'modelo leve em userData quebra ao copiar o personagem');
 assert.match(pub, /heals = m\.heals \?/, 'recarga de vida só aparece quando o servidor oferece');
 // Salas públicas automáticas: desligadas no site oficial e sem nenhuma ligação com a carteira
-assert.match(read('config.js'), /arenaFilas: 'wss:\/\/arena\.neewhonor\.com\/filas-ws'/, 'salas públicas no servidor oficial delas');
+assert.match(read('config.js'), /arenasValendo: 'wss:\/\/arena\.neewhonor\.com\/arenas-ws'/, 'arenas públicas valendo no servidor delas'); assert.doesNotMatch(read('config.js'), /arenaReal|arenaFilas|carteiraTeste/, 'sem a arena antiga nem as salas simuladas junto das arenas valendo');
 assert.match(read('public-arena.js'), /fila && m\.login\) \{[^}]*\{[^}]*\} joinFila\(\); \}/, 'no site oficial a vaga pertence à conta');
 assert.match(html, /id="qmFilas" type="button" hidden/); assert.doesNotMatch(read('public-queue.js'), /NHW\b|supabase|wallet\.js|fetch\(/i);
 // Sobrevivência (Etapa 03): só com a permissão do servidor, só nas salas de teste e sem carteira
