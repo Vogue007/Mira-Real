@@ -668,7 +668,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 <link rel="stylesheet" href="public-arena.css?v=12">
 <link rel="stylesheet" href="nh-screens.css?v=7">
 <link rel="stylesheet" href="nh-game.css?v=3">
-<link rel="stylesheet" href="nh-hud.css?v=1">
+<link rel="stylesheet" href="nh-hud.css?v=2">
 <link rel="stylesheet" href="nh-wallet.css?v=1">
 </head>
 <body>
@@ -931,7 +931,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 </form></dialog><dialog id="nhDlg"><h2></h2><p></p><button class="gold" id="nhOk">Entendi</button><button id="nhClose" class="link">Cancelar</button></dialog><div id="nhToast" role="status"></div></div>
 
 <!-- JOGO -->
-<section class="screen" id="game">
+<section class="screen hd" id="game">
   <video id="cam" playsinline muted autoplay></video>
   <div id="vm"></div><canvas id="vm3"></canvas><canvas id="fx"></canvas><div id="arenaPad"></div><div id="scope"></div><div id="healGlow"></div><div id="vign"></div>
   <svg id="cross" viewBox="0 0 46 46"><g stroke="#fff" stroke-width="2" fill="none"><circle cx="23" cy="23" r="12"/><line x1="23" y1="0" x2="23" y2="8"/><line x1="23" y1="38" x2="23" y2="46"/><line x1="0" y1="23" x2="8" y2="23"/><line x1="38" y1="23" x2="46" y2="23"/></g><circle cx="23" cy="23" r="2" fill="#fff"/></svg>
@@ -1774,7 +1774,7 @@ function throwNade(){
       if(dist<R){const rgb=solo?null:arSample(d),p=solo?null:ARCal.match(room,me.id,rgb);if(!solo&&!p)continue;const k=1-dist/R,dmg=Math.round(NADE_DMG*Math.max(.25,k));
         if(solo){nhConfirmImpact(false,false,dmg,false);pops.push({txt:String(dmg),x:x+w/2,y:y+20,t:now,big:true});soloStats.hits++}else sendHost({t:'shot',w:'nade',n,k,to:p.id,rgb,...aimInfo(h)})}}
     setTimeout(()=>nadeLive=null,600)},NADE_FUSE)}
-function drawWbar(){$('wbar').innerHTML=Object.entries(WEAPONS).map(([k,W])=>`<button data-w="${k}" class="${k===wp?'sel':''}" aria-label="${W.name}">${isArena()?NHUD.icon(k):ICON[k]}<span>${W.short||W.name}</span></button>`).join('');$('nadeN').textContent=nades}
+function drawWbar(){$('wbar').innerHTML=Object.entries(WEAPONS).map(([k,W])=>`<button data-w="${k}" class="${k===wp?'sel':''}" aria-label="${W.name}">${NHUD.icon(k)}<span>${W.short||W.name}</span></button>`).join('');$('nadeN').textContent=nades}
 const NEW_GUNS=['mpistol','smg','carbine'];
 /* vitrine das armas: só carrega ao entrar numa sala (no menu ela gastava uns 300 MB sem aparecer) */
 let showLoading=null;function loadShow(){showLoading||=import('./showcase.js?v=2').then(()=>{SHOW.mount([...$('wpick').querySelectorAll('canvas')]);$('lobby').classList.contains('on')?SHOW.play():SHOW.pause();SHOW.select(wp)}).catch(e=>{showLoading=null;console.warn('vitrine 3D',e)})}
@@ -1962,7 +1962,7 @@ async function talk(on){
   else{talking=false;$('bTalk').classList.remove('on')}}
 
 /* HUD */
-function drawAmmo(){const W=WEAPONS[wp],I=inv[wp];$('wname').textContent=(isArena()&&W.short||W.name).toUpperCase();if(isArena()&&$('wicon').dataset.w!==wp){$('wicon').dataset.w=wp;$('wicon').innerHTML=NHUD.icon(wp==='carbine'?'ammo':wp)}$('ammotxt').textContent=I.ammo;$('ammotxt').dataset.capacity=W.mag;$('ammow').dataset.ammo=I.ammo===0?'empty':I.ammo<=Math.ceil(W.mag*.25)?'low':'normal';$('reserve').textContent='×'+I.mags;$('mag').innerHTML=Array.from({length:W.mag},(_,i)=>`<i class="${i<I.ammo?'':'e'}"></i>`).join('')}
+function drawAmmo(){const W=WEAPONS[wp],I=inv[wp];$('wname').textContent=(W.short||W.name).toUpperCase();if($('wicon').dataset.w!==wp){$('wicon').dataset.w=wp;$('wicon').innerHTML=NHUD.icon(wp==='carbine'?'ammo':wp)}$('ammotxt').textContent=I.ammo;$('ammotxt').dataset.capacity=W.mag;$('ammow').dataset.ammo=I.ammo===0?'empty':I.ammo<=Math.ceil(W.mag*.25)?'low':'normal';$('reserve').textContent='×'+I.mags;$('mag').innerHTML=Array.from({length:W.mag},(_,i)=>`<i class="${i<I.ammo?'':'e'}"></i>`).join('')}
 function drawHp(){$('hptxt').textContent=myHp;$('hpfill').style.height=myHp+'%';$('hpfill').style.setProperty('--nh-hp',Math.max(0,Math.min(100,myHp))+'%');$('hpfill').style.background=myHp>50?'#67e4a0':myHp>25?'#ffd34d':'#ff4d5e'}
 function drawAlive(){if(solo){$('alive').textContent='Treino';return}if(pubLink){if($('game').classList.contains('sv'))return;const on=room.players.filter(p=>p.alive),c=on.filter(p=>p.npc).length,n=on.length-c;NHUD.people($('alive'),n,c);return} // na sobrevivência, quem conta os vivos é o servidor
   $('alive').innerHTML=(room.series?`<b style="margin-right:6px">P${room.series.round}</b>`:'')+room.players.map(p=>`<span class="dot" style="background:${esc(p.color)};opacity:${p.alive?1:.25}" title="${esc(p.name)}"></span>`).join('')}
@@ -2226,7 +2226,7 @@ function nhCtlNormalize(value){
   return out;
 }
 let nhCtlSaved=(()=>{try{return nhCtlNormalize(JSON.parse(localStorage.getItem(NH_CTL_KEY)||'null'))}catch(e){return {}}})();
-function nhCtlItem(mode,id,w=innerWidth,h=innerHeight){const base=NH_CTL_ITEMS[id];if(mode!=='arena')return base;if(w<h)return {...base,...base.arena};const o={...base,...base.land},u=NHUD.scale(w,h),[a,x,b,y]=o.anchor;return {...o,size:o.size*u,anchor:[a,x*u,b,y*u]}} // Arena 3D deitada: medidas de nh-hud.css
+function nhCtlItem(mode,id,w=innerWidth,h=innerHeight){const base=NH_CTL_ITEMS[id];if(w<h)return {...base,...base.arena};const o={...base,...base.land},u=NHUD.scale(w,h),[a,x,b,y]=o.anchor;return {...o,size:o.size*u,anchor:[a,x*u,b,y*u]}} // Arena 3D deitada: medidas de nh-hud.css
 function nhCtlPixels(mode,id,v,w,h){return Math.max(44,Math.round(nhCtlItem(mode,id,w,h).size*v.size/100))}
 function nhCtlGeometry(mode,id,v,w,h){
   const item=nhCtlItem(mode,id,w,h),size=nhCtlPixels(mode,id,v,w,h),r=size/2,[ax,ox,ay,oy]=item.anchor;
