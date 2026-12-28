@@ -57,13 +57,9 @@ function build() {
   s.innerHTML = `<main><header><div class="marca"><img src="assets/logo.png" alt=""><b>NEEW<span>HONOR</span></b></div><div class="pubHd"><span id="pubChip"></span></div><button type="button" class="ajuda" id="pubGear" aria-label="Qualidade gráfica" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7h-9"/><path d="M14 17H5"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/></svg></button><button type="button" class="ajuda" id="pubBack" aria-label="Voltar"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg></button></header><div class="pg">
 <h1 id="pubT">Treino Online</h1>
 <p id="pubP">Treine em rodadas de 10 minutos. Quem elimina fica com os pontos do adversário.</p>
-<p id="pubNpc" hidden>Junto com os jogadores há 10 NPCs, adversários controlados pelo computador, que caçam quem está jogando.</p>
 <div class="ficha pubBal"><p id="pubBalP">Pontos de demonstração: não valem dinheiro e não saem da sua carteira.</p><strong id="pubPts">10.000</strong></div>
 <p id="pubNote" hidden>O jogo fechou sozinho neste celular. Deixei o gráfico mais leve para a arena abrir.</p>
-<div id="pubRow"><p id="pubMsg" role="status">Conectando…</p></div>
-<button type="button" id="pubResume" class="gold" hidden>Voltar para a partida</button>
-<button type="button" id="pubClip" hidden>Ver como você caiu</button>
-<button type="button" id="pubVideo" class="notr" hidden></button>
+<div id="pubRow"><p id="pubMsg" role="status">Conectando…</p><p id="pubNpc" hidden>NPCs são adversários controlados pelo computador.</p><button type="button" id="pubResume" hidden>Voltar para a partida</button><button type="button" id="pubClip" hidden>Ver como você caiu</button><button type="button" id="pubVideo" class="notr" hidden></button></div>
 <div id="pubMaps" role="radiogroup" aria-label="Mapa" hidden></div>
 <div id="pubCards"></div></div></main>`;
   document.body.insertBefore(s, $('game'));
@@ -77,12 +73,11 @@ function build() {
   $('pubCards').onclick = e => { const b = e.target.closest('[data-entry]'); if (b && !b.disabled) confirmEntry(+b.dataset.entry); };
 }
 function dress() { // textos de cada modo
-  $('pub').classList.toggle('filas', fila); const hd = $('pub').querySelector('.pubHd'), bal = $('pub').querySelector('.pubBal'); // nas salas públicas, título e saldo de teste ficam na barra do alto
-  if (fila) { hd.prepend($('pubT')); hd.after(bal); } else { $('pubP').before($('pubT')); $('pubNote').before(bal); }
+  $('pub').classList.toggle('filas', fila); const hd = $('pub').querySelector('.pubHd'), bal = $('pub').querySelector('.pubBal'); hd.prepend($('pubT')); hd.after(bal); // título e saldo ficam na barra do alto
   if (fila) { $('pubT').textContent = FQ.texts.title(); $('pubChip').textContent = FQ.texts.test(); $('pubBalP').textContent = CT ? CT.texts.free() : FQ.texts.balance(); $('pubPts').textContent = (PAY && points == null ? '…' : pts(points ?? start()) + ' NC'); if (CT) CT.strip($('pubRow')); return; } CT?.unstrip();
   $('pubT').textContent = real ? 'Desafio modo Real' : 'Treino Online';
-  $('pubP').textContent = real ? 'Só jogadores de verdade, em rodadas de 10 minutos. Quem elimina fica com o valor do adversário. No fim, a NEEWHONOR fica com 20% do seu ganho.' : 'Treine em rodadas de 10 minutos. Quem elimina fica com os pontos do adversário.';
-  $('pubBalP').textContent = !real ? 'Pontos de demonstração: não valem dinheiro e não saem da sua carteira.' : W()?.info?.real_money ? 'Saldo da sua carteira NeewCoin.' : 'NC de teste: sem valor em dinheiro.';
+  $('pubChip').textContent = real ? '' : 'Rodadas de 10 minutos'; $('pubP').hidden = !real; $('pubP').textContent = real ? 'Só jogadores de verdade, em rodadas de 10 minutos. Quem elimina fica com o valor do adversário. No fim, a NEEWHONOR fica com 20% do seu ganho.' : 'Treine em rodadas de 10 minutos. Quem elimina fica com os pontos do adversário.';
+  $('pubBalP').textContent = !real ? 'Pontos sem valor em dinheiro' : W()?.info?.real_money ? 'Saldo da sua carteira NeewCoin.' : 'NC de teste: sem valor em dinheiro.';
   $('pubPts').textContent = real ? points == null ? '…' : pts(points) + ' NC' : pts(points ?? 10000);
 }
 const message = t => { if ($('pubMsg')) $('pubMsg').textContent = t; };
@@ -102,7 +97,7 @@ function cards() {
   $('pubNpc').hidden = !rows.some(a => a.npcs); $('pubResume').hidden = active === null || inGame;
 }
 export async function open(mode) {
-  const line = mode === 'filas' && !!FILAS; if (line) FQ ||= await import('./public-queue.js?v=7'); if (line && TESTE && !CT) { const w = await import('./public-wallet.js?v=3'); if (w.on) { CT = w; w.connect(askPurse); } } if (inGame) return;
+  const line = mode === 'filas' && !!FILAS; if (line) FQ ||= await import('./public-queue.js?v=8'); if (line && TESTE && !CT) { const w = await import('./public-wallet.js?v=3'); if (w.on) { CT = w; w.connect(askPurse); } } if (inGame) return;
   const next = mode === true && !!REAL_SERVER; if (line !== fila) { drop(); board?.hide(); id = active = want = points = match = null; arenas = []; if (line) board?.room(null); }
   if (next !== real) { drop(); id = active = want = points = null; arenas = []; keep(); } real = next; fila = line; if (real) { id = null; points = W()?.info ? W().balance() : null; } build(); if (fila) { board ||= FQ.createBoard($('pubCards'), { enter: confirmEntry, cancel: () => send({ t: 'cancel' }), training: () => { send({ t: 'cancel' }); board.room(null); open(); } }); board.open(); } dress(); wanted = true; clip = null; $('pubClip').hidden = true; G.show('pub'); drawVideo(); $('pub').scrollTop = 0; message(ws?.readyState === 1 ? '' : 'Conectando…'); connect(); cards(); }
 function close() { hideResult(); if (fila && board?.mine) { send({ t: 'cancel' }); board.room(null); } wanted = false; want = null; drop(); G.show('menu'); }
