@@ -397,7 +397,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 .nh dialog::backdrop{background:#030810bd;backdrop-filter:blur(6px)}
 .nh dialog h2{font:italic 700 29px BC;text-transform:uppercase}
 .nh dialog p{white-space:pre-line;margin-bottom:20px;font-size:15px;color:#d8e2ef}
-.nh #nhToast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#eff3fc;color:#121926;padding:12px 18px;border-radius:12px;width:max-content;max-width:90%;font-weight:700;box-shadow:0 5px 30px #0009;pointer-events:none}
+.nh #nhToast{position:fixed;z-index:90;left:50%;bottom:24px;transform:translateX(-50%);background:#eff3fc;color:#121926;padding:12px 18px;border-radius:12px;width:max-content;max-width:90%;font-weight:700;box-shadow:0 5px 30px #0009;pointer-events:none}
 .nh #nhToast:empty{display:none}
 @media(max-width:384px){.nh{--p:16px}
 .nh #modes svg{display:none}
@@ -1585,7 +1585,7 @@ function drawRejoin(){let on=false;try{on=FILAS_ON&&Date.now()-(localStorage.get
 $('bRejoin').onclick=()=>$('qmFilas').click();drawRejoin();
 /* Indique e ganhe: sem "afiliados" no config.js continua "Em breve". */
 if(window.NH_CONFIG&&NH_CONFIG.afiliados){$('qmRefer').style.display='none';$('qmReferGo').hidden=false;$('qmRefer').closest('.qmPane').querySelector('.qmCopy p').textContent='Convide amigos e acompanhe suas comissões.'}
-$('qmReferGo').onclick=()=>{closeQuickModes();if(needAcc('qmReferGo'))return;import('./affiliate.js?v=1').then(m=>m.open()).catch(e=>{console.warn('indicações',e);nhToast('Não consegui abrir. Verifique a internet.')})};
+$('qmReferGo').onclick=()=>{closeQuickModes();if(needAcc('qmReferGo'))return;import('./affiliate.js?v=2').then(m=>m.open()).catch(e=>{console.warn('indicações',e);nhToast('Não consegui abrir. Verifique a internet.')})};
 $('qmFilas').hidden=!FILAS_ON;
 $('qmFilas').onclick=()=>{closeQuickModes();askSensors();if(needAcc('qmFilas'))return;import('./public-arena.js?v=30').then(m=>m.open('filas')).catch(e=>{console.warn('salas públicas',e);nhToast('Não consegui abrir a arena pública. Verifique a internet.')})};
 /* Arena pública: a rede e a tela ficam em public-arena.js; aqui só o acesso ao jogo */
