@@ -54,3 +54,4 @@ runtime.nadeModel={};runtime.renderer.getContext=()=>({isContextLost:()=>true});
 assert(!valid.hasArsenal(keys));
 console.log('PASS: arsenal, modelos, áudio, seleção, recarga, renderização, Arena e remoção do modo antigo');
 assert.match(arena,/if \(d && k !== 'ShiftLeft'\) grabOnWalk\(e\)/,'andar pelo teclado prende o mouse/touchpad à câmera');
+assert.match(arena,/Key\[WASDQE\]/,'Q e E viram a câmera');
