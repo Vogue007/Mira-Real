@@ -1,0 +1,36 @@
+/* Modo Extração (piloto): preto e dourado, nas medidas da tela da partida (--u, de nh-hud.css) */
+#extHud{position:absolute;z-index:6;left:50%;bottom:calc(60*var(--u,1px));transform:translateX(-50%);display:flex;color:#f6f4ee;font:italic 700 15px/1.1 RJ,BC,sans-serif}
+#extHud[hidden],#extHud [hidden],#game.dead #extHud{display:none!important}
+#extHud :is(#bExt,.run){display:flex;align-items:center;gap:calc(9*var(--u,1px));min-height:max(44px,calc(46*var(--u,1px)));margin:0;padding:2px calc(20*var(--u,1px)) 2px calc(14*var(--u,1px));border:0;border-radius:0;background:linear-gradient(#1d1d1c,#121314) padding-box;box-shadow:inset 0 0 0 1px #d9a441;color:inherit;font:inherit;text-align:left;letter-spacing:0;text-transform:none;white-space:nowrap;clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);pointer-events:auto;touch-action:none}
+#extHud #bExt{width:auto;background:linear-gradient(105deg,#ffe08a,#f5b921);color:#161006}
+#extHud #bExt svg{flex:none;width:calc(24*var(--u,1px));height:calc(24*var(--u,1px))}
+#extHud span{display:grid;gap:1px}#extHud b{font-size:max(14px,calc(17*var(--u,1px)))}#extHud small{font:600 max(12px,calc(13*var(--u,1px)))/1.1 RJ,BC,sans-serif;letter-spacing:0;text-transform:none;color:inherit}
+#extHud #bExt.off{background:linear-gradient(#1d1d1ce6,#121314e6);color:#cfcabd;box-shadow:inset 0 0 0 1px #8d8e8b}
+#extHud #bExt.warn{animation:extPisca 1s ease-in-out infinite alternate}@keyframes extPisca{to{filter:brightness(1.22)}}
+#extHud .run{--g:calc(38*var(--u,1px));position:relative;padding:2px calc(5*var(--u,1px)) 2px calc(15*var(--u,1px))}
+#extHud .ring{flex:none;width:var(--g);height:var(--g);transform:rotate(-90deg);fill:none;stroke:#ffffff26;stroke-width:4}#extHud .ring .go{stroke:#f5c21f;stroke-dasharray:131.95}
+#extHud .run strong{position:absolute;left:calc(15*var(--u,1px));width:var(--g);text-align:center;font:700 calc(20*var(--u,1px))/1 RJ,BC,sans-serif;font-variant-numeric:tabular-nums}
+#extHud #bExtNo{min-height:44px;width:auto;margin:0 calc(5*var(--u,1px)) 0 0;padding:0 calc(10*var(--u,1px));border:1px solid #b9bab6;border-radius:0;background:#2a2b2c;color:#fff;font:700 max(12px,calc(13.5*var(--u,1px)))/1 RJ,BC,sans-serif;letter-spacing:0;text-transform:none}
+/* a barra da contagem termina antes do botão de abaixar */
+@media (orientation:landscape){#extHud:has(.run:not([hidden])){margin-left:calc(-24*var(--u,1px))}}
+@media (orientation:landscape){#game.extracao #status{bottom:calc(60*var(--u,1px) + 54px)!important;max-width:44vw!important}}
+@media (orientation:portrait){#extHud{bottom:316px;left:14px;transform:none}#extHud .run{flex-wrap:wrap;max-width:calc(100vw - 150px)}}
+@media (prefers-reduced-motion:reduce){#extHud #bExt.warn{animation:none}}
+/* escolha do modo e as três arenas */
+#pubCards.fila .modos{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:0;width:min(100%,480px)}
+#pub #pubCards.fila .modos button{grid-row:auto;grid-column:auto;min-height:44px;margin:0;padding:0 12px;border:1px solid #d9a44166;border-radius:0;background:#121317;color:#cfcabd;font:italic 700 18px/1 BC,sans-serif;letter-spacing:0;text-transform:none}
+#pub #pubCards.fila .modos button[aria-selected=true]{background:linear-gradient(105deg,#ffda79,#ffb636);color:#161308;border-color:#ffb636}
+#pubCards.fila .cat.exc{--m:#f2bb48;background:#0b0c10}#pubCards.fila .cat.exc .mapa::after{background:linear-gradient(#0b0c1033,#0b0c10d9 46%,#0b0c10f7 74%)}
+#pubCards.fila .cat.exc .mapa span{display:none}#pubCards.fila .cat.exc h2{color:#fff;text-shadow:0 1px 4px #000}#pubCards.fila .cat.exc strong{color:#ffdc91}
+#pubCards.fila .cat.exc .est.falta{color:#ff9a9a!important;font-weight:700}
+#pubEntry .peM{flex:none;width:92px;height:52px;object-fit:cover;border:1px solid #d9a4418c}
+#pubEntry .peX{margin:0!important;font-size:15px!important;line-height:1.45;color:#fff!important}
+#pubEntry.ext .peB{align-content:start}
+@media (min-width:600px) and (orientation:landscape){#pubCards.fila:has(.modos) .cat.exc{align-content:end;grid-template-rows:1fr auto auto auto auto}#pubCards.fila .cat.exc .ct{align-self:end}}
+/* resultado de quem extraiu */
+#pubResult.sv.ext{background-image:linear-gradient(90deg,#3a290040,#080d14f0 48%),url(assets/modos/obelisco.webp)}
+#pubResult.sv.ext h1{color:#ffd76b;font-size:clamp(28px,9.4dvh,50px)}
+/* celular pequeno deitado: três colunas também abaixo de 600 px, sem rolagem */
+@media (orientation:landscape) and (max-width:599px){#pubCards.fila:has(.modos) .cats{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}#pubCards.fila:has(.modos) .cat{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:1fr auto auto auto;padding:6px 8px 8px;gap:2px;align-content:end}#pub #pubCards.fila:has(.modos) .cat>*{grid-column:1;grid-row:auto}#pubCards.fila:has(.modos) .mapa{grid-row:1/-1}#pubCards.fila:has(.modos) .cat button{width:100%;padding:0 6px;font-size:14px}#pubCards.fila:has(.modos) .cat h2{font-size:20px}#pubCards.fila:has(.modos) .cat :is(strong,.nf,.est){font-size:12.5px;line-height:1.25;min-height:0}#pubCards.fila:has(.modos) :is(.min,.emb,.cat:not(.exc) .mapa span){display:none}#pubCards.fila .modos button{font-size:16px}}
+@media (orientation:landscape) and (max-width:599px){#pub.filas #pubT{font-size:20px;white-space:nowrap}#pub.filas #pubChip{max-width:100px;padding:3px 8px;font-size:11px;line-height:1.15;white-space:normal;text-align:center}#pub.filas #pubRow{padding-right:128px}#pub.filas #pubRow button,#pubCards.fila .como{padding:0 9px!important;font-size:13px!important}}
+@media (orientation:landscape) and (max-width:599px){#pubEntry .peX{font-size:13px!important;line-height:1.35}}
