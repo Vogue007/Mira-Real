@@ -965,7 +965,7 @@ async function warm() {
       const g = warmed = new THREE.Group();
       for (const k in CHARS) { const A = makeAvatar({ name: '', color: '#fff', char: k }, false); g.add(A.root); }
       for (const k of WKEYS) { const h = { gunAt: new THREE.Group() }; setAvatarGun(h, k); if (h.gun) { await prepareLight(h.gun); g.add(h.gunAt); } await wait(); }
-      const n = V.nadeClone(); if (n) g.add(n); if (V.makeLoot) g.add(V.makeLoot('warm')); if (ctx.link?.canHeal) g.add(HEAL.sample());
+      const n = V.nadeClone(); if (n) g.add(n); if (V.makeLoot) g.add(V.makeLoot('warm')); if ((ctx.link || ctx.field)?.canHeal) g.add(HEAL.sample());
       const TX = V.fxTex(); if (TX) for (const k of ['smoke', 'spark']) g.add(new THREE.Sprite(new THREE.SpriteMaterial({ map: TX[k], transparent: true, depthWrite: false, blending: k === 'smoke' ? THREE.NormalBlending : THREE.AdditiveBlending })));
       g.add(new THREE.Mesh(new THREE.CylinderGeometry(.006, .012, 1, 5, 1, true), tracerMat()), new THREE.Mesh(new THREE.PlaneGeometry(.09, .09), new THREE.MeshBasicMaterial({ map: TEX.hole, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 })));
       g.traverse(o => { o.frustumCulled = false; if (o.isMesh) o.castShadow = false; }); scene.add(g);
