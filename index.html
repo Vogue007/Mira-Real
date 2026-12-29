@@ -1235,7 +1235,7 @@ if(prof){useProf();show('menu')}else guestMenu();
    Tópicos: <base>/<SALA>/h  (para o dono) · <base>/<SALA>/a (do dono para todos) */
 const BROKERS=window.MQTT_BROKERS||['wss://broker.hivemq.com:8884/mqtt','wss://broker.emqx.io:8084/mqtt'];
 const TOPIC='mirareal/v3/';
-let net=null,isHost=false,hostSeen=0,lastSeen={},joinTimer=0,beatTimer=0;
+let net=null,isHost=false,hostSeen=0,hostSkew=0,lastSeen={},joinTimer=0,beatTimer=0;
 function rnd(){const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';return Array.from({length:4},()=>a[Math.floor(Math.random()*a.length)]).join('')}
 function uid(){return Math.random().toString(36).slice(2,10)}
 function needNet(){if(!window.mqtt){menuErr('Não foi possível carregar a rede. Verifique a internet.');return false}return true}
@@ -1254,10 +1254,10 @@ function broadcast(m){net&&net.pub('a',m)}
 function sendHost(m){m.from=me.id;if(isHost)hostRecv(m);else net&&net.pub('h',m)}
 
 $('bCreate').onclick=()=>{if(needAcc('bCreate'))return;readName();if(!needNet())return;menuErr('Criando sala…');
-  isHost=true;me.id='p'+uid();const code=rnd();room={code,players:[mkPlayer(me.id,me.name,me.color,myChar())],mode:'ffa',time:300,state:'lobby',world:'ar',arVersion:2,arMarks:{}};
+  isHost=true;me.id='p'+uid();hostSkew=0;const code=rnd();room={code,players:[mkPlayer(me.id,me.name,me.color,myChar())],mode:'ffa',time:300,state:'lobby',world:'ar',arVersion:2,maps:2,arMarks:{}};
   netConnect(code,(ch,d)=>{if(ch==='h')hostRecv(d)},()=>{menuErr('');if(!$('lobby').classList.contains('on')&&room.state==='lobby')enterLobby();broadcast({t:'room',room})});
   clearInterval(beatTimer);beatTimer=setInterval(()=>{ // batimento: avisa que a sala existe e remove quem sumiu
-    if(!isHost)return;broadcast({t:'beat',room});const now=Date.now();
+    if(!isHost)return;broadcast({t:'beat',room,now:Date.now()});const now=Date.now();
     for(const p of room.players)if(p.id!==me.id&&now-(lastSeen[p.id]||now)>(room.state==='lobby'?10000:25000))dropPlayer(p.id)},2500)};
 const CHARS=[['luna','Luna','lunar'],['raven','Raven','shadow'],['atlas','Atlas','obsidian'],['maya','Maya','ember'],['kaio','Kaio','neon']];
 const okChar=c=>CHARS.some(x=>x[0]===c)?c:'luna';
@@ -1280,7 +1280,7 @@ function hostRecv(d){
     const known=room.players.find(p=>p.id===id);
     if(known){broadcast({t:'room',room});return}
     if(room.state!=='lobby'||arStarting){broadcast({t:'deny',to:id,why:'A partida já começou.'});return}
-    if(d.arVersion!==2&&room.world!=='arena'){broadcast({t:'deny',to:id,why:'Atualize o jogo e tente novamente.'});return}
+    if(d.arVersion!==2&&room.world!=='arena'||d.maps!==2){broadcast({t:'deny',to:id,why:'Atualize o jogo e tente novamente.'});return}
     if(room.players.length>=MAX_PLAYERS){broadcast({t:'deny',to:id,why:'Sala cheia (máx. 10).'});return}
     if(room.wager&&room.players.length>=wagerSlots()){broadcast({t:'deny',to:id,why:'Desafio completo.'});return}
     room.players.push(mkPlayer(id,d.name,d.color,d.char));room.arMarks={};broadcast({t:'room',room});onRoom();notify(String(d.name||'Alguém').slice(0,12)+' entrou na sala '+room.code,'Volte ao jogo para iniciar a partida.');return}
@@ -1307,7 +1307,7 @@ $('bJoin').onclick=()=>{if(needAcc('bJoin'))return;readName();const code=$('join
   let tries=0;menuErr('Procurando a sala '+code+'…');$('bJoin').disabled=true;
   const ask=()=>{if(room.code)return;tries++;
     if(tries>15){clearInterval(joinTimer);menuErr('Sala '+code+' não encontrada. Confira o código e peça para quem criou a sala deixar o jogo aberto na tela.');$('bJoin').disabled=false;net&&net.end();net=null;return}
-    if(tries>2)menuErr('Procurando a sala '+code+'… ('+tries+')');sendHost({t:'join',name:me.name,color:me.color,char:myChar(),arVersion:2})};
+    if(tries>2)menuErr('Procurando a sala '+code+'… ('+tries+')');sendHost({t:'join',name:me.name,color:me.color,char:myChar(),arVersion:2,maps:2})};
   netConnect(code,(ch,d)=>{if(ch==='a')clientRecv(d)},()=>{clearInterval(joinTimer);ask();joinTimer=setInterval(ask,2500)});
   clearInterval(beatTimer);beatTimer=setInterval(()=>{if(isHost||!room.code)return;sendHost({t:'ping'});
     if(Date.now()-hostSeen>20000&&room.state!=='ended'){menuErr('A conexão com o dono da sala caiu.');leave()}},3000);
@@ -1315,14 +1315,14 @@ $('bJoin').onclick=()=>{if(needAcc('bJoin'))return;readName();const code=$('join
 function lobbyErr(t){$('lobbyErr').textContent=t}
 /* Salas em modo Real (servidor próprio, NC da carteira): só onde o config.js tem salasReal. Código de 6 letras = Real, de 4 = Treino. */
 const SALAS=window.NH_CONFIG&&NH_CONFIG.salasReal||null;
-if(SALAS){const salas=fn=>import('./real-rooms.js?v=7').then(fn).catch(e=>{console.warn('salas',e);nhToast('Não consegui abrir as salas do modo Real. Verifique a internet.')}),free=$('bCreate').onclick,join=$('bJoin').onclick;
+if(SALAS){const salas=fn=>import('./real-rooms.js?v=8').then(fn).catch(e=>{console.warn('salas',e);nhToast('Não consegui abrir as salas do modo Real. Verifique a internet.')}),free=$('bCreate').onclick,join=$('bJoin').onclick;
   $('joinCode').maxLength=6;
   $('bCreate').onclick=()=>{if(!needAcc('bCreate'))salas(m=>m.choose(free))};
   $('bJoin').onclick=()=>{const c=$('joinCode').value.trim().toUpperCase();if(c.length===6){if(!needAcc('bJoin'))salas(m=>m.enter(c));return}if(c.length===4)return join();menuErr('Digite o código da sala: 4 ou 6 letras.')};
   try{const at=+sessionStorage.getItem('nh_sala');if(at&&Date.now()-at<6e5)whenAcc(()=>{if(!running)salas(m=>m.open())})}catch(e){}
   /* Desafio com NC: a arena aberta (se houver) ou o desafio privado, com convites */
   setTimeout(()=>{const b=$('qmReal'),arena=NH_CONFIG.arenaReal?b.onclick:null;b.hidden=false;b.textContent='Escolher desafio';document.querySelector('.qmPane[data-m=qmReal] p').textContent='Escolha o valor, o mapa e chame seu time: de 1x1 a 5x5.';b.onclick=()=>{closeQuickModes();askSensors();if(!needAcc('qmReal'))salas(m=>m.gate(arena))}});
-  whenAcc(()=>import('./challenge-invites.js?v=4').then(m=>m.start(card=>salas(r=>r.accept(card)))).catch(e=>console.warn('convites',e)))}
+  whenAcc(()=>import('./challenge-invites.js?v=5').then(m=>m.start(card=>salas(r=>r.accept(card)))).catch(e=>console.warn('convites',e)))}
 // convite por link: .../#FX5L entra direto na sala (quem ainda não tem conta cria antes)
 let pendingJoin='';
 function autoJoin(){if(!pendingJoin||!prof)return;const c=pendingJoin;pendingJoin='';$('joinCode').value=c;setTimeout(()=>{if(!room.code&&!$('bJoin').disabled)$('bJoin').click()},150)}
@@ -1332,11 +1332,11 @@ function inviteUrl(){return location.origin+location.pathname+'#'+room.code}
 function clientRecv(d){
   if(isHost)return;
   if(d.to&&d.to!==me.id)return;
-  hostSeen=Date.now();
+  hostSeen=Date.now();if(d.now)hostSkew=hostSeen-d.now; // diferença entre o relógio daqui e o do dono da sala
   if(d.t==='deny'){clearInterval(joinTimer);menuErr(d.why);$('bJoin').disabled=false;net&&net.end();net=null;return}
   if(d.room&&!d.room.players.some(p=>p.id===me.id))return; // ainda não entrei nesta sala
   if(d.t==='room'||d.t==='beat'){const first=!room.code;
-    if(first&&d.room.arVersion!==2&&d.room.world!=='arena'){clearInterval(joinTimer);menuErr('Peça ao dono da sala para atualizar o jogo.');$('bJoin').disabled=false;net&&net.end();net=null;return}
+    if(first&&(d.room.arVersion!==2&&d.room.world!=='arena'||d.room.maps!==2)){clearInterval(joinTimer);menuErr('Peça ao dono da sala para atualizar o jogo.');$('bJoin').disabled=false;net&&net.end();net=null;return}
     if(d.t==='beat'&&room.state==='playing'&&d.room.state==='playing'){room.players=d.room.players;room.endAt=d.room.endAt;drawAlive();return}
     if(!first&&d.room.state==='playing'&&!running&&room.state!=='playing'){room=d.room;startGame();return} // perdeu o aviso de início
     room=d.room;if(first){clearInterval(joinTimer);$('bJoin').disabled=false;menuErr('');enterLobby()}
@@ -1439,9 +1439,15 @@ function startPopCheck(){const pop=$('startPop'),n=room.players.length;
   spSeen=n}
 $('spGo').onclick=()=>{$('startPop').classList.remove('on');if(!$('bStart').disabled)$('bStart').click()};
 $('spLater').onclick=()=>$('startPop').classList.remove('on');
-const MAPLIST=[['patio','Pátio 7'],['morro','Morro do Sol'],['galpao','Galpão 07']],okMap=k=>MAPLIST.some(m=>m[0]===k)||(k==='vale'&&pubLink)?k:'patio';
-function mapButtons(box){if(!box.children.length)box.innerHTML=MAPLIST.map(([k,n])=>`<button type="button" data-map="${k}"><img src="assets/maps/thumb_${k}.webp" alt="" loading="lazy"><span class="notr">${n}</span></button>`).join('')}
-function drawMaps(){const box=$('mpick');$('mapBox').hidden=room.world!=='arena';mapButtons(box);const k=okMap(room.map);
+/* Salas: os mesmos mapas do Treino Online (room-maps.js). Os mapas pequenos antigos ficam só no treino com robôs. */
+const MAPLIST=[['vale','Vale Verde'],['morro','Morro do Sol'],['industrial','Área Industrial']],okMap=k=>MAPLIST.some(m=>m[0]===k)?k:'vale';
+const SOLOMAPS=[['patio','Pátio 7'],['morro','Morro do Sol'],['galpao','Galpão 07']],okSolo=k=>SOLOMAPS.some(m=>m[0]===k)?k:'patio';
+const roomMaps=()=>import('./room-maps.js?v=1');let RM=null,mapReady='',mapT=0;
+function mapAhead(){ // baixa o mapa escolhido ainda na sala: a partida abre mais rápido para todos
+  if(room.world!=='arena'||room.state!=='lobby'||!room.code)return;const k=okMap(room.map);if(mapReady===k)return;mapReady=k;clearTimeout(mapT);
+  mapT=setTimeout(()=>{if(running||room.state!=='lobby')return;roomMaps().then(m=>m.prepare(k)).catch(e=>{mapReady='';console.warn('mapa',e)})},700)}
+function mapButtons(box,list,dir){if(!box.children.length)box.innerHTML=list.map(([k,n])=>`<button type="button" data-map="${k}"><img src="${dir}thumb_${k}.webp" alt="" loading="lazy"><span class="notr">${n}</span></button>`).join('')}
+function drawMaps(){const box=$('mpick');$('mapBox').hidden=room.world!=='arena';mapButtons(box,MAPLIST,'assets/honor/');mapAhead();const k=okMap(room.map);
   [...box.children].forEach(b=>{b.setAttribute('aria-pressed',b.dataset.map===k);b.disabled=!isHost});$('mapName').textContent=(MAPLIST.find(m=>m[0]===k)||[])[1]}
 $('mpick').addEventListener('click',e=>{const b=e.target.closest('[data-map]');if(!b||!isHost||room.state!=='lobby')return;room.map=okMap(b.dataset.map);onRoom();broadcast({t:'room',room})});
 let heroCard=null,heroKey='',miniCards={};
@@ -1539,10 +1545,10 @@ const crop=document.createElement('canvas'),cg=crop.getContext('2d');
 const pops=[],sparks=[]; // números de dano
 
 $('bSolo').onclick=()=>{readName();solo=true;isHost=false;me.id='solo';room={code:'',players:[mkPlayer('solo',me.name,me.color)],mode:'ffa',time:300,state:'playing',endAt:Date.now()+300000,targets:true};startGame()};
-$('bArena').onclick=()=>{mapButtons($('mpickSolo'));$('mapSheet').classList.add('on')};
+$('bArena').onclick=()=>{mapButtons($('mpickSolo'),SOLOMAPS,'assets/maps/');$('mapSheet').classList.add('on')};
 $('mapCancel').onclick=()=>$('mapSheet').classList.remove('on');
 $('mpickSolo').addEventListener('click',e=>{const b=e.target.closest('[data-map]');if(!b)return;$('mapSheet').classList.remove('on');
-  readName();solo=true;isHost=false;me.id='solo';room={code:'',players:[mkPlayer('solo',me.name,me.color,myChar())],mode:'ffa',time:300,state:'playing',endAt:Date.now()+300000,world:'arena',map:okMap(b.dataset.map),botAcc:LVL[botLvl()]};startGame()});
+  readName();solo=true;isHost=false;me.id='solo';room={code:'',players:[mkPlayer('solo',me.name,me.color,myChar())],mode:'ffa',time:300,state:'playing',endAt:Date.now()+300000,world:'arena',map:okSolo(b.dataset.map),botAcc:LVL[botLvl()]};startGame()});
 /* dificuldade dos robôs no treino da Arena */
 const LVL=[.5,1,1.35];
 function botLvl(){try{const v=+localStorage.getItem('nh_lvl');return v>=0&&v<=2?v:1}catch(e){return 1}}
@@ -1550,7 +1556,7 @@ function drawLvl(){[...$('lvlPick').children].forEach(b=>b.setAttribute('aria-pr
 $('lvlPick').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;try{localStorage.setItem('nh_lvl',b.dataset.l)}catch(_){}drawLvl()});drawLvl();
 /* JOGAR AGORA: desafio rápido na Arena contra robôs fáceis (exige conta, ver needAcc) */
 const QUICK_GOAL=5;
-function startQuickArena(){readName();solo=true;isHost=false;me.id='solo';const maps=MAPLIST.map(m=>m[0]);
+function startQuickArena(){readName();solo=true;isHost=false;me.id='solo';const maps=SOLOMAPS.map(m=>m[0]);
   room={code:'',players:[mkPlayer('solo',me.name,me.color,myChar())],mode:'ffa',time:300,state:'playing',endAt:Date.now()+300000,world:'arena',map:maps[Math.floor(Math.random()*maps.length)],botAcc:.45,quick:{goal:QUICK_GOAL,kills:0}};startGame()}
 
 const quickModeDlg=$('quickModeDlg'),quickPreviews=[...quickModeDlg.querySelectorAll('video')],qmOpts=[...quickModeDlg.querySelectorAll('.qmOpt')];
@@ -1624,7 +1630,7 @@ $('qmCamera').onclick=openCamera;
 $('cmBack').onclick=()=>{camDlg.close();openQuickModes()};
 $('cmTrain').onclick=()=>{if(running)return;camDlg.close();$('bSolo').click()};
 $('cmFriends').onclick=()=>{if(running)return;camDlg.close();askSensors();if(needAcc('cmFriends'))return;if(!SALAS)return $('bCreate').click();
-  import('./real-rooms.js?v=7').then(m=>m.playFriends(cmSize)).catch(e=>{console.warn('salas',e);nhToast('Não consegui abrir a sala. Verifique a internet.')})};
+  import('./real-rooms.js?v=8').then(m=>m.playFriends(cmSize)).catch(e=>{console.warn('salas',e);nhToast('Não consegui abrir a sala. Verifique a internet.')})};
 
 function quickKill(){const q=room.quick;if(!q||!running||q.done)return;q.kills++;if(room.players[0])room.players[0].kills=q.kills;status('ALVOS '+q.kills+' / '+q.goal,1500);
   if(q.kills>=q.goal){q.done=1;status('DESAFIO COMPLETO!',2000);setTimeout(()=>{if(running&&solo&&room.quick)endGame({win:0})},1600)}}
@@ -1645,12 +1651,13 @@ async function startGame(){
   $('loading').style.display='flex';
   if(arena){ // Arena 3D: sem câmera e sem detector de pessoas
     $('loadTxt').textContent='Carregando a arena…';$('loadSub').textContent='Na primeira vez pode levar alguns segundos.';
-    try{await load3D();if(!running||generation!==gameGeneration)return;if(solo)requireTrainingArsenal();await import('./arena.js?v=31');if(pubLink)await pubLink.prepare();if(!running||generation!==gameGeneration)return;
-      await ARENA.start({me,link:pubLink,room:()=>room,solo,pub:m=>net&&net.pub('s',m),isFoe:id=>{const a=room.players.find(p=>p.id===me.id),b=room.players.find(p=>p.id===id);return solo||!a||!b||a.team!==b.team},
+    try{await load3D();if(!running||generation!==gameGeneration)return;if(solo)requireTrainingArsenal();await import('./arena.js?v=32');if(pubLink)await pubLink.prepare();else if(!solo){RM=await roomMaps();if(!running||generation!==gameGeneration)return;await RM.prepare(okMap(room.map),k=>{$('loadSub').textContent=Math.round(k*100)+'%'})}if(!running||generation!==gameGeneration)return;
+      await ARENA.start({me,link:pubLink,field:!solo&&!pubLink?RM.hooks(()=>room,me.id):null,room:()=>room,solo,pub:m=>net&&net.pub('s',m),isFoe:id=>{const a=room.players.find(p=>p.id===me.id),b=room.players.find(p=>p.id===id);return solo||!a||!b||a.team!==b.team},
         isAlive:id=>id===me.id?myAlive():!!(room.players.find(p=>p.id===id)||{}).alive,zoom,aiming:()=>aiming,wp:()=>wp,sensitivity:()=>nhArenaSensitivity(aiming,WEAPONS[wp].zoom),
         botAcc:room.botAcc||1,setFiring:on=>{firing=on;fireHeld=false;if(on)tryFire()},setAim:on=>{if(on!==aiming)setAim(on)},sound:sndAt,groan:groanAt,touchLoot,botHit});if(pubLink&&pubLink.ready)await pubLink.ready()}
     catch(e){if(!running||generation!==gameGeneration)return;console.warn(e);if(solo||pubLink)$('trainingExit').style.display='';$('loadTxt').textContent='Não consegui abrir a arena 3D.';$('loadSub').textContent='Verifique a internet e tente de novo.';return}
-    if(!running||generation!==gameGeneration)return;trainingLoading=false;
+    if(!running||generation!==gameGeneration){if(!running)ARENA.stop();return}trainingLoading=false; // acabou enquanto o mapa ainda abria
+    if(!solo&&!pubLink)RM.begin(room,Date.now()-hostSkew-room.startAt);
     nhSyncAmbience();$('loading').style.display='none';
     if(solo&&room.quick){feed('Desafio: derrube '+room.quick.goal+' robôs');setTimeout(()=>running&&solo&&feed('Ande com o dedo esquerdo, mire com o direito'),2500)}
     else if(solo){feed('Treino na Arena: ande com o dedo esquerdo, mire com o direito');setTimeout(()=>running&&solo&&feed('Cuidado: os alvos atiram de volta. Esconda-se atrás das coberturas!'),2500)}else if(innerHeight>innerWidth)feed('Dica: deite o celular para ver mais');
@@ -1688,7 +1695,7 @@ async function startGame(){
   },cameraMobile()?1600:0);
 }
 function loadScript(src){return new Promise((ok,no)=>{if(document.querySelector(`script[src="${src}"]`))return ok();const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('não carregou '+src));document.head.appendChild(s)})}
-function stopGame(){nhStopAmbience();trainingLoading=false;gameGeneration++;nhReloadToken++;nhResetCombat();$('game').classList.remove('training');if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}video.srcObject=null;dets=[];detAt=0;window.CLIP&&CLIP.on&&CLIP.stop(true);window.ARENA&&ARENA.stop();CT&&CT.stop();running=false;talking=false;cancelAnimationFrame(raf);firing=false;aiming=false;video.style.transform='';$('pausem').classList.remove('on');$('scope').classList.remove('on');$('bAim').classList.remove('on');$('cross').style.display=''}
+function stopGame(){nhStopAmbience();trainingLoading=false;gameGeneration++;nhReloadToken++;nhResetCombat();$('game').classList.remove('training');if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}video.srcObject=null;dets=[];detAt=0;window.CLIP&&CLIP.on&&CLIP.stop(true);RM&&RM.finish();window.ARENA&&ARENA.stop();CT&&CT.stop();running=false;talking=false;cancelAnimationFrame(raf);firing=false;aiming=false;video.style.transform='';$('pausem').classList.remove('on');$('scope').classList.remove('on');$('bAim').classList.remove('on');$('cross').style.display=''}
 
 async function detectLoop(generation){
   while(running&&generation===gameGeneration){
@@ -2075,6 +2082,7 @@ const NH_MAP_AMBIENCE={
   patio:{noise:620,q:.5,noiseGain:.13,tone:63,toneGain:.009,lfo:.19},
   morro:{noise:1150,q:.55,noiseGain:.09,tone:86,toneGain:.005,lfo:.32},
   galpao:{noise:310,q:.75,noiseGain:.10,tone:48,toneGain:.016,lfo:.13},
+  industrial:{noise:310,q:.75,noiseGain:.10,tone:48,toneGain:.016,lfo:.13},
   vale:{noise:1350,q:.5,noiseGain:.10,tone:92,toneGain:.003,lfo:.24}
 };
 let nhAmbience=null;
@@ -2087,10 +2095,10 @@ function nhStopAmbience(){
   }catch(e){for(const n of o.nodes){try{n.disconnect()}catch(_){}}}
 }
 function nhSyncAmbience(){
-  const key=running&&window.ARENA?.on&&nhFeedback.ambient&&nhFeedback.volume>0&&!document.hidden?okMap(room.map):null;
+  const key=running&&window.ARENA?.on&&nhFeedback.ambient&&nhFeedback.volume>0&&!document.hidden?(solo?okSolo(room.map):'v_'+okMap(room.map)):null;
   if(nhAmbience?.key===key)return;nhStopAmbience();if(!key)return;
   const nodes=[],sources=[];try{
-    if(!audio()||!noiseBuf||!fxBus)return;const cfg=NH_MAP_AMBIENCE[key],t=ac.currentTime;
+    if(!audio()||!noiseBuf||!fxBus)return;const cfg=NH_MAP_AMBIENCE[key.replace('v_','')]||NH_MAP_AMBIENCE.vale,t=ac.currentTime;
     const out=ac.createGain();nodes.push(out);out.gain.value=0;out.connect(fxBus);
     const noise=ac.createBufferSource(),filter=ac.createBiquadFilter(),wind=ac.createGain();
     nodes.push(noise,filter,wind);sources.push(noise);noise.buffer=noiseBuf;noise.loop=true;filter.type='lowpass';filter.frequency.value=cfg.noise;filter.Q.value=cfg.q;wind.gain.value=cfg.noiseGain;noise.connect(filter).connect(wind).connect(out);

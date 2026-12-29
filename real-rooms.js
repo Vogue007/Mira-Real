@@ -2,7 +2,7 @@
 // O servidor decide rodadas, acertos e prêmio; esta página só mostra e envia comandos. O endereço vem do config.js
 // (salasReal). O acesso ao jogo é por window.NHG, como na arena pública.
 import { showResult, hideResult } from './public-result.js?v=5';
-import { MAPS, feeOf, prizeOf, pushState, enablePush } from './challenge-invites.js?v=4';
+import { MAPS, feeOf, prizeOf, pushState, enablePush } from './challenge-invites.js?v=5';
 const G = window.NHG, $ = id => document.getElementById(id), W = () => window.NHW, SERVER = window.NH_CONFIG?.salasReal;
 const WEAPONS = ['pistol', 'rifle', 'sniper', 'mpistol', 'smg', 'carbine'], STAKES = [5, 10, 20, 50, 100, 250, 500, 1000];
 const nc = n => Number(n).toLocaleString(window.NHI18N?.locale || 'pt-BR', { maximumFractionDigits: 2 }) + ' NC', tr = s => window.NHI18N ? NHI18N.tr(s) : s;
@@ -295,7 +295,7 @@ function ammo(m) { const k = WEAPONS[m.w]; inflight[k] = Math.max(0, (inflight[k
 const shoot = (w, m) => { inflight[w] = (inflight[w] || 0) + 1; send({ w: WEAPONS.indexOf(w), ...m }); };
 const link = {
   delay: 150, record: null, canRun: true, get frozen() { return frozen; }, get canNade() { return !frozen && room?.world === 'arena'; }, get lite() { return window.NH_LITE | 0; },
-  async prepare() { const [maps, h] = await Promise.all([import('./maps.js?v=14'), import('./honor-play.js?v=3')]); H = h; await H.prepare(maps.MAPS, k => { if ($('loadSub')) $('loadSub').textContent = Math.round(k * 100) + '%'; }, room.map); },
+  async prepare() { const [maps, h] = await Promise.all([import('./maps.js?v=14'), import('./honor-play.js?v=4')]); H = h; await H.prepare(maps.MAPS, k => { if ($('loadSub')) $('loadSub').textContent = Math.round(k * 100) + '%'; }, room.map); },
   push(my, h, dt) { if (!frozen && alive) H?.link.push(my, h, dt); }, frame(dt, cam) { H?.info.view?.(cam, dt); H?.link.frame(dt, cam); },
   jump() { if (!frozen) jumped = true; },
   input(c, my) {
