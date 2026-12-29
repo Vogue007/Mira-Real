@@ -657,7 +657,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 .nh .nkMsg{margin:6px 0 0;min-height:1.4em;font-size:13px;color:#aab6c8}.nh .nkMsg.nkOk{color:#3ddc84!important}.nh .nkMsg.nkBad{color:#ff8d8d!important}
 </style>
 <link rel="stylesheet" href="nh-lobby.css?v=14.2">
-<link rel="stylesheet" href="public-arena.css?v=14">
+<link rel="stylesheet" href="public-arena.css?v=15">
 <link rel="stylesheet" href="nh-screens.css?v=8">
 <link rel="stylesheet" href="nh-game.css?v=5">
 <link rel="stylesheet" href="nh-hud.css?v=3">
@@ -1296,6 +1296,8 @@ function hostRecv(d){
   if(d.t==='char'){const p=room.players.find(x=>x.id===id);if(p&&room.state==='lobby'){p.char=okChar(d.c);broadcast({t:'room',room});onRoom()}return}
   if(d.t==='paid'){wagerPaidMsg(id,d);return}
   if(d.t==='shot')applyShot(id,d);
+  if(d.t==='heal'&&RM)RM.kit.ask(id);
+  if(d.t==='healstop'&&RM)RM.kit.hurt(id);
   if(d.t==='inv'){const b=hostBoxes[id];if(b&&!b.taken){const m={};for(const k in WEAPONS)m[k]=Math.max(0,Math.min(9,(d.mags&&d.mags[k])|0));b.loot={mags:m,nades:Math.max(0,Math.min(5,d.nades|0))}}}
   if(d.t==='grab'){const b=Object.values(hostBoxes).find(x=>x.id===d.id),p=room.players.find(x=>x.id===id);if(!b||b.taken||!p||!p.alive||room.state!=='playing')return;if(room.world==='arena'&&(!window.ARENA||b.ax==null||!ARENA.near(id,b.ax,b.az,2.6)))return;b.taken=id;
     const loot=b.loot||{mags:ALL_MAGS(1),nades:1};const m={t:'grabbed',id:b.id,by:id,loot};broadcast(m);onGrabbed(m)}
@@ -1343,6 +1345,7 @@ function clientRecv(d){
     if(room.state==='lobby'&&!$('lobby').classList.contains('on')&&!$('end').classList.contains('on'))enterLobby();onRoom();return}
   if(d.t==='start'){room=d.room;notify(room.series&&room.series.round>1?'Partida '+room.series.round+' começou!':'A partida começou!','Volte ao jogo: o dono da sala iniciou.');startGame();return}
   if(d.t==='hit')onHit(d);
+  if(RM&&(d.t==='heal'||d.t==='healend'||d.t==='hp'))RM.kit.show(d);
   if(d.t==='end'){room=d.room;endGame(d)}
   if(d.t==='drop')onDrop(d);
   if(d.t==='box')onBox(d);
@@ -1442,7 +1445,7 @@ $('spLater').onclick=()=>$('startPop').classList.remove('on');
 /* Salas: os mesmos mapas do Treino Online (room-maps.js). Os mapas pequenos antigos ficam só no treino com robôs. */
 const MAPLIST=[['vale','Vale Verde'],['morro','Morro do Sol'],['industrial','Área Industrial']],okMap=k=>MAPLIST.some(m=>m[0]===k)?k:'vale';
 const SOLOMAPS=[['patio','Pátio 7'],['morro','Morro do Sol'],['galpao','Galpão 07']],okSolo=k=>SOLOMAPS.some(m=>m[0]===k)?k:'patio';
-const roomMaps=()=>import('./room-maps.js?v=1');let RM=null,mapReady='',mapT=0;
+const roomMaps=()=>import('./room-maps.js?v=2');let RM=null,mapReady='',mapT=0;
 function mapAhead(){ // baixa o mapa escolhido ainda na sala: a partida abre mais rápido para todos
   if(room.world!=='arena'||room.state!=='lobby'||!room.code)return;const k=okMap(room.map);if(mapReady===k)return;mapReady=k;clearTimeout(mapT);
   mapT=setTimeout(()=>{if(running||room.state!=='lobby')return;roomMaps().then(m=>m.prepare(k)).catch(e=>{mapReady='';console.warn('mapa',e)})},700)}
@@ -1474,7 +1477,7 @@ $('bStart').onclick=async()=>{
   }finally{arStarting=false;onRoom()}
 };
 function beginRound(){
-  room.state='playing';room.counted=0;room.startAt=Date.now();room.endAt=Date.now()+room.time*1000;
+  room.state='playing';room.kits=room.world==='arena'?3:0;room.counted=0;room.startAt=Date.now();room.endAt=Date.now()+room.time*1000;
   room.players.forEach((p,i)=>{p.hp=MAX_HP;p.alive=true;p.kills=0;p.nades={};p.team=room.mode==='team'?(i%2):i});hostBoxes={};
   broadcast({t:'start',room});startGame();
 };
@@ -1498,7 +1501,7 @@ function applyShot(shooterId,d){
   if(d.w==='nade'){const n=d.n|0;s.nades=s.nades||{};if(n<0||n>=40)return;const key=n+':'+target.id;if(s.nades[key])return;s.nades[key]=1;
     dmg=Math.round(NADE_DMG*Math.min(1,Math.max(.25,+d.k||0)))}
   else{const W=WEAPONS[d.w]||WEAPONS.pistol;dmg=d.head?W.head:W.body}
-  target.hp=Math.max(0,target.hp-dmg);
+  target.hp=Math.max(0,target.hp-dmg);if(RM){RM.kit.hurt(target.id);RM.kit.hurt(s.id)}
   let kill=false;if(target.hp<=0&&target.alive){target.alive=false;s.kills++;kill=true;wagerKill(s,target)}
   if(kill){const dx=+d.dx||0,dz=+d.dz||-1,ds=Math.max(1.5,Math.min(40,+d.ds||6)),bid='b'+target.id+'_'+Date.now().toString(36);
     const ap=arena&&ARENA.posOf(target.id),ax=ap?+(+ap.x).toFixed(2):null,az=ap?+(+ap.z).toFixed(2):null;
@@ -1651,13 +1654,13 @@ async function startGame(){
   $('loading').style.display='flex';
   if(arena){ // Arena 3D: sem câmera e sem detector de pessoas
     $('loadTxt').textContent='Carregando a arena…';$('loadSub').textContent='Na primeira vez pode levar alguns segundos.';
-    try{await load3D();if(!running||generation!==gameGeneration)return;if(solo)requireTrainingArsenal();await import('./arena.js?v=32');if(pubLink)await pubLink.prepare();else if(!solo){RM=await roomMaps();if(!running||generation!==gameGeneration)return;await RM.prepare(okMap(room.map),k=>{$('loadSub').textContent=Math.round(k*100)+'%'})}if(!running||generation!==gameGeneration)return;
+    try{await load3D();if(!running||generation!==gameGeneration)return;if(solo)requireTrainingArsenal();await import('./arena.js?v=33');if(pubLink)await pubLink.prepare();else if(!solo){RM=await roomMaps();if(!running||generation!==gameGeneration)return;await RM.prepare(okMap(room.map),k=>{$('loadSub').textContent=Math.round(k*100)+'%'})}if(!running||generation!==gameGeneration)return;
       await ARENA.start({me,link:pubLink,field:!solo&&!pubLink?RM.hooks(()=>room,me.id):null,room:()=>room,solo,pub:m=>net&&net.pub('s',m),isFoe:id=>{const a=room.players.find(p=>p.id===me.id),b=room.players.find(p=>p.id===id);return solo||!a||!b||a.team!==b.team},
         isAlive:id=>id===me.id?myAlive():!!(room.players.find(p=>p.id===id)||{}).alive,zoom,aiming:()=>aiming,wp:()=>wp,sensitivity:()=>nhArenaSensitivity(aiming,WEAPONS[wp].zoom),
         botAcc:room.botAcc||1,setFiring:on=>{firing=on;fireHeld=false;if(on)tryFire()},setAim:on=>{if(on!==aiming)setAim(on)},sound:sndAt,groan:groanAt,touchLoot,botHit});if(pubLink&&pubLink.ready)await pubLink.ready()}
     catch(e){if(!running||generation!==gameGeneration)return;console.warn(e);if(solo||pubLink)$('trainingExit').style.display='';$('loadTxt').textContent='Não consegui abrir a arena 3D.';$('loadSub').textContent='Verifique a internet e tente de novo.';return}
     if(!running||generation!==gameGeneration){if(!running)ARENA.stop();return}trainingLoading=false; // acabou enquanto o mapa ainda abria
-    if(!solo&&!pubLink)RM.begin(room,Date.now()-hostSkew-room.startAt);
+    if(!solo&&!pubLink)RM.begin(room,Date.now()-hostSkew-room.startAt,{id:me.id,host:isHost,send:sendHost,all:broadcast});
     nhSyncAmbience();$('loading').style.display='none';
     if(solo&&room.quick){feed('Desafio: derrube '+room.quick.goal+' robôs');setTimeout(()=>running&&solo&&feed('Ande com o dedo esquerdo, mire com o direito'),2500)}
     else if(solo){feed('Treino na Arena: ande com o dedo esquerdo, mire com o direito');setTimeout(()=>running&&solo&&feed('Cuidado: os alvos atiram de volta. Esconda-se atrás das coberturas!'),2500)}else if(innerHeight>innerWidth)feed('Dica: deite o celular para ver mais');
@@ -1773,7 +1776,7 @@ function tryFire(){
 flash();vmAnim('fire',wp==='sniper'?450:W.auto?Math.min(90,W.rate):130);shotFeedback(wp==='sniper'?60:18);
   if(wp==='sniper'&&aiming){video.style.transform=`scale(${zoom()}) translateY(-1.5%)`;setTimeout(()=>{if(aiming&&wp==='sniper')video.style.transform=`scale(${zoom()})`},180)}
   soloStats.shots++;if(!solo&&!pubLink){prof.stats.shots++;MS.shots++}
-  if(window.ARENA&&ARENA.on){const r=ARENA.fire(wp,aiming,W);
+  if(window.ARENA&&ARENA.on){RM&&RM.kit.fired();const r=ARENA.fire(wp,aiming,W);
     if(r){const dmg=r.dmg||(r.head?W.head:W.body);
       if(r.dummy){nhConfirmImpact(r.head,r.kill,dmg,false);pops.push({txt:String(dmg),x:r.sx+(Math.random()*24-12),y:r.sy-10,t:now,big:r.head||r.kill});soloStats.hits++;if(r.kill){feed('Alvo derrubado!','kill');quickKill();const id='solo'+Date.now();onBox({id,ax:r.x,az:r.z})}}
       else{prof.stats.hits++;MS.hits++;sendHost({t:'shot',w:wp,to:r.id,head:r.head,o:r.o,d:r.d})}}
@@ -1798,7 +1801,7 @@ function throwNade(){
   if(trainingLoading)return;
   if(pubLink){if(!pubLink.canNade)return;const t=performance.now();if(t-pubNadeAt<900)return;if(nades>0&&myAlive())pubNadeAt=t}
   if(!myAlive()||nadeLive||nades<=0){if(nades<=0)status('Sem granadas',800);return}
-  if(window.ARENA&&ARENA.on){const n=nadeSeq++;nades--;$('nadeN').textContent=nades;feed('Granada lançada!');pinSnd();$('vm').classList.add('hide');setTimeout(()=>$('vm').classList.toggle('hide',aiming&&wp==='sniper'),700);
+  if(window.ARENA&&ARENA.on){RM&&RM.kit.fired();const n=nadeSeq++;nades--;$('nadeN').textContent=nades;feed('Granada lançada!');pinSnd();$('vm').classList.add('hide');setTimeout(()=>$('vm').classList.toggle('hide',aiming&&wp==='sniper'),700);
     ARENA.throwNade(n,(hits,p)=>{const now=performance.now();deviceVibrate([80,40,120]);
       for(const h of hits){const dmg=Math.round(NADE_DMG*h.k);
         if(h.dummy){nhConfirmImpact(false,h.kill,dmg,false);if(h.vis)pops.push({txt:String(dmg),x:h.sx,y:h.sy,t:now,big:true});soloStats.hits++;if(h.kill){feed('Alvo derrubado!','kill');quickKill();onBox({id:'solo'+Date.now()+h.id,ax:h.x,az:h.z})}}else if(!solo)sendHost({t:'shot',w:'nade',n,k:h.k,to:h.id,p})}});return}
