@@ -419,6 +419,7 @@ function pushHist(id, x, z, y = 0, s = 0, a = 0) { let h = hist.get(id); if (!h)
 function spawnFor(p, players) {
   const room = ctx.room(), i = Math.max(0, players.indexOf(p));
   let s;
+  if (ctx.field) { s = ctx.field.spawn(p); return { x: s[0], z: s[1], yaw: yawTo(s[0], s[1]) }; }
   if (room.mode === 'team') { const mates = players.filter(q => q.team === p.team), j = mates.indexOf(p); s = (p.team === 0 ? SPAWN_A : SPAWN_B)[j % 5]; }
   else s = SPAWN_F[(p.sp ?? i) % SPAWN_F.length];
   return { x: s[0], z: s[1], yaw: yawTo(s[0], s[1]) };
@@ -663,7 +664,7 @@ function peer(id) {
   let P = peers.get(id); if (P) return P;
   const p = roomPlayers().find(q => q.id === id); if (!p) return null;
   const ally = ctx.room().mode === 'team' && !ctx.isFoe(id);
-  const A = makeAvatar(p, ally); setAvatarGun(A, 'pistol'); scene.add(A.root); if (ctx.link) A.root.traverse(o => { if (o.isMesh) o.castShadow = false; });
+  const A = makeAvatar(p, ally); setAvatarGun(A, 'pistol'); scene.add(A.root); if (ctx.link || ctx.field) A.root.traverse(o => { if (o.isMesh) o.castShadow = false; });
   const sp = spawnFor(p, roomPlayers());
   P = { A, s: [{ t: performance.now() - 200, x: sp.x, z: sp.z, y: sp.yaw, q: 0, w: 0, h: 0, st: 0 }], cur: { x: sp.x, z: sp.z, y: WORLD ? groundAt(sp.x, sp.z, 20) : 0 }, fall: 0, speed: 0 };
   peers.set(id, P); return P;
@@ -745,7 +746,7 @@ function onRemoteNade(d) {
 }
 
 // ================= Caixas de munição =================
-function addLoot(id, x, z, y = 0) {
+function addLoot(id, x, z, y = WORLD ? groundAt(x, z, 20) : 0) {
   if (loots.has(id) || !V.makeLoot) return; const r = V.makeLoot(id); r.position.set(x, y, z); scene.add(r); loots.set(id, r);
 }
 function removeLoot(id, grabbed) { const r = loots.get(id); if (!r) return; if (grabbed) r.userData.grab = 0; else { scene.remove(r); loots.delete(id); } }
@@ -781,7 +782,7 @@ function update(dt) {
   me.vx += (tvx - me.vx) * a; me.vz += (tvz - me.vz) * a;
   const p = { x: me.x, z: me.z }, steps = Math.max(1, Math.ceil(Math.hypot(me.vx, me.vz) * dt / .3)); // passos curtos: correndo não atravessa cerca fina
   for (let i = 0; i < steps; i++) { p.x += me.vx * dt / steps; p.z += me.vz * dt / steps; collide(p, RAD, me.y, STANCE[me.st].h + .2); } me.x = p.x; me.z = p.z;
-  if (alive) ctx.link?.push?.(me, STANCE[me.st].h + .2, dt); // Campo de Honra: a barreira empurra para dentro
+  if (alive) (ctx.link || ctx.field)?.push?.(me, STANCE[me.st].h + .2, dt); // Campo de Honra: a barreira empurra para dentro
   // pulo e gravidade (dá para subir em caixotes e muretas baixas)
   const gnd = groundAt(me.x, me.z, me.y); if (WORLD && !me.air && me.vy <= 0 && me.y - gnd < .3) me.y = gnd; // descendo a ladeira sem "pular"
   if (me.vy > 0 || me.y > gnd + .01) { me.vy -= G * 1.25 * dt; me.y += me.vy * dt; if (me.y <= gnd) { if (me.air && me.vy < -3) me.shake = Math.max(me.shake, .25); me.y = gnd; me.vy = 0; me.air = false; } else me.air = true; }
@@ -816,15 +817,15 @@ function keepPace() {
   const now = performance.now(), gap = now - pace.t; pace.t = now; if (gap > 1500) { pace.from = now; pace.n = 0; return; } // tela estava parada ou escondida
   pace.n++; pace.all++; if (gap > 120) pace.hitch++;
   if (now - pace.from > 4000) { const fps = pace.n * 1000 / (now - pace.from); pace.from = now; pace.n = 0;
-    if (fps < 34 && now - pace.since > 5000) { if (pace.step < SHARP.length - 1) { pace.step++; if (Math.min(SHARP[pace.step], devicePixelRatio) < V.renderer.getPixelRatio()) V.renderer.setPixelRatio(Math.min(SHARP[pace.step], devicePixelRatio)); } else if (fps < 26) ctx.link.slow?.(); } }
-  if (now - pace.since > 45000) { ctx.link.pace?.({ fps: Math.round(pace.all * 1000 / (now - pace.since)), hitch: pace.hitch, step: pace.step }); pace.since = now; pace.all = pace.hitch = 0; }
+    if (fps < 34 && now - pace.since > 5000) { if (pace.step < SHARP.length - 1) { pace.step++; if (Math.min(SHARP[pace.step], devicePixelRatio) < V.renderer.getPixelRatio()) V.renderer.setPixelRatio(Math.min(SHARP[pace.step], devicePixelRatio)); } else if (fps < 26) ctx.link?.slow?.(); } }
+  if (now - pace.since > 45000) { ctx.link?.pace?.({ fps: Math.round(pace.all * 1000 / (now - pace.since)), hitch: pace.hitch, step: pace.step }); pace.since = now; pace.all = pace.hitch = 0; }
 }
 // Mapa com acabamento próprio (honor-map.js na qualidade Alta) desenha a cena do jeito dele.
 function paint() { if (MAP.draw) MAP.draw(V.renderer, scene, cam, FX.overlay); else { V.renderer.render(scene, cam); FX.overlay(V.renderer, cam); } }
 function render(dt) {
-  if (ctx?.link) keepPace();
+  if (ctx?.link || ctx?.field) keepPace();
   update(dt);
-  ctx?.link?.frame?.(dt, cam); paint();
+  (ctx?.link || ctx?.field)?.frame?.(dt, cam); paint();
 }
 
 // ================= Tiro =================
@@ -896,7 +897,7 @@ function checkShot(sid, tid, d, W) {
   const o = Array.isArray(d.o) ? d.o.map(Number) : null, dr = Array.isArray(d.d) ? d.d.map(Number) : null;
   if (!o || !dr || o.length !== 3 || dr.length !== 3 || ![...o, ...dr].every(isFinite)) return null;
   const L = Math.hypot(...dr); if (L < .5 || L > 1.5) return null; const u = dr.map(v => v / L);
-  if (o[1] < .1 || o[1] > 9) return null;
+  if (o[1] < (WORLD ? -5 : .1) || o[1] > (WORLD ? 30 : 9)) return null;
   if (!nearHist(sid, o[0], o[2], 1.6, 1200, o[1])) return null; // o tiro saiu de onde o atirador estava
   const now = performance.now(), k = sid + ':' + (d.w || ''); if (W && lastHit[k] && now - lastHit[k] < W.rate * .55) return null; // mais rápido que a arma permite
   const h = hist.get(tid); if (!h || !h.length) return null;
@@ -964,7 +965,7 @@ async function warm() {
       const g = warmed = new THREE.Group();
       for (const k in CHARS) { const A = makeAvatar({ name: '', color: '#fff', char: k }, false); g.add(A.root); }
       for (const k of WKEYS) { const h = { gunAt: new THREE.Group() }; setAvatarGun(h, k); if (h.gun) { await prepareLight(h.gun); g.add(h.gunAt); } await wait(); }
-      const n = V.nadeClone(); if (n) g.add(n); if (V.makeLoot) g.add(V.makeLoot('warm')); if (ctx.link.canHeal) g.add(HEAL.sample());
+      const n = V.nadeClone(); if (n) g.add(n); if (V.makeLoot) g.add(V.makeLoot('warm')); if (ctx.link?.canHeal) g.add(HEAL.sample());
       const TX = V.fxTex(); if (TX) for (const k of ['smoke', 'spark']) g.add(new THREE.Sprite(new THREE.SpriteMaterial({ map: TX[k], transparent: true, depthWrite: false, blending: k === 'smoke' ? THREE.NormalBlending : THREE.AdditiveBlending })));
       g.add(new THREE.Mesh(new THREE.CylinderGeometry(.006, .012, 1, 5, 1, true), tracerMat()), new THREE.Mesh(new THREE.PlaneGeometry(.09, .09), new THREE.MeshBasicMaterial({ map: TEX.hole, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 })));
       g.traverse(o => { o.frustumCulled = false; if (o.isMesh) o.castShadow = false; }); scene.add(g);
@@ -976,7 +977,7 @@ async function warm() {
   if (warmed) scene.remove(warmed); // fica guardado: assim nada do que foi preparado é descartado
 }
 async function start(c) {
-  ctx = c; if (!built) build(); await loadChars(); useMap(ctx.room().map || 'patio');
+  ctx = c; if (!built) build(); await loadChars(); useMap(ctx.field?.map || ctx.room().map || 'patio');
   const r = V.renderer; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; r.shadowMap.autoUpdate = false; r.shadowMap.needsUpdate = true;
   const lite = ctx.link?.lite | 0; if (lite && !WORLD) r.shadowMap.enabled = false; // celular em que a arena já fechou sozinha
   r.setPixelRatio(Math.min([MAP.sharp || 1.5, 1, .8][lite], devicePixelRatio)); if (!bound) { bindInput(); bound = true; }
@@ -992,7 +993,7 @@ async function start(c) {
   for (const p of players) if (p.id !== myId()) peer(p.id);
   if (ctx.solo) makeDummies();
   lastSent = null; sendT = 0; pushHist(myId(), me.x, me.z);
-  if (ctx.link) await warm();
+  if (ctx.link || ctx.field) await warm();
   resetPace(lite); V.setGyro(false); V.setWorld(render); on = true;
   if (!ctx.solo) ctx.pub({ t: 's', i: myId(), p: [+me.x.toFixed(2), +me.z.toFixed(2)], y: +me.yaw.toFixed(2), q: 0, w: Math.max(0, WKEYS.indexOf(ctx.wp())) });
 }
@@ -1006,6 +1007,7 @@ function stop() {
 }
 function onNet(d) { if (!on || !d) return; if (d.t === 's') onState(d); else if (d.t === 'f') onRemoteFire(d); else if (d.t === 'n') onRemoteNade(d); }
 
+// ctx.link: partida decidida pelo servidor (public-arena.js, real-rooms.js). ctx.field: sala entre amigos num mapa de 330 m (room-maps.js).
 window.ARENA = {
   start, stop, onNet, fire, throwNade, aimLock, draw2d, release, hurtFrom, respawn, place, nudge, heal, remake, forget(k) { delete SCENES[k]; }, get cam() { return cam; }, get world() { return WORLD; }, get me() { return me; },
   checkShot, checkNade, near, posOf, jump, stance, get stanceNow() { return me.st; }, addLoot, removeLoot, clearLoot,

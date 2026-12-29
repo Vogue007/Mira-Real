@@ -1,5 +1,5 @@
 // Convites do desafio privado: escuta o servidor das salas fora da partida, mostra o convite e liga os avisos do celular.
-import { PLACES } from './honor-maps.js?v=1';
+import { PLACES } from './honor-maps.js?v=2';
 const SERVER = window.NH_CONFIG?.salasReal, G = window.NHG, W = () => window.NHW, tr = s => window.NHI18N ? NHI18N.tr(s) : s;
 const nc = n => Number(n).toLocaleString(window.NHI18N?.locale || 'pt-BR', { maximumFractionDigits: 2 }) + ' NC';
 export const MAPS = PLACES.map(p => [p.key, p.name, p.thumb]);
