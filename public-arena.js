@@ -29,7 +29,7 @@ let id = null, want = null, active = null, inGame = false, ending = false, clip 
 import { showResult, hideResult, clipButton, quiet } from './public-result.js?v=5';
 import * as REC from './public-clip.js?v=3';
 import { PLACES, placeOf } from './honor-maps.js?v=2';
-import * as COIN from './coin-fx.js?v=1'; // valor em verde sobre a cabeça e moedas da eliminação
+import * as COIN from './coin-fx.js?v=2'; // valor em verde sobre a cabeça e moedas da eliminação
 import { showMap, hideMap, drawMap } from './public-minimap.js?v=3';
 let byNpc = false; // quem eliminou foi um NPC: não existe tela para gravar
 let server = 0, points = null, entryNow = 0; // server >= 3: granada e números da rodada
@@ -182,11 +182,11 @@ function waitFilm(key, by) { const n = asked = performance.now(); film = null; c
 let got = null;
 function enter(entry, opt = null) {
   want = entry; option = opt; clip = film = mine = null; asked = 0; $('pubClip').hidden = true; message('Entrando na arena…'); cards();
-  if (id) ask(entry); else if (real) return; else send({ t: 'join', name: G.name(), char: G.myChar() });
+  if (id) ask(entry); else if (real) return; else send({ t: 'join', name: G.name(), char: G.myChar(), color: G.color() });
 }
 const on = {
   hello(m) { if (fila && PAY !== !!m.real) { wanted = false; drop(); return message(ERRORS.old_page); } // carteira de verdade só com o servidor dela, e o contrário também
-    if (fila && m.survival) loadSurvival().then(drawVideo).catch(() => {}); else svLoad = SV = null; if (fila && m.extraction && m.survival) loadExtraction().then(() => board?.mode === 'extracao' && message(prompt())).catch(() => {}); else xLoad = X = null; v2 = false; server = m.v | 0; honor(m); slides = !!m.slide; heals = m.heals ? { n: m.heals, on: 0, wait: 0 } : null; drawHeals(); if (reported) { send(reported); reported = null; } retry = 0; minOff = null; if (real) joinReal(); else if (fila && m.login) { if (CT && !m.wallet) { CT.unstrip(); CT = null; dress(); } joinFila(); } else if (fila && (m.wallet || CT)) joinPurse(m); else if (fila) send({ t: 'join', name: G.name(), char: G.myChar(), acct: account(), region: window.NH_CONFIG?.arenaRegiao, was: was() }); else if (id) send({ t: 'resume', ...id, name: G.name(), char: G.myChar() }); else { message('Escolha uma arena para entrar.'); }
+    if (fila && m.survival) loadSurvival().then(drawVideo).catch(() => {}); else svLoad = SV = null; if (fila && m.extraction && m.survival) loadExtraction().then(() => board?.mode === 'extracao' && message(prompt())).catch(() => {}); else xLoad = X = null; v2 = false; server = m.v | 0; honor(m); slides = !!m.slide; heals = m.heals ? { n: m.heals, on: 0, wait: 0 } : null; drawHeals(); if (reported) { send(reported); reported = null; } retry = 0; minOff = null; if (real) joinReal(); else if (fila && m.login) { if (CT && !m.wallet) { CT.unstrip(); CT = null; dress(); } joinFila(); } else if (fila && (m.wallet || CT)) joinPurse(m); else if (fila) send({ t: 'join', name: G.name(), char: G.myChar(), acct: account(), region: window.NH_CONFIG?.arenaRegiao, was: was() }); else if (id) send({ t: 'resume', ...id, name: G.name(), char: G.myChar(), color: G.color() }); else { message('Escolha uma arena para entrar.'); }
     send({ t: 'list' }); clearInterval(listT); listT = setInterval(() => { if (!inGame && !document.hidden) send({ t: 'list' }); }, 2000); },
   list(m) { arenas = m.arenas; maps = m.maps || null; niveis = m.levels || null; cards(); },
   // ---- salas automáticas
@@ -247,7 +247,7 @@ const on = {
     FQ?.closeEntry(); place = m.arena || 'vale';
     if (fila) { const again = active !== null; active = m.entry; if (inGame) { if (go) send({ t: 'ready' }); return; } if (again && (match?.phase === 'running' || match?.phase === 'held')) { balance(m.balance); cards(); return; } }
     active = entryNow = m.entry; want = null; balance(m.balance); q = 0; track = []; latest = null; COIN.clear(); names.clear(); pots.clear(); boxes.clear(); if (wanted) begin(m); },
-  roster(m) { roster = new Map(m.p.map(([i, name, char, npc]) => [i, { name, char, npc: !!npc }])); for (const [i, r] of roster) names.set(r.name, i); if (inGame) players(); },
+  roster(m) { roster = new Map(m.p.map(([i, name, char, npc, color]) => [i, { name, char, npc: !!npc, color: /^#[0-9a-f]{6}$/i.test(color) ? color : null }])); for (const [i, r] of roster) names.set(r.name, i); if (inGame) players(); },
   field(m) { field = m; if (H && inGame) H.setField(m); },
   rescue(m) { H?.rescued(m.ms); if (inGame) G.status('Você ficou preso e voltou para um lugar livre', 1600); },
   state(m) { state(m); },
@@ -330,7 +330,7 @@ function finish() { unhold(); X?.finish(); go?.(); go = null; ending = false; $(
 function abandon() { finish(); close(); }
 
 // ================= Partida =================
-function mk(i, r, n) { return { ...G.mkPlayer(i, r.name, COLORS[n % COLORS.length], r.char), name: r.name, team: i, npc: r.npc }; }
+function mk(i, r, n) { return { ...G.mkPlayer(i, r.name, r.color || COLORS[n % COLORS.length], r.char), name: r.name, team: i, npc: r.npc, who: real || fila || r.npc ? null : { name: r.name, color: r.color || '#f2f2f2' } }; }
 function players() { // junta quem está na arena com quem acabou de cair (a queda ainda aparece por 3 s)
   const old = new Map(G.room.players.map(p => [p.id, p])), now = performance.now(), out = []; let n = 0;
   for (const [i, r] of roster) { const p = old.get(i); n++; out.push(p && p.alive ? p : mk(i, r, n)); }
@@ -410,7 +410,7 @@ const link = {
   reload(w) { send({ t: 'reload', w: WEAPONS.indexOf(w) }); },
   // valor em jogo sobre a cabeça: só de quem o servidor diz que está à vista
   tag(tag, i) {
-    const v = pots.get(i); if (v === undefined) return false; COIN.tag(tag, v); return true;
+    const v = pots.get(i); if (v === undefined) return false; COIN.tag(tag, v, G.room.players.find(p => p.id === i)?.who); return true; // no treino, o jogador de verdade leva também o nome
   },
   leave() { // devolve true quando a saída é tratada aqui
     if (!inGame) return false;

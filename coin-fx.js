@@ -5,17 +5,24 @@ export const money = n => '$' + Number(n).toLocaleString(window.NHI18N?.locale |
 
 // ---- valor sobre a cabeça
 // Longe, a etiqueta cresce com a distância para continuar legível; a partir de um limite ela volta a diminuir. As paredes continuam cobrindo.
-export function tag(s, v) {
-  const m = s.material, d = s.userData;
-  if (d.pts !== v) {
-    if (d.pts === undefined) { m.fog = m.toneMapped = false; m.needsUpdate = true; s.center.set(.5, .2); }
-    const c = m.map.image, g = c.getContext('2d'), t = money(v); let px = 54; g.clearRect(0, 0, c.width, c.height); g.lineJoin = 'round';
-    do g.font = `900 ${px}px system-ui,sans-serif`; while (g.measureText(t).width > 236 && (px -= 4) > 20);
-    g.lineWidth = 11; g.strokeStyle = 'rgba(0,22,8,.92)'; g.strokeText(t, 128, 34); g.fillStyle = GREEN; g.fillText(t, 128, 34); m.map.needsUpdate = true; d.pts = v;
+// who { name, color }: jogador de verdade no Treino Online; o nome fica em cima do valor, na mesma etiqueta (nenhum objeto a mais na cena).
+export function tag(s, v, who = null) {
+  const m = s.material, d = s.userData, name = who?.name, color = who?.color, rows = name ? 2 : 1;
+  if (d.pts !== v || d.name !== name || d.color !== color) {
+    if (d.pts === undefined) { m.fog = m.toneMapped = false; m.needsUpdate = true; }
+    const c = m.map.image, g = c.getContext('2d'); if (c.height !== rows * 64) { m.map.dispose(); c.height = rows * 64; } s.center.set(.5, .2 / rows);
+    g.clearRect(0, 0, c.width, c.height); g.lineJoin = 'round'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    line(g, money(v), rows * 64 - 30, 54, 11, GREEN, 'rgba(0,22,8,.92)'); if (name) line(g, name, 34, 44, 9, color, dark(color) ? 'rgba(255,255,255,.95)' : 'rgba(0,0,0,.88)');
+    m.map.needsUpdate = true; d.pts = v; d.name = name; d.color = color;
   }
   const cam = window.ARENA?.cam, at = s.parent?.position; if (!cam || !at) return;
-  const far = Math.hypot(at.x - cam.position.x, at.y - cam.position.y, at.z - cam.position.z), h = Math.max(.42, Math.min(2.2, .1 * far / cam.projectionMatrix.elements[5])); s.scale.set(h * 4, h, 1);
+  const far = Math.hypot(at.x - cam.position.x, at.y - cam.position.y, at.z - cam.position.z), h = Math.max(.42, Math.min(2.2, .1 * far / cam.projectionMatrix.elements[5])); s.scale.set(h * 4, h * rows, 1);
 }
+function line(g, t, y, px, edge, fill, stroke) { // o texto encolhe até caber na etiqueta
+  do g.font = `900 ${px}px system-ui,sans-serif`; while (g.measureText(t).width > 236 && (px -= 4) > 20);
+  g.lineWidth = edge; g.strokeStyle = stroke; g.strokeText(t, 128, y, 240); g.fillStyle = fill; g.fillText(t, 128, y, 240);
+}
+const dark = c => { const n = parseInt(c.slice(1), 16); return (n >> 16) * .213 + (n >> 8 & 255) * .715 + (n & 255) * .072 < 90; }; // azul, roxo e preto levam contorno branco
 
 // ---- total no alto
 let owed = 0, last = null, layer = null; const timers = new Set(); // owed: valor das moedas que ainda estão no ar
