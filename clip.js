@@ -29,7 +29,9 @@ function audioTrack() {
 function sound() {
   if (!on || !stream || !aud) return; const v = stream.getVideoTracks(), at = audioTrack(); if (at) stream = new MediaStream([...v, at]);
 }
+let at = -1e9; // último começo de gravador, para as medidas de ritmo
 function newRec() {
+  at = performance.now();
   const r = { chunks: [], t0: performance.now(), mr: null };
   try { r.mr = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: opt.bps || 2500000, ...(opt.bps ? { audioBitsPerSecond: 64000 } : {}) }); } catch (e) { return null; }
   r.mr.ondataavailable = e => { if (e.data && e.data.size) r.chunks.push(e.data); };
@@ -161,5 +163,5 @@ function save(c) {
   document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
 }
 
-window.CLIP = { start, stop, grab, paint, sound, share, save, supported, enabled, setEnabled, get on() { return on; } };
+window.CLIP = { start, stop, grab, paint, sound, share, save, supported, enabled, setEnabled, get at() { return at; }, get on() { return on; } };
 })();

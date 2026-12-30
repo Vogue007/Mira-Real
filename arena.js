@@ -420,7 +420,7 @@ function setAvatarGun(A, k) {
   A.gun = g; A.gunAt.add(g);
 }
 const GUN_MATS = new WeakMap();
-function gunMat(m) { let c = GUN_MATS.get(m); if (!c) { c = m.clone(); c.transparent = false; c.opacity = 1; c.depthTest = true; c.depthWrite = true; c.side = THREE.DoubleSide; if (c.transmission) { c.transmission = 0; c.color.set(0x1b2a33); c.roughness = .15; } c.needsUpdate = true; GUN_MATS.set(m, c); } return c; } // lente da luneta sem vidro de verdade: com ele, um fuzil à vista fazia o mapa inteiro ser desenhado duas vezes por quadro
+function gunMat(m) { let c = GUN_MATS.get(m); if (!c) { c = m.clone(); c.transparent = false; c.opacity = 1; c.depthTest = true; c.depthWrite = true; c.side = THREE.DoubleSide; if (c.transmission || c.userData.glass) { c.transmission = 0; c.color.set(0x1b2a33); c.roughness = .15; } c.needsUpdate = true; GUN_MATS.set(m, c); } return c; } // lente da luneta sem vidro de verdade: com ele, um fuzil à vista fazia o mapa inteiro ser desenhado duas vezes por quadro
 
 // ================= Estado =================
 let ctx = null, on = false;
@@ -702,13 +702,14 @@ function peer(id) {
 }
 // Quando alguém volta para o treino, os NPCs que tinham caído voltam juntos: até 11 bonecos novos na mesma mensagem.
 // No meio da partida nasce um por quadro; os outros esperam a próxima mensagem do servidor (0,05 s), e a imagem não para.
+let joinedAt = -1e9; // última vez que apareceu alguém novo; as medidas de ritmo contam as travadas logo depois
 let fresh = false; // já nasceu um boneco neste quadro
 function dropPeer(id, P) { scene.remove(P.A.root); P.A.tag.material.map?.dispose(); P.A.tag.material.dispose(); P.A.model?.traverse(o => { if (o.isSkinnedMesh) o.skeleton.dispose(); }); peers.delete(id); }
 function onState(d) {
   if (d.gone) { const P = peers.get(String(d.i)); if (P && P.live && ctx.isAlive(String(d.i))) { P.live = false; P.s.length = 0; P.A.root.visible = false; P.A.tag.visible = false; } return; } // fora de vista: o servidor parou de mandar a posição
   const id = String(d.i || ''); if (!id || id === myId()) return;
   if (!roomPlayers().some(p => p.id === id)) return;
-  if (on && !peers.has(id)) { if (fresh) return; fresh = true; }
+  if (on && !peers.has(id)) { if (fresh) return; fresh = true; joinedAt = performance.now(); }
   const P = peer(id); if (!P) return;
   const x = +d.p[0], z = +d.p[1]; if (!isFinite(x) || !isFinite(z)) return;
   const h = Math.max(WORLD ? -5 : 0, Math.min(WORLD ? 24 : 8, +d.v || 0)), st = Math.max(0, Math.min(3, d.s | 0)), yaw = +d.y || 0;
@@ -867,14 +868,14 @@ function update(dt) {
   stepPeers(dt); stepDummies(dt); stepNades(dt); stepParts(dt); stepLoot(dt); HEAL.step(dt, healAt);
 }
 // Ritmo da imagem na arena pública: se o celular não acompanha, baixa a nitidez aos poucos e, por último, desliga a gravação.
-const pace = { t: 0, n: 0, from: 0, hitch: 0, step: 0, all: 0, since: 0 }, SHARP = [1.5, 1.2, 1, .8];
-function resetPace(lite) { Object.assign(pace, { t: 0, n: 0, from: 0, hitch: 0, all: 0, since: performance.now(), step: lite ? lite + 1 : 0 }); }
+const pace = { t: 0, n: 0, from: 0, hitch: 0, step: 0, all: 0, since: 0, worst: 0, join: 0, rec: 0 }, SHARP = [1.5, 1.2, 1, .8];
+function resetPace(lite) { Object.assign(pace, { t: 0, n: 0, from: 0, hitch: 0, all: 0, worst: 0, join: 0, rec: 0, since: performance.now(), step: lite ? lite + 1 : 0 }); }
 function keepPace() {
   const now = performance.now(), gap = now - pace.t; pace.t = now; if (gap > 1500) { pace.from = now; pace.n = 0; return; } // tela estava parada ou escondida
-  pace.n++; pace.all++; if (gap > 120) pace.hitch++;
+  pace.n++; pace.all++; if (gap > 120) { pace.hitch++; if (now - joinedAt < 2500) pace.join++; if (now - (window.CLIP?.at || -1e9) < 1200) pace.rec++; } pace.worst = Math.max(pace.worst, gap);
   if (now - pace.from > 4000) { const fps = pace.n * 1000 / (now - pace.from); pace.from = now; pace.n = 0;
     if (fps < 34 && now - pace.since > 5000) { if (pace.step < SHARP.length - 1) { pace.step++; if (Math.min(SHARP[pace.step], devicePixelRatio) < V.renderer.getPixelRatio()) V.renderer.setPixelRatio(Math.min(SHARP[pace.step], devicePixelRatio)); } else if (fps < 26) ctx.link?.slow?.(); } }
-  if (now - pace.since > 45000) { ctx.link?.pace?.({ fps: Math.round(pace.all * 1000 / (now - pace.since)), hitch: pace.hitch, step: pace.step }); pace.since = now; pace.all = pace.hitch = 0; }
+  if (now - pace.since > 45000) { ctx.link?.pace?.({ fps: Math.round(pace.all * 1000 / (now - pace.since)), hitch: pace.hitch, step: pace.step, worst: Math.round(pace.worst), join: pace.join, cut: pace.rec, gfx: MAP.tier }); pace.since = now; pace.all = pace.hitch = pace.worst = pace.join = pace.rec = 0; }
 }
 // Mapa com acabamento próprio (honor-map.js na qualidade Alta) desenha a cena do jeito dele.
 function paint() { if (MAP.draw) MAP.draw(V.renderer, scene, cam, FX.overlay); else { V.renderer.render(scene, cam); FX.overlay(V.renderer, cam); } }
@@ -1019,7 +1020,7 @@ async function warm() {
     for (const P of peers.values()) { P.A.root.traverse(o => { if (o.isMesh) o.castShadow = false; }); P.A.root.position.set(P.cur.x, P.cur.y || 0, P.cur.z); show(P.A, true); } // a sombra do mapa é fixa: personagem não entra nela
     if (warmed) { warmed.visible = true; scene.add(warmed); } else {
       const g = warmed = new THREE.Group();
-      for (const k in CHARS) { const A = makeAvatar({ name: '', color: '#fff', char: k }, false); g.add(A.root); }
+      for (const k in CHARS) { const A = makeAvatar({ name: '', color: '#fff', char: k }, false); if (ctx.link) A.tag.material.fog = A.tag.material.toneMapped = false; g.add(A.root); } // a etiqueta igual à do jogo (coin-fx.js): o primeiro adversário à vista não para a imagem
       for (const k of WKEYS) { const h = { gunAt: new THREE.Group() }; setAvatarGun(h, k); if (h.gun) { await prepareLight(h.gun); g.add(h.gunAt); } await wait(); }
       const n = V.nadeClone(); if (n) g.add(n); if (V.makeLoot) g.add(V.makeLoot('warm')); if ((ctx.link || ctx.field)?.canHeal) g.add(HEAL.sample());
       const TX = V.fxTex(); if (TX) for (const k of ['smoke', 'spark']) g.add(new THREE.Sprite(new THREE.SpriteMaterial({ map: TX[k], transparent: true, depthWrite: false, blending: k === 'smoke' ? THREE.NormalBlending : THREE.AdditiveBlending })));
@@ -1029,6 +1030,7 @@ async function warm() {
     warmed.position.set(me.x - Math.sin(me.yaw) * 6, low, me.z - Math.cos(me.yaw) * 6);
     await Promise.race([FX.load(r), new Promise(ok => setTimeout(ok, 6000))]); // internet lenta: entra com os efeitos antigos e troca quando chegar
     for (let i = 0; i < 2; i++) { paint(); await wait(); }
+    await V.warm?.();
   } catch (e) { console.warn('preparo da arena', e); }
   if (warmed) scene.remove(warmed); // fica guardado: assim nada do que foi preparado é descartado
 }
