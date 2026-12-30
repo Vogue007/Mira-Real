@@ -17,7 +17,8 @@ const EYE = 1.6, RAD = 0.34, SPEED = 4.6, ADS_SPEED = 2.4, RUN_SPEED = 7, G = 9.
 const NADE_R = 6, NADE_FUSE = 2000;
 const BODY_H = 1.45, BODY_W = 0.3, HEAD_Y = 1.67, HEAD_R = 0.17;
 // Posturas: em pé, agachado e deitado (altura do corpo, da cabeça e do olho; fator de velocidade)
-const STANCE = [{ h: 1.45, head: 1.67, eye: 1.6, sp: 1 }, { h: 1.0, head: 1.2, eye: 1.15, sp: .5 }, { h: .42, head: .3, eye: .42, sp: .25 }];
+const STANCE = [{ h: 1.45, head: 1.67, eye: 1.6, sp: 1 }, { h: 1.0, head: 1.2, eye: 1.15, sp: .5 }, { h: .42, head: .3, eye: .42, sp: .25 }, { h: .75, head: .8, eye: .9, sp: 1 }]; // 3: deslize
+const SLIDE = { t: .8, from: 8, to: 3, min: 6, wait: 1.2 }, bodyH = st => st === 3 ? 1.2 : STANCE[st].h + .2; // deslize: igual em arena-physics.mjs do servidor (lá min é 5, com folga)
 const JUMP_V = 5.2, STEP = .35;
 const WKEYS = ['pistol', 'rifle', 'sniper', 'mpistol', 'smg', 'carbine']; // a ordem é enviada pela rede: novas armas só no fim
 const SPREAD = { pistol: [.012, .002], rifle: [.026, .006], sniper: [.06, 0], mpistol: [.034, .014], smg: [.03, .01], carbine: [.024, .006] }; // [quadril, mirando] em radianos
@@ -149,14 +150,14 @@ function tagSprite(text, color) {
 }
 // ================= Personagens (modelos 3D do Meshy) =================
 // Luna e Raven têm esqueleto com animação de andar/correr; Atlas e Maya ainda vieram sem esqueleto (ficam parados na pose).
-const CHARS = { luna: 'lunar.glb', raven: 'shadow.glb', atlas: 'obsidian.glb', maya: 'ember.glb', kaio: 'neon.glb' };
+const CHARS = { luna: 'lunar.glb', raven: 'shadow.glb', atlas: 'obsidian.glb', maya: 'ember.glb', kaio: 'neon.glb' }, CHAR_V = '?v=2'; // v2: com Run_Jump, Vault_Obstacle e Slide
 const CHAR_MODELS = {};
 let charsLoading = null;
 function loadChars() {
   if (charsLoading) return charsLoading;
   const L = new GLTFLoader(); L.setMeshoptDecoder(MeshoptDecoder);
   const one = async ([k, f]) => {
-    try { const g = await V.slim(await L.loadAsync(new URL('./models/chars/' + f, import.meta.url).href)); const m = g.scene;
+    try { const g = await V.slim(await L.loadAsync(new URL('./models/chars/' + f + CHAR_V, import.meta.url).href)); const m = g.scene;
       const bb = new THREE.Box3().setFromObject(m), sc = 1.78 / (bb.max.y - bb.min.y);
       let hand = null; m.traverse(o => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; if (o.material) o.material.envMapIntensity = .6; } if (o.isBone && !hand && /(right.?hand|hand_r)$/i.test(o.name)) hand = o.name; });
       for (const c of g.animations) if (!/death/i.test(c.name)) for (const t of c.tracks) if (/(hips|pelvis)\.position$/i.test(t.name)) { // tira o deslocamento do quadril (a animação fica no lugar)
@@ -199,8 +200,16 @@ function makeCharAvatar(p, ally) {
 }
 // animações por postura: [parado, andando] (em pé usa andar/correr)
 const STANCE_CLIPS = [null, ['squat_stance', 'cautious_crouch_walk_forward'], ['prone_idle', 'prone_idle']]; // deitado andando: corpo na pose deitada e pernas pelo crawlLegs
+// Movimentos de uma vez só: A.move = { clip, t, rate, hold }. hold: segundo da animação em que espera no ar até tocar o chão.
+function startMove(A, clip, rate, hold = Infinity) { if (A.acts?.[clip]) A.move = { clip, t: 0, rate, hold }; }
+function moveAnim(A, dt) {
+  const M = A.move, a = A.acts[M.clip], D = a.getClip().duration; M.t = Math.min(M.t + dt * M.rate, M.hold, D - .001); a.timeScale = 0; a.time = M.t;
+  const f = Math.min(1, dt * 16); for (const key in A.acts) { const b = A.acts[key], cur = b.getEffectiveWeight(); b.setEffectiveWeight(cur + ((b === a ? 1 : 0) - cur) * f); }
+  A.mixer.update(dt); A.idle = 0; holdGun(A);
+}
 function charAnim(A, k, dt) { // k = velocidade / velocidade máxima da postura
   if (!A.mixer) { A.phase += dt * 9 * k; A.body.position.y = Math.abs(Math.sin(A.phase)) * .04 * Math.min(1, k); return; }
+  if (A.move) return moveAnim(A, dt);
   const st = A.st | 0, pair = STANCE_CLIPS[st], has = pair && A.acts[pair[0]] && A.acts[pair[1]];
   const mv = THREE.MathUtils.clamp(k / .12, 0, 1);
   for (const key in A.acts) A.acts[key]._w = 0;
@@ -223,7 +232,7 @@ function charAnim(A, k, dt) { // k = velocidade / velocidade máxima da postura
 // morte: toca a animação de queda (uma vez, e fica no chão). Devolve false se o personagem não tem essa animação.
 function charDie(A, dt) {
   const d = A.mixer && A.acts.death_shot; if (!d) return false;
-  if (!A.dying) { A.dying = true; d.reset(); d.setLoop(THREE.LoopOnce, 1); d.clampWhenFinished = true; d.timeScale = 1.15; d.play(); }
+  A.move = null; if (!A.dying) { A.dying = true; d.reset(); d.setLoop(THREE.LoopOnce, 1); d.clampWhenFinished = true; d.timeScale = 1.15; d.play(); }
   const f = Math.min(1, dt * 14); // troca rápida da pose atual para a queda
   for (const key in A.acts) { const a = A.acts[key], cur = a.getEffectiveWeight(), w = a === d ? 1 : 0; a.setEffectiveWeight(cur + (w - cur) * f); }
   if (A.gun) A.gun.visible = false; // a arma cai da mão
@@ -296,22 +305,23 @@ function muzzleOf(A) {
 }
 function holdGun(A) {
   const B = A.bones; if (!B || !A.gun) return;
-  for (const [b, r] of B.arms) b.quaternion.copy(r); // braços partem da pose de descanso, não da animação
+  const mv = A.move?.clip, free = mv === 'vault_obstacle'; // no salto de obstáculo a mão esquerda se apoia nele
+  for (const [b, r] of free ? B.arms.slice(0, 3) : B.arms) b.quaternion.copy(r); // braços partem da pose de descanso, não da animação
   A.root.updateMatrixWorld(true);
   const yaw = A.root.rotation.y, q = A.aimQ || 0, st = A.st | 0, HT = A.wp === 'pistol' || A.wp === 'mpistol' ? HOLD_P : HOLD, H = HT[st] || HT[0];
   const fwd = new THREE.Vector3(-Math.sin(yaw) * Math.cos(q), Math.sin(q), -Math.cos(yaw) * Math.cos(q)), right = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw)), upv = new THREE.Vector3(0, 1, 0), pist = A.wp === 'pistol' || A.wp === 'mpistol';
-  aimBody(A, B, yaw, q, st, pist, fwd);
+  if (mv !== 'slide') aimBody(A, B, yaw, q, st, pist, fwd);
   const T = B.chest.getWorldPosition(new THREE.Vector3()).addScaledVector(fwd, H[0]).addScaledVector(right, H[1]).addScaledVector(upv, H[2]);
   A.gunAt.position.copy(A.root.worldToLocal(T)); A.gunAt.rotation.set(q, 0, 0); A.gunAt.updateMatrixWorld(true);
   const G = GRIP[A.wp] || GRIP.pistol, s = A.gunS || 1, at = v => A.gunAt.localToWorld(new THREE.Vector3((v[0] - G.R[0]) * s, (v[1] - G.R[1]) * s, (v[2] - G.R[2]) * s));
   const down = upv.clone().multiplyScalar(-.7);
   const sR = B.rA.getWorldPosition(new THREE.Vector3()), sL = B.lA.getWorldPosition(new THREE.Vector3());
-  if (st === 2) down.multiplyScalar(.6); // deitado: cotovelos abertos, apoiados no chão
+  if (st === 2 || mv === 'slide') down.multiplyScalar(.6); // deitado: cotovelos abertos, apoiados no chão
   const poleR = sR.clone().add(down).addScaledVector(right, st === 2 ? .8 : .45).addScaledVector(fwd, -.15), poleL = sL.clone().add(down).addScaledVector(right, st === 2 ? -.8 : pist ? -.45 : -.25).addScaledVector(fwd, -.05);
   ik2(B.rA, B.rF, B.rH, at(G.wR), poleR);
-  ik2(B.lA, B.lF, B.lH, at(G.wL), poleL);
+  if (!free) ik2(B.lA, B.lF, B.lH, at(G.wL), poleL);
   if (B.fing && (!cam || cam.position.distanceToSquared(A.root.position) < 196)) { const gq = A.gunAt.getWorldQuaternion(new THREE.Quaternion());
-    gripHand(B, 'R', at(G.cR || G.R), gq, HANDS.R, s, poleR); gripHand(B, 'L', at(G.cL || G.L), gq, pist ? HANDS.Lp : HANDS.L, s, poleL); }
+    gripHand(B, 'R', at(G.cR || G.R), gq, HANDS.R, s, poleR); if (!free) gripHand(B, 'L', at(G.cL || G.L), gq, pist ? HANDS.Lp : HANDS.L, s, poleL); }
 }
 // ================= Mão fechada na arma (pulso girado + dedos dobrados) =================
 // Direções no espaço da arma (-Z = cano, +Y = cima, +X = direita): f = para onde apontam os dedos, n = para onde a palma olha, r = raio do cabo.
@@ -386,10 +396,10 @@ function poseAvatar(A, st) { // agachado: corpo encolhido; deitado: corpo no ch�
   B.scale.set(1, 1, 1); B.rotation.set(0, 0, 0); B.position.set(0, 0, 0);
   const anim = A.mixer && A.acts.squat_stance && A.acts.prone_idle; // personagem com animações de agachar/deitar
   if (anim) { if (st === 2) B.position.z = .75; } // deitado: o corpo fica atrás da cabeça (onde está a câmera)
-  else if (st === 1) { B.scale.set(1.05, .68, 1.05); }
+  else if (st === 1 || st === 3) { B.scale.set(1.05, .68, 1.05); }
   else if (st === 2) { B.rotation.x = -Math.PI / 2; B.position.set(0, .2, 1.62); }
   if (!A.legs && !A.bones) A.gunAt.position.set(...GUN_AT[st] || GUN_AT[0]);
-  A.tag.position.y = [2.05, 1.55, .85][st] || 2.05;
+  A.tag.position.y = [2.05, 1.55, .85, 1.35][st] || 2.05;
 }
 function setAvatarGun(A, k) {
   if (A.wp === k && A.gun) return; // sem arma ainda (modelo não carregou): tenta de novo no próximo quadro
@@ -406,7 +416,7 @@ function gunMat(m) { let c = GUN_MATS.get(m); if (!c) { c = m.clone(); c.transpa
 
 // ================= Estado =================
 let ctx = null, on = false;
-const me = { x: 0, z: 0, y: 0, vy: 0, st: 0, eyeH: EYE, air: false, yaw: 0, pitch: 0, vx: 0, vz: 0, eye: EYE, kick: 0, kickYaw: 0, bob: 0, shake: 0, deadT: 0, run: false, runK: 0, shotT: -1e9, foot: 0 };
+const me = { x: 0, z: 0, y: 0, vy: 0, st: 0, eyeH: EYE, air: false, yaw: 0, pitch: 0, vx: 0, vz: 0, eye: EYE, kick: 0, kickYaw: 0, bob: 0, shake: 0, deadT: 0, run: false, runK: 0, shotT: -1e9, foot: 0, slide: 0, slideWait: 0, slideX: 0, slideZ: 0, tilt: 0 };
 const peers = new Map();   // id -> { A, s:[amostras], ... }
 const hist = new Map();    // id -> [{t,x,z,y,s,a}] (validação no dono da sala)
 const loots = new Map(), nadesLive = [], parts = [], tracers = [];
@@ -467,19 +477,32 @@ function onKey(e) { const d = e.type === 'keydown'; const k = e.code; if (d && (
   if (on && d && !e.repeat) { if (k === 'Space') { jump(); e.preventDefault(); } if (k === 'KeyC') stance(); } }
 // Botões: PULAR e postura (abaixar -> deitar -> levantar)
 const STANCE_LABEL = ['ABAIXAR', 'DEITAR', 'LEVANTAR'];
-function stanceUI() { const b = document.getElementById('bStance'); if (b) { const t = window.NHI18N ? NHI18N.tr(STANCE_LABEL[me.st]) : STANCE_LABEL[me.st]; b.querySelector('.cx').textContent = t; b.setAttribute('aria-label', t); b.dataset.st = me.st; b.classList.toggle('on', me.st > 0); } }
+function stanceUI() { const b = document.getElementById('bStance'), go = me.st === 3 || canSlide(); me.goUI = go; if (b) { const w = go ? 'DESLIZAR' : STANCE_LABEL[me.st], t = window.NHI18N ? NHI18N.tr(w) : w; b.querySelector('.cx').textContent = t; b.setAttribute('aria-label', t); b.dataset.st = go ? 3 : me.st; b.classList.toggle('on', me.st > 0); } }
 function canStand(h) { // há espaço acima da cabeça para mudar de postura?
   if (WORLD) return WORLD.headroom(me, h);
   for (const b of RAYBOXES) if (b.min[1] > me.y + .1 && b.min[1] < me.y + h && me.x > b.min[0] - .2 && me.x < b.max[0] + .2 && me.z > b.min[2] - .2 && me.z < b.max[2] + .2) return false;
   return true;
 }
-function setStance(st) { if (st === me.st) return; if (st < me.st && !canStand(STANCE[st].h)) return; me.st = st; stanceUI(); }
-function stance() { if (!on || !ctx.isAlive(myId())) return; setStance((me.st + 1) % 3); }
+// Deslize: ABAIXAR durante a corrida. Só com servidor que conhece o movimento; fora dele o botão continua abaixando.
+const slideOk = () => !ctx?.link || !!ctx.link.canSlide;
+function canSlide() { return me.st === 0 && me.run && !me.air && slideOk(); }
+function slide() {
+  const v = Math.hypot(me.vx, me.vz); if (!canSlide() || me.slideWait > 0 || v < SLIDE.min) return false;
+  Object.assign(me, { st: 3, slide: SLIDE.t, slideWait: SLIDE.t + SLIDE.wait, slideX: me.vx / v, slideZ: me.vz / v }); ctx.sound('slide', .5); stanceUI(); return true;
+}
+function setStance(st) { if (st === me.st) return; if (st < me.st && me.st !== 3 && !canStand(STANCE[st].h)) return; me.st = st; me.slide = 0; stanceUI(); }
+function stance() { if (!on || !ctx.isAlive(myId())) return; if (slide()) return; if (me.st === 0 && me.run && slideOk() && me.slideWait > 0) return; setStance(me.st === 3 ? 1 : (me.st + 1) % 3); }
 function jump() {
   if (!on || !ctx.isAlive(myId())) return;
   ctx.link?.jump();
   if (me.st) { setStance(0); return; } // agachado/deitado: o pulo primeiro levanta
   if (me.air) return; me.vy = JUMP_V; me.air = true;
+  if (Math.hypot(me.vx, me.vz) > 2.5) { const o = obstacle(me.x, me.y, me.z, me.vx, me.vz); V.look(o ? 5 : 0, o ? -9 : -5); me.vault = o ? .7 : 0; if (o) ctx.sound('step', .3); } // a arma acompanha o salto
+}
+// Há algo baixo, que dá para saltar, no caminho? (x, y, z: pés; dx, dz: direção)
+function obstacle(x, y, z, dx, dz) {
+  const L = Math.hypot(dx, dz); if (L < .1) return false; const h = rayMap([x, y + .5, z], [dx / L, 0, dz / L], 4.2), b = h.box; if (!b || h.t >= 4.2) return false;
+  const top = (b.max ? b.max[1] : b.y1) - y; return top > .4 && top < 1.5;
 }
 function bindInput() {
   pad = document.getElementById('arenaPad'); const fire = document.getElementById('bFire');
@@ -604,7 +627,7 @@ function botSees(D) { // devolve o ponto de você que o boneco enxerga (cabeça 
 function botFire(D, seen) {
   const B = BOT[D.wp] || BOT.pistol, dist = seen.L, moving = Math.min(1, Math.hypot(me.vx, me.vz) / SPEED);
   const warm = Math.min(1, .35 + (D.see - D.react) / 2); // os primeiros tiros erram mais
-  const pHit = B.acc * (ctx.botAcc || 1) * warm * Math.max(.15, 1 - dist / B.range) * [1, .7, .45][me.st] * (1 - moving * .45) * (me.air ? .6 : 1);
+  const pHit = B.acc * (ctx.botAcc || 1) * warm * Math.max(.15, 1 - dist / B.range) * [1, .7, .45, .5][me.st] * (1 - moving * .45) * (me.air ? .6 : 1);
   const hit = Math.random() < pHit && graceT <= 0;
   // ponto final: em você se acertou; perto de você se errou (o tiro continua até bater em algo)
   const o = seen.o, sp = hit ? 0 : .6 + Math.random() * .8, aim = [seen.p[0] + (Math.random() - .5) * sp, seen.p[1] + (Math.random() - .5) * sp * .7, seen.p[2] + (Math.random() - .5) * sp];
@@ -653,7 +676,7 @@ function stepDummies(dt) {
 function alertDummies(r) { for (const D of dummies) if (D.alive && Math.hypot(D.x - me.x, D.z - me.z) < r) D.alert = 2.5; }
 function respawn() { // treino: volta para um ponto de início depois de cair
   const s = SPAWN_A[Math.floor(Math.random() * SPAWN_A.length)];
-  Object.assign(me, { x: s[0], z: s[1], y: 0, vy: 0, st: 0, air: false, yaw: yawTo(s[0], s[1]), pitch: 0, vx: 0, vz: 0, kick: 0, kickYaw: 0, deadT: 0 }); stanceUI();
+  Object.assign(me, { x: s[0], z: s[1], y: 0, vy: 0, st: 0, slide: 0, slideWait: 0, air: false, yaw: yawTo(s[0], s[1]), pitch: 0, vx: 0, vz: 0, kick: 0, kickYaw: 0, deadT: 0 }); stanceUI();
   for (const D of dummies) { D.see = 0; D.lost = 9; } graceT = 3;
 }
 const angDiff = (a, b) => { let d = a - b; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; return d; };
@@ -675,7 +698,7 @@ function onState(d) {
   if (!roomPlayers().some(p => p.id === id)) return;
   const P = peer(id); if (!P) return;
   const x = +d.p[0], z = +d.p[1]; if (!isFinite(x) || !isFinite(z)) return;
-  const h = Math.max(WORLD ? -5 : 0, Math.min(WORLD ? 24 : 8, +d.v || 0)), st = Math.max(0, Math.min(2, d.s | 0)), yaw = +d.y || 0;
+  const h = Math.max(WORLD ? -5 : 0, Math.min(WORLD ? 24 : 8, +d.v || 0)), st = Math.max(0, Math.min(3, d.s | 0)), yaw = +d.y || 0;
   const t = d.at || performance.now(), last = P.s[P.s.length - 1]; // d.at: hora do servidor já convertida para o relógio daqui (arena pública)
   if (!P.live || (last && Math.hypot(last.x - x, last.z - z) > 8)) { P.s.length = 0; P.live = true; P.cur = { x, z, y: h, st, yaw }; } // primeiro estado ou renasceu longe: não desliza pelo mapa
   P.s.push({ t, x, z, y: yaw, q: +d.q || 0, w: d.w | 0, h, st }); while (P.s.length > 30) P.s.shift();
@@ -695,7 +718,7 @@ function covered(P, id, S, dist) {
 }
 // No relevo, a sombra e o anel acompanham a ladeira; quem está deitado também.
 const _up = new THREE.Vector3(0, 1, 0), _n = new THREE.Vector3(), _q1 = new THREE.Quaternion();
-function tilt(A, S) { const n = WORLD.slope(S.x, S.z), c = Math.cos(S.y), s = Math.sin(S.y); _n.set(n[0] * c - n[2] * s, n[1], n[0] * s + n[2] * c); _q1.setFromUnitVectors(_up, _n); if (A.flat) A.flat.quaternion.copy(_q1); if (A.body && A.mixer) { if ((S.st | 0) === 2) A.body.rotation.x = Math.atan2(_n.z, _n.y); else if (A.leant) A.body.rotation.x = 0; A.leant = (S.st | 0) === 2; } }
+function tilt(A, S) { const n = WORLD.slope(S.x, S.z), c = Math.cos(S.y), s = Math.sin(S.y); _n.set(n[0] * c - n[2] * s, n[1], n[0] * s + n[2] * c); _q1.setFromUnitVectors(_up, _n); if (A.flat) A.flat.quaternion.copy(_q1); if (A.body && A.mixer) { if ((S.st | 0) > 1) A.body.rotation.x = Math.atan2(_n.z, _n.y); else if (A.leant) A.body.rotation.x = 0; A.leant = (S.st | 0) > 1; } }
 let viewT = 0; // instante em que os outros jogadores estão sendo mostrados
 const _view = new THREE.Frustum(), _ball = new THREE.Sphere(new THREE.Vector3(), 2.3), _m4 = new THREE.Matrix4();
 function show(A, v) { A.root.visible = v; if (v !== !!A.root.parent) v ? scene.add(A.root) : scene.remove(A.root); } // fora da cena não custa nada
@@ -705,9 +728,9 @@ function stepPeers(dt) {
   for (const [id, P] of peers) {
     if (!roomPlayers().some(p => p.id === id)) { scene.remove(P.A.root); P.A.tag.material.map?.dispose(); P.A.tag.material.dispose(); peers.delete(id); continue; }
     const S = samplePeer(P, t); if (!S) continue;
-    const px = P.cur.x, pz = P.cur.z; P.cur = { x: S.x, z: S.z, y: S.h || 0, st: S.st | 0, yaw: S.y };
+    const px = P.cur.x, pz = P.cur.z, ph = P.cur.y; P.cur = { x: S.x, z: S.z, y: S.h || 0, st: S.st | 0, yaw: S.y };
     const sp = Math.hypot(S.x - px, S.z - pz) / Math.max(dt, 1e-3); P.speed += (sp - P.speed) * Math.min(1, dt * 8);
-    const A = P.A, dist = Math.hypot(S.x - me.x, S.z - me.z); stepSound(P, id, dist, Math.hypot(S.x - px, S.z - pz), S);
+    const A = P.A, dist = Math.hypot(S.x - me.x, S.z - me.z); if (A.mixer) peerMove(P, A, S, px, pz, ph, dist, dt, ctx.isAlive(id)); stepSound(P, id, dist, Math.hypot(S.x - px, S.z - pz), S);
     A.root.position.set(S.x, S.h || 0, S.z); A.root.rotation.y = S.y; if (WORLD && dist < 60) tilt(A, S);
     if (ctx.link) { // arena com muita gente: só entra na cena quem cabe na tela, e quem está longe usa o modelo leve
       _ball.center.set(S.x, (S.h || 0) + 1, S.z); show(A, (dist < 4 || _view.intersectsSphere(_ball)) && !covered(P, id, S, dist));
@@ -720,10 +743,23 @@ function stepPeers(dt) {
     else { P.fall = 0; A.root.rotation.x = 0; A.tag.visible = ctx.link ? ctx.link.tag(A.tag, id) : true; charRevive(A); walkAnim(A, P.speed / (SPEED * STANCE[S.st | 0].sp), step); }
   }
 }
+// Salto correndo, salto de obstáculo e deslize: saem da altura, da postura e do caminho que já chegam pela rede.
+function peerMove(P, A, S, px, pz, ph, dist, dt, alive) {
+  const h = S.h || 0, vy = P.vy = (h - ph) / Math.max(dt, 1e-3), M = A.move; if (!alive) { A.move = null; P.air = 0; P.st3 = false; return; }
+  if ((S.st | 0) === 3) { if (!P.st3) { P.st3 = true; P.air = 0; startMove(A, 'slide', 1.18); if (dist < 16) ctx.sound('slide', .4 * (1 - dist / 16)); } return; }
+  if (P.st3) { P.st3 = false; if (M?.clip === 'slide') A.move = null; }
+  if (P.air) {
+    P.air += dt; const gap = h - groundAt(S.x, S.z, h); P.low = gap < .05 && Math.abs(vy) < 1.5 ? (P.low || 0) + dt : 0;
+    if (P.low > (Math.abs(h - P.g0) < .4 ? .05 : .28) || P.air > 2) { P.air = 0; A.move = null; } return;
+  }
+  if (vy < 1.5 || dist > 70 || (S.st | 0) !== 0 || h - groundAt(S.x, S.z, h) < .12) return;
+  P.air = dt; P.low = 0; P.g0 = groundAt(S.x, S.z, h); const dx = S.x - px, dz = S.z - pz; if (Math.hypot(dx, dz) / Math.max(dt, 1e-3) < 2.5) return; // salto parado: só a pose de sempre
+  obstacle(S.x, h - .15, S.z, dx, dz) ? startMove(A, 'vault_obstacle', .85, .72) : startMove(A, 'run_jump', .72, .6);
+}
 // passos dos outros jogadores: mais baixos agachado e deitado, somem com a distância
 function stepSound(P, id, dist, moved, S) {
   const R = 14; if (dist >= R || moved <= 0 || moved > 1.5 || (S.h || 0) - (WORLD ? groundAt(S.x, S.z, S.h || 0) : 0) > .15 || !ctx.isAlive(id)) { if (dist >= R) P.foot = 0; return; }
-  const st = S.st | 0, stride = [1.55, 1.2, 1.3][st]; P.foot = (P.foot || 0) + moved; if (P.foot < stride) return;
+  const st = S.st | 0; if (st === 3) return; const stride = [1.55, 1.2, 1.3][st]; P.foot = (P.foot || 0) + moved; if (P.foot < stride) return;
   P.foot %= stride; ctx.sound('step', [.34, .23, .14][st] * (1 - dist / R) ** 2);
 }
 function onRemoteFire(d) {
@@ -778,19 +814,25 @@ function update(dt) {
   me.run = alive && (!ctx.link || ctx.link.canRun) && (push || !!K.ShiftLeft) && my > .5 && me.st === 0 && !ctx.aiming() && performance.now() - me.shotT > 350;
   if (alive) ctx.link?.input({ r: me.run, x: mx, y: my, a: me.yaw, p: me.pitch, s: me.st, i: ctx.aiming(), w: Math.max(0, WKEYS.indexOf(ctx.wp())) }, me);
   const sp = (ctx.aiming() ? ADS_SPEED : me.run ? RUN_SPEED : SPEED) * STANCE[me.st].sp, fx = -Math.sin(me.yaw), fz = -Math.cos(me.yaw), rx = Math.cos(me.yaw), rz = -Math.sin(me.yaw);
+  if (me.slideWait > 0) me.slideWait -= dt;
   const tvx = (rx * mx + fx * my) * sp, tvz = (rz * mx + fz * my) * sp, a = Math.min(1, dt * 12);
   me.vx += (tvx - me.vx) * a; me.vz += (tvz - me.vz) * a;
+  if (me.st === 3) { // deslizando: direção travada, freando até o fim; segurando a corrida, levanta e continua correndo
+    if (me.slide > 0 && alive) { const v = SLIDE.to + (SLIDE.from - SLIDE.to) * Math.max(0, me.slide - dt / 2) / SLIDE.t; me.vx = me.slideX * v; me.vz = me.slideZ * v; me.slide -= dt; }
+    else { me.st = 1; me.slide = 0; if (my > .5 && (push || K.ShiftLeft) && canStand(STANCE[0].h)) me.st = 0; stanceUI(); }
+  } else if (me.goUI !== canSlide()) stanceUI();
   const p = { x: me.x, z: me.z }, steps = Math.max(1, Math.ceil(Math.hypot(me.vx, me.vz) * dt / .3)); // passos curtos: correndo não atravessa cerca fina
-  for (let i = 0; i < steps; i++) { p.x += me.vx * dt / steps; p.z += me.vz * dt / steps; collide(p, RAD, me.y, STANCE[me.st].h + .2); } me.x = p.x; me.z = p.z;
-  if (alive) (ctx.link || ctx.field)?.push?.(me, STANCE[me.st].h + .2, dt); // Campo de Honra: a barreira empurra para dentro
+  for (let i = 0; i < steps; i++) { p.x += me.vx * dt / steps; p.z += me.vz * dt / steps; collide(p, RAD, me.y, bodyH(me.st)); } me.x = p.x; me.z = p.z;
+  if (alive) (ctx.link || ctx.field)?.push?.(me, bodyH(me.st), dt); // Campo de Honra: a barreira empurra para dentro
   // pulo e gravidade (dá para subir em caixotes e muretas baixas)
   const gnd = groundAt(me.x, me.z, me.y); if (WORLD && !me.air && me.vy <= 0 && me.y - gnd < .3) me.y = gnd; // descendo a ladeira sem "pular"
   if (me.vy > 0 || me.y > gnd + .01) { me.vy -= G * 1.25 * dt; me.y += me.vy * dt; if (me.y <= gnd) { if (me.air && me.vy < -3) me.shake = Math.max(me.shake, .25); me.y = gnd; me.vy = 0; me.air = false; } else me.air = true; }
   else { me.y = gnd; me.vy = 0; me.air = false; }
   if (!alive && me.st) me.st = 0;
   me.eyeH += (STANCE[me.st].eye - me.eyeH) * Math.min(1, dt * 10);
-  const speed = Math.hypot(me.vx, me.vz); V.walk(Math.min(1.5, speed / SPEED));
-  me.runK += ((me.run && speed > SPEED ? 1 : 0) - me.runK) * Math.min(1, dt * 7);
+  const speed = Math.hypot(me.vx, me.vz); V.walk(me.st === 3 ? .15 : Math.min(1.5, speed / SPEED));
+  me.vault = Math.max(0, (me.vault || 0) - dt); me.tilt += ((reducedWorldFX() ? 0 : me.st === 3 ? .075 : me.vault > 0 && me.air ? -.05 : 0) - me.tilt) * Math.min(1, dt * 9);
+  me.runK += ((me.st === 3 || me.run && speed > SPEED ? 1 : 0) - me.runK) * Math.min(1, dt * 7);
   if (me.run && !me.air) { me.foot += speed * dt; if (me.foot > 2.1) { me.foot = 0; ctx.sound('step', .16); } } else me.foot = 0; // o próprio passo, só correndo
   me.bob += dt * speed * 2.1;
   // morto: câmera cai no chão
@@ -799,8 +841,8 @@ function update(dt) {
   // coice volta aos poucos
   me.kick *= Math.pow(.002, dt); me.kickYaw *= Math.pow(.002, dt); me.shake = Math.max(0, me.shake - dt * 1.6);
   const sh = me.shake * me.shake * .06;
-  cam.position.set(me.x, me.eye + (me.air ? 0 : Math.abs(Math.sin(me.bob)) * .035 * Math.min(1, speed / SPEED)) + (Math.random() - .5) * sh, me.z);
-  cam.rotation.set(me.pitch + me.kick + (Math.random() - .5) * sh, me.yaw + me.kickYaw + (Math.random() - .5) * sh, me.deadT * .5);
+  cam.position.set(me.x, me.eye + (me.air || me.st === 3 ? 0 : Math.abs(Math.sin(me.bob)) * .035 * Math.min(1, speed / SPEED)) + (Math.random() - .5) * sh, me.z);
+  cam.rotation.set(me.pitch + me.kick + (Math.random() - .5) * sh, me.yaw + me.kickYaw + (Math.random() - .5) * sh, me.deadT * .5 + me.tilt);
   const z = ctx.zoom() || 1; cam.aspect = innerWidth / innerHeight; cam.fov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(baseFov() + me.runK * 6) / 2) / z)); cam.updateProjectionMatrix();
   // rede: meu estado
   const now = performance.now(); sendT -= dt;
@@ -946,7 +988,7 @@ function draw2d(g) {
 
 // ================= Posição decidida pelo servidor (arena pública) =================
 function place(x, y, z, yaw) { Object.assign(me, { x, y, z, vx: 0, vy: 0, vz: 0, air: false }); if (yaw !== undefined) me.yaw = yaw; }
-function nudge(dx, dz) { const p = { x: me.x + dx, z: me.z + dz }; collide(p, RAD, me.y, STANCE[me.st].h + .2); me.x = p.x; me.z = p.z; }
+function nudge(dx, dz) { const p = { x: me.x + dx, z: me.z + dz }; collide(p, RAD, me.y, bodyH(me.st)); me.x = p.x; me.z = p.z; }
 
 // Troca a qualidade gráfica sem sair da partida: a cena é montada de novo no mesmo lugar.
 function remake() { const old = SCENES[MAPKEY]; for (const P of peers.values()) scene.remove(P.A.root); if (warmed) scene.remove(warmed); clearWorldFX(); delete SCENES[MAPKEY]; useMap(MAPKEY); const keep = [...fxRoot.children]; sceneFor(MAPKEY); for (const o of keep) fxRoot.add(o); for (const o of loots.values()) scene.add(o); MAP.dispose?.(old); const r = V.renderer; r.shadowMap.needsUpdate = true; r.setPixelRatio(Math.min(MAP.sharp || 1.5, devicePixelRatio)); resetPace(0); }
