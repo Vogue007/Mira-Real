@@ -876,7 +876,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 <a id="nhAndroidDownload" href="downloads/NEEWHONOR-Android-0.1.0-beta.apk" download="NEEWHONOR-Android-0.1.0-beta.apk" hidden><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></svg><span><b>Baixar app para Android</b><small>APK beta · ambiente de testes</small></span></a>
 <p id="paidWeek" class="paidweek" hidden></p></div>
 <div class="tutPane" data-p="vid"><div id="tutList"></div></div><div class="tutPane" data-p="how"><p id="tutTxt"></p></div>
-<div class="tutPane" data-p="cred"><p class="cred">Créditos 3D (licença <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener" style="color:inherit">CC BY 4.0</a>, Sketchfab): “Modern Sniper Rifle | Free Lowpoly” por Vlasov Daniil · “Low Poly MPXSD” por samanthacford · “Q Honey Badger [remake!]” por Andruxa-snajper. Fab: “M4 - FPS Weapon Animations Pack FREE” por BarcodeGames. Voz feminina: 11linda, Freesound (<a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener" style="color:inherit">CC BY 3.0</a>).</p></div></div></div>
+<div class="tutPane" data-p="cred"><p class="cred">Créditos 3D (licença <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener" style="color:inherit">CC BY 4.0</a>, Sketchfab): “Modern Sniper Rifle | Free Lowpoly” por Vlasov Daniil · “Low Poly MPXSD” por samanthacford · “Q Honey Badger [remake!]” por Andruxa-snajper. Fab: “M4 - FPS Weapon Animations Pack FREE” por BarcodeGames. Voz feminina: 11linda, Freesound (<a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener" style="color:inherit">CC BY 3.0</a>). Som 3D: Steam® Audio, © Valve Corporation.</p></div></div></div>
 <div id="tutPlay" role="dialog" aria-label="Tutorial"><button class="tx" id="tutX" type="button" aria-label="Fechar">×</button><video id="tutVid" controls playsinline preload="metadata"></video><button class="tn" id="tutNext" type="button">Próximo tutorial</button></div>
 <div class="nh" id="instSheet" role="dialog" aria-modal="true" aria-labelledby="instT"><div>
 <div class="inE"><div class="ih"><img src="icons/icon-192.png" alt=""><div><small>Neewhonor no seu celular</small><h2 id="instT">Instale o app</h2></div></div>
@@ -1644,7 +1644,7 @@ const isArena=()=>room.world==='arena';
 let MS={kills:0,deaths:0,shots:0,hits:0,snipe:0}; // números desta partida (vão para o ranking)
 let CT=null; // treino pela câmera (camera-training.js)
 async function startGame(){
-  const generation=++gameGeneration;nhStopAmbience();dets=[];detAt=0;pops.length=0;sparks.length=0;nhResetCombat();vozLast.clear();loadVoices();window.nhAudioKick();
+  const generation=++gameGeneration;nhStopAmbience();dets=[];detAt=0;pops.length=0;sparks.length=0;nhResetCombat();vozLast.clear();loadVoices();loadSounds();window.nhAudioKick();
   trainingLoading=solo;
   $('game').classList.toggle('training',solo);
   $('trainingExit').style.display=solo&&!isArena()?'':'none';
@@ -1655,7 +1655,7 @@ async function startGame(){
   $('loading').style.display='flex';
   if(arena){ // Arena 3D: sem câmera e sem detector de pessoas
     $('loadTxt').textContent='Carregando a arena…';$('loadSub').textContent='Na primeira vez pode levar alguns segundos.';
-    try{await load3D();if(!running||generation!==gameGeneration)return;if(solo)requireTrainingArsenal();await import('./arena.js?v=36');if(pubLink)await pubLink.prepare();else if(!solo){RM=await roomMaps();if(!running||generation!==gameGeneration)return;await RM.prepare(okMap(room.map),k=>{$('loadSub').textContent=Math.round(k*100)+'%'})}if(!running||generation!==gameGeneration)return;
+    try{await load3D();if(!running||generation!==gameGeneration)return;if(solo)requireTrainingArsenal();import('./sound3d.js?v=1').then(m=>{m.load();if(audio(true)&&fxBus)m.prepare(ac,fxBus)}).catch(e=>console.warn('som 3D',e));await import('./arena.js?v=37');if(pubLink)await pubLink.prepare();else if(!solo){RM=await roomMaps();if(!running||generation!==gameGeneration)return;await RM.prepare(okMap(room.map),k=>{$('loadSub').textContent=Math.round(k*100)+'%'})}if(!running||generation!==gameGeneration)return;
       await ARENA.start({me,link:pubLink,field:!solo&&!pubLink?RM.hooks(()=>room,me.id):null,room:()=>room,solo,pub:m=>net&&net.pub('s',m),isFoe:id=>{const a=room.players.find(p=>p.id===me.id),b=room.players.find(p=>p.id===id);return solo||!a||!b||a.team!==b.team},
         isAlive:id=>id===me.id?myAlive():!!(room.players.find(p=>p.id===id)||{}).alive,zoom,aiming:()=>aiming,wp:()=>wp,sensitivity:()=>nhArenaSensitivity(aiming,WEAPONS[wp].zoom),
         botAcc:room.botAcc||1,setFiring:on=>{firing=on;fireHeld=false;if(on)tryFire()},setAim:on=>{if(on!==aiming)setAim(on)},sound:sndAt,groan:groanAt,touchLoot,botHit});if(pubLink&&pubLink.ready)await pubLink.ready()}
@@ -1802,11 +1802,11 @@ function throwNade(){
   if(trainingLoading)return;
   if(pubLink){if(!pubLink.canNade)return;const t=performance.now();if(t-pubNadeAt<900)return;if(nades>0&&myAlive())pubNadeAt=t}
   if(!myAlive()||nadeLive||nades<=0){if(nades<=0)status('Sem granadas',800);return}
-  if(window.ARENA&&ARENA.on){RM&&RM.kit.fired();const n=nadeSeq++;nades--;$('nadeN').textContent=nades;feed('Granada lançada!');pinSnd();$('vm').classList.add('hide');setTimeout(()=>$('vm').classList.toggle('hide',aiming&&wp==='sniper'),700);
+  if(window.ARENA&&ARENA.on){RM&&RM.kit.fired();const n=nadeSeq++;nades--;$('nadeN').textContent=nades;feed('Granada lançada!');pinSnd();clipSnd(sfxBuf.arremesso,.45,0,.22);$('vm').classList.add('hide');setTimeout(()=>$('vm').classList.toggle('hide',aiming&&wp==='sniper'),700);
     ARENA.throwNade(n,(hits,p)=>{const now=performance.now();deviceVibrate([80,40,120]);
       for(const h of hits){const dmg=Math.round(NADE_DMG*h.k);
         if(h.dummy){nhConfirmImpact(false,h.kill,dmg,false);if(h.vis)pops.push({txt:String(dmg),x:h.sx,y:h.sy,t:now,big:true});soloStats.hits++;if(h.kill){feed('Alvo derrubado!','kill');quickKill();onBox({id:'solo'+Date.now()+h.id,ax:h.x,az:h.z})}}else if(!solo)sendHost({t:'shot',w:'nade',n,k:h.k,to:h.id,p})}});return}
-  const n=nadeSeq++;nades--;$('nadeN').textContent=nades;nadeLive={t:performance.now(),n};feed('Granada lançada!');pinSnd();window.VM3?.ready&&VM3.throwNade(NADE_FUSE);$('vm').classList.add('hide');setTimeout(()=>$('vm').classList.toggle('hide',aiming&&wp==='sniper'),900);
+  const n=nadeSeq++;nades--;$('nadeN').textContent=nades;nadeLive={t:performance.now(),n};feed('Granada lançada!');pinSnd();clipSnd(sfxBuf.arremesso,.45,0,.22);window.VM3?.ready&&VM3.throwNade(NADE_FUSE);$('vm').classList.add('hide');setTimeout(()=>$('vm').classList.toggle('hide',aiming&&wp==='sniper'),900);
   setTimeout(()=>{const R=Math.min(innerWidth,innerHeight)*.42,cx=innerWidth/2,cy=innerHeight/2,now=performance.now();
     boom();flash();deviceVibrate([80,40,120]);nadeLive={t:nadeLive.t,n,boomAt:now};
     if(CT&&CT.on)for(const h of CT.blast())trainShot(h);else if(now-detAt<800)for(const d of dets){const[x,y,w,h]=mapBox(d.bbox),dist=Math.hypot(x+w/2-cx,y+h/2-cy);
@@ -2113,12 +2113,13 @@ function nhSyncAmbience(){
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)nhStopAmbience();else nhSyncAmbience()});
 
-let VOL=1;function env(g,t,peak,att,dec){peak=Math.max(.0002,peak*VOL);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+att);g.gain.exponentialRampToValueAtTime(0.0001,t+att+dec)}
+let VOL=1,OUT=null; // OUT: lugar do som no mapa (sound3d.js); null = som do próprio jogador, no centro
+function env(g,t,peak,att,dec){peak=Math.max(.0002,peak*VOL);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+att);g.gain.exponentialRampToValueAtTime(0.0001,t+att+dec)}
 function noise(t,dur,type,freq,q,peak,att,dec,wet){const a=ac,s=a.createBufferSource();s.buffer=noiseBuf;s.playbackRate.value=.9+Math.random()*.2;
   const f=a.createBiquadFilter();f.type=type;f.frequency.value=freq;f.Q.value=q;const g=a.createGain();env(g,t,peak,att,dec);
-  s.connect(f).connect(g);g.connect(fxBus);if(wet){const w=a.createGain();w.gain.value=wet;g.connect(w).connect(verb)}s.start(t,Math.random(),att+dec+.05)}
+  s.connect(f).connect(g);g.connect(OUT||fxBus);if(wet){const w=a.createGain();w.gain.value=wet;g.connect(w).connect(verb)}s.start(t,Math.random(),att+dec+.05)}
 function thump(t,f0,f1,peak,dec,wet){const a=ac,o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dec);
-  env(g,t,peak,.002,dec);o.connect(g).connect(fxBus);if(wet){const w=a.createGain();w.gain.value=wet;g.connect(w).connect(verb)}o.start(t);o.stop(t+dec+.05)}
+  env(g,t,peak,.002,dec);o.connect(g).connect(OUT||fxBus);if(wet){const w=a.createGain();w.gain.value=wet;g.connect(w).connect(verb)}o.start(t);o.stop(t+dec+.05)}
 const GUNSND={ // estalo(hp), corpo(lp), grave, eco
   pistol:{crack:[2400,1,.04],body:[1600,.9,.18],th:[170,48,1,.13],wet:.4},
   rifle:{crack:[2800,1,.03],body:[1300,.95,.14],th:[120,38,1,.11],wet:.38},
@@ -2136,25 +2137,36 @@ function bang(w){if(!audio())return;const t=ac.currentTime+.005,S=GUNSND[w]||GUN
     noise(t+.055,0,'highpass',2200,1,mechanical[1]*.45,.002,.025,0);}
 
 }
-function boom(){if(!audio())return;const t=ac.currentTime+.005;
-  noise(t,0,'lowpass',2500,.5,1,.002,.25,.5);noise(t,0,'lowpass',320,.7,1,.01,1.6,.8);thump(t,80,18,1,1.1,.6);
-  noise(t+.35,0,'lowpass',600,.5,.25,.05,1.2,.8)} // detritos/eco
+/* Sons gravados em assets/sfx: feitos com o jsfxr e, na explosão, com gravações reais de granada (tools/sons, CREDITS.md). */
+const SFX={pulo:3,queda:3,quique:3,parede:3,zunido:3,arremesso:0},sfxBuf={},sfxLast={};
+function loadSounds(){if(!audio(true))return;const get=(k,f)=>{if(k in sfxBuf)return;sfxBuf[k]=null;fetch('assets/sfx/'+f).then(r=>{if(!r.ok)throw r.status;return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>ac.decodeAudioData(b,ok,no))).then(b=>sfxBuf[k]=b).catch(()=>{delete sfxBuf[k]})};
+  for(const k in SFX)for(let i=SFX[k]?1:0;i<=SFX[k];i++)get(k+(i||''),k+(i||'')+'.wav');for(const k of ['bomba1','bomba2','bomba3','bomba-longe'])get(k,k+'.mp3')}
+function pick(k){const n=SFX[k];if(!n)return sfxBuf[k];sfxLast[k]=((sfxLast[k]||0)+1+Math.floor(Math.random()*(n-1)))%n;return sfxBuf[k+(sfxLast[k]+1)]} // nunca o mesmo duas vezes seguidas
+function clipSnd(b,gain,wet,at=0,rate=.96+Math.random()*.08){if(!b||!audio())return false;const t=ac.currentTime+at,q=ac.createBufferSource(),g=ac.createGain();q.buffer=b;q.playbackRate.value=rate;g.gain.value=gain*VOL;q.connect(g).connect(OUT||fxBus);if(wet){const w=ac.createGain();w.gain.value=wet;g.connect(w).connect(verb)}q.start(t);return true}
+function boom(dist=4){if(!audio())return;const late=Math.min(.3,dist>12?dist/340:0),far=Math.max(0,Math.min(1,(dist-14)/36)),b=sfxBuf['bomba'+(1+Math.floor(Math.random()*3))]; // de longe: chega depois, sem estalo, só o ronco
+  if(b&&sfxBuf['bomba-longe']){if(far<1)clipSnd(b,1.15*Math.sqrt(1-far),.32,late);if(far>0)clipSnd(sfxBuf['bomba-longe'],1.2*Math.sqrt(far),.4,late);return}
+  const t=ac.currentTime+.005+late; // ainda sem as gravações
+  noise(t,0,'lowpass',2500,.5,1,.002,.25,.5);noise(t,0,'lowpass',320,.7,1,.01,1.6,.8);thump(t,80,18,1,1.1,.6);noise(t+.35,0,'lowpass',600,.5,.25,.05,1.2,.8)}
 function nhRemoteStep(){if(!audio())return;const t=ac.currentTime+.005;noise(t,0,'lowpass',850,.7,.42,.002,.075,0);thump(t,100,48,.25,.07,0)}
 function nhSlide(){if(!audio())return;const t=ac.currentTime+.005;noise(t,0,'bandpass',900,.6,.5,.03,.6,0);noise(t,0,'lowpass',420,.7,.45,.02,.5,0)}
-function sndAt(kind,vol){VOL=Math.max(kind==='step'?.001:.02,Math.min(1,vol));try{kind==='boom'?boom():kind==='step'?nhRemoteStep():kind==='slide'?nhSlide():bang(kind)}finally{VOL=1}}
+const SFXGAIN={pulo:[.8,.05],queda:[1,.08],quique:[.8,.18],parede:[.7,.15],zunido:[.9,.05]},LIFE={step:.3,slide:.8,boom:3.4,sniper:1.6};
+/* at: [x,y,z] de onde sai (sem ele, é do próprio jogador); id: quem fez, para os sons dele andarem juntos */
+function sndAt(kind,vol,at,id=null,dist){VOL=Math.max(kind==='step'?.001:.02,Math.min(1,vol));try{
+  if(at&&window.S3D&&audio()&&fxBus)OUT=S3D.at(ac,fxBus,at,{id,life:LIFE[kind]||.7,vol:VOL});
+  if(SFXGAIN[kind])clipSnd(pick(kind),...SFXGAIN[kind]);else kind==='boom'?boom(dist):kind==='step'?nhRemoteStep():kind==='slide'?nhSlide():bang(kind)}finally{VOL=1;OUT=null}}
 /* Gemido de quem foi atingido: voz de mulher (Luna, Maya) ou de homem (Raven, Atlas, Kaio), num tom próprio de cada personagem. Gravações em assets/voz (CREDITS.md). */
 const VOZ={luna:['f',1.05],maya:['f',.96],raven:['m',1.06],atlas:['m',.9],kaio:['m',.99]},vozBuf={},vozLast=new Map();
 function loadVoices(){if(!audio(true))return;for(const s of 'fm')for(const n of [1,2,3,4,5,'-queda']){const k=s+n;if(k in vozBuf)continue;vozBuf[k]=null; // null: a caminho; se falhar, tenta de novo na próxima partida
   fetch('assets/voz/'+k+'.mp3').then(r=>{if(!r.ok)throw r.status;return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>ac.decodeAudioData(b,ok,no))).then(b=>vozBuf[k]=b).catch(()=>{delete vozBuf[k]})}}
-function groan(id,char,vol,down){if(!running||trainingLoading||!(vol>.02)||!audio())return;
+function groan(id,char,vol,down,at){if(!running||trainingLoading||!(vol>.02)||!audio())return;
   const now=performance.now(),last=vozLast.get(id);if(last&&(last.down?now-last.t<1500:!down&&now-last.t<420))return; // rajada não vira um coro; depois da queda, silêncio
   const [s,tone]=VOZ[okChar(char)];let n='-queda';if(!down)do n=1+Math.floor(Math.random()*5);while(last&&n===last.n);
   const b=vozBuf[s+n];if(!b)return;const t=ac.currentTime,src=ac.createBufferSource(),g=ac.createGain(),w=ac.createGain();
   if(last&&last.g)last.g.gain.setTargetAtTime(0,t,.02); // a mesma pessoa não geme duas vezes ao mesmo tempo
-  src.buffer=b;src.playbackRate.value=tone*(.97+Math.random()*.06);g.gain.value=Math.min(1,vol);w.gain.value=.12;src.connect(g);g.connect(fxBus);g.connect(w).connect(verb);src.start(t);
+  src.buffer=b;src.playbackRate.value=tone*(.97+Math.random()*.06);g.gain.value=Math.min(1,vol);w.gain.value=.12;src.connect(g);g.connect(at&&window.S3D?S3D.at(ac,fxBus,at,{id:'voz'+id,life:b.duration/tone+.2,vol}):fxBus);g.connect(w).connect(verb);src.start(t);
   vozLast.set(id,{t:now,n,g,down})}
-function groanOf(p,down){const a=window.ARENA&&ARENA.on&&p&&ARENA.posOf(p.id),m=a&&ARENA.me;if(m)groanAt(p.id,p.char,Math.hypot(a.x-m.x,a.z-m.z),down)} // com a câmera, quem geme é o celular da própria pessoa
-function groanAt(id,char,dist,down){if(dist<60)groan(id,char,Math.min(.7,6/Math.max(1,dist)),down)}
+function groanOf(p,down){const a=window.ARENA&&ARENA.on&&p&&ARENA.posOf(p.id),m=a&&ARENA.me;if(m)groanAt(p.id,p.char,Math.hypot(a.x-m.x,a.z-m.z),down,[a.x,(a.y||0)+(down?.6:1.5),a.z])} // com a câmera, quem geme é o celular da própria pessoa
+function groanAt(id,char,dist,down,at){if(dist<60)groan(id,char,Math.min(.7,6/Math.max(1,dist)),down,at)}
 // Combat presentation only. Online confirmations come from onHit, not predicted shots.
 let nhImpactT=0,nhNoticeT=0,nhDamageT=0,nhLastCue=-Infinity;
 function nhResetCombat(){

@@ -38,3 +38,10 @@ Gravações reais do Freesound, obtidas pela coleção FSD50K. Alterações em t
 - Voz masculina (`m1` a `m5`, `m-queda`): **human grunts 2** (https://freesound.org/s/218894/) por **Halgrimm**, licença CC0 1.0 (domínio público)
 - Morro do Sol e Área Industrial (`morro-map.js`, `industrial-map.js`): fachadas, reboco, asfalto, chapas e folhas de palmeira geradas por código neste projeto (`tools/mapas`), junto com as texturas CC0 acima.
 - Comércios do Morro do Sol e veículos (`morro-shops.js`, `honor-vehicles.js`): modelos feitos por código neste projeto; letreiros, produtos e cartazes desenhados em `tools/mapas/comercio.py`, com nomes inventados. Letras: Lilita One, Pacifico, Bebas Neue e Lobster (OFL 1.1) e Permanent Marker (Apache 2.0).
+
+## Sons (`assets/sfx/`) e som em 3D
+- `assets/vendor/steam-audio/` (de onde vem cada som): **Steam® Audio**, Copyright 2017 – present, Valve Corp., licença Apache 2.0. Steam® é marca da Valve Corporation. Versão para navegador do pacote **three-steam-audio** 0.1.0-beta.3 por 藍+85CD (kwaa), Apache 2.0
+  https://github.com/ValveSoftware/steam-audio · https://github.com/kwaa/three-steam-audio (textos em licenses/steam-audio.txt e licenses/steam-audio-terceiros.md). O `processor.js` é nosso.
+- `assets/vendor/tone/` (músicas criadas por código, usado por `music.js`): **Tone.js** 15.1.22 por Yotam Mann, licença MIT (licenses/tone.txt)
+- `tools/sons/jsfxr/` (gerador de efeitos): **jsfxr** 1.4.1, domínio público (licenses/jsfxr.txt)
+- Efeitos: camadas feitas no jsfxr misturadas (`tools/sons`) com gravações CC0 1.0 do Freesound, obtidas pela coleção FSD50K: granadas M67 (67469, 67470, 67473) e explosão (182429) por **qubodup**; metal (54850) por **qubodup** e (259553) por **nicktermer**; bala na parede (267341) por **coolguy244e**; pés no chão (421141) por **GiocoSound** e (422751) por **KieranKeegan**. Endereço de cada uma: https://freesound.org/s/<número>/
