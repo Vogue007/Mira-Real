@@ -158,7 +158,8 @@ function loadChars() {
   const one = async ([k, f]) => {
     try { const g = await V.slim(await L.loadAsync(new URL('./models/chars/' + f, import.meta.url).href)); const m = g.scene;
       const bb = new THREE.Box3().setFromObject(m), sc = 1.78 / (bb.max.y - bb.min.y);
-      let hand = null; m.traverse(o => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; if (o.material) o.material.envMapIntensity = .6; } if (o.isBone && !hand && /(right.?hand|hand_r)$/i.test(o.name)) hand = o.name; });
+      // A esfera de cada boneco sai da caixa que acabou de ser medida, e as cópias a herdam. Sem ela, o three mede vértice por vértice cada boneco novo no meio da partida.
+      let hand = null; m.traverse(o => { if (o.isSkinnedMesh && o.boundingBox) o.boundingSphere = o.boundingBox.getBoundingSphere(new THREE.Sphere()); if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; if (o.material) o.material.envMapIntensity = .6; } if (o.isBone && !hand && /(right.?hand|hand_r)$/i.test(o.name)) hand = o.name; });
       for (const c of g.animations) if (!/death/i.test(c.name)) for (const t of c.tracks) if (/(hips|pelvis)\.position$/i.test(t.name)) { // tira o deslocamento do quadril (a animação fica no lugar)
         const v = t.values, x0 = v[0], z0 = v[2]; for (let i = 0; i < v.length; i += 3) { v[i] = x0; v[i + 2] = z0; } }
       CHAR_MODELS[k] = { scene: m, anims: g.animations, scale: sc, y0: -bb.min.y * sc, hand, rigged: g.animations.length > 0 };
@@ -166,6 +167,13 @@ function loadChars() {
   };
   charsLoading = Promise.all(Object.entries(CHARS).map(one));
   return charsLoading;
+}
+// Sombra no chão e anel: a mesma forma para todos e um material por cor, em vez de um novo a cada boneco.
+let FLOOR = null; const RINGS = new Map();
+function floorMarks(color) {
+  FLOOR ||= { plane: new THREE.PlaneGeometry(1, 1), ring: new THREE.RingGeometry(.36, .42, 32), blob: new THREE.MeshBasicMaterial({ map: TEX.blob, transparent: true, depthWrite: false }) };
+  if (!RINGS.has(color)) RINGS.set(color, new THREE.MeshBasicMaterial({ color: new THREE.Color(color), transparent: true, opacity: .85, depthWrite: false }));
+  return [new THREE.Mesh(FLOOR.plane, FLOOR.blob), new THREE.Mesh(FLOOR.ring, RINGS.get(color))];
 }
 function makeCharAvatar(p, ally) {
   const C = CHAR_MODELS[p.char]; if (!C) return null;
@@ -191,9 +199,9 @@ function makeCharAvatar(p, ally) {
     for (const c of C.anims) { const a = A.mixer.clipAction(c); a.play(); a.setEffectiveWeight(0); A.acts[c.name.toLowerCase().replace(/_inplace$/, '').replace(/_\d+$/, '')] = a; } }
   // arma: na frente do peito, apontando para onde o jogador olha
   A.gunAt.position.set(.16, 1.25, -.36); root.add(A.gunAt);
-  const blob = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: TEX.blob, transparent: true, depthWrite: false })); blob.rotation.x = -Math.PI / 2; blob.position.y = .015; const flat = A.flat = new THREE.Group(); root.add(flat); flat.add(blob);
+  const [blob, ring] = floorMarks(p.color); blob.rotation.x = -Math.PI / 2; blob.position.y = .015; const flat = A.flat = new THREE.Group(); root.add(flat); flat.add(blob);
   // anel no chão na cor do jogador, para saber quem é quem
-  const ring = new THREE.Mesh(new THREE.RingGeometry(.36, .42, 32), new THREE.MeshBasicMaterial({ color: new THREE.Color(p.color), transparent: true, opacity: .85, depthWrite: false })); ring.rotation.x = -Math.PI / 2; ring.position.y = .02; flat.add(ring);
+  ring.rotation.x = -Math.PI / 2; ring.position.y = .02; flat.add(ring);
   const tag = tagSprite(p.name, ally ? '#5cf2a0' : '#ff8a8a'); tag.position.y = 2.05; if (ally) { tag.material.depthTest = false; tag.renderOrder = 5; } root.add(tag); A.tag = tag;
   return A;
 }
@@ -402,7 +410,7 @@ function setAvatarGun(A, k) {
   A.gun = g; A.gunAt.add(g);
 }
 const GUN_MATS = new WeakMap();
-function gunMat(m) { let c = GUN_MATS.get(m); if (!c) { c = m.clone(); c.transparent = false; c.opacity = 1; c.depthTest = true; c.depthWrite = true; c.side = THREE.DoubleSide; c.needsUpdate = true; GUN_MATS.set(m, c); } return c; }
+function gunMat(m) { let c = GUN_MATS.get(m); if (!c) { c = m.clone(); c.transparent = false; c.opacity = 1; c.depthTest = true; c.depthWrite = true; c.side = THREE.DoubleSide; if (c.transmission) { c.transmission = 0; c.color.set(0x1b2a33); c.roughness = .15; } c.needsUpdate = true; GUN_MATS.set(m, c); } return c; } // lente da luneta sem vidro de verdade: com ele, um fuzil à vista fazia o mapa inteiro ser desenhado duas vezes por quadro
 
 // ================= Estado =================
 let ctx = null, on = false;
@@ -669,10 +677,15 @@ function peer(id) {
   P = { A, s: [{ t: performance.now() - 200, x: sp.x, z: sp.z, y: sp.yaw, q: 0, w: 0, h: 0, st: 0 }], cur: { x: sp.x, z: sp.z, y: WORLD ? groundAt(sp.x, sp.z, 20) : 0 }, fall: 0, speed: 0 };
   peers.set(id, P); return P;
 }
+// Quando alguém volta para o treino, os NPCs que tinham caído voltam juntos: até 11 bonecos novos na mesma mensagem.
+// No meio da partida nasce um por quadro; os outros esperam a próxima mensagem do servidor (0,05 s), e a imagem não para.
+let fresh = false; // já nasceu um boneco neste quadro
+function dropPeer(id, P) { scene.remove(P.A.root); P.A.tag.material.map?.dispose(); P.A.tag.material.dispose(); P.A.model?.traverse(o => { if (o.isSkinnedMesh) o.skeleton.dispose(); }); peers.delete(id); }
 function onState(d) {
   if (d.gone) { const P = peers.get(String(d.i)); if (P && P.live && ctx.isAlive(String(d.i))) { P.live = false; P.s.length = 0; P.A.root.visible = false; P.A.tag.visible = false; } return; } // fora de vista: o servidor parou de mandar a posição
   const id = String(d.i || ''); if (!id || id === myId()) return;
   if (!roomPlayers().some(p => p.id === id)) return;
+  if (on && !peers.has(id)) { if (fresh) return; fresh = true; }
   const P = peer(id); if (!P) return;
   const x = +d.p[0], z = +d.p[1]; if (!isFinite(x) || !isFinite(z)) return;
   const h = Math.max(WORLD ? -5 : 0, Math.min(WORLD ? 24 : 8, +d.v || 0)), st = Math.max(0, Math.min(2, d.s | 0)), yaw = +d.y || 0;
@@ -700,10 +713,11 @@ let viewT = 0; // instante em que os outros jogadores estão sendo mostrados
 const _view = new THREE.Frustum(), _ball = new THREE.Sphere(new THREE.Vector3(), 2.3), _m4 = new THREE.Matrix4();
 function show(A, v) { A.root.visible = v; if (v !== !!A.root.parent) v ? scene.add(A.root) : scene.remove(A.root); } // fora da cena não custa nada
 function stepPeers(dt) {
+  fresh = false;
   if (ctx.link) { cam.updateMatrixWorld(); _view.setFromProjectionMatrix(_m4.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); }
   const t = viewT = performance.now() - (ctx.link ? ctx.link.delay : 130);
   for (const [id, P] of peers) {
-    if (!roomPlayers().some(p => p.id === id)) { scene.remove(P.A.root); P.A.tag.material.map?.dispose(); P.A.tag.material.dispose(); peers.delete(id); continue; }
+    if (!roomPlayers().some(p => p.id === id)) { dropPeer(id, P); continue; }
     const S = samplePeer(P, t); if (!S) continue;
     const px = P.cur.x, pz = P.cur.z; P.cur = { x: S.x, z: S.z, y: S.h || 0, st: S.st | 0, yaw: S.y };
     const sp = Math.hypot(S.x - px, S.z - pz) / Math.max(dt, 1e-3); P.speed += (sp - P.speed) * Math.min(1, dt * 8);
@@ -982,7 +996,7 @@ async function start(c) {
   const lite = ctx.link?.lite | 0; if (lite && !WORLD) r.shadowMap.enabled = false; // celular em que a arena já fechou sozinha
   r.setPixelRatio(Math.min([MAP.sharp || 1.5, 1, .8][lite], devicePixelRatio)); if (!bound) { bindInput(); bound = true; }
   // limpa a rodada anterior
-  for (const P of peers.values()) scene.remove(P.A.root); peers.clear(); hist.clear(); clearLoot(); clearDummies();
+  for (const [id, P] of peers) dropPeer(id, P); hist.clear(); clearLoot(); clearDummies();
   for (const N of nadesLive) N.m && fxRoot.remove(N.m); nadesLive.length = 0;
   clearWorldFX();hurtArc=[];
   sceneFor(MAPKEY);
