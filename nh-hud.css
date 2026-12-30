@@ -100,7 +100,7 @@
 #game.hd .hring{display:block;position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:var(--yel);stroke-width:3.4;pointer-events:none}#game.hd .hring circle{stroke:#ffffff24;stroke-width:1.2}
 #game.hd #bJump .hring{stroke-width:3}
 #game.hd #bFire .hi{transform:translate(calc(-.5*var(--u)),calc(.7*var(--u)))}
-#game.hd #bStance .prone{display:none}#game.hd #bStance[data-st="2"] .kneel{display:none}#game.hd #bStance[data-st="2"] .prone{display:block}
+#game.hd #bStance :is(.prone,.slide){display:none}#game.hd #bStance[data-st="3"] .kneel{display:none}#game.hd #bStance[data-st="3"] .slide{display:block}#game.hd #bStance[data-st="2"] .kneel{display:none}#game.hd #bStance[data-st="2"] .prone{display:block}
 #game.hd .ctl#bNade{background:#17181a url(assets/hud/granada.webp) center/calc(100% + 1px) no-repeat}
 #game.hd .ctl#bHeal{border-color:#67dc99;background:#17181a url(assets/hud/kit.webp) center/calc(100% + 1px) no-repeat}
 #game.hd .ctl#bNade:active,#game.hd .ctl#bHeal:is(:active,.on){background-color:#4b3b12;filter:brightness(1.3)}
