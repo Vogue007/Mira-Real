@@ -23,7 +23,7 @@ export function showReplay(clip, npc, honor, text) {
   const models = {}, loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
   const charOf = id => FILES[clip.chars?.[id]] ? clip.chars[id] : 'luna', ids = new Set(frames.flatMap(f => f.players.map(p => p.id))); ids.delete(clip.viewerId);
   const ready = Promise.all([...new Set([...ids].map(charOf))].map(async key => {
-    const gltf = await loader.loadAsync(new URL('./models/chars/' + FILES[key] + '.glb', import.meta.url).href);
+    const gltf = await loader.loadAsync(new URL('./models/chars/' + FILES[key] + '.glb?v=2', import.meta.url).href);
     const bounds = new THREE.Box3().setFromObject(gltf.scene), height = bounds.max.y - bounds.min.y; if (!(height > 0)) return;
     for (const a of gltf.animations) if (!/death/i.test(a.name)) for (const track of a.tracks) if (/(hips|pelvis)\.position$/i.test(track.name)) { const v = track.values, x = v[0], z = v[2]; for (let i = 0; i < v.length; i += 3) { v[i] = x; v[i + 2] = z; } }
     models[key] = { scene: gltf.scene, animations: gltf.animations, scale: 1.78 / height, y0: -bounds.min.y * (1.78 / height) };
@@ -54,7 +54,7 @@ export function showReplay(clip, npc, honor, text) {
       figure.visible=true; figure.position.set(p.x,p.y,p.z);
       figure.rotation.set(!figure.userData.mixer && (!p.alive || p.stance===2) ? -Math.PI/2 : 0,p.yaw,0);
       const actions=figure.userData.actions;
-      if(actions){const name=!p.alive?'Death_Shot':p.stance===2?(moved?'Prone_Crawl_2':'Prone_Idle'):p.stance===1?(moved?'Cautious_Crouch_Walk_Forward_inplace':'Squat_Stance'):'Walking';
+      if(actions){const name=!p.alive?'Death_Shot':p.stance===2?(moved?'Prone_Crawl_2':'Prone_Idle'):p.stance===3?'Slide':p.stance===1?(moved?'Cautious_Crouch_Walk_Forward_inplace':'Squat_Stance'):'Walking';
         const action=actions[name]; if(action){if(figure.userData.action!==action){figure.userData.action?.stop();action.reset().play();figure.userData.action=action;} action.timeScale=!p.alive||moved?1:0; if(!moved&&p.stance===1)action.time=action.getClip().duration*.45;} figure.userData.mixer.update(dt);}
     }
     tracer.visible=false;

@@ -18,7 +18,7 @@ const ERRORS = {
 let ws = null, wanted = false, retry = 0, retryT = 0, me = null, room = null, want = null, mine = [], mineT = 0;
 let form = { world: 'arena', map: 'vale', size: 1, stake: 5 }, draft = {}, paying = false, camOk = false;
 let view = 'new', frPage = 0, pkPage = 0, minePage = 0, mineSeen = false, colWho = null; // aba aberta e páginas das listas
-let inGame = false, frozen = true, spawn = null, field = null, round = 0, alive = true, q = 0, lastInput = 0, helloOff = 0, H = null, friends = { team: [], muted: [] }, agreed = null, pickTeam = 0, livre = false, criar = 0, jumped = false, track = [], minOff = null, offAt = 0, inflight = {}, resultT = 0, last = null, loaded = false;
+let slides = false, inGame = false, frozen = true, spawn = null, field = null, round = 0, alive = true, q = 0, lastInput = 0, helloOff = 0, H = null, friends = { team: [], muted: [] }, agreed = null, pickTeam = 0, livre = false, criar = 0, jumped = false, track = [], minOff = null, offAt = 0, inflight = {}, resultT = 0, last = null, loaded = false;
 const TABS = [['new', 'Criar sala'], ['time', 'Meu time'], ['sala', 'Sala'], ['cores', 'Cores'], ['regras', 'Regras'], ['premios', 'Prêmios']], PANES = { new: 'srNew', time: 'srTeamBox', sala: 'srRoom', cores: 'srColors', regras: 'srRules', premios: 'srMine' };
 const send = m => { if (ws?.readyState === 1) ws.send(JSON.stringify(m)); };
 const remember = on => { try { on ? sessionStorage.setItem('nh_sala', Date.now()) : sessionStorage.removeItem('nh_sala'); } catch (e) {} }; // página reaberta no meio da sala volta para ela
@@ -204,7 +204,7 @@ function connect() {
   w.onclose = () => { if (w !== ws) return; ws = null; me = inGame ? me : null; paying = false; if (!wanted) return; inGame ? G.status('Conexão perdida. Reconectando…', 4000) : (message('Conexão perdida. Tentando de novo…'), draw()); retryT = setTimeout(connect, Math.min(8000, 800 * 2 ** retry++)); };
 }
 const on = {
-  async hello(m) { minOff = null; helloOff = performance.now() - m.now; const w = ws, auth = await W()?.token?.().catch(() => null); if (w !== ws) return; if (!auth) { wanted = false; drop(); return fail('login'); } send({ t: 'join', auth, char: G.myChar() }); },
+  async hello(m) { slides = !!m.slide; minOff = null; helloOff = performance.now() - m.now; const w = ws, auth = await W()?.token?.().catch(() => null); if (w !== ws) return; if (!auth) { wanted = false; drop(); return fail('login'); } send({ t: 'join', auth, char: G.myChar() }); },
   joined(m) {
     retry = 0; me = { id: m.id, nc: Number(m.balance), blocked: m.blocked || null, limits: m.limits, maps: m.maps }; q = Date.now(); track = []; inflight = {}; message('');
     if (!m.code) { if (inGame) { stop(); message('A partida terminou enquanto você estava desconectado.'); } room = null; remember(false); if (want) { send({ t: 'enter', code: want }); want = null; } else if (criar) create(); else if (livre) { close(); G.nhToast('Essa sala já terminou.'); return; } else if (me.blocked) { agreed = null; if (me.blocked !== 'kyc') message(ERRORS[me.blocked]); } }
@@ -294,7 +294,7 @@ function reconcile(p, seq) { // compara com onde eu estava quando mandei o coman
 function ammo(m) { const k = WEAPONS[m.w]; inflight[k] = Math.max(0, (inflight[k] || 0) - 1); if (inGame) G.ammo(k, m.ammo - inflight[k]); }
 const shoot = (w, m) => { inflight[w] = (inflight[w] || 0) + 1; send({ w: WEAPONS.indexOf(w), ...m }); };
 const link = {
-  delay: 150, record: null, canRun: true, get frozen() { return frozen; }, get canNade() { return !frozen && room?.world === 'arena'; }, get lite() { return window.NH_LITE | 0; },
+  delay: 150, record: null, canRun: true, get canSlide() { return slides; }, get frozen() { return frozen; }, get canNade() { return !frozen && room?.world === 'arena'; }, get lite() { return window.NH_LITE | 0; },
   async prepare() { const [maps, h] = await Promise.all([import('./maps.js?v=14'), import('./honor-play.js?v=4')]); H = h; await H.prepare(maps.MAPS, k => { if ($('loadSub')) $('loadSub').textContent = Math.round(k * 100) + '%'; }, room.map); },
   push(my, h, dt) { if (!frozen && alive) H?.link.push(my, h, dt); }, frame(dt, cam) { H?.info.view?.(cam, dt); H?.link.frame(dt, cam); },
   jump() { if (!frozen) jumped = true; },
