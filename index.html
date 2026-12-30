@@ -1584,10 +1584,10 @@ quickModeDlg.addEventListener('close',()=>{if(!quickModeDlg.open){document.body.
 quickModeDlg.addEventListener('click',e=>{if(e.target!==quickModeDlg)return;const r=quickModeDlg.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeQuickModes()});
 $('bQuick').onclick=()=>{if(!needAcc('bQuick'))openQuickModes()};
 $('qmClose').onclick=closeQuickModes;
-$('qmPublic').onclick=()=>{closeQuickModes();askSensors();if(typeof needAcc==='function'&&needAcc('qmPublic'))return;import('./public-arena.js?v=31').then(m=>m.open()).catch(e=>{console.warn('arena pública',e);nhToast('Não consegui abrir a arena pública. Verifique a internet.')})};
+$('qmPublic').onclick=()=>{closeQuickModes();askSensors();if(typeof needAcc==='function'&&needAcc('qmPublic'))return;import('./public-arena.js?v=32').then(m=>m.open()).catch(e=>{console.warn('arena pública',e);nhToast('Não consegui abrir a arena pública. Verifique a internet.')})};
 /* Desafio modo Real: só aparece onde o config.js tem arenaReal. O banco decide quem entra. */
 $('qmReal').hidden=!(window.NH_CONFIG&&NH_CONFIG.arenaReal);
-$('qmReal').onclick=()=>{closeQuickModes();askSensors();if(needAcc('qmReal'))return;import('./public-arena.js?v=31').then(m=>m.open(true)).catch(e=>{console.warn('modo real',e);nhToast('Não consegui abrir o Desafio modo Real. Verifique a internet.')})};
+$('qmReal').onclick=()=>{closeQuickModes();askSensors();if(needAcc('qmReal'))return;import('./public-arena.js?v=32').then(m=>m.open(true)).catch(e=>{console.warn('modo real',e);nhToast('Não consegui abrir o Desafio modo Real. Verifique a internet.')})};
 /* Arenas públicas: valendo NC da carteira onde o config.js tem arenasValendo; com arenaFilas, só créditos de teste. */
 /* Partida que ainda pode ser recuperada: o servidor confere e devolve o mesmo lugar, sem entrada nova. */
 function drawRejoin(){let on=false;try{on=FILAS_ON&&Date.now()-(localStorage.getItem('nh_sv_live')||0)<12e5}catch(e){}$('bRejoin').hidden=!on;$('menu').classList.toggle('live',on)}
@@ -1596,12 +1596,13 @@ $('bRejoin').onclick=()=>$('qmFilas').click();drawRejoin();
 if(window.NH_CONFIG&&NH_CONFIG.afiliados){$('qmRefer').style.display='none';$('qmReferGo').hidden=false;$('qmRefer').closest('.qmPane').querySelector('.qmCopy p').textContent='Convide amigos e acompanhe suas comissões.'}
 $('qmReferGo').onclick=()=>{closeQuickModes();if(needAcc('qmReferGo'))return;import('./affiliate.js?v=2').then(m=>m.open()).catch(e=>{console.warn('indicações',e);nhToast('Não consegui abrir. Verifique a internet.')})};
 $('qmFilas').hidden=!FILAS_ON;
-$('qmFilas').onclick=()=>{closeQuickModes();askSensors();if(needAcc('qmFilas'))return;import('./public-arena.js?v=31').then(m=>m.open('filas')).catch(e=>{console.warn('salas públicas',e);nhToast('Não consegui abrir a arena pública. Verifique a internet.')})};
+$('qmFilas').onclick=()=>{closeQuickModes();askSensors();if(needAcc('qmFilas'))return;import('./public-arena.js?v=32').then(m=>m.open('filas')).catch(e=>{console.warn('salas públicas',e);nhToast('Não consegui abrir a arena pública. Verifique a internet.')})};
 /* Arena pública: a rede e a tela ficam em public-arena.js; aqui só o acesso ao jogo */
 window.NHG={openWallet:tab=>openWallet(tab),
   openStore(need){openWallet('buy');$('wAmt').value=Math.max(1,Math.ceil(need||10));nhToast('Faltam NC para o Desafio modo Real. Escolha quanto comprar.')}, // carrinho de NC, já com o que falta
   get room(){return room},get running(){return running},show,status,feed,esc,nhModal,nhToast,mkPlayer,myChar,
   name:()=>(window.NHW&&NHW.info&&NHW.info.nick)||(prof&&prof.name)||me.name||'Recruta',
+  color:()=>prof&&prof.color||me.color, // cor escolhida no perfil
   start(id,r,link){solo=false;isHost=false;me.id=id;me.name=NHG.name();net=null;room=r;pubLink=link;return startGame()},
   stop(){pubLink=null;$('game').classList.remove('arena','dead','public');stopGame();$('vm').classList.remove('hide');isHost=false;solo=false;room={code:'',players:[],mode:'ffa',time:300,state:'lobby'}},
   hp(v,by){const was=myHp;if(v===was)return;myHp=v;drawHp();if(v<was){hurt(was-v);by&&window.ARENA&&ARENA.on&&ARENA.hurtFrom(by)}},
@@ -1619,7 +1620,7 @@ window.NH_LITE=0;(()=>{let c=null,L=null;const get=k=>{try{return JSON.parse(loc
   L=get('nh_lite');if(L&&L.at>17983656e5&&Date.now()-L.at<12096e5)NH_LITE=L.n;c=get('nh_pub_run');if(!c)return;
   let here=false,gpu=false;try{here=!!sessionStorage.getItem('nh_pub');gpu=!!sessionStorage.getItem('nh_pub_gpu');sessionStorage.removeItem('nh_pub_gpu')}catch(e){}
   const back=()=>{try{localStorage.removeItem('nh_pub_run');if(Date.now()-c.at>12e5)return;NH_LITE=Math.min(2,NH_LITE+1);localStorage.setItem('nh_lite',JSON.stringify({n:NH_LITE,at:Date.now()}))}catch(e){}
-    afterIntro(()=>{if(!running&&$('menu').classList.contains('on'))import('./public-arena.js?v=31').then(m=>m.recover(c,gpu?'gpu':'crash')).catch(()=>{})})};
+    afterIntro(()=>{if(!running&&$('menu').classList.contains('on'))import('./public-arena.js?v=32').then(m=>m.recover(c,gpu?'gpu':'crash')).catch(()=>{})})};
   if(here)back();else setTimeout(()=>{const n=get('nh_pub_run');if(n&&n.at===c.at)back()},5000)})(); // sem a marca desta aba, pode ser outra aba jogando: a marca dela continua mudando
 /* Câmera do celular: com amigos (sala sem NC no servidor das salas) ou treino com alvos */
 let cmSize=1;try{cmSize=Math.min(5,Math.max(1,+localStorage.getItem('nh_cam_size')||1))}catch(e){}
