@@ -60,7 +60,7 @@
 #game.hd #wbar button.sel{color:#f7c425}
 #wbar kbd{display:none}
 /* Computador, Arena 3D: o número da tecla que escolhe a arma */
-@media (hover:hover) and (pointer:fine){#game.hd.arena #wbar kbd{display:block;position:absolute;left:calc(5*var(--u));top:calc(1*var(--u));z-index:2;font:700 max(9px,calc(6*var(--u)))/1 Rajdhani,sans-serif;color:inherit;opacity:.85;pointer-events:none}}
+@media (hover:hover) and (pointer:fine){#game.hd.arena #wbar kbd{display:block;position:absolute;left:calc(9*var(--u));top:calc(2.5*var(--u));z-index:2;font:700 max(11px,calc(7.5*var(--u)))/1 Rajdhani,sans-serif;color:inherit;opacity:.85;pointer-events:none}}
 #game.hd #wbar button.sel svg{position:relative;z-index:1}
 #game.hd #wbar button.sel:last-child::before{clip-path:polygon(0 0,94% 0,100% 12%,100% 100%,0 100%)}
 #game.hd #wbar button.sel::before{content:"";position:absolute;inset:calc(1.4*var(--u)) calc(-.5*var(--u));transform:skewX(-15.5deg);background:linear-gradient(var(--yel),var(--yel)) 50% 100%/86% calc(2*var(--u)) no-repeat,#3f351ae6}
