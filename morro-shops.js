@@ -1,7 +1,7 @@
 // Comércios do Morro do Sol: um cômodo de verdade atrás da parede, com balcão, prateleiras, geladeira, toldo e letreiro.
 // A parede continua sólida para o jogo (a caixa do mapa não muda), por isso o vão é sempre fechado por balcão, grade ou vitrine.
 import * as THREE from 'three';
-import { mix, smooth, rng, block } from './honor-kit.js?v=2';
+import { mix, smooth, rng, block } from './honor-kit.js?v=3';
 
 export const OPENING = 2.3, DEPTH = 1.05, LINTEL = 2.2; // vão da frente, fundo do cômodo e altura da verga
 const SHEET = 2048, SIGN = k => [k % 2 * 1024, (k >> 1) * 256, 1024, 256], FRIDGE = [0, 1024, 512, 1024], ROW = { bottles: [512, 1024, 1024, 256], packs: [512, 1280, 1024, 256], breads: [512, 1536, 1024, 256], meats: [512, 1792, 1024, 256] }, POSTER = k => [1536, 1024 + k * 256, 512, 256];

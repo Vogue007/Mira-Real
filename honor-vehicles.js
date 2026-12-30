@@ -2,7 +2,7 @@
 // caixas de roda, vincos das portas e borrachas dos vidros saem dela. As medidas são as das caixas do mapa, que não mudam.
 import * as THREE from 'three';
 import { noise } from './public-map.js?v=3';
-import { mix, clamp, smooth } from './honor-kit.js?v=2';
+import { mix, clamp, smooth } from './honor-kit.js?v=3';
 
 // Curva suave por pontos [x, y], sem passar do valor dos vizinhos.
 function curve(p) {

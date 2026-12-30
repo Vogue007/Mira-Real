@@ -64,7 +64,7 @@ export const HEIGHT_GLSL = `uniform sampler2D uHeight; float groundY(vec2 p){ re
 // tint: cor do clarão em volta do sol.
 export function skyMesh(boost = 1, { sun = SUN, haze = HAZE, tint = [1, .78, .42], low = [.28, .16, .02] } = {}) {
   const m = new THREE.Mesh(new THREE.SphereGeometry(560, 40, 24), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { map: { value: TEX.sky }, sun: { value: sun }, haze: { value: haze }, turn: { value: Math.atan2(sun.z, sun.x) / (2 * Math.PI) }, boost: { value: boost } },
-    vertexShader: 'varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+    vertexShader: 'varying vec3 vP; void main(){ vP = position; vec4 p = projectionMatrix * vec4(mat3(modelViewMatrix) * position, 1.); gl_Position = p.xyww; }', // o céu acompanha a câmera e fica sempre no fundo: longe do centro do mapa ele passava do alcance da câmera e abria um buraco preto
     fragmentShader: `varying vec3 vP; uniform sampler2D map; uniform vec3 sun, haze; uniform float turn, boost;
       void main(){ vec3 d = normalize(vP); float a = atan(d.z, d.x) / 6.2831853 + .5 - turn, y = asin(clamp(d.y, -1., 1.)) / 1.5707963, k = pow(max(y, 0.), .8);
         vec2 e = vec2(dFdx(a), dFdy(a)); e -= floor(e + .5); vec3 c = textureGrad(map, vec2(a, clamp(k, .004, .995)), vec2(e.x, dFdx(k)), vec2(e.y, dFdy(k))).rgb;
