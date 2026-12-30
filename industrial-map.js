@@ -5,9 +5,9 @@ import * as THREE from 'three';
 import { at, rockGeometry, noise, worldUV } from './public-map.js?v=3';
 import { EDGE, TERRAIN, BOXES, BUILDINGS, VEHICLES, PROPS, POLES, BUSHES, RAILS, roadDistance, trailDistance } from './industrial-layout.js?v=1';
 import { createFx } from './honor-fx.js?v=3';
-import { TIERS, TEX, OBELISK_TEX, load as kitLoad, mix, clamp, smooth, rng, still, surface, heightTexture, HEIGHT_GLSL, skyMesh, squareAt, ring, block, terrainMeshes } from './honor-kit.js?v=2';
-import { distanceMask, groundMaterial, createParts, addGreen, addLight } from './honor-parts.js?v=2';
-export { TIERS, dispose } from './honor-kit.js?v=2';
+import { TIERS, TEX, OBELISK_TEX, load as kitLoad, mix, clamp, smooth, rng, still, surface, heightTexture, HEIGHT_GLSL, skyMesh, squareAt, ring, block, terrainMeshes } from './honor-kit.js?v=3';
+import { distanceMask, groundMaterial, createParts, addGreen, addLight } from './honor-parts.js?v=3';
+export { TIERS, dispose } from './honor-kit.js?v=3';
 
 const SET = { key: 'industrial', sky: 'sky_industrial', solo: ['corrugated', 'sheet', 'redbrick', 'concrete', 'asphalt', 'ground', 'planks', 'boards', 'gravel', 'bark', ...OBELISK_TEX], cards: ['fabrica', 'oak', 'lime'] };
 export const load = (tier, onProgress) => kitLoad(tier, onProgress, SET);

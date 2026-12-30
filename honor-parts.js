@@ -4,8 +4,8 @@ import * as THREE from 'three';
 import { Bag, at, crown, trunkGeometry, noise } from './public-map.js?v=3';
 import { SIZE } from './honor-build.js?v=1';
 import { TERRAIN } from './honor-place.js?v=2';
-import { TIERS, TEX, mix, clamp, smooth, rng, surface, wind, sorter, turnOf, block, normalChunk } from './honor-kit.js?v=2';
-import { createVehicles } from './honor-vehicles.js?v=2';
+import { TIERS, TEX, mix, clamp, smooth, rng, surface, wind, sorter, turnOf, block, normalChunk } from './honor-kit.js?v=3';
+import { createVehicles } from './honor-vehicles.js?v=3';
 
 // ================= Chão: distância até as ruas e sombra de contato =================
 const masks = new Map();
