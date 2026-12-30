@@ -78,7 +78,7 @@ async function init(canvas, onProgress) {
   let done = 0;
   const loadGun=async ([k, G]) => {
     const g = await loader.loadAsync(BASE + G.file); if (g.parser.json.images?.length > 4) await slim(g); // armas de poucas texturas ficam inteiras
-    if (G.rig) { models[k] = setupRig(g, G); if (skinCode) applySkin(); done++; onProgress && onProgress(done / Object.keys(GUNS).length); return; }
+    clearGlass(g.scene); if (G.rig) { models[k] = setupRig(g, G); if (skinCode) applySkin(); done++; onProgress && onProgress(done / Object.keys(GUNS).length); return; }
     const m = g.scene;
     m.traverse(o => { if (o.isMesh) { o.frustumCulled = false; if (o.material) { o.material.envMapIntensity = 0.8; } } });
     // centraliza e normaliza o tamanho
@@ -105,6 +105,15 @@ async function init(canvas, onProgress) {
 function resize() { if (!renderer) return; renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight;
   camera.fov = innerWidth > innerHeight ? 50 : 70; camera.updateProjectionMatrix(); }
 
+// Vidro das lunetas: com "transmission" o three desenha a cena inteira outra vez a cada quadro. Aqui vira uma película transparente comum.
+function clearGlass(root) { root.traverse(o => { for (const m of o.isMesh ? [].concat(o.material) : []) if (m.transmission) { m.transmission = 0; m.transparent = true; m.opacity = .1; m.depthWrite = false; m.userData.glass = true; m.needsUpdate = true; } }); }
+// Desenha cada arma uma vez, ainda na tela de carregamento. Sem isso o aparelho prepara a arma na primeira troca, e o jogo para por um instante.
+let warmedFor = null;
+async function warm() {
+  const mark = skinCode || '-', own = st.wp, auto = renderer.autoClear; if (warmedFor === mark) return;
+  for (const k of Object.keys(GUNS)) { if (!models[k]) continue; setWeapon(k, true); flash.visible = true; renderer.autoClear = false; renderer.render(scene, camera); renderer.autoClear = auto; await new Promise(ok => setTimeout(ok, 0)); }
+  setWeapon(own, true); warmedFor = mark;
+}
 function setWeapon(k, instant) {
   if (!models[k]) return; st.wp = k;
   if (cur) gunHolder.remove(cur);
@@ -691,7 +700,7 @@ window.VM3 = {
   async start(canvas, onProgress) { await init(canvas, onProgress); this.ready = true; },
   hasArsenal(keys) { return this.ready && !renderer.getContext().isContextLost() && keys.length === Object.keys(GUNS).length && keys.every(k => !!models[k]) && !!nadeModel; },
   enableSensors,
-  setWeapon(k) { if (k !== st.wp) setWeapon(k); },
+  setWeapon(k) { if (k !== st.wp) setWeapon(k); }, warm,
   sync(s) { st.aiming = !!s.aiming; st.hidden = !!s.hidden; if (s.wp && s.wp !== st.wp) setWeapon(s.wp); },
   fire() {anim.recoil=1;anim.flashT=FX_STYLE[st.wp].life;flash.material.rotation=Math.random()*6.28;if(!st.hidden)muzzleFx();const R=cur?.userData.rig;if(R)rigPlay(R,'Fire',.5);},
   resetCombatFX,
