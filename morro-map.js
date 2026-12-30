@@ -5,10 +5,10 @@ import * as THREE from 'three';
 import { Bag, at, rockGeometry, noise, worldUV } from './public-map.js?v=3';
 import { SIZE, EDGE, TERRAIN, BOXES, BUILDINGS, VEHICLES, PROPS, POLES, TREES, BUSHES, roadDistance, trailDistance, streetDistance } from './morro-layout.js?v=1';
 import { createFx } from './honor-fx.js?v=3';
-import { TIERS, TEX, OBELISK_TEX, load as kitLoad, mix, clamp, smooth, rng, still, surface, wind, heightTexture, HEIGHT_GLSL, skyMesh, squareAt, ring, turnOf, block, terrainMeshes } from './honor-kit.js?v=2';
-import { createShops, OPENING, DEPTH, LINTEL } from './morro-shops.js?v=2';
-import { distanceMask, groundMaterial, createParts, addGreen, addLight } from './honor-parts.js?v=2';
-export { TIERS, dispose } from './honor-kit.js?v=2';
+import { TIERS, TEX, OBELISK_TEX, load as kitLoad, mix, clamp, smooth, rng, still, surface, wind, heightTexture, HEIGHT_GLSL, skyMesh, squareAt, ring, turnOf, block, terrainMeshes } from './honor-kit.js?v=3';
+import { createShops, OPENING, DEPTH, LINTEL } from './morro-shops.js?v=3';
+import { distanceMask, groundMaterial, createParts, addGreen, addLight } from './honor-parts.js?v=3';
+export { TIERS, dispose } from './honor-kit.js?v=3';
 
 const SET = { key: 'morro', sky: 'sky_morro', solo: ['wall', 'brick', 'concrete', 'asphalt', 'ground', 'sand', 'corrugated', 'planks', 'boards', 'bark', 'tiles', 'rock', ...OBELISK_TEX], cards: ['fachadas', 'comercio', 'oak', 'lime', 'palm'] };
 export const load = (tier, onProgress) => kitLoad(tier, onProgress, SET);

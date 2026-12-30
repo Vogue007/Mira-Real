@@ -7,9 +7,9 @@ import { Bag, at, crown, pineCrown, trunkGeometry, rockGeometry, noise, worldUV 
 import { SIZE, EDGE, ROADS, CREEK, CREEK_HALF, POND, TERRAIN, PLAZA_Y, BOXES, BUILDINGS, VEHICLES, FENCES, SANDBAGS, HAY, BRIDGES, BUSHES, REEDS, WORLD, roadDistance, trailDistance, waterDistance } from './honor-layout.js?v=1';
 import { OBELISK } from './honor-config.js?v=1';
 import { createFx } from './honor-fx.js?v=3';
-import { TIERS, TEX, SUN, HAZE, load as kitLoad, mix, clamp, smooth, rng, still, surface, wind, normalChunk, heightTexture, HEIGHT_GLSL, skyMesh, squareAt, ring, sorter, turnOf, block, terrainMeshes } from './honor-kit.js?v=2';
-import { createParts } from './honor-parts.js?v=2';
-export { TIERS, dispose } from './honor-kit.js?v=2';
+import { TIERS, TEX, SUN, HAZE, load as kitLoad, mix, clamp, smooth, rng, still, surface, wind, normalChunk, heightTexture, HEIGHT_GLSL, skyMesh, squareAt, ring, sorter, turnOf, block, terrainMeshes } from './honor-kit.js?v=3';
+import { createParts } from './honor-parts.js?v=3';
+export { TIERS, dispose } from './honor-kit.js?v=3';
 
 const SET = { key: 'vale', solo: ['grass', 'moss', 'dirt', 'gravel', 'rock', 'bark', 'birch', 'planks', 'boards', 'plaster', 'tiles', 'steel', 'paint', 'stone', 'obsidian', 'marble', 'gold', 'paving'], cards: ['oak', 'lime', 'birchleaf', 'pine', 'tuft', 'reed'] };
 export const load = (tier, onProgress) => kitLoad(tier, onProgress, SET);
