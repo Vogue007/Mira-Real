@@ -13,7 +13,7 @@ assert(!html.includes('rotSkip'));
 for(const f of ['intro-horizontal','intro-panoramica'])for(const e of ['.jpg','.mp4'])assert(fs.existsSync(path.join(root,'assets',f+e)),f+e);
 assert.match(html,/#intro video\{[^}]*object-fit:cover/);
 assert(!/Toque para pular/.test(html+read('i18n.js')));
-assert.match(html,/grid-template-columns:minmax\(0,1\.05fr\) minmax\(0,1fr\)/);
+assert.match(read('nh-home.css'),/#menu>main\{[^}]*grid-template:auto minmax\(0,1fr\)\/minmax\(0,1fr\) minmax\(0,calc\(40vw/); // lobby deitado: operador de um lado, comandos do outro
 assert.match(read('sw.js'),/intro-landscape\.js/);
 assert.match(read('sw.js'),/const V = 'nh-v\d+/);
 function harness({mobile=true,portrait=true,failPlay=false,w=844,h=390}={}){

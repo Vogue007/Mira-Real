@@ -196,11 +196,11 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 .nh,.nh h1,.nh h2,.nh p{margin:0}
 .nh{font:15px DM,sans-serif;color:var(--white);background:#04080e}
 .nh main{position:relative;max-width:490px;margin:auto;background:var(--bg);min-height:100svh;isolation:isolate}
-.nh #bArena span,.nh header,.nh .marca,.nh .line,.nh .field,.nh .priv,.nh .convite,.nh .aviso,.nh .link,.nh .or,.nh .stats,.nh .options,.nh .swatches,.nh small,.nh button,.nh #bSolo span,.nh h2,#menu .intro p{display:flex;align-items:center}
+.nh #bArena span,.nh header,.nh .marca,.nh .line,.nh .field,.nh .priv,.nh .convite,.nh .aviso,.nh .link,.nh .stats,.nh .options,.nh .swatches,.nh small,.nh button,.nh #bSolo span,.nh h2{display:flex;align-items:center}
 .nh header{position:absolute;top:env(safe-area-inset-top);z-index:2;left:var(--p);right:var(--p);height:66px;justify-content:space-between}
 .nh .marca{gap:8px;font:italic 700 24px BC;letter-spacing:-.4px;text-shadow:0 2px 4px #000}
 .nh .marca img{width:34px;height:36px}
-.nh .marca span,.nh em,.nh small,.nh h2 span,.nh #roomCode,#menu .intro svg{color:var(--gold)}
+.nh .marca span,.nh em,.nh small,.nh h2 span,.nh #roomCode{color:var(--gold)}
 .nh button,.nh input{font:700 15px DM;color:inherit;min-width:0}
 .nh button,.nh .field{border:1px solid var(--edge);background:linear-gradient(145deg,#192537,#111b2b);border-radius:10px;min-height:48px;gap:8px;justify-content:center}
 .nh button{cursor:pointer;transition:filter .16s,transform .16s;touch-action:manipulation}
@@ -222,7 +222,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 .nh label{display:block}
 .nh h2 span{font-size:13px}
 .nh p{font-size:14px;color:var(--muted);line-height:1.43}
-.nh #dados,.nh .lobby,.nh .menu{display:flex;flex-direction:column;flex:1;justify-content:space-between;gap:var(--gap)}
+.nh #dados,.nh .lobby{display:flex;flex-direction:column;flex:1;justify-content:space-between;gap:var(--gap)}
 .nh .field{background:#0a121f;color:#a2b1c6;gap:10px;padding:0 14px}
 .nh input{color:#fff;outline:none;background:transparent;border:none;min-height:48px;width:100%;padding:0;font-size:16px}
 .nh input::placeholder{color:#91a2ba;font-weight:400}
@@ -242,18 +242,13 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 .nh .gold svg{width:23px;height:23px;stroke-width:2.5}
 .nh .priv{margin:13px 0 0;gap:6px;justify-content:center;font-size:13px}
 .nh .priv svg{width:15px;height:15px}
-#menu .intro p{gap:7px;color:white;font-weight:700}
-.nh .menu{justify-content:space-evenly;gap:15px}
 .nh #bQuick{min-height:78px;justify-content:center;gap:12px;box-shadow:0 0 26px #ffca5c55}.nh #bQuick svg{width:30px;height:30px}
 .nh #bQuick span{display:flex;flex-direction:column;align-items:flex-start;line-height:1.1}.nh #bQuick b{font:italic 700 26px BC;letter-spacing:.5px}.nh #bQuick small{display:block;margin:3px 0 0;font:400 12px DM,sans-serif;color:#3a2a00;letter-spacing:0;text-transform:none}.nh #bQuick span{margin:0}
-.nh .guesttip{display:block;margin:0;padding:10px 12px;border:1px dashed #ffca5c88;border-radius:12px;font-size:14px;color:var(--white)}.nh .guesttip .link{display:inline;min-height:0;padding:0;color:var(--gold);text-decoration:underline}
-#menu.guest #pLine,#menu.guest #pStats{display:none}
 .nh .refcard{background:linear-gradient(125deg,#1a283c,#101928);border:1px solid #33415a;border-radius:15px;padding:14px;display:grid;gap:9px}
 .nh .refcard h2{margin:0;font:italic 700 22px BC;color:var(--gold)}.nh .refcard p{margin:0;font-size:13px;color:var(--muted)}
 .nh .reflink{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px dashed var(--edge);border-radius:10px;padding:4px 4px 4px 10px;font-size:13px;color:var(--gold)}
 .nh .reflink span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nh .reflink button{min-height:34px;padding:0 12px;font-size:13px}
 .nh .refbar{height:8px;border-radius:5px;background:#0d1626;overflow:hidden}.nh .refbar i{display:block;height:100%;width:0;background:var(--gold)}
-.nh #bProg{justify-content:center;gap:8px;min-height:50px}.nh #bProg svg{color:var(--gold)}#progDot{width:9px;height:9px;border-radius:50%;background:var(--red);display:none}#progDot.on{display:inline-block}
 #progBody{display:grid;gap:10px;padding-bottom:20px}
 .nh .pcard{background:linear-gradient(125deg,#1a283c,#101928);border:1px solid #33415a;border-radius:14px;padding:12px;display:grid;gap:8px}
 .nh .pcard h2{margin:0;font:italic 700 19px BC;color:var(--white)}.nh .pcard p{margin:0;font-size:13px;color:var(--muted)}
@@ -266,14 +261,11 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 .nh .nxcard{border-color:#5fe6ff55;background:linear-gradient(125deg,#14303a,#101928)}.nh .nxcard strong small,.nh .nxcard #wNx{color:#5fe6ff}
 .nh #bRefWa{justify-content:center;background:#25d366;border-color:#25d366;color:#05210f;font-weight:700}
 #lvlPick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#lvlPick button{min-height:40px}#lvlPick button[aria-pressed=true]{border-color:#ffca5c;color:#ffca5c}
-.nh .ficha{background:linear-gradient(125deg,#1a283c,#101928);border:1px solid #33415a;border-radius:15px}
 .nh .line{padding:14px 16px;gap:12px}
 .nh .avatar{border-radius:50%;width:47px;aspect-ratio:1;flex:none;display:grid;place-items:center;color:var(--ink);background:var(--c);box-shadow:inset 0 0 0 1px #ffffff4a,inset 0 -10px 15px #0002;font:italic 700 27px BC}
 .nh .id{flex:1;min-width:0}
 .nh .id strong{font:700 22px BC;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
 .nh .id p{font-size:13px}
-.nh #bEdit{font-size:13px;padding:0 13px;min-height:44px}
-.nh #bEdit svg{width:15px}
 .nh .stats{border-top:1px solid #344053;padding:15px 0 17px;text-align:center}
 .nh .stats div{flex:1;font-size:12px;color:var(--muted)}
 .nh .stats div+div{border-left:1px solid #354155}
@@ -282,17 +274,12 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 .nh .stats b:after{content:"";display:block}
 .nh .stats div{display:grid;grid-template-columns:auto auto;justify-content:center;align-items:center}
 .nh .stats div span{grid-column:1/-1}
-.nh .or{gap:12px;color:#a9b9d0;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1.25px}
-.nh .or:before,.nh .or:after{content:"";height:1px;background:#2a384b;flex:1}
-.nh #joinForm{display:grid;grid-template-columns:1.35fr 1fr;gap:10px}
-.nh #joinForm input{text-transform:uppercase;letter-spacing:2px}
-.nh #joinForm input::placeholder{text-transform:none;letter-spacing:0}
 .nh #bSolo,.nh #bArena{padding:0 14px;min-height:54px}
 .nh #bSolo>svg:first-child,.nh #bArena>svg:first-child{color:var(--gold)}
 .nh #bArena span{margin-left:auto;color:var(--muted);font-size:13px;font-weight:400;gap:6px}
 .nh #bSolo span{margin-left:auto;color:var(--muted);font-size:13px;font-weight:400;gap:6px}
 .nh #bSolo span svg{width:15px}
-.nh #menuErr:empty,.nh [hidden]{display:none!important}
+.nh [hidden]{display:none!important}
 #lobby{--h:190px;padding-bottom:max(8px,env(safe-area-inset-bottom))}
 #lobby .art{background-position:center bottom;background-size:auto 128%}
 #lobby .art:after{background:linear-gradient(var(--bg),#0a13207a 43%,#09101aaa 68%,var(--bg))}
@@ -409,7 +396,6 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 @media(max-width:384px){.nh{--p:16px}
 .nh #modes svg{display:none}
 .nh .options{gap:7px}
-#menu small{font-size:10px}
 .nh #fatos{font-size:12px}
 }
 @media(max-width:375px){.nh #colors button{flex:0 0 25%}
@@ -417,14 +403,11 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 .nh #bInvite{padding:0 9px}
 .nh #bSolo{font-size:14px;padding:0 8px}
 .nh #bSolo span{font-size:12px}
-#menu h1{font-size:74px}
 .nh .options button{font-size:13px}
 }
 @media(max-height:795px){.nh .lobby{gap:12px}
 .nh .intro{padding-top:56px}
 #account{--h:222px}
-#menu{--h:300px}
-.nh .menu{gap:12px}
 }
 @media(min-width:600px){.nh main{box-shadow:0 0 140px #253c5944}
 }
@@ -435,50 +418,15 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 .nh .pg{padding-top:env(safe-area-inset-top)}
 .nh .resumo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));max-width:1272px;margin:auto;gap:15px}
 .nh .resumo img{width:100%}
-#account,#menu{--alto:min(49vw,240px)}
-#account .art,#menu .art{top:51px;height:var(--alto);background:url(assets/herois.webp) center center/100% 100% no-repeat}
+#account{--alto:min(49vw,240px)}
+#account .art{top:51px;height:var(--alto);background:url(assets/herois.webp) center center/100% 100% no-repeat}
 .nh .art video.banner{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-#account .art:after,#menu .art:after{content:"";background:linear-gradient(180deg,var(--bg),transparent 12%,transparent 53%,#090f19b3 82%,var(--bg))}
+#account .art:after{content:"";background:linear-gradient(180deg,var(--bg),transparent 12%,transparent 53%,#090f19b3 82%,var(--bg))}
 .nh .intro{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-shadow:0 2px 12px #000;height:calc(var(--alto) + 68px);padding-bottom:18px}
-#account h1,#menu h1{margin:0;font-size:clamp(38px,11.5vw,55px);line-height:1.02;letter-spacing:-.5px;text-align:center}
-#menu{padding-bottom:max(env(safe-area-inset-bottom),24px)}
-#menu .intro{height:calc(var(--alto) + 145px);padding-bottom:16px;gap:10px}
-#menu h1{font-size:clamp(48px,14vw,68px)}
-#menu small{letter-spacing:1.4px;font-size:11px}
-#menu .intro p{font-size:13px;color:#cfdbee}
-#menu .intro p svg{width:16px}
+#account h1{margin:0;font-size:clamp(38px,11.5vw,55px);line-height:1.02;letter-spacing:-.5px;text-align:center}
 /* ===== jogador logado: cabeçalho de perfil e modos em blocos ===== */
-#menu .hub,#menu .tilest{display:none}
-#menu.authed .intro,#menu.authed #pLine{display:none}
-#menu.authed .hub{display:flex;flex-direction:column;align-items:center;text-align:center;margin-top:calc(var(--alto) + 2px);padding-bottom:14px;position:relative}
-#menu .hubav{width:92px;min-height:92px;height:92px;border-radius:50%;padding:0;border:3px solid var(--gold);background:var(--c);color:var(--ink);font:italic 700 46px BC;box-shadow:0 0 0 5px var(--bg),0 0 30px #ffca5c66;position:relative;margin-top:-58px}
-#menu .hubav i{position:absolute;right:2px;bottom:4px;width:18px;height:18px;border-radius:50%;background:#7d8aa0;border:3px solid var(--bg);transform:none}
-#menu .hubav i.on{background:#3ddc84;box-shadow:0 0 8px #3ddc84}
-#menu .hub small{margin-top:12px;font-size:11px;letter-spacing:1.6px}
-#menu .hub h1{font:italic 700 clamp(40px,12vw,54px)/1 BC;margin:2px 0 0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 2px 14px #000}
-#menu .hub>p{margin-top:2px;font-size:13px}
-#menu .hubrank{display:flex;align-items:baseline;gap:8px;margin-top:12px;font-size:13px;color:var(--white);width:min(100%,330px)}
-#menu .hubrank b{font:italic 700 15px BC;color:#161308;background:linear-gradient(105deg,#ffda79,#ffb636);padding:2px 9px;border-radius:6px;letter-spacing:.4px}
-#menu .hubrank span{font-weight:700;color:var(--gold)}#menu .hubrank em{margin-left:auto;font-style:normal;color:var(--muted);font-size:12px}
-#menu .hubbar{width:min(100%,330px);height:7px;border-radius:5px;background:#0d1626;border:1px solid #2a384b;margin-top:7px;overflow:hidden}
-#menu .hubbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffb636,#ffda79);transform:none;transition:width .6s}
-#menu .hubacc{margin-top:10px;font-size:12px;display:flex;align-items:center;gap:6px}
-#menu .hubacc:before{content:"";width:8px;height:8px;border-radius:50%;background:#7d8aa0}#menu .hubacc.on{color:#9ff0c2}#menu .hubacc.on:before{background:#3ddc84}
-#menu.authed .menu{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-content:start;justify-content:stretch}
-#menu.authed .menu>*{grid-column:1/-1;order:7}
-#menu.authed #bQuick{order:1}#menu.authed .menu>.ficha,#menu.authed #paidWeek{order:2}
-#menu.authed #bCreate,#menu.authed .menu>.or,#menu.authed #joinForm,#menu.authed #menuErr{order:3}
-#menu.authed .tilest{display:block;order:4;margin:6px 0 -2px;font:italic 700 20px BC;text-transform:uppercase;letter-spacing:.4px}
-#menu.authed .menu>:is(#bSolo,#bArena,#bProg,#bTut){order:6;grid-column:auto;flex-direction:column;align-items:flex-start;justify-content:flex-end;text-align:left;min-height:108px;padding:12px 12px 11px;gap:3px;font-size:15px;line-height:1.2;position:relative;background:linear-gradient(150deg,#1d2b40,#0f1828);border-color:#33415a}
-#menu.authed .menu>:is(#bSolo,#bArena,#bProg,#bTut)>svg:first-child{width:30px;height:30px;color:var(--gold);margin-bottom:auto}
-#menu.authed .menu>:is(#bSolo,#bArena)>svg:last-child{display:none}
-#menu.authed .menu>:is(#bSolo,#bArena,#bTut)>span{margin:0;font-size:12px;font-weight:400;color:var(--muted);display:flex;gap:5px;align-items:center}
-#menu.authed #bSolo span svg{width:13px;height:13px}
-#menu.authed #progDot{position:absolute;top:12px;right:12px}
-#menu.authed .menu>:is(#bSolo,#bArena){order:5}
 /* ===== foto do perfil ===== */
-#menu .hubedit{margin-top:10px;min-height:38px;padding:0 14px;font-size:13px;border-radius:20px;background:#0a121f;gap:6px}#menu .hubedit svg{width:15px;height:15px;color:var(--gold)}
-.nh .avatar.ph,#menu .hubav.ph{background:var(--img) center/cover no-repeat,var(--c);color:transparent}
+.nh .avatar.ph{background:var(--img) center/cover no-repeat,var(--c);color:transparent}
 .nh .fotobox{display:flex;align-items:center;gap:14px}
 .nh .phprev{position:relative;width:84px;height:84px;min-height:84px;flex:none;border-radius:50%;padding:0;border:3px solid var(--gold);background:var(--c,#1e63e5);color:var(--ink,#fff);font:italic 700 40px BC;overflow:hidden}
 .nh .phprev.ph{background:var(--img) center/cover no-repeat}.nh .phprev.ph span{display:none}
@@ -562,11 +510,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 .nh .hist span{color:var(--muted)}
 .nh .hist b.in{color:#7fe0a0}.nh .hist b.out{color:#ff988c}
 .nh .test{display:inline-block;font-size:11px;font-weight:700;color:#161308;background:var(--gold);border-radius:4px;padding:1px 6px;margin-left:6px;vertical-align:2px}
-.nh #wRow{border-top:1px solid #344053}
-.nh #wRow svg{color:var(--gold);width:26px;height:26px}
-.nh #wRow .id strong{font-size:20px}
-.nh #bWallet{font-size:13px;padding:0 13px;min-height:44px}
-.nh #wRow{flex-wrap:wrap}.nh #bWallet.gold{flex:1 0 100%;margin-top:10px;white-space:nowrap}
+.nh #bWallet{font-size:13px;padding:0 13px;min-height:44px}.nh #bWallet.gold{flex:1 0 100%;margin-top:10px;white-space:nowrap}
 .nh #bets{display:grid;grid-template-columns:1fr 1fr}
 .nh #betSize{margin-top:10px}.nh #betSize[hidden]{display:none}
 .nh .betcfg{display:grid;grid-template-columns:1.2fr 1fr;gap:10px;margin-top:10px}
@@ -594,44 +538,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 #rotOv button[hidden]{display:none!important}
 #rotOv .gold{max-width:290px}
 @media (orientation:landscape){
-  #menu{padding:0;overflow:hidden}
-  #menu>main{width:100%;max-width:none;height:100dvh;min-height:0;background:#090f19;box-shadow:none}
-  #menu>main>header{left:max(20px,env(safe-area-inset-left));right:max(20px,env(safe-area-inset-right));height:58px;top:env(safe-area-inset-top)}
-  #menu>main>.pg{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:clamp(14px,3vw,48px);height:100dvh;min-height:0;padding:calc(58px + env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));align-items:stretch}
-  #menu .art{grid-area:1/1;position:relative;inset:auto;width:100%;height:100%;border-radius:12px;overflow:hidden;background-position:center;background-size:cover;z-index:-1}
-  #menu .art:after{background:linear-gradient(180deg,#090f1915 0%,transparent 26%,#090f19a0 62%,#090f19 98%)}
-  #menu .art video.banner{object-fit:cover}
-  #menu .intro,#menu.authed .hub{grid-area:1/1;height:100%;min-height:0;margin:0;padding:12px clamp(8px,2vw,24px);justify-content:flex-end;align-items:center;overflow:auto;scrollbar-width:thin}
-  #menu .intro h1,#menu h1{font-size:clamp(38px,6.3vw,100px)}
-  #menu .intro p{font-size:clamp(11px,1.5vw,16px)}
-  #menu .hubav{margin:0;width:clamp(46px,8vh,92px);height:clamp(46px,8vh,92px);min-height:clamp(46px,8vh,92px);font-size:clamp(24px,4vh,44px)}
-  #menu .hub h1{font-size:clamp(26px,5vh,54px);line-height:1.12}
-  #menu .hub small,#menu .hubrank,#menu .hubacc{margin-top:5px}
-  #menu .hubedit{margin-top:5px;min-height:34px}
-  #menu .menu,#menu.authed .menu{grid-area:1/2;min-height:0;overflow-y:auto;overflow-x:hidden;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;justify-content:stretch;gap:10px;padding:2px 8px 12px 0;scrollbar-width:thin;scrollbar-color:#586276 transparent}
-  #menu .menu>*{grid-column:1/-1}
-  #menu #bQuick{min-height:64px;box-shadow:0 0 16px #ffca5c38}
-  #menu #bQuick b{font-size:clamp(22px,3.8vw,32px)}
-  #menu .menu>:is(#bSolo,#bArena,#bProg,#bTut){grid-column:auto;min-height:58px;flex-wrap:wrap;padding:9px;justify-content:center;line-height:1.2}
-  #menu.authed .menu>:is(#bSolo,#bArena,#bProg,#bTut){min-height:80px}
-  #menu .menu>:is(#bSolo,#bArena)>svg:last-child{display:none}
-  #menu .menu .cred{grid-column:1/-1}
-  #menu .menu .ficha .stats{gap:4px}
-  #menu .menu .ficha .stats>div{min-width:0}
   .nh:not(#menu) main{max-width:min(100%,850px)}
-}
-@media (orientation:landscape) and (max-height:430px){
-  #menu>main>header{height:44px}
-  #menu>main>header .marca{font-size:21px}
-  #menu>main>header .marca img{width:28px;height:30px}
-  #menu>main>.pg{padding-top:calc(46px + env(safe-area-inset-top));gap:14px}
-  #menu .intro{padding-bottom:10px}
-  #menu .hub>p{font-size:11px}
-  #menu .hubrank{font-size:11px}
-  #menu #bQuick{min-height:54px}
-  #menu #bQuick small{font-size:11px}
-  #menu .menu{gap:8px}
-  #menu .menu .guesttip{font-size:12px;padding:7px 10px}
 }
 #arCalBox{border:1px solid #48505c;border-radius:12px;padding:14px;background:#151e2b}
 #arCalBox p{font-size:13px;line-height:1.45;color:#bcc8d6}
@@ -663,14 +570,15 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 .nh .field[class*=nk]::after{flex:none;font-weight:700;font-size:18px}.nh .field.nkOk::after{content:'✓';color:#3ddc84}.nh .field.nkBad::after{content:'✕';color:#ff5d5d}
 .nh .nkMsg{margin:6px 0 0;min-height:1.4em;font-size:13px;color:#aab6c8}.nh .nkMsg.nkOk{color:#3ddc84!important}.nh .nkMsg.nkBad{color:#ff8d8d!important}
 </style>
-<link rel="stylesheet" href="nh-lobby.css?v=14.2">
+<link rel="stylesheet" href="nh-lobby.css?v=15">
 <link rel="stylesheet" href="public-arena.css?v=16">
-<link rel="stylesheet" href="nh-screens.css?v=11">
-<link rel="stylesheet" href="nh-game.css?v=5">
+<link rel="stylesheet" href="nh-screens.css?v=12">
+<link rel="stylesheet" href="nh-game.css?v=6">
 <link rel="stylesheet" href="nh-hud.css?v=5">
 <link rel="stylesheet" href="nh-wallet.css?v=1">
 <link rel="stylesheet" href="nh-fit.css?v=6">
 <link rel="stylesheet" href="nh-season.css?v=1">
+<link rel="stylesheet" href="nh-home.css?v=1">
 </head>
 <body>
 <!-- VINHETA: vídeo de abertura, uma vez por abertura do app -->
@@ -737,33 +645,32 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 <div role="alert" id="rgErr"></div></div></div>
 </div></div></main></section>
 <div id="startPop" role="dialog" aria-modal="true" aria-labelledby="spT"><div><h2 id="spT">Jogador entrou</h2><p id="spTxt"></p><button id="spGo">Iniciar partida</button><button id="spLater">Agora não</button></div></div>
-<!-- MENU -->
-<section class="screen nh on" id="menu"><main><header><div class="marca"><img src="assets/logo.png" alt=""><b>NEEW<span>HONOR</span></b></div><button aria-label="Ajuda e ajustes" class="ajuda"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button></header><div class="pg"><div class="art" role="img" aria-label="Raven, Kaio, Atlas, Maya e Luna"><video class="banner" data-src="assets/banner.mp4" poster="assets/banner.jpg" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true"></video><img id="nhOperatorFallback" alt="" hidden><div class="nh-stage-floor" aria-hidden="true"></div><canvas id="nhOperatorCanvas" aria-hidden="true"></canvas><div id="nhOperatorTag" hidden><b id="nhOperatorName" class="notr"></b><small id="nhOperatorGun"></small></div></div>
+<!-- MENU: o lobby. Desenho em nh-home.css, operador 3D em lobby-hero.js e lobby-pose.js -->
+<section class="screen nh on" id="menu"><main>
+<div class="art" role="img" aria-label="Operador"><img id="nhOperatorFallback" alt="" hidden><canvas id="nhOperatorCanvas" aria-hidden="true"></canvas></div>
+<header><div class="marca"><img src="assets/logo.png" alt=""><b>NEEW<span>HONOR</span></b></div>
+<button id="bWallet" type="button" data-s="load" aria-label="Carteira NeewCoin"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 7H5a2 2 0 0 1 0-4h13v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16V7"/><path d="M21 11h-5a3 3 0 0 0 0 6h5"/></svg><span class="lbNc"><img src="assets/logo.png" alt=""><b id="wBal" class="notr"></b></span><span class="lbNx"><img src="assets/temporada/nx.webp" alt=""><b id="wBalNx" class="notr"></b></span><span id="wBalMsg"></span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button><button aria-label="Ajuda e ajustes" class="ajuda"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button></header>
+<div class="lbOp"><button type="button" id="nhOperatorTag" aria-haspopup="dialog" aria-controls="nhInspect"><small><i aria-hidden="true"></i>Operador</small><b id="nhOperatorName" class="notr"></b></button>
+<button id="nhArsenalBtn" type="button" aria-haspopup="dialog" aria-controls="nhInspect"><img id="nhGunThumb" alt="" hidden><span id="nhGunIcon" aria-hidden="true"></span><span class="tx"><b id="nhOperatorGun"></b><small>Arsenal</small></span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button></div>
+<div class="lbSide">
 <div id="hub" class="hub" role="group" aria-label="Seu perfil">
-<button type="button" id="hubAv" class="hubav" aria-label="Editar perfil e foto"><span id="hubAvL"></span><i id="hubDot"></i></button>
-<div class="hubid"><h1 id="hubName" class="notr"></h1><p id="hubTag"></p></div>
-<div class="hublv"><div class="hubrank"><b id="hubLvl"></b><span id="hubRank"></span><em id="hubXp"></em></div><div class="hubbar"><i id="hubBar"></i></div></div>
+<button type="button" id="hubAv" class="hubav" aria-label="Editar perfil e foto"><span id="hubAvL"></span><i id="hubDot" role="img" aria-label="Sem conexão"></i></button>
+<div class="hubid"><h1 id="hubName" class="notr"></h1><p id="hubTag" class="notr"></p></div>
+<div class="hublv"><b id="hubLvl"></b><em id="hubXp" class="notr"></em><div class="hubbar"><i id="hubBar"></i></div></div>
 <button type="button" id="hubEdit" class="hubedit" aria-label="Editar perfil e foto"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg></button>
 </div>
-<div class="intro">
-<small><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/></svg> Realidade aumentada</small>
-<h1 class="notr">Mira <em>Real</em></h1>
-<p><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 21a8 8 0 0 0-16 0"/><circle cx="10" cy="8" r="5"/><path d="M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3"/></svg> 2 a 10 jogadores</p>
-</div>
-<div class="menu">
-<button type="button" id="bRejoin" class="gold" hidden><b>Reconectar</b><small>Você ainda tem uma partida em andamento</small></button>
-<button id="bQuick" class="gold" type="button" aria-haspopup="dialog" aria-controls="quickModeDlg"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg><span><b>JOGAR AGORA</b><small id="quickSub">Crie sua conta grátis e jogue</small></span></button>
-<button id="nhArsenalBtn" type="button" aria-haspopup="dialog" aria-controls="nhInspect"><span><b>Arsenal e operadores</b><small>Trocar arma, operador e skin</small></span><strong aria-hidden="true">›</strong></button>
-<p id="guestTip" class="guesttip" hidden>Primeira vez aqui? Toque em <b>JOGAR AGORA</b> e crie sua conta grátis com um apelido só seu. <button id="bGuestAcc" type="button" class="link">Já tenho conta</button></p>
-<div class="ficha">
-<div class="line" id="pLine"><div class="avatar" id="pAv"></div><div class="id"><strong id="pName"></strong><p id="pTag"></p></div><button id="bEdit" aria-label="Editar perfil"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg> Editar</button></div>
-<div class="stats" id="pStats"><div><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" x2="10" y1="11" y2="11"/><line x1="8" x2="8" y1="9" y2="13"/><line x1="15" x2="15.01" y1="12" y2="12"/><line x1="18" x2="18.01" y1="10" y2="10"/><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"/></svg><b>0</b><span>Partidas</span></div><div><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14.66v1.626a2 2 0 0 1-.976 1.696A5 5 0 0 0 7 21.978"/><path d="M14 14.66v1.626a2 2 0 0 0 .976 1.696A5 5 0 0 1 17 21.978"/><path d="M18 9h1.5a1 1 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z"/><path d="M6 9H4.5a1 1 0 0 1 0-5H6"/></svg><b>0</b><span>Vitórias</span></div><div><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="22" x2="18" y1="12" y2="12"/><line x1="6" x2="2" y1="12" y2="12"/><line x1="12" x2="12" y1="6" y2="2"/><line x1="12" x2="12" y1="22" y2="18"/></svg><b>0</b><span>Abates</span></div><div><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/></svg><b>–</b><span>Precisão</span></div></div>
-<div class="line" id="wRow"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4"/><path d="m16.71 13.88.7.71-2.82 2.82"/></svg><div class="id"><p>Carteira NeewCoin</p><strong id="wBal">Entrar</strong></div><button id="bWallet" type="button">Abrir</button></div></div>
-<button id="bProg" type="button"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg><span class="nh-progress-label">Ranking, missões e passe</span><span id="progDot"></span></button>
-<button id="bCreate" type="button"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg> Criar sala</button>
-<div class="or">ou entre com código</div>
-<form id="joinForm" novalidate><div class="field"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="9" y2="9"/><line x1="4" x2="20" y1="15" y2="15"/><line x1="10" x2="8" y1="3" y2="21"/><line x1="16" x2="14" y1="3" y2="21"/></svg><input id="joinCode" maxlength="4" pattern="[A-Za-z0-9]{4}" required aria-label="Código da sala" placeholder="Código da sala" autocapitalize="characters" spellcheck="false" autocomplete="off"></div><button id="bJoin">Entrar <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button><div id="menuErr" role="alert"></div></form>
-</div></div></main></section>
+<p id="guestTip" class="guesttip" hidden><b>Primeira vez aqui?</b> <span>Crie sua conta grátis com um apelido só seu.</span> <button id="bGuestAcc" type="button">Já tenho conta</button></p>
+<div class="stats" id="pStats"><div><b class="notr">0</b><span>Partidas</span></div><div><b class="notr">0</b><span>Vitórias</span></div><div><b class="notr">0</b><span>Abates</span></div><div><b class="notr">–</b><span>Precisão</span></div></div>
+<div class="lbPlay"><button type="button" id="bRejoin" class="gold" hidden><b>Reconectar</b><small>Você ainda tem uma partida em andamento</small></button>
+<button id="bQuick" type="button" aria-haspopup="dialog" aria-controls="quickModeDlg"><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M14 1 2 14h8L8 23 22 9h-9z"/></svg><span><b>JOGAR AGORA</b><small id="quickSub">Crie sua conta grátis e jogue</small></span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18"/><path d="m14 5 7 7-7 7"/></svg></button></div>
+<div class="lbTwo"><button id="bCreate" type="button"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 15H7q-5 0-5 5v1h11"/><path d="M15 16h8"/><path d="M19 12v8"/><circle cx="10" cy="7" r="4"/></svg><span>Criar sala</span></button>
+<button id="bCode" type="button" aria-haspopup="dialog" aria-controls="joinDlg"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3 5 21"/><path d="m19 3-4 18"/><path d="M3 9h19"/><path d="M2 15h19"/></svg><span>Entrar com código</span></button><p id="menuMsg" role="status"></p></div>
+<div class="lbSeason"><button id="bProg" type="button" aria-label="Abrir a temporada"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v5c0 10-12 10-12 0z"/><path d="M6 5H2v2q0 4 5 4"/><path d="M18 5h4v2q0 4-5 4"/><path d="M12 16v5"/><path d="M8 21h8"/></svg><b>Temporada <span id="lbSeasonN" class="notr">01</span></b><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
+<nav id="seTabs" aria-label="Temporada"><button type="button" data-t="rank">Ranking</button><button type="button" data-t="miss">Missões<i id="progDot" role="img" aria-label="Prêmio para receber"></i></button><button type="button" data-t="pass">Passe</button><button type="button" data-t="skin">Skins</button></nav></div>
+</div></main></section>
+<!-- ENTRAR COM CÓDIGO -->
+<dialog id="joinDlg" class="nh" aria-labelledby="joinT"><div class="jdH"><h2 id="joinT">Entrar com código</h2><button id="joinX" type="button" aria-label="Fechar">×</button></div>
+<form id="joinForm" novalidate><div class="field"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3 5 21"/><path d="m19 3-4 18"/><path d="M3 9h19"/><path d="M2 15h19"/></svg><input id="joinCode" maxlength="4" pattern="[A-Za-z0-9]{4}|[A-Za-z0-9]{6}" required aria-label="Código da sala" aria-describedby="menuErr" placeholder="Código da sala" autocapitalize="characters" spellcheck="false" autocomplete="off" enterkeyhint="go"></div><button id="bJoin">Entrar <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button><div id="menuErr" role="alert"></div></form></dialog>
 <dialog id="nhInspect" aria-labelledby="nhInsHeading">
 <div class="nh-ins-head"><h2 id="nhInsHeading">Central de equipamento</h2><button id="nhInspectClose" type="button" aria-label="Fechar">×</button></div>
 <div class="nh-tabs" role="group" aria-label="Categoria"><button type="button" data-nh-mode="weapon" aria-pressed="true">Arsenal</button><button type="button" data-nh-mode="character" aria-pressed="false">Operadores</button></div>
@@ -1003,7 +910,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
   </div>
 </section>
 
-<script src="i18n.js?v=fit43"></script>
+<script src="i18n.js?v=fit44"></script>
 <script src="tutorials.js?v=1"></script>
 <script src="ar-calibration.js"></script>
 <script src="holo.js?v=2"></script>
@@ -1056,11 +963,10 @@ if(!prof){let n='',c=null;try{n=localStorage.getItem('mr_name')||'';c=localStora
   if(n)prof={name:n,color:c||COLORS[0][1],tag:String(Math.floor(Math.random()*9000+1000)),created:Date.now(),stats:NEWSTATS()}} // migra quem já jogou
 function saveProf(){try{localStorage.setItem('mr_profile',JSON.stringify(prof))}catch(e){}}
 function guestMenu(){me.name='Recruta';$('menu').classList.add('guest');$('menu').classList.remove('authed');$('guestTip').hidden=false;$('quickSub').textContent='Crie sua conta grátis e jogue';show('menu')}
-function useProf(){if(!prof)return;$('menu').classList.remove('guest');$('menu').classList.add('authed');$('quickSub').textContent='Escolha seu modo de jogo';$('guestTip').hidden=true;prof.stats=Object.assign(NEWSTATS(),prof.stats||{});me.name=prof.name;me.color=prof.color;drawProf()}
+function useProf(){if(!prof)return;$('menu').classList.remove('guest');$('menu').classList.add('authed');$('quickSub').textContent='Escolha o modo de jogo';$('guestTip').hidden=true;prof.stats=Object.assign(NEWSTATS(),prof.stats||{});me.name=prof.name;me.color=prof.color;drawProf()}
 function tintEl(el,c){el.style.setProperty('--c',c);const n=parseInt(c.slice(1),16),l=(0.299*(n>>16&255)+0.587*(n>>8&255)+0.114*(n&255));el.style.setProperty('--ink',l>150?'#111622':'white')}
 function colorName(c){return(COLORS.find(x=>x[1]===c)||['Cor'])[0]}
-function drawProf(){if(!prof)return;const s=prof.stats;$('pAv').textContent=Array.from(prof.name)[0].toUpperCase();tintEl($('pLine'),prof.color);setPhoto($('pAv'),prof.photo);
-  $('pName').textContent=prof.name;$('pTag').textContent='#'+prof.tag+' · '+colorName(prof.color);
+function drawProf(){if(!prof)return;const s=prof.stats;
   const acc=s.shots?Math.round(100*s.hits/s.shots)+'%':'–';const v=[s.games,s.wins,s.kills,acc];
   [...$('pStats').children].forEach((d,i)=>d.querySelector('b').textContent=v[i]);drawHub()}
 /* cabeçalho do jogador logado: patente local calculada pelas partidas, vitórias e abates */
@@ -1068,11 +974,12 @@ const RANKS=['Recruta','Soldado','Cabo','Sargento','Subtenente','Tenente','Capit
 const rankXp=i=>50*i*(i+1);
 function drawHub(){if(!prof)return;const s=prof.stats,xp=s.games*10+s.wins*40+s.kills*5;let i=0;while(i<RANKS.length-1&&xp>=rankXp(i+1))i++;
   tintEl($('hubAv'),prof.color);setPhoto($('hubAv'),prof.photo);$('hubAvL').textContent=Array.from(prof.name)[0].toUpperCase();$('hubName').textContent=prof.name;
-  $('hubTag').textContent='#'+prof.tag+(prof.city?' · '+prof.city:'');$('hubLvl').textContent='Nível '+(i+1);$('hubRank').textContent=RANKS[i];
+  $('hubTag').textContent='#'+prof.tag+(prof.city?' · '+prof.city:'');$('hubLvl').textContent='Nível '+(i+1);$('hubLvl').title=RANKS[i];
   const top=i===RANKS.length-1,a=rankXp(i),b=rankXp(i+1);$('hubXp').textContent=top?xp+' XP':(xp-a)+' / '+(b-a)+' XP';$('hubBar').style.width=(top?100:Math.round(100*(xp-a)/(b-a)))+'%';drawHubAcc()}
 function drawHubAcc(){const W=window.NHW&&window.NHW.configured?window.NHW:null,on=!!(W&&W.user),em=on&&W.user.email||'';
-  $('quickSub').textContent=on||!W?'Escolha seu modo de jogo':'Crie sua conta grátis e jogue';
-  $('hubAcc').textContent=on?'Conta conectada'+(em?' · '+em.replace(/^(.{2}).*(@.*)$/,'$1•••$2'):''):'Perfil salvo neste celular';$('hubAcc').classList.toggle('on',on);$('hubDot').classList.toggle('on',on)}
+  $('quickSub').textContent=on||!W?'Escolha o modo de jogo':'Crie sua conta grátis e jogue';
+  $('hubAcc').textContent=on?'Conta conectada'+(em?' · '+em.replace(/^(.{2}).*(@.*)$/,'$1•••$2'):''):'Perfil salvo neste celular';$('hubAcc').classList.toggle('on',on);const net=on&&navigator.onLine!==false;$('hubDot').classList.toggle('on',net);$('hubDot').setAttribute('aria-label',net?'Conectado':'Sem conexão')}
+for(const e of ['online','offline'])addEventListener(e,drawHubAcc);
 $('hubAv').onclick=$('hubEdit').onclick=()=>openAcc(true);
 function openAcc(edit){$('acao').textContent=edit?'Editar':'Criar';$('salvar').textContent=edit?'Salvar alterações':'Criar perfil';
   $('bCancelAcc').hidden=!edit&&!!prof;$('hubAcc').hidden=!edit;$('accErr').textContent='';
@@ -1084,7 +991,6 @@ function drawArmsPick(){[...$('sexPick').children].forEach(b=>b.setAttribute('ar
 $('sexPick').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b){accSex=b.dataset.s;drawArmsPick()}});
 $('skinPick').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){accSkin=+b.dataset.k;drawArmsPick()}});
 function armsCfg(){return{female:prof&&prof.sex==='f',skin:prof&&prof.skin!=null?prof.skin:1}}
-$('bEdit').onclick=()=>openAcc(true);
 $('bCancelAcc').onclick=()=>{show(running?'game':'menu')};
 $('bGuestAcc').onclick=()=>openSign('','login');
 /* ---- conta obrigatória para jogar: apelido exclusivo + e-mail ----
@@ -1183,7 +1089,7 @@ function sgFinish(){const W=NW(),d=$('signDlg');if(SG.busy)return;if(!W||!W.user
   sgClear();syncAcc();
   const act=d.open||SG.go?SG.act:s.act,want=s?s.mode==='new'&&s.nick:SG.nick,n=W.info.nick;SG.go=false;if(s&&s.join&&!$('joinCode').value)$('joinCode').value=s.join;if(d.open)d.close();
   nhToast(want&&want!==n?'Este e-mail já tinha conta. Você entrou como '+n:'Tudo certo, '+n+'!');
-  if(act&&$(act)&&!running)afterIntro(()=>setTimeout(()=>$(act).click(),120))}
+  if(act&&$(act)&&!running)afterIntro(()=>setTimeout(()=>{if(act==='bJoin')openJoin();$(act).click()},120))}
 const nameNick=nickField($('name'),$('nameMsg'),()=>NW()?.info?.nick||'');
 $('bCtc').onclick=()=>{const W=NW();if(!W||!W.user)return;openSign('');SG.step='contact';SG.edit=true;ctcFill(W.contact);drawSign()};
 function drawNameLock(){$('ctcRow').hidden=!(NW()?.user&&NW().contact!==undefined);const W=NW(),i=W&&W.user&&W.info,left=i?i.nick_left:0;$('name').disabled=!i||left<1;
@@ -1214,11 +1120,19 @@ function drawColors(){if(!$('colors').children.length)$('colors').innerHTML=COLO
 drawColors();
 $('colors').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){me.color=b.dataset.c;drawColors();drawPhPick()}});
 const VIEW=document.querySelector('meta[name=viewport]'),FREE=VIEW.content; // os menus aceitam zoom; a partida não, para dois dedos não ampliarem a tela
-function show(id){VIEW.content=FREE+(id==='game'?',maximum-scale=1,user-scalable=no':'');if(id==='menu')drawRejoin();if(window.nhRot)nhRot(id==='game'||id==='end');document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));document.querySelectorAll('video.banner').forEach(v=>{if(v.closest('.screen.on')&&!window.nhIntroActive){if(!v.hasAttribute('src'))v.src=v.dataset.src;v.play().catch(()=>{})}else{v.pause();if(v.hasAttribute('src')){v.removeAttribute('src');v.load()}}}); // vídeo escondido não fica rodando durante a partida
+function show(id){if(id!=='menu'&&$('joinDlg').open)$('joinDlg').close();VIEW.content=FREE+(id==='game'?',maximum-scale=1,user-scalable=no':'');if(id==='menu')drawRejoin();if(window.nhRot)nhRot(id==='game'||id==='end');document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));document.querySelectorAll('video.banner').forEach(v=>{if(v.closest('.screen.on')&&!window.nhIntroActive){if(!v.hasAttribute('src'))v.src=v.dataset.src;v.play().catch(()=>{})}else{v.pause();if(v.hasAttribute('src')){v.removeAttribute('src');v.load()}}}); // vídeo escondido não fica rodando durante a partida
 if(window.SHOW)id==='lobby'?SHOW.play():SHOW.pause();else if(id==='lobby')loadShow();if(id==='lobby'&&window.carTo){carUser=false;carIdle=performance.now();requestAnimationFrame(()=>carTo(wp,true))}}
 document.addEventListener('nh:intro-done',()=>{const active=document.querySelector('.screen.on');if(active)show(active.id)});
 function readName(){if(prof){me.name=prof.name;me.color=prof.color}else me.name=me.name||'Recruta'}
-function menuErr(t){$('menuErr').textContent=t}
+/* mensagem do código (dentro da janela) e das outras ações do lobby (sobre os botões, some sozinha) */
+let menuMsgT=0;function menuErr(t){$('menuErr').textContent=t;$('menuMsg').textContent=$('joinDlg').open?'':t;clearTimeout(menuMsgT);if(t&&!t.endsWith('…'))menuMsgT=setTimeout(()=>$('menuMsg').textContent='',9000)}
+function openJoin(){const d=$('joinDlg');if(d.open)return;$('menuMsg').textContent='';if(!$('bJoin').disabled)$('menuErr').textContent='';d.showModal();$('joinCode').focus()}
+$('bCode').onclick=openJoin;$('joinX').onclick=()=>$('joinDlg').close();
+$('joinDlg').addEventListener('click',e=>{if(e.target===$('joinDlg'))$('joinDlg').close()});
+// fechar no meio da busca cancela a busca; o código digitado fica
+$('joinDlg').addEventListener('close',()=>{if($('bJoin').disabled&&!room.code){clearInterval(joinTimer);clearInterval(beatTimer);net&&net.end();net=null;$('bJoin').disabled=false}menuErr('');if($('menu').classList.contains('on'))$('bCode').focus({preventScroll:true})});
+// colar o convite inteiro (…/#FX5L) também serve
+$('joinCode').addEventListener('paste',e=>{const t=(e.clipboardData?.getData('text')||'').trim(),m=/#([A-Za-z0-9]{6}|[A-Za-z0-9]{4})\b/.exec(t),c=(m?m[1]:t.replace(/[^A-Za-z0-9]/g,'')).toUpperCase();if(!c)return;e.preventDefault();$('joinCode').value=c.slice(0,$('joinCode').maxLength);menuErr('')});
 /* janela e aviso no estilo das telas */
 function nhModal(t,txt,cta='Entendi',yes=null){const d=$('nhDlg');d.querySelector('h2').textContent=t;d.querySelector('p').textContent=txt;$('nhOk').textContent=cta;$('nhClose').hidden=!yes;
   $('nhOk').onclick=()=>{d.close();yes&&yes()};$('nhClose').onclick=()=>d.close();d.showModal()}
@@ -1347,7 +1261,7 @@ if(SALAS){const salas=fn=>import('./real-rooms.js?v=10').then(fn).catch(e=>{cons
   whenAcc(()=>import('./challenge-invites.js?v=5').then(m=>m.start(card=>salas(r=>r.accept(card)))).catch(e=>console.warn('convites',e)))}
 // convite por link: .../#FX5L entra direto na sala (quem ainda não tem conta cria antes)
 let pendingJoin='';
-function autoJoin(){if(!pendingJoin||!prof)return;const c=pendingJoin;pendingJoin='';$('joinCode').value=c;setTimeout(()=>{if(!room.code&&!$('bJoin').disabled)$('bJoin').click()},150)}
+function autoJoin(){if(!pendingJoin||!prof)return;const c=pendingJoin;pendingJoin='';$('joinCode').value=c;setTimeout(()=>{if(!room.code&&!$('bJoin').disabled){openJoin();$('bJoin').click()}},150)}
 {const h=location.hash.slice(1).toUpperCase();if((SALAS?/^([A-Z0-9]{4}|[A-Z0-9]{6})$/:/^[A-Z0-9]{4}$/).test(h)){$('joinCode').value=h;pendingJoin=h;
   whenAcc(()=>{if(prof)autoJoin();else{pendingJoin='';openSign('bJoin','new','Você foi chamado para a sala '+h+'.')}})}}
 function inviteUrl(){return location.origin+location.pathname+'#'+room.code}
@@ -2598,14 +2512,18 @@ async function notify(title,body){try{
 const NW=()=>window.NHW&&window.NHW.configured?window.NHW:null;
 const nc=v=>Number(v||0).toLocaleString(window.NHI18N?NHI18N.locale:'pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
 let prices={mag_pistol:.25,mag_rifle:.5,mag_sniper:.75,mag_mpistol:.35,mag_smg:.5,mag_carbine:.5,nade:1},pricesLoaded=false,walletFrom='menu',wEmailSent='',betPick='',betSize=4,myPaidWager=null;
-function drawWalletRow(){drawHubAcc();const W=NW(),out=!!W&&!W.user,b=$('bWallet');$('wBal').textContent=!W?'Em breve':out?'Sem conta':nc(W.balance())+' NC'+(W.promo()>0?' · '+nc(W.promo())+' NX':'');b.textContent=out?'Criar conta / Entrar':'Abrir';b.classList.toggle('gold',out)}
+/* saldo no alto do lobby: enquanto não chega, reticências; se não chegar, avisa. Nunca mostra zero no lugar de um saldo desconhecido */
+let walT=0;function drawWalletRow(){drawHubAcc();const W=NW(),out=!!W&&!W.user,ok=!!(W&&W.user&&W.info),s=!W?(window.NHW&&!window.NHW.configured?'off':'load'):!W.ready?'load':out?'out':ok?'ok':'load',b=$('bWallet');
+  if(b.dataset.s!=='err'||s!=='load')b.dataset.s=s;clearTimeout(walT);if(s==='load')walT=setTimeout(()=>{b.dataset.s='err';drawWalletMsg()},9000);
+  if(ok){$('wBal').textContent=nc(W.balance())+' NC';$('wBalNx').textContent=nc(W.promo())+' NX';$('menu').classList.toggle('lbLongo',($('wBal').textContent+$('wBalNx').textContent).length>17)}drawWalletMsg()}
+function drawWalletMsg(){const b=$('bWallet'),s=b.dataset.s;$('wBalMsg').textContent={off:'Em breve',load:'Carregando saldo…',out:'Criar conta / Entrar',err:'Saldo indisponível'}[s]||'';b.setAttribute('aria-label','Carteira NeewCoin'+(s==='ok'?': '+$('wBal').textContent+', '+$('wBalNx').textContent:''))}
 /* Ranking, missões, passe e skins (Fase 3) */
 let progTab='rank',progScope='br',progFrom='menu';
 let progBack=null,progSeq=0; // aba de onde se abriu a de Skins; pedido mais novo (o que chegar atrasado não desenha)
 let progShown=null;const progPos={}; // onde cada aba parou, para voltar ao mesmo ponto
 const keepProg=()=>{if(progShown&&$('prog').classList.contains('on'))progPos[progShown]=$('prog').scrollTop;progShown=null};
 function openProg(tab){const cur=document.querySelector('.screen.on');progFrom=cur&&cur.id!=='prog'?cur.id:'menu';progTab=tab||progTab;progBack=null;SEASONUI.recenter();show('prog');drawProg()}
-$('bProg').onclick=()=>openProg();$('pgBack').onclick=()=>{keepProg();if(progTab==='skin'&&progBack){progTab=progBack;progBack=null;return drawProg()}show(progFrom)};$('pgInfo').onclick=SEASONUI.about;
+$('bProg').onclick=()=>openProg();$('seTabs').onclick=e=>{const b=e.target.closest('[data-t]');if(b)openProg(b.dataset.t)};$('pgBack').onclick=()=>{keepProg();if(progTab==='skin'&&progBack){progTab=progBack;progBack=null;return drawProg()}show(progFrom)};$('pgInfo').onclick=SEASONUI.about;
 function goSkin(code){keepProg();progBack=progTab;progTab='skin';SKINSUI.focus(code);skKeep=true;drawProg()}
 const progTabs=document.querySelector('#prog .ptabs');
 progTabs.addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b&&b.dataset.t!==progTab){keepProg();progBack=b.dataset.t==='skin'?progTab:null;progTab=b.dataset.t;drawProg()}});
@@ -2653,8 +2571,9 @@ async function drawSkins(box,W){const d=await W.skins();if(progTab!=='skin')retu
     // mesma conta do servidor: primeiro os NX, e só o resto sai dos NC
     async buy(i){await W.refresh();const price=+i.price,nx=Math.min(Math.max(W.promo(),0),price),rest=Math.round((price-nx)*100)/100,lack=rest>W.balance();
       nhModal(lack?'Saldo insuficiente':'Comprar skin','Preço: '+nc(price)+' NC\nSai dos seus NX: '+nc(nx)+'\nSai dos seus NC: '+nc(rest)+(lack?'\n\nVocê tem '+nc(W.balance())+' NC. Nada foi descontado.':'\n\nSeus NX são usados primeiro.'),lack?'Abrir carteira':'Comprar',lack?()=>{$('skZoom')?.close();keepProg();openWallet()}:async()=>{try{const r=await W.skinBuy(i.code);applySkin(r.equipped);nhToast('Skin comprada');await again()}catch(e){nhModal('Não deu certo',e.message)}})}},d)}
-function applySkin(code){try{localStorage.setItem('nh_skin',code||'')}catch(e){}window.VM3&&VM3.setSkin&&VM3.setSkin(code||null)}
+function applySkin(code){try{localStorage.setItem('nh_skin',code||'')}catch(e){}window.VM3&&VM3.setSkin&&VM3.setSkin(code||null);dispatchEvent(new Event('nhskin'))}
 let skinSynced=null;async function syncSkin(){const W=NW();if(!W||!W.user||skinSynced===W.user.id)return;skinSynced=W.user.id;try{const d=await W.skins();applySkin(d.equipped)}catch(e){skinSynced=null}}
+let seasonAsked=false;async function seasonNo(){const W=NW();if(seasonAsked||!W||!W.user)return;seasonAsked=true;try{const d=await W.passInfo();if(d&&d.season)$('lbSeasonN').textContent=String(d.season).padStart(2,'0')}catch(e){seasonAsked=false}}
 async function progDot(){const W=NW();if(!W||!W.user){$('progDot').classList.remove('on');return}try{const m=await W.missions();$('progDot').classList.toggle('on',m.some(x=>x.prog>=x.goal&&!x.claimed))}catch(e){}}
 /* Jogo responsável (Fase 4) */
 let rgData=null;
@@ -2692,7 +2611,7 @@ async function drawRef(){const W=NW(),uid=W&&W.user&&W.user.id;
 $('bRefCopy').onclick=async()=>{try{await navigator.clipboard.writeText(refUrl());nhToast('Link copiado')}catch(e){nhModal('Seu link',refUrl())}};
 $('bRefWa').onclick=()=>{const tr=window.NHI18N?NHI18N.tr:x=>x;window.open('https://wa.me/?text='+encodeURIComponent(tr('Bora jogar NEEWHONOR comigo? Tiro de verdade pela câmera do celular:')+' '+refUrl()),'_blank','noopener')};
 drawRef();
-addEventListener('nhw',()=>{const W=NW();syncAcc();sgFinish();drawWalletRow();drawRef();if(!drawPaid.done&&W&&W.paidWeek){drawPaid.done=1;drawPaid()}syncSkin();if(W&&W.user&&!progDot.done){progDot.done=1;progDot()}if($('wallet').classList.contains('on'))drawWallet();if($('lobby').classList.contains('on'))drawBet();drawShop();
+addEventListener('nhw',()=>{const W=NW();syncAcc();sgFinish();drawWalletRow();drawRef();if(!drawPaid.done&&W&&W.paidWeek){drawPaid.done=1;drawPaid()}syncSkin();if(W&&W.user&&!progDot.done){progDot.done=1;progDot();seasonNo()}if($('wallet').classList.contains('on'))drawWallet();if($('lobby').classList.contains('on'))drawBet();drawShop();
   if(W&&W.ready&&!pricesLoaded){pricesLoaded=true;W.prices().then(p=>{Object.assign(prices,p);drawShop()}).catch(()=>{})}});
 drawWalletRow();
 
@@ -2955,6 +2874,7 @@ window.NHLobbyBridge = {
   characters: () => CHARS.map(([key,name,file]) => ({key,name,file,detail:CHCARD[key].sub})),
   weapons: () => Object.entries(WEAPONS).map(([key,w]) => ({key,name:w.name,detail:w.info+' · Equipamento virtual'})),
   character: () => myChar(), weapon: () => wp, hasProfile: () => !!prof,
+  skin: () => { try { return localStorage.getItem('nh_skin') || null; } catch (e) { return null; } },
   equipCharacter: key => { if(prof){prof.char=okChar(key);saveProf();} },
   equipWeapon: key => { if(WEAPONS[key]&&!running)setWeapon(key); },
   skins: () => openProg('skin'),
@@ -2962,5 +2882,5 @@ window.NHLobbyBridge = {
 };
 }
 </script>
-<script type="module" src="nh-lobby.js?v=14.5"></script>
+<script type="module" src="nh-lobby.js?v=15"></script>
 </body>

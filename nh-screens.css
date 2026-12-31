@@ -2,7 +2,7 @@
    Regra geral: a barra do alto (título e voltar) fica fixa e só o conteúdo rola. Nada é encolhido por zoom.
    --l e --r: margem lateral com o recorte da câmera já incluído; use uma vez por contêiner. */
 .nh{--l:max(16px,env(safe-area-inset-left));--r:max(16px,env(safe-area-inset-right));--line:#d9a44145;--ink2:#c9c4b8}
-body.nhLock .screen,body.nhLock #menu .menu{overflow:hidden}
+body.nhLock .screen{overflow:hidden}
 .nh .screen,.screen.nh{overscroll-behavior:contain}
 #nhDlg{max-height:calc(100% - 24px);max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain}
 @media (orientation:landscape) and (max-height:500px){
@@ -11,129 +11,8 @@ body.nhLock .screen,body.nhLock #menu .menu{overflow:hidden}
   #nhDlg #nhOk{min-height:46px}#nhDlg .link{min-height:44px;margin-top:0}
 }
 
-/* ===== Início ===== */
-#menu>main{background:radial-gradient(ellipse 48% 70% at 27% 55%,#a4772f3d,transparent 70%),linear-gradient(90deg,#0a0b0f66 0,#0a0b0fb8 46%,#0a0b0ff2 68%),linear-gradient(180deg,#0a0b0fa8,transparent 30%,#0a0b0fd9),url(assets/maps/thumb_galpao.webp) center/cover #0b0c10}
-#menu .art:is(.nh-stage-ready,.nh-stage-fallback){background:none;border:0;border-radius:0;overflow:visible}
-#menu .art:is(.nh-stage-ready,.nh-stage-fallback)::before,#menu .art:is(.nh-stage-ready,.nh-stage-fallback)::after{display:none}
-#menu .art:is(.nh-stage-ready,.nh-stage-fallback) .nh-stage-floor{background:radial-gradient(ellipse 34% 7% at 50% 95%,#ffcf7a59,transparent 75%),radial-gradient(ellipse 26% 5% at 50% 95%,#000b,transparent 80%)}
-#menu #nhOperatorCanvas,#menu #nhOperatorFallback{height:100%}
-#menu #nhOperatorTag{display:grid;gap:3px;top:4px;left:2px;max-width:34%;padding:0;font:inherit;text-align:left}
-#menu #nhOperatorTag[hidden]{display:none!important}
-#menu #nhOperatorTag b{font:italic 700 clamp(24px,3.4vw,36px)/1 BC,sans-serif;color:#ffdc91;overflow-wrap:anywhere}
-#menu #nhOperatorTag small{display:block;font:700 13px/1.25 DM,sans-serif;letter-spacing:0;text-transform:none;color:#fff}
-
-/* faixa do jogador */
-#menu.authed .hub{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1.15fr) auto;align-items:center;gap:0 10px;height:auto;margin:0;padding:6px 6px 6px 8px;overflow:visible;text-align:left;border:1px solid var(--line);border-radius:12px;background:#0b0c10d9}
-#menu .hubav{width:44px;height:44px;min-height:44px;margin:0;border-width:2px;font-size:22px;box-shadow:none}
-#menu .hubav i{width:13px;height:13px;right:-2px;bottom:-1px;border-width:2px}
-#menu .hubid{min-width:0}
-#menu .hub h1{margin:0;font:italic 700 20px/1.15 BC,sans-serif;letter-spacing:0;text-align:left;text-transform:none;-webkit-text-stroke:0;text-shadow:none}
-#menu .hub .hubid p{margin:0;font-size:12px;line-height:1.3;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#menu .hublv{min-width:0}
-#menu .hub .hubrank{width:auto;margin:0;gap:6px;font-size:12px;align-items:center;white-space:nowrap}
-#menu .hubrank b{font:700 12px DM,sans-serif;background:none;color:#ffdc91;padding:0}
-#menu .hubrank span{display:none}
-#menu .hubrank em{font-size:12px;color:var(--ink2)}
-#menu .hubbar{width:auto;height:5px;margin-top:5px;border:0;background:#ffffff24}
-#menu .hub .hubedit{width:44px;height:44px;min-height:44px;margin:0;padding:0;border-radius:10px;border-color:transparent;background:none}
-#menu .hubedit svg{width:19px;height:19px}
-
-@media (max-width:380px),(max-height:500px) and (orientation:landscape){
-  #menu.authed .hub{grid-template-columns:auto minmax(0,1fr) auto}#menu .hub>:is(.hubav,.hubedit){grid-row:1/3}#menu .hublv{grid-column:2;grid-row:2}#menu .hub>.hubedit{grid-column:3}
-  #menu .hubid{display:flex;align-items:baseline;gap:8px}#menu .hubid h1{flex:none;max-width:65%}
-}
-
-/* ações: uma principal dourada, o resto em contorno */
-#menu:is(.authed,.guest) .menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:auto;gap:8px;align-content:start}
-#menu .menu>.ficha{display:contents}
-#menu:is(.authed,.guest) .menu>*,#menu:is(.authed,.guest) .menu .ficha>*{grid-column:1/-1;order:9}
-#menu:is(.authed,.guest) #bQuick{order:1;min-height:60px}
-#menu:is(.authed,.guest) .menu>#bCreate,#menu:is(.authed,.guest) .menu>#nhArsenalBtn{grid-column:auto;order:2;min-height:52px}
-#menu:is(.authed,.guest) .menu>#nhArsenalBtn{order:3}
-#menu:is(.authed,.guest) .menu>#bCreate{justify-content:flex-start;gap:9px;padding:6px 12px;border:1.5px solid #ffca5c;background:#0b0c10d9;color:#ffe3a3;font:italic 700 20px/1.1 BC,sans-serif}
-#menu #bCreate svg{width:22px;height:22px;color:var(--gold)}
-#menu:is(.authed,.guest) .menu>#nhArsenalBtn{padding:6px 12px;border-color:#ffffff30;background:#0b0c10d9}
-#menu #nhArsenalBtn b{font-size:18px;line-height:1.05;color:#fff}#menu #nhArsenalBtn small{display:none}#menu #nhArsenalBtn>strong{color:var(--gold)}
-#menu:is(.authed,.guest) .menu .ficha>#wRow,#menu:is(.authed,.guest) .menu>#bProg{grid-column:auto;order:5;min-height:52px}
-#menu:is(.authed,.guest) #wRow{position:relative;flex-wrap:nowrap;gap:9px;padding:6px 10px 6px 12px;border:1px solid #ffffff30;border-radius:10px;background:#0b0c10d9}
-#menu #wRow>svg{display:none}
-#menu #wRow .id p{font-size:12px;line-height:1.2;color:var(--ink2)}
-#menu #wRow .id strong{font-size:17px;line-height:1.15;white-space:normal}
-#menu #bWallet:not(.gold){flex:none;width:18px;min-height:0;padding:0;border:0;background:none;font-size:0}
-#menu #bWallet:not(.gold)::before{content:"›";font:700 23px/1 DM,sans-serif;color:var(--gold)}
-#menu #bWallet:not(.gold)::after{content:"";position:absolute;inset:0;border-radius:10px}
-#menu:is(.authed,.guest) #wRow:has(#bWallet.gold){padding:0;border:0;background:none}#menu #wRow:has(#bWallet.gold) .id{display:none}
-#menu #bWallet.gold{flex:1;align-self:stretch;margin:0;min-height:44px;padding:0 10px;font-size:18px;line-height:1.05;white-space:normal}#menu #bWallet.gold::after{display:none}
-#menu:is(.authed,.guest) .menu>#bProg{display:flex;justify-content:flex-start;gap:9px;padding:6px 12px;border-color:#ffffff30;background:#0b0c10d9;text-align:left;font-size:14px;line-height:1.2;flex-flow:row nowrap;align-items:center}
-#menu:is(.authed,.guest) .menu>#bProg>svg:first-child{margin:0}#menu .menu>#bProg>.nh-progress-label{flex:1;padding-right:8px;text-align:left}
-#menu:is(.authed,.guest) #pStats{order:6;display:flex;padding:2px 0;border:0;gap:0}
-#menu:is(.authed,.guest) #pStats{justify-content:space-between}
-#menu #pStats>div{display:flex;flex:0 1 auto;align-items:baseline;gap:4px;border:0;font-size:12px;color:var(--ink2)}
-#menu #pStats svg{display:none}#menu #pStats b{margin:0;font-size:17px}#menu #pStats b:after{display:none}
-#menu:is(.authed,.guest) :is(#nhFeedbackOpen,#nhControlsOpen,#nhSensitivityOpen){order:9}
-#menu .menu>.or{display:none}
-#menu:is(.authed,.guest) #joinForm{order:7;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:8px}
-#menu.guest #pStats{display:none}#menu.guest .menu>#guestTip:not([hidden]){order:6;padding:0;border:0;font-size:0;text-align:center}#menu.guest .menu>#joinForm{order:7}#menu #bGuestAcc{min-height:44px;font-size:14px}
-/* o erro cobre os números logo acima do código, sem empurrar a tela */
-#menu #joinForm{position:relative}
-#menu #menuErr{position:absolute;z-index:2;left:0;right:0;bottom:calc(100% + 4px);margin:0;padding:7px 12px;border:1px solid #ff988c80;border-radius:10px;background:#241112;font-size:13px;line-height:1.3;text-align:left}
-/* Entrar fica dourado quando o código tem as 4 letras */
-#menu #bJoin{transition:background-color .2s,color .2s,border-color .2s}
-#menu #joinForm:valid #bJoin{border-color:#ffe0a2;background:#ffca5c;color:#161308;box-shadow:0 0 16px #ffca5c59}
-#menu #joinForm:valid #bJoin svg{color:inherit}#menu #joinForm:valid .field{border-color:#ffca5c}
-/* luz do Jogar agora: um brilho que respira e um reflexo que passa */
-#menu #bQuick{isolation:isolate}#menu #bQuick>*{position:relative;z-index:1}
-#menu #bQuick::before,#menu #bQuick::after{content:"";position:absolute;z-index:0;pointer-events:none;transform:none}
-#menu #bQuick::before{inset:0;width:auto;background:radial-gradient(ellipse 42% 120% at 50% 50%,#fff7dccc,#fff3c44d 55%,transparent 75%);animation:nhGlow 3.6s ease-in-out infinite}
-#menu #bQuick::after{top:-20%;bottom:-20%;left:0;right:auto;width:34%;background:linear-gradient(90deg,transparent,#fff6 35%,#fffffff2 50%,#fff6 65%,transparent);transform:translateX(-140%) skewX(-20deg);animation:nhSweep 3.6s cubic-bezier(.45,.05,.3,1) infinite}
-@keyframes nhGlow{0%,100%{opacity:.25}50%{opacity:.8}}
+/* ===== Início: nh-home.css ===== */
 @keyframes nhSweep{0%,30%{transform:translateX(-140%) skewX(-20deg)}75%,100%{transform:translateX(340%) skewX(-20deg)}}
-#menu.live #bQuick::before{display:none}
-@media (prefers-reduced-motion:reduce){#menu #bQuick::before{animation:none;opacity:.5}#menu #bQuick::after{animation:none;opacity:0}}
-@media (orientation:landscape){
-  #menu>main>header{left:var(--l);right:var(--r)}
-  #menu>main>.pg{grid-template-columns:minmax(0,54fr) minmax(0,46fr);grid-template-rows:auto minmax(0,1fr);gap:8px clamp(10px,2vw,32px);padding-left:var(--l);padding-right:var(--r)}
-  #menu .art{grid-area:1/1/3/2;z-index:0}
-  #menu.authed .hub,#menu.guest .intro{grid-area:1/2}
-  #menu .menu,#menu:is(.authed,.guest) .menu{grid-area:2/2;padding:0 0 10px;overscroll-behavior:contain;scrollbar-width:none}
-  /* sem conta: o nome do modo fica acima das ações, fora do corpo do operador */
-  #menu.guest .intro{height:auto;flex-flow:row wrap;justify-content:flex-start;align-items:baseline;gap:2px 12px;padding:0;overflow:visible}
-  #menu.guest .intro h1{font-size:28px;line-height:1;text-align:left}#menu.guest .intro small,#menu.guest .intro p{font-size:12px;letter-spacing:.4px}#menu.guest .intro h1{order:-1}
-}
-@media (orientation:landscape) and (min-height:600px){
-  #menu>main>.pg{align-content:center;grid-template-rows:auto minmax(0,1fr);row-gap:14px;padding-top:calc(76px + env(safe-area-inset-top))}
-  #menu .menu,#menu:is(.authed,.guest) .menu{gap:12px}
-  #menu.authed .hub{padding:12px 12px 12px 14px;gap:0 16px}#menu .hubav{width:64px;height:64px;min-height:64px;font-size:32px}#menu .hub h1{font-size:28px}#menu .hub .hubid p,#menu .hubrank b,#menu .hub .hubrank,#menu .hubrank em{font-size:14px}
-  #menu:is(.authed,.guest) #bQuick{min-height:84px}#menu:is(.authed,.guest) .menu>#bCreate,#menu:is(.authed,.guest) .menu>#nhArsenalBtn,#menu:is(.authed,.guest) .menu .ficha>#wRow,#menu:is(.authed,.guest) .menu>#bProg{min-height:68px}
-}
-@media (orientation:portrait){
-  #menu{--alto:clamp(130px,min(40svh,100svh - 452px),400px);padding-bottom:0}#menu.live{--alto:clamp(130px,min(40svh,100svh - 516px),400px)}#menu.guest{--alto:clamp(130px,min(40svh,100svh - 500px),400px)}#menu>main>.pg{padding-bottom:max(12px,env(safe-area-inset-bottom))}
-  #menu .art,#menu .art:is(.nh-stage-ready,.nh-stage-fallback){top:calc(56px + env(safe-area-inset-top));left:0;right:0;height:var(--alto)}
-  #menu>main>.pg{padding-left:var(--l);padding-right:var(--r)}
-  #menu.authed .hub{margin-top:calc(var(--alto) + 64px);margin-bottom:10px}
-  #menu #nhOperatorTag{left:16px}
-  #menu.guest .intro{height:auto;margin-top:calc(var(--alto) + 64px);padding-bottom:12px;gap:4px}#menu.guest .intro h1{font-size:40px}
-}
-/* celular deitado: tudo cabe numa tela só, e as linhas dividem a altura que houver */
-@media (orientation:landscape) and (max-height:500px){
-  #menu>main>.pg{row-gap:6px;padding-bottom:max(8px,env(safe-area-inset-bottom))}
-  #menu.authed .hub{padding:3px 6px 3px 8px}
-  #menu:is(.authed,.guest) .menu{gap:6px 8px;padding:0;align-content:stretch}
-  #menu:is(.authed,.guest) #bQuick{min-height:50px;padding-block:2px}
-  #menu:is(.authed,.guest) .menu>:is(#bCreate,#nhArsenalBtn,#bProg),#menu:is(.authed,.guest) .menu .ficha>#wRow{min-height:44px;padding-block:2px}
-  #menu.guest .intro p{display:none}
-  #menu #bProg>#progDot{top:4px;right:4px;width:8px;height:8px}
-  #menu:is(.authed,.guest) .menu>#bProg{gap:7px;padding-inline:10px;font-size:13px}#menu .menu>#bProg>.nh-progress-label{padding-right:0;overflow-wrap:normal}
-  #menu #bGuestAcc{min-height:32px}#menu #joinForm .field{gap:8px;padding:0 10px}#menu #joinCode{min-width:0;font-size:15px}
-  #menu #wRow .id p{font-size:11px;white-space:nowrap}
-  #menu:is(.authed,.guest) #pStats{padding:0;align-items:center}
-  #menu:is(.authed,.guest) #joinForm :is(.field,#bJoin,#joinCode){height:100%;min-height:44px}
-  #menu.live.authed .menu>#bRejoin,#menu.live #bQuick{grid-column:auto}#menu.live.authed .menu>#bRejoin{min-height:50px;padding:2px 12px}#menu.live #bRejoin small{font-size:11px;line-height:1.1}#menu.live #bQuick small{display:none}#menu.live #bQuick b{font-size:22px}
-}
-@media (orientation:landscape) and (max-height:350px){
-  #menu>main>.pg{row-gap:4px;padding-bottom:max(4px,env(safe-area-inset-bottom) - 10px)}
-  #menu.authed .hub{padding-block:0}#menu:is(.authed,.guest) .menu{row-gap:4px}#menu:is(.authed,.guest) #bQuick{min-height:46px}#menu #bQuick small,#menu.live #bRejoin small{display:none}
-}
 
 /* ===== Escolha como jogar ===== */
 #quickModeDlg{box-sizing:border-box;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;margin:0;padding:env(safe-area-inset-top) var(--r) env(safe-area-inset-bottom) var(--l);border:0;border-radius:0;background:linear-gradient(120deg,#1a160d,#0a0b0f 46%);overflow:hidden}
