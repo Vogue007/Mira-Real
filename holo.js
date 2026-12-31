@@ -6,7 +6,7 @@
 (function () {
   const VS = 'attribute vec2 p;varying vec2 vUv;void main(){vUv=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}';
   const FS = `precision highp float;varying vec2 vUv;
-uniform float uTime,uFoil,uScale,uDepth,uBgDepth,uFinish,uHasLine,uLift,uSel;uniform vec3 uView,uAcc;
+uniform float uTime,uFoil,uScale,uDepth,uBgDepth,uFinish,uHasLine,uLift,uSel,uFx;uniform vec3 uView,uAcc;
 uniform sampler2D tSubject,tBackground,tText,tLine;
 float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float inside(vec2 p){return step(0.,p.x)*step(0.,p.y)*step(p.x,1.)*step(p.y,1.);}
@@ -16,6 +16,15 @@ vec3 film(vec2 uv){float ph=uv.x*.85+uv.y*.55+uView.x*1.5-uView.y*.9;
   if(uFinish>2.5){float hi=.5+.5*sin(ph*6.28318),gl=.5+.5*cos((ph+.25)*6.28318);return mix(vec3(.72,.5,.2),vec3(1.,.9,.6),hi*.7+gl*.3);}
   vec3 c=spectrum(ph);return mix(c,vec3(dot(c,vec3(.2126,.7152,.0722))),step(.5,uFinish)*step(uFinish,1.5));}
 float sweep(vec2 uv){return pow(.5+.5*sin((uv.x*.72+uv.y*.45+uView.x*1.2+uView.y*.6)*6.283),10.);}
+// efeito das super-raras: 1 = bolhas, 2 = brasas, 3 = pó de ouro e pulso de luz saindo da torre
+vec3 extra(vec2 uv,vec2 pv){vec3 o=vec3(0.);
+  for(int k=0;k<2;k++){float q=float(k);vec2 g=pv*vec2(7.+q*4.,10.5+q*6.);g.y+=uTime*(uFx>2.5?.22:.55+q*.35);vec2 id=floor(g),f=fract(g)-.5;float h=hash(id+q*31.),h2=hash(id+7.3);
+    f.x+=.22*sin(uTime*(.6+h)+h*40.);f+=(vec2(h,h2)-.5)*.45;float d=length(f),on=step(.62,h2),tw=.5+.5*sin(uTime*(1.+h*2.)+h*60.);
+    if(uFx<1.5){float r=.07+.13*h;o+=on*vec3(.55,1.,.95)*(smoothstep(.035,0.,abs(d-r))*.5+smoothstep(.05,0.,length(f-vec2(-r,-r)*.45))*.6);}
+    else o+=on*(uFx<2.5?mix(vec3(1.,.25,.03),vec3(1.,.8,.35),h):vec3(1.,.8,.4))*smoothstep(.12+.07*h,0.,d)*tw*1.1;}
+  if(uFx<1.5){vec2 c=pv*vec2(5.,7.5);float w=sin(c.x*2.+uTime*.8+sin(c.y*1.7+uTime*.5)*1.6)+sin(c.y*2.3-uTime*.6+sin(c.x*1.9)*1.4);o+=vec3(.2,.9,.85)*pow(max(0.,1.-abs(w)),5.)*.22;}
+  if(uFx>2.5){vec2 c=(pv-vec2(.505,.147))*vec2(1.,1.5);float r=length(c),t=fract(uTime*.22),w=smoothstep(.05,0.,abs(r-t*1.25));o+=vec3(1.,.72,.25)*(w*(1.-t)*.55+exp(-r*16.)*(.25+.35*pow(1.-t,3.)));}
+  return o;}
 void main(){vec2 uv=vUv;
   vec2 su=(parallax(uv,uDepth)-.5)*vec2(1.)/uScale+.5+vec2(0.,uLift);
   vec4 s=texture2D(tSubject,clamp(su,0.,1.));s.a*=inside(su);
@@ -34,6 +43,7 @@ void main(){vec2 uv=vUv;
   float ln=(1.-smoothstep(.06,.25,texture2D(tLine,clamp(su,0.,1.)).r))*uHasLine;
   col+=ln*inside(su)*s.a*(band*.9+.12)*am*.22*mix(foil,uAcc,.4);
   col+=uAcc*uSel*(1.-smoothstep(.0,.035,e))*.6;
+  if(uFx>.5){vec3 xf=extra(uv,parallax(uv,.55));col+=xf*smoothstep(.0,.06,e)*(1.-.45*s.a);}
   vec4 t=texture2D(tText,uv);col=mix(col,t.rgb,t.a);
   gl_FragColor=vec4(clamp(col,0.,1.),1.);}`;
   const FIN = { pearl: 0, silver: 1, original: 2, gold: 3 };
@@ -51,7 +61,7 @@ void main(){vec2 uv=vUv;
     gl.useProgram(prog);
     const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
     const a = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
-    for (const n of ['uTime', 'uFoil', 'uScale', 'uDepth', 'uBgDepth', 'uFinish', 'uHasLine', 'uLift', 'uSel', 'uView', 'uAcc', 'tSubject', 'tBackground', 'tText', 'tLine']) U[n] = gl.getUniformLocation(prog, n);
+    for (const n of ['uTime', 'uFoil', 'uScale', 'uDepth', 'uBgDepth', 'uFinish', 'uHasLine', 'uLift', 'uSel', 'uFx', 'uView', 'uAcc', 'tSubject', 'tBackground', 'tText', 'tLine']) U[n] = gl.getUniformLocation(prog, n);
     gl.uniform1i(U.tSubject, 0); gl.uniform1i(U.tBackground, 1); gl.uniform1i(U.tText, 2); gl.uniform1i(U.tLine, 3);
     cv.addEventListener('webglcontextlost', e => { e.preventDefault(); cards.forEach(c => c.tex = null); });
     cv.addEventListener('webglcontextrestored', () => { gl = undefined; init(); });
@@ -90,7 +100,7 @@ void main(){vec2 uv=vUv;
     if (o.stars) { x.textAlign = 'right'; x.fillStyle = gold; x.font = `700 ${16 * k}px DM, sans-serif`; x.fillText('★'.repeat(o.stars), w - 24 * k, h - 28 * k); }
     return c;
   }
-  // cria um cartão dentro de el. o = {subject, background, line, title, subtitle, edition, tag, stars, finish, accent, mini, interactive}
+  // cria um cartão dentro de el. o = {subject, background, line, frame (moldura pronta, no lugar do texto desenhado), fx ('agua' | 'brasa' | 'ouro'), title, subtitle, edition, tag, stars, finish, accent, mini, interactive}
   function card(el, o) {
     el.querySelector(':scope > .holo')?.remove();
     const old = cards.find(c => c.el === el); if (old) drop(old);
@@ -99,8 +109,8 @@ void main(){vec2 uv=vUv;
     const c2 = document.createElement('canvas'); inner.append(c2); el.prepend(wrap);
     const C = { el, wrap, inner, c2, o, tx: 0, ty: 0, x: 0, y: 0, ph: Math.random() * 6, vis: false, sel: !!o.selected, hover: false };
     if (!init()) { wrap.classList.add('flat'); inner.style.backgroundImage = `url(${o.subject}),url(${o.background})`; return C; }
-    Promise.all([load(o.subject), load(o.background), o.line ? load(o.line) : null, fonts()]).then(([s, b, l]) => {
-      if (!cards.includes(C) || !gl) return; C.img = { s, b, l }; build(C); kick();
+    Promise.all([load(o.subject), load(o.background), o.line ? load(o.line) : null, o.frame ? load(o.frame) : null, o.frame ? 0 : fonts()]).then(([s, b, l, f]) => {
+      if (!cards.includes(C) || !gl) return; C.img = { s, b, l, f }; build(C); kick();
     }).catch(e => console.warn('[holo] imagem', e));
     const move = e => { const r = wrap.getBoundingClientRect(); C.tx = clamp(((e.clientX - r.left) / r.width - .5) * 2, -1, 1); C.ty = clamp(((e.clientY - r.top) / r.height - .5) * 2, -1, 1); C.hover = true; C.at = performance.now(); kick(); };
     wrap.addEventListener('pointermove', move); wrap.addEventListener('pointerdown', move);
@@ -113,7 +123,7 @@ void main(){vec2 uv=vUv;
     const w = Math.max(60, Math.round((r.width || 120) * dpr)), h = Math.round(w * 1.5);
     C.c2.width = w; C.c2.height = h; C.ctx = C.c2.getContext('2d'); C.w = w; C.h = h;
     if (C.tex) C.tex.forEach(t => t && gl.deleteTexture(t));
-    const tt = textLayer(C.o, Math.min(600, Math.max(300, w)), Math.min(900, Math.max(450, h)));
+    const tt = C.img.f || textLayer(C.o, Math.min(600, Math.max(300, w)), Math.min(900, Math.max(450, h)));
     C.tex = [tex(C.img.s), tex(C.img.b), tex(tt), C.img.l ? tex(C.img.l) : null];
   }
   function drop(C) { C.io?.disconnect(); if (gl && C.tex) C.tex.forEach(t => t && gl.deleteTexture(t)); cards = cards.filter(x => x !== C); }
@@ -131,7 +141,7 @@ void main(){vec2 uv=vUv;
     gl.viewport(0, 0, C.w, C.h);
     const o = C.o, acc = hex(o.accent || '#ffca5c');
     gl.uniform1f(U.uTime, t); gl.uniform1f(U.uFoil, o.foil ?? .75); gl.uniform1f(U.uScale, o.scale ?? 1.12); gl.uniform1f(U.uDepth, o.depth ?? .4);
-    gl.uniform1f(U.uBgDepth, -.25); gl.uniform1f(U.uFinish, FIN[o.finish] ?? 0); gl.uniform1f(U.uHasLine, C.tex[3] ? 1 : 0); gl.uniform1f(U.uLift, o.lift ?? 0);
+    gl.uniform1f(U.uBgDepth, o.bgDepth ?? -.25); gl.uniform1f(U.uFx, { agua: 1, brasa: 2, ouro: 3 }[o.fx] || 0); gl.uniform1f(U.uFinish, FIN[o.finish] ?? 0); gl.uniform1f(U.uHasLine, C.tex[3] ? 1 : 0); gl.uniform1f(U.uLift, o.lift ?? 0);
     gl.uniform1f(U.uSel, C.sel ? 1 : 0); gl.uniform3f(U.uView, vx * 2.2, vy * 2.2, vz); gl.uniform3f(U.uAcc, acc[0], acc[1], acc[2]);
     C.tex.forEach((tx2, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, tx2 || C.tex[0]); });
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
