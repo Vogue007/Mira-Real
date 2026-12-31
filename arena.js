@@ -517,7 +517,7 @@ function jump() {
   if (!on || !ctx.isAlive(myId())) return;
   ctx.link?.jump();
   if (me.st) { setStance(0); return; } // agachado/deitado: o pulo primeiro levanta
-  if (me.air) return; me.vy = JUMP_V; me.air = true;
+  if (me.air) return; me.vy = JUMP_V; me.air = true; ctx.sound('pulo', .32);
   if (Math.hypot(me.vx, me.vz) > 2.5) { const o = obstacle(me.x, me.y, me.z, me.vx, me.vz); V.look(o ? 5 : 0, o ? -9 : -5); me.vault = o ? .7 : 0; if (o) ctx.sound('step', .3); } // a arma acompanha o salto
 }
 // Há algo baixo, que dá para saltar, no caminho? (x, y, z: pés; dx, dz: direção)
@@ -565,7 +565,18 @@ function tracer(a, b, gap = 1.2) { // gap: distância do cano onde o risco come�
   m.position.copy(start).addScaledVector(d.normalize(), len / 2); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d); fxRoot.add(m);
   tracers.push({ m, t: 0, life: .095 });
 }
+let pingT = 0;
+function wallSound(p) { // bala na parede: só perto, e uma de cada vez
+  const d = Math.hypot(p[0] - me.x, p[1] - me.eye, p[2] - me.z), now = performance.now(); if (d > 28 || now - pingT < 70) return; pingT = now;
+  ctx.sound('parede', Math.min(.45, 2.6 / Math.max(1, d)), [p[0], p[1], p[2]]);
+}
+function whiz(a, b) { // bala que passou raspando a cabeça
+  const d = [b.x - a.x, b.y - a.y, b.z - a.z], L2 = d[0] ** 2 + d[1] ** 2 + d[2] ** 2; if (L2 < 16) return;
+  const k = ((me.x - a.x) * d[0] + (me.eye - a.y) * d[1] + (me.z - a.z) * d[2]) / L2; if (k < .1 || k > .98) return;
+  const p = [a.x + d[0] * k, a.y + d[1] * k, a.z + d[2] * k], r = Math.hypot(p[0] - me.x, p[1] - me.eye, p[2] - me.z); if (r < 2.2) ctx.sound('zunido', .55 * (1 - r / 2.6), p);
+}
 function impact(p, n, onPlayer) {
+  if (!onPlayer) wallSound(p);
   const P = new THREE.Vector3(...p), N = new THREE.Vector3(...n);
   const done = FX.play(onPlayer ? 'hit' : 'impact', onPlayer ? P : P.clone().addScaledVector(N, .02), onPlayer ? null : N, onPlayer ? 1.2 : 1.3);
   if(done){if(onPlayer)return;}
@@ -591,7 +602,7 @@ function explosion(p) {
   if (!FX.play('explosion', P)) oldExplosion(P);
   if (low) { const s = new THREE.Mesh(new THREE.PlaneGeometry(3, 3), new THREE.MeshBasicMaterial({ map: TEX.scorch, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 })); s.rotation.x = -Math.PI / 2; s.position.set(P.x, floor + .012, P.z); fxRoot.add(s); decals.push(s); }
   const d = Math.hypot(P.x - me.x, P.z - me.z); me.shake = Math.max(me.shake, Math.max(0, 1 - d / 14));
-  ctx.sound('boom', Math.max(.06, Math.min(1, 6 / Math.max(1, d))));
+  ctx.sound('boom', Math.max(.06, Math.min(1, 6 / Math.max(1, d))), [P.x, P.y + .5, P.z], null, d);
 }
 
 // ================= Granadas =================
@@ -621,7 +632,8 @@ function nadeDamage(p) { // quem está perto da explosão e sem parede no meio
 }
 function stepNades(dt) {
   for (let i = nadesLive.length - 1; i >= 0; i--) { const N = nadesLive[i]; N.t += dt; N.acc += dt;
-    while (N.acc >= 1 / 120) { stepNade(N, 1 / 120); N.acc -= 1 / 120; }
+    let hit = 0; const was = N.v.slice(); while (N.acc >= 1 / 120) { stepNade(N, 1 / 120); N.acc -= 1 / 120; hit = Math.max(hit, Math.hypot(N.v[0] - was[0], N.v[1] - was[1] + G / 120, N.v[2] - was[2])); for (let k = 0; k < 3; k++) was[k] = N.v[k]; }
+    if (hit > 1.8 && N.t - (N.ping || 0) > .13) { N.ping = N.t; const q = Math.hypot(N.p[0] - me.x, N.p[2] - me.z); if (q < 30) ctx.sound('quique', Math.min(1, hit / 9) * Math.min(.6, 4 / Math.max(1, q)), [N.p[0], N.p[1] + .2, N.p[2]]); }
     if (N.m) { N.m.position.set(N.p[0], N.p[1], N.p[2]); N.m.rotation.x += dt * 8; N.m.rotation.z += dt * 3; }
     if (N.t >= N.fuse) { if (N.m) fxRoot.remove(N.m); nadesLive.splice(i, 1); explosion(N.p); if (N.mine) N.mine(nadeDamage(N.p), N.p.map(v => +v.toFixed(2))); } }
 }
@@ -657,7 +669,7 @@ function botFire(D, seen) {
   // risco da bala saindo da arma do boneco
   const mz = muzzleOf(D.A) || new THREE.Vector3(o[0] + d[0] * .5, o[1] - .25, o[2] + d[2] * .5);
   tracer(mz, new THREE.Vector3(...e), .1); if (!FX.play('muzzle', mz, new THREE.Vector3(...d))) sprite('spark', mz, new THREE.Vector3(0, .3, 0), .06, .3, .08, 0xffd27a);
-  ctx.sound(D.wp, Math.max(.05, Math.min(.7, 5 / Math.max(1, dist))));
+  ctx.sound(D.wp, Math.max(.05, Math.min(.7, 5 / Math.max(1, dist))), [mz.x, mz.y, mz.z], 'arma' + D.id); if (!hit) whiz(mz, new THREE.Vector3(...e));
   if (!hit) return;
   hurtArc.push({ x: D.x, z: D.z, t: performance.now() });
   ctx.botHit && ctx.botHit(B.dmg + (Math.random() < .12 ? Math.round(B.dmg * .8) : 0), D.name);
@@ -711,7 +723,7 @@ function peer(id) {
   const A = makeAvatar(p, ally); setAvatarGun(A, 'pistol'); scene.add(A.root); if (ctx.link || ctx.field) A.root.traverse(o => { if (o.isMesh) o.castShadow = false; });
   const sp = spawnFor(p, roomPlayers());
   P = { A, s: [{ t: performance.now() - 200, x: sp.x, z: sp.z, y: sp.yaw, q: 0, w: 0, h: 0, st: 0 }], cur: { x: sp.x, z: sp.z, y: WORLD ? groundAt(sp.x, sp.z, 20) : 0 }, fall: 0, speed: 0 };
-  peers.set(id, P); return P;
+  P.key = id; peers.set(id, P); return P;
 }
 // Quando alguém volta para o treino, os NPCs que tinham caído voltam juntos: até 11 bonecos novos na mesma mensagem.
 // No meio da partida nasce um por quadro; os outros esperam a próxima mensagem do servidor (0,05 s), e a imagem não para.
@@ -774,21 +786,21 @@ function stepPeers(dt) {
 // Salto correndo, salto de obstáculo e deslize: saem da altura, da postura e do caminho que já chegam pela rede.
 function peerMove(P, A, S, px, pz, ph, dist, dt, alive) {
   const h = S.h || 0, vy = P.vy = (h - ph) / Math.max(dt, 1e-3), M = A.move; if (!alive) { A.move = null; P.air = 0; P.st3 = false; return; }
-  if ((S.st | 0) === 3) { if (!P.st3) { P.st3 = true; P.air = 0; startMove(A, 'slide', 1.18); if (dist < 16) ctx.sound('slide', .4 * (1 - dist / 16)); } return; }
+  if ((S.st | 0) === 3) { if (!P.st3) { P.st3 = true; P.air = 0; startMove(A, 'slide', 1.18); if (dist < 16) ctx.sound('slide', .4 * (1 - dist / 16), [S.x, h + .3, S.z], 'pe' + P.key); } return; }
   if (P.st3) { P.st3 = false; if (M?.clip === 'slide') A.move = null; }
   if (P.air) {
     P.air += dt; const gap = h - groundAt(S.x, S.z, h); P.low = gap < .05 && Math.abs(vy) < 1.5 ? (P.low || 0) + dt : 0;
-    if (P.low > (Math.abs(h - P.g0) < .4 ? .05 : .28) || P.air > 2) { P.air = 0; A.move = null; } return;
+    if (P.low > (Math.abs(h - P.g0) < .4 ? .05 : .28) || P.air > 2) { P.air = 0; A.move = null; if (dist < 14) ctx.sound('queda', .5 * (1 - dist / 14), [S.x, h + .3, S.z], 'pe' + P.key); } return;
   }
   if (vy < 1.5 || dist > 70 || (S.st | 0) !== 0 || h - groundAt(S.x, S.z, h) < .12) return;
-  P.air = dt; P.low = 0; P.g0 = groundAt(S.x, S.z, h); const dx = S.x - px, dz = S.z - pz; if (Math.hypot(dx, dz) / Math.max(dt, 1e-3) < 2.5) return; // salto parado: só a pose de sempre
+  P.air = dt; P.low = 0; P.g0 = groundAt(S.x, S.z, h); if (dist < 14) ctx.sound('pulo', .5 * (1 - dist / 14), [S.x, h + .3, S.z], 'pe' + P.key); const dx = S.x - px, dz = S.z - pz; if (Math.hypot(dx, dz) / Math.max(dt, 1e-3) < 2.5) return; // salto parado: só a pose de sempre
   obstacle(S.x, h - .15, S.z, dx, dz) ? startMove(A, 'vault_obstacle', .85, .72) : startMove(A, 'run_jump', .72, .6);
 }
 // passos dos outros jogadores: mais baixos agachado e deitado, somem com a distância
 function stepSound(P, id, dist, moved, S) {
   const R = 14; if (dist >= R || moved <= 0 || moved > 1.5 || (S.h || 0) - (WORLD ? groundAt(S.x, S.z, S.h || 0) : 0) > .15 || !ctx.isAlive(id)) { if (dist >= R) P.foot = 0; return; }
   const st = S.st | 0; if (st === 3) return; const stride = [1.55, 1.2, 1.3][st]; P.foot = (P.foot || 0) + moved; if (P.foot < stride) return;
-  P.foot %= stride; ctx.sound('step', [.34, .23, .14][st] * (1 - dist / R) ** 2);
+  P.foot %= stride; ctx.sound('step', [.34, .23, .14][st] * (1 - dist / R) ** 2, [S.x, (S.h || 0) + .3, S.z], 'pe' + id);
 }
 function onRemoteFire(d) {
   const id = String(d.i || ''); if (id === myId()) return; const P = peers.get(id); if (!P) return;
@@ -796,7 +808,7 @@ function onRemoteFire(d) {
   const a = (P.A.root.visible && muzzleOf(P.A)) || new THREE.Vector3(+o[0], +o[1] - .2, +o[2]), b = new THREE.Vector3(+e[0], +e[1], +e[2]);
   tracer(a, b, .1); if (d.n) impact(e, d.n, false);
   if (!FX.play('muzzle', a, b.clone().sub(a))) sprite('spark', a, new THREE.Vector3(0, .3, 0), .06, .35, .1, 0xffd27a);
-  const dist = Math.hypot(a.x - me.x, a.z - me.z); if (ctx.link && dist > 80) return; ctx.sound(WKEYS.includes(d.w) ? d.w : 'pistol', Math.max(.05, Math.min(.8, 5 / Math.max(1, dist))));
+  const dist = Math.hypot(a.x - me.x, a.z - me.z); whiz(a, b); if (ctx.link && dist > 80) return; ctx.sound(WKEYS.includes(d.w) ? d.w : 'pistol', Math.max(.05, Math.min(.8, 5 / Math.max(1, dist))), [a.x, a.y, a.z], 'arma' + id);
 }
 // Recarga de vida: a magia segue quem está se curando e some junto com ele
 function healAt(id) {
@@ -854,7 +866,7 @@ function update(dt) {
   if (alive) (ctx.link || ctx.field)?.push?.(me, bodyH(me.st), dt); // Campo de Honra: a barreira empurra para dentro
   // pulo e gravidade (dá para subir em caixotes e muretas baixas)
   const gnd = groundAt(me.x, me.z, me.y); if (WORLD && !me.air && me.vy <= 0 && me.y - gnd < .3) me.y = gnd; // descendo a ladeira sem "pular"
-  if (me.vy > 0 || me.y > gnd + .01) { me.vy -= G * 1.25 * dt; me.y += me.vy * dt; if (me.y <= gnd) { if (me.air && me.vy < -3) me.shake = Math.max(me.shake, .25); me.y = gnd; me.vy = 0; me.air = false; } else me.air = true; }
+  if (me.vy > 0 || me.y > gnd + .01) { me.vy -= G * 1.25 * dt; me.y += me.vy * dt; if (me.y <= gnd) { if (me.air && me.vy < -3) { me.shake = Math.max(me.shake, .25); ctx.sound('queda', Math.min(.6, -me.vy / 15)); } me.y = gnd; me.vy = 0; me.air = false; } else me.air = true; }
   else { me.y = gnd; me.vy = 0; me.air = false; }
   if (!alive && me.st) me.st = 0;
   me.eyeH += (STANCE[me.st].eye - me.eyeH) * Math.min(1, dt * 10);
@@ -869,6 +881,7 @@ function update(dt) {
   // coice volta aos poucos
   me.kick *= Math.pow(.002, dt); me.kickYaw *= Math.pow(.002, dt); me.shake = Math.max(0, me.shake - dt * 1.6);
   const sh = me.shake * me.shake * .06;
+  window.S3D?.listen(me.x, me.eye, me.z, me.yaw, me.pitch); // os sons ficam no lugar quando a cabeça vira
   cam.position.set(me.x, me.eye + (me.air || me.st === 3 ? 0 : Math.abs(Math.sin(me.bob)) * .035 * Math.min(1, speed / SPEED)) + (Math.random() - .5) * sh, me.z);
   cam.rotation.set(me.pitch + me.kick + (Math.random() - .5) * sh, me.yaw + me.kickYaw + (Math.random() - .5) * sh, me.deadT * .5 + me.tilt);
   const z = ctx.zoom() || 1; cam.aspect = innerWidth / innerHeight; cam.fov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(baseFov() + me.runK * 6) / 2) / z)); cam.updateProjectionMatrix();
@@ -935,7 +948,7 @@ function fire(w, aiming, W) {
     if (D.hp <= 0) { D.alive = false; D.back = 4; D.A.tag.visible = false; r.kill = true; } dummyGroan(D); }
   return r;
 }
-const dummyGroan = D => ctx.groan?.(D.id, D.A.char, Math.hypot(D.x - me.x, D.z - me.z), !D.alive);
+const dummyGroan = D => ctx.groan?.(D.id, D.A.char, Math.hypot(D.x - me.x, D.z - me.z), !D.alive, [D.x, D.alive ? 1.5 : .6, D.z]);
 function throwNade(n, cb) {
   if (!on) return; const pitch = me.pitch + .12, fx = -Math.sin(me.yaw) * Math.cos(pitch), fy = Math.sin(pitch), fz = -Math.cos(me.yaw) * Math.cos(pitch);
   const o = [me.x + fx * .4 + Math.cos(me.yaw) * .15, me.eye - .1, me.z + fz * .4 - Math.sin(me.yaw) * .15], sp = 14;
@@ -1065,7 +1078,7 @@ async function start(c) {
   if (ctx.solo) makeDummies();
   lastSent = null; sendT = 0; pushHist(myId(), me.x, me.z);
   if (ctx.link || ctx.field) await warm();
-  resetPace(lite); V.setGyro(false); V.setWorld(render); on = true;
+  resetPace(lite); V.setGyro(false); V.setWorld(render); on = true; window.S3D?.walls((o, d, L) => rayMap(o, d, L).t);
   if (!ctx.solo) ctx.pub({ t: 's', i: myId(), p: [+me.x.toFixed(2), +me.z.toFixed(2)], y: +me.yaw.toFixed(2), q: 0, w: Math.max(0, WKEYS.indexOf(ctx.wp())) });
 }
 function clearWorldFX(){FX.clear();HEAL.clear();for(const P of parts){P.s.parent?.remove(P.s);P.s.material.dispose()}parts.length=0;for(const T of tracers){T.m.parent?.remove(T.m);T.m.geometry.dispose();T.m.material.dispose()}tracers.length=0;for(const o of decals){o.parent?.remove(o);o.geometry.dispose();o.material.dispose()}decals=[];}
