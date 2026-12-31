@@ -251,6 +251,7 @@ const D = [
 ["=Abrir", "Open", "Abrir"],
 ["=Convide amigos e acompanhe suas comissões.", "Invite friends and follow your commissions.", "Invita a amigos y sigue tus comisiones."],
 ["Estamos preparando esta novidade.", "We are getting this ready.", "Estamos preparando esta novedad."],
+["=Vale Verde", "Vale Verde", "Vale Verde"], ["=Central de equipamento", "Equipment center", "Central de equipo"], ["=Operadores", "Operators", "Operadores"], ["=Equipado", "Equipped", "Equipado"], ["=Equipar", "Equip", "Equipar"], ["Equipado com sucesso.", "Equipped.", "Equipado con éxito."], ["=Continuar", "Continue", "Continuar"], ["=Salvar", "Save", "Guardar"], ["Desafio · sala", "Challenge · room", "Desafío · sala"], ["Prêmio · sala", "Prize · room", "Premio · sala"], ["· sala", "· room", "· sala"], ["=Arraste para girar", "Drag to rotate", "Arrastra para girar"],
 ["Vale Verde com jogadores e NPCs", "Green Valley with players and NPCs", "Vale Verde con jugadores y NPC"],
 ["Pontos de demonstração · sem valor real", "Demo points · no real value", "Puntos de demostración · sin valor real"],
 ["Treinar online", "Train online", "Entrenar online"],
@@ -716,8 +717,8 @@ const D = [
 ['Para continuar, coloque o celular na horizontal.','To continue, turn your phone sideways.','Para continuar, gira el móvil en horizontal.'],
 ['Para continuar, vire o celular. Se necessário, desative o bloqueio de rotação na Central de Controle.','To continue, turn your phone sideways. If needed, turn off Rotation Lock in Control Center.','Para continuar, gira el móvil. Si es necesario, desactiva el bloqueo de rotación en el Centro de control.'],
 ['Gire o celular de lado.','Turn your phone sideways.','Gira el celular de lado.'],
-// ---- tutoriais em vídeo (narração em português, legendas em português)
-['=Ajuda e ajustes','Help and settings','Ayuda y ajustes'],['Tutoriais em vídeo','Video tutorials','Tutoriales en video'],['=6 vídeos','6 videos (PT)','6 videos (PT)'],['Desafio com NeewCoins','NeewCoin challenge','Desafío con NeewCoins'],['X1 valendo NeewCoins, do pote ao prêmio','1v1 for NeewCoins, from pot to prize','1 contra 1 por NeewCoins, del bote al premio'],['Como jogar (resumo)','How to play (summary)','Cómo jugar (resumen)'],['Próximo tutorial','Next tutorial','Siguiente tutorial'],
+// ---- tutoriais em vídeo
+['=Ajuda e ajustes','Help and settings','Ayuda y ajustes'],['Tutoriais em vídeo','Video tutorials','Tutoriales en video'],['Desafio com NeewCoins','NeewCoin challenge','Desafío con NeewCoins'],['X1 valendo NeewCoins, do pote ao prêmio','1v1 for NeewCoins, from pot to prize','1 contra 1 por NeewCoins, del bote al premio'],['Como jogar (resumo)','How to play (summary)','Cómo jugar (resumen)'],['Próximo tutorial','Next tutorial','Siguiente tutorial'],
 ['Sua primeira partida','Your first match','Tu primera partida'],['Crie seu perfil','Create your profile','Crea tu perfil'],['Jogue agora','Play now','Juega ahora'],['Apelido, cidade e cor da camiseta','Nickname, city and shirt color','Apodo, ciudad y color de camiseta'],
 ['Crie uma sala','Create a room','Crea una sala'],['Código, WhatsApp e regras da partida','Code, WhatsApp and match rules','Código, WhatsApp y reglas de la partida'],['Modo câmera','Camera mode','Modo cámara'],['Realidade aumentada: mire em pessoas','Augmented reality: aim at people','Realidad aumentada: apunta a personas'],
 ['Controles, posturas e pulo','Controls, stances and jump','Controles, posturas y salto'],['Entendi','Got it','Entendido'],['Cancelar','Cancel','Cancelar'],['=Voltar','Back','Volver'],['Carregando…','Loading…','Cargando…'],
@@ -881,7 +882,8 @@ const whole = {}, frag = [];
 for (const [pt, en, es] of D) { const tr = { en, es }; if (pt[0] === '=') whole[pt.slice(1)] = tr; else frag.push([pt, tr]); }
 frag.sort((a, b) => b[0].length - a[0].length);
 const fmap = Object.fromEntries(frag);
-const RX = new RegExp('(?<![\\p{L}\\p{N}])(' + frag.map(f => esc(f[0])).join('|') + ')(?![\\p{L}\\p{N}])', 'gu');
+// a linha só casa com palavra inteira; a que começa ou termina em espaço ou sinal ('Mínimo ', 'Chave Pix (') não precisa disso daquele lado
+const LET = /[\p{L}\p{N}]/u, RX = new RegExp(frag.map(([f]) => (LET.test(f[0]) ? '(?<![\\p{L}\\p{N}])' : '') + esc(f) + (LET.test(f[f.length - 1]) ? '(?![\\p{L}\\p{N}])' : '')).join('|'), 'gu');
 function tr(s) {
   if (lang === 'pt' || !s || !/\p{L}/u.test(s)) return s;
   const k = s.trim(); if (whole[k]) return s.replace(k, whole[k][lang]); if (fmap[k]) return s.replace(k, fmap[k][lang]);

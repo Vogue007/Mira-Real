@@ -328,9 +328,11 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 #tutSheet .tx{display:grid;place-items:center;padding:0;background:none;border:1px solid #ffffff40;color:#fff;width:40px;height:40px;border-radius:50%;font-size:22px;line-height:1;cursor:pointer;flex:none}
 #tutList{display:flex;flex-direction:column;gap:8px}
 #tutList button{display:flex;align-items:center;gap:12px;text-align:left;background:#111c2b;border:1px solid #24344c;border-radius:12px;padding:8px;color:#fff;cursor:pointer;min-height:0}
-#tutList img{width:64px;height:96px;object-fit:cover;border-radius:8px;flex:none;background:#06090f}
+#tutList .tp{position:relative;flex:none;width:128px;aspect-ratio:16/9}#tutList img{width:100%;height:100%;object-fit:cover;border-radius:8px;display:block;background:#06090f}
 #tutList b{display:block;font:700 18px BC;color:#fff}#tutList small{display:block;color:#9fb0c6;font-size:13px;margin-top:2px}
-#tutList em{font-style:normal;margin-left:auto;color:var(--gold,#ffc83d);font-size:13px;flex:none;padding-right:4px}
+#tutList em{position:absolute;right:3px;bottom:3px;font-style:normal;color:#fff;background:#000c;border-radius:5px;padding:0 5px;font-size:12px;line-height:18px}
+.tutL{display:flex;gap:4px;margin-left:auto}.tutL[hidden]{display:none}.tutL button{min-width:46px;min-height:40px;padding:0 10px;border:1px solid #ffffff40;border-radius:10px;background:#0b1422cc;color:#fff;font:700 14px DM,sans-serif;cursor:pointer}.tutL button[aria-pressed=true]{background:#ffca5c;border-color:#ffca5c;color:#231802}
+#tutPlay .tutL{position:absolute;z-index:2;top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));flex-direction:column}@media (orientation:portrait){#tutPlay .tutL{flex-direction:row}}
 .tutSet{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .tutSet button{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:48px;padding:6px 14px;border:1px solid #24344c;border-radius:10px;background:#111c2b;color:#fff;font:700 14px/1.25 DM,sans-serif;text-align:left;cursor:pointer}
 .tutSet button[hidden]{display:none}.tutSet strong{color:var(--gold,#ffc83d);font-size:20px}.tutSet svg{width:18px;height:18px;flex:none;color:var(--gold,#ffc83d)}#bInstall{justify-content:flex-start}
@@ -339,7 +341,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 #tutSheet #tutTxt{margin:0;color:#bcc8d6;font-size:14px;line-height:1.45;white-space:pre-line}
 #tutPlay{position:fixed;inset:0;z-index:63;background:#000;display:none;flex-direction:column;align-items:center;justify-content:center}
 #tutPlay.on{display:flex}
-#tutPlay video{width:100%;height:100%;max-width:calc(100vh*9/16);object-fit:contain;background:#000}
+#tutPlay video{width:100%;height:100%;object-fit:contain;background:#000}
 #tutPlay .tx{position:absolute;top:max(12px,env(safe-area-inset-top));right:12px;z-index:2;background:#0b1422cc;border:1px solid #ffffff55;color:#fff;width:44px;height:44px;border-radius:50%;font-size:24px;cursor:pointer}
 #tutPlay .tn{position:absolute;bottom:max(70px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:2;display:none;min-height:48px;padding:0 22px;border:none;border-radius:10px;background:linear-gradient(105deg,#ffda79,#ffb636);color:#161308;font:700 17px BC;cursor:pointer}
 #tutPlay .tn.on{display:block}
@@ -662,7 +664,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 <link rel="stylesheet" href="nh-game.css?v=5">
 <link rel="stylesheet" href="nh-hud.css?v=5">
 <link rel="stylesheet" href="nh-wallet.css?v=1">
-<link rel="stylesheet" href="nh-fit.css?v=3">
+<link rel="stylesheet" href="nh-fit.css?v=4">
 </head>
 <body>
 <!-- VINHETA: vídeo de abertura, uma vez por abertura do app -->
@@ -759,7 +761,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 <dialog id="nhInspect" aria-labelledby="nhInsHeading">
 <div class="nh-ins-head"><h2 id="nhInsHeading">Central de equipamento</h2><button id="nhInspectClose" type="button" aria-label="Fechar">×</button></div>
 <div class="nh-tabs" role="group" aria-label="Categoria"><button type="button" data-nh-mode="weapon" aria-pressed="true">Arsenal</button><button type="button" data-nh-mode="character" aria-pressed="false">Operadores</button></div>
-<div class="nh-ins-grid"><div><div class="nh-view"><canvas id="nhInspectCanvas" aria-label="Prévia 3D do equipamento. Arraste para girar."></canvas><img id="nhModelFallback" alt="Prévia do personagem" hidden><div id="nhWeaponFallback" aria-hidden="true" hidden></div><p id="nhViewStatus" class="nh-view-status" role="status"></p></div><p id="nhGestureHint" class="nh-gesture" hidden>Arraste para girar</p></div><div><h3 id="nhInspectTitle" class="notr"></h3><p id="nhInspectDetail" class="nh-detail"></p><div id="nhChoices" class="nh-picks" role="group" aria-label="Selecionar equipamento"></div><div class="nh-apply"><button id="nhEquip" type="button">Equipar</button><button id="nhSkins" type="button">Skins</button></div><p id="nhEquipStatus" role="status"></p></div></div>
+<div class="nh-ins-grid"><div><div class="nh-view"><canvas id="nhInspectCanvas" aria-label="Prévia 3D do equipamento. Arraste para girar."></canvas><img id="nhModelFallback" alt="Prévia do personagem" hidden><div id="nhWeaponFallback" aria-hidden="true" hidden></div><p id="nhViewStatus" class="nh-view-status" role="status"></p></div><p id="nhGestureHint" class="nh-gesture" hidden>Arraste para girar</p></div><div><h3 id="nhInspectTitle"></h3><p id="nhInspectDetail" class="nh-detail"></p><div id="nhChoices" class="nh-picks" role="group" aria-label="Selecionar equipamento"></div><div class="nh-apply"><button id="nhEquip" type="button">Equipar</button><button id="nhSkins" type="button">Skins</button></div><p id="nhEquipStatus" role="status"></p></div></div>
 </dialog>
 <dialog id="nhFeedbackDialog" aria-labelledby="nhFeedbackTitle">
   <div class="nh-settings-head"><h2 id="nhFeedbackTitle">Áudio e vibração</h2><button id="nhFeedbackClose" type="button" aria-label="Fechar">×</button></div>
@@ -864,7 +866,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 <p id="refCount" hidden></p><div class="refbar" id="refBarW" hidden><i id="refBar"></i></div>
 <button id="bRefWa" type="button">Enviar convite no WhatsApp</button></div></div>
 <div id="mapSheet" role="dialog" aria-label="Escolha o mapa"><div><h2>Escolha o mapa</h2><div id="lvlPick" class="options" role="group" aria-label="Dificuldade dos robôs"><button type="button" data-l="0">Fácil</button><button type="button" data-l="1">Normal</button><button type="button" data-l="2">Difícil</button></div><div id="mpickSolo" class="options mpick" role="group" aria-label="Mapa"></div><button id="mapCancel">Voltar</button></div></div>
-<div id="tutSheet" role="dialog" aria-label="Ajuda e ajustes"><div><div class="th"><h2>Ajuda e ajustes</h2><button class="tx" id="tutClose" type="button" aria-label="Fechar">×</button></div>
+<div id="tutSheet" role="dialog" aria-label="Ajuda e ajustes"><div><div class="th"><h2>Ajuda e ajustes</h2><div class="tutL notr" role="group" hidden></div><button class="tx" id="tutClose" type="button" aria-label="Fechar">×</button></div>
 <div id="tutTabs" role="tablist" aria-label="Ajuda e ajustes"><button type="button" role="tab" data-p="set">Ajustes</button><button type="button" role="tab" data-p="vid">Tutoriais em vídeo</button><button type="button" role="tab" data-p="how">Como jogar</button><button type="button" role="tab" data-p="cred">Créditos 3D</button></div>
 <div class="tutPane" data-p="set"><div class="tutSet">
 <button id="nhFeedbackOpen" type="button" aria-haspopup="dialog" aria-controls="nhFeedbackDialog"><span>Áudio e vibração</span><strong aria-hidden="true">›</strong></button>
@@ -875,9 +877,9 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 </div>
 <a id="nhAndroidDownload" href="downloads/NEEWHONOR-Android-0.1.0-beta.apk" download="NEEWHONOR-Android-0.1.0-beta.apk" hidden><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></svg><span><b>Baixar app para Android</b><small>APK beta · ambiente de testes</small></span></a>
 <p id="paidWeek" class="paidweek" hidden></p></div>
-<div class="tutPane" data-p="vid"><div id="tutList"></div></div><div class="tutPane" data-p="how"><p id="tutTxt"></p></div>
+<div class="tutPane" data-p="vid"><div id="tutList" class="notr"></div></div><div class="tutPane" data-p="how"><p id="tutTxt"></p></div>
 <div class="tutPane" data-p="cred"><p class="cred">Créditos 3D (licença <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener" style="color:inherit">CC BY 4.0</a>, Sketchfab): “Modern Sniper Rifle | Free Lowpoly” por Vlasov Daniil · “Low Poly MPXSD” por samanthacford · “Q Honey Badger [remake!]” por Andruxa-snajper. Fab: “M4 - FPS Weapon Animations Pack FREE” por BarcodeGames. Voz feminina: 11linda, Freesound (<a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener" style="color:inherit">CC BY 3.0</a>). Som 3D: Steam® Audio, © Valve Corporation.</p></div></div></div>
-<div id="tutPlay" role="dialog" aria-label="Tutorial"><button class="tx" id="tutX" type="button" aria-label="Fechar">×</button><video id="tutVid" controls playsinline preload="metadata"></video><button class="tn" id="tutNext" type="button">Próximo tutorial</button></div>
+<div id="tutPlay" role="dialog" aria-label="Tutorial"><div class="tutL notr" role="group"></div><button class="tx" id="tutX" type="button" aria-label="Fechar">×</button><video id="tutVid" controls playsinline preload="metadata"></video><button class="tn" id="tutNext" type="button">Próximo tutorial</button></div>
 <div class="nh" id="instSheet" role="dialog" aria-modal="true" aria-labelledby="instT"><div>
 <div class="inE"><div class="ih"><img src="icons/icon-192.png" alt=""><div><small>Neewhonor no seu celular</small><h2 id="instT">Instale o app</h2></div></div>
 <p class="best">Melhor experiência com o app instalado.</p>
@@ -995,7 +997,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
   </div>
 </section>
 
-<script src="i18n.js?v=fit39"></script>
+<script src="i18n.js?v=fit40"></script>
 <script src="ar-calibration.js"></script>
 <script src="holo.js"></script>
 <script src="clip.js?v=4"></script>
@@ -1212,14 +1214,32 @@ function nhModal(t,txt,cta='Entendi',yes=null){const d=$('nhDlg');d.querySelecto
   $('nhOk').onclick=()=>{d.close();yes&&yes()};$('nhClose').onclick=()=>d.close();d.showModal()}
 let toastT=0;function nhToast(t){$('nhToast').textContent=t;clearTimeout(toastT);toastT=setTimeout(()=>$('nhToast').textContent='',3000)}
 /* ajuda, ajustes e tutoriais em vídeo (botão ?) */
-const TUTS=[['01-jogar-agora','Jogue agora','Sua primeira partida'],['02-perfil','Crie seu perfil','Apelido, cidade e cor do perfil'],['03-criar-sala','Crie uma sala','Código, WhatsApp e regras da partida'],['04-modo-camera','Modo câmera','Realidade aumentada: mire em pessoas'],['05-arena-3d','Arena 3D','Controles, posturas e pulo'],['06-aposta','Desafio com NeewCoins','X1 valendo NeewCoins, do pote ao prêmio']];
-const TUT_DUR={'01-jogar-agora':'0:51','02-perfil':'0:47','03-criar-sala':'1:03','04-modo-camera':'1:13','05-arena-3d':'1:03','06-aposta':'1:08'};let tutI=-1;
+/* vídeos em assets/tutoriais/<idioma>/<nome>.mp4; os três idiomas têm os mesmos tempos, então trocar de idioma continua do mesmo ponto */
+const TUTS=[['01-conta','0:00',['Crie sua conta','Create your account','Crea tu cuenta'],['Apelido, código e perfil','Nickname, code and profile','Apodo, código y perfil']],
+['02-iphone','0:00',['Instale no iPhone','Install on iPhone','Instala en el iPhone'],['Pelo Safari, em cinco passos','With Safari, in five steps','Con Safari, en cinco pasos']],
+['03-controles','0:00',['Controles da partida','Match controls','Controles de la partida'],['Celular e computador','Phone and computer','Celular y computadora']],
+['04-treino','0:00',['Treino Online','Online Training','Entrenamiento Online'],['Grátis, com mapas e níveis','Free, with maps and levels','Gratis, con mapas y niveles']],
+['05-camera','0:00',['Câmera do celular','Phone camera','Cámara del celular'],['Com amigos ou sozinho','With friends or alone','Con amigos o solo']],
+['06-desafio','0:00',['Desafio com NC','NC Challenge','Desafío con NC'],['Sala privada, de 1x1 a 5x5','Private room, 1v1 to 5v5','Sala privada, de 1x1 a 5x5']],
+['07-arena','0:00',['Arena pública','Public arena','Arena pública'],['Que vença o melhor','May the best win','Que gane el mejor']],
+['08-extracao','0:00',['Extração','Extraction','Extracción'],['Saia com os seus NC','Leave with your NC','Sal con tus NC']],
+['09-carteira','0:00',['Carteira','Wallet','Cartera'],['Comprar, verificar e sacar','Buy, verify and withdraw','Comprar, verificar y retirar']],
+['10-indique','0:00',['Indique e Ganhe','Refer and Earn','Invita y Gana'],['Programa de afiliados','Affiliate programme','Programa de afiliados']],
+['11-evolucao','0:00',['Ranking, passe e skins','Ranking, pass and skins','Ranking, pase y skins'],['Equipamento, missões e prêmios','Gear, missions and rewards','Equipo, misiones y premios']],
+['12-ajustes','0:00',['Ajustes','Settings','Ajustes'],['Idioma, controles, mira e som','Language, controls, aim and sound','Idioma, controles, mira y sonido']]];
+const TUT_L=['pt','en','es'];let tutI=-1,tutLang=null,tutAt=0;const tutL=()=>tutLang||window.NHI18N?.lang||'pt',tutT=a=>a[TUT_L.indexOf(window.NHI18N?.lang)]||a[0],tutSrc=(k,x)=>`assets/tutoriais/${tutL()}/${k}.${x}?v=1`;
 $('tutTxt').textContent='Aponte a câmera para o adversário e atire. Na sala, escolha a cor da camiseta dos outros jogadores. Todos devem confirmar antes de jogar. Use camisetas de cores diferentes e boa iluminação.\n\nCrie uma sala e mande o código, ou entre com o código de um amigo. De 2 a 10 jogadores.\n\nArena 3D: jogue sem câmera, num mapa virtual. Dedo esquerdo anda, dedo direito mira (arrastar o FOGO também mira). No computador: WASD, mouse e clique; Q e E viram a câmera; 1 a 6 ou a roda do mouse trocam a arma.';
-function tutOpen(){$('tutList').innerHTML=TUTS.map(([k,t,d],i)=>`<button type="button" data-i="${i}"><img src="assets/tutoriais/${k}.jpg" alt="" loading="lazy"><span><b>${i+1}. ${t}</b><small>${d}</small></span><em>${TUT_DUR[k]||''}</em></button>`).join('');tutTab('set');$('tutSheet').classList.add('on')}
-function tutTab(k){for(const b of $('tutTabs').children)b.setAttribute('aria-selected',b.dataset.p===k);document.querySelectorAll('#tutSheet .tutPane').forEach(d=>d.hidden=d.dataset.p!==k)}
+function tutDraw(){$('tutList').innerHTML=TUTS.map(([k,time,t,d],i)=>`<button type="button" data-i="${i}"><span class="tp"><img src="${tutSrc(k,'jpg')}" alt="" loading="lazy" width="320" height="180"><em>${time}</em></span><span><b>${i+1}. ${tutT(t)}</b><small>${tutT(d)}</small></span></button>`).join('');
+  document.querySelectorAll('.tutL').forEach(n=>{n.setAttribute('aria-label',tutT(['Idioma dos vídeos','Video language','Idioma de los videos']));for(const b of n.children)b.setAttribute('aria-pressed',b.dataset.v===tutL())})}
+function tutOpen(){tutDraw();tutTab('set');$('tutSheet').classList.add('on')}
+document.querySelectorAll('.tutL').forEach(n=>{n.innerHTML=[['pt','Português'],['en','English'],['es','Español']].map(([k,t])=>`<button type="button" data-v="${k}" aria-label="${t}">${k.toUpperCase()}</button>`).join('');n.onclick=e=>{const b=e.target.closest('[data-v]');if(b&&b.dataset.v!==tutL()){tutLang=b.dataset.v;tutDraw();tutSwap()}}});
+addEventListener('nhlang',()=>{tutLang=null;tutDraw();tutSwap()}); // mudou o idioma do jogo: os vídeos acompanham
+function tutSwap(){if(tutI<0||!$('tutPlay').classList.contains('on'))return;const v=$('tutVid');$('tutNext').classList.remove('on');tutLoad(v.readyState?v.currentTime:tutAt,!v.paused)}
+function tutLoad(at,run){const v=$('tutVid'),k=TUTS[tutI][0];v.poster=tutSrc(k,'jpg');v.src=tutSrc(k,'mp4');tutAt=at;v.onloadedmetadata=()=>{if(tutAt)v.currentTime=tutAt};if(run)v.play().catch(()=>{})}
+function tutTab(k){for(const b of $('tutTabs').children)b.setAttribute('aria-selected',b.dataset.p===k);document.querySelectorAll('#tutSheet .tutPane').forEach(d=>d.hidden=d.dataset.p!==k);document.querySelector('#tutSheet .tutL').hidden=k!=='vid'}
 $('tutTabs').onclick=e=>{const b=e.target.closest('[data-p]');if(b)tutTab(b.dataset.p)};
-function tutPlay(i){tutI=i;const v=$('tutVid');v.src='assets/tutoriais/'+TUTS[i][0]+'.mp4';v.poster='assets/tutoriais/'+TUTS[i][0]+'.jpg';$('tutNext').classList.remove('on');$('tutPlay').classList.add('on');v.play().catch(()=>{})}
-function tutStop(){const v=$('tutVid');v.pause();v.removeAttribute('src');v.load();$('tutPlay').classList.remove('on')}
+function tutPlay(i){tutI=i;$('tutNext').classList.remove('on');$('tutPlay').classList.add('on');tutLoad(0,true)}
+function tutStop(){const v=$('tutVid');v.pause();v.removeAttribute('src');v.load();$('tutPlay').classList.remove('on');tutI=-1}
 document.querySelectorAll('.ajuda').forEach(b=>{if(!b.id)b.onclick=tutOpen});
 $('tutClose').onclick=()=>$('tutSheet').classList.remove('on');
 $('tutSheet').addEventListener('click',e=>{if(e.target.id==='tutSheet'){$('tutSheet').classList.remove('on');return}const b=e.target.closest('[data-i]');if(b)tutPlay(+b.dataset.i)});
