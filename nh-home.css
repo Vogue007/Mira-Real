@@ -107,3 +107,6 @@
 #joinDlg #bJoin{min-height:50px;transition:background-color .2s,color .2s}#joinForm:valid #bJoin{border-color:#ffe09a;background:linear-gradient(100deg,#ffdf89,#ffb632);color:#161308}#joinDlg #bJoin:disabled{opacity:.6}
 #joinDlg #menuErr{grid-column:1/-1;margin:0;font-size:14px;line-height:1.35}#menuErr:empty{display:none}
 @media (max-height:300px){#joinDlg{margin-top:4px;padding:4px 14px 10px}#joinDlg h2{font-size:22px}}
+
+/* Club 18+ (só quando ligado no config.js) */
+#menu.comClub .lbTwo{grid-template-columns:1fr 1.25fr 1fr}#menu.comClub .lbTwo button{gap:clamp(5px,9*var(--u),14px);padding:0 calc(6*var(--u));font-size:clamp(12px,18*var(--u),26px)}#menu #bClub:not([hidden]){position:relative;isolation:isolate;border:0;border-radius:0;box-shadow:none;background:#c9963c;clip-path:polygon(0 0,100% 0,100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,0 100%);display:flex;align-items:center;justify-content:center;color:#ffe3a6}#menu #bClub::before{content:"";position:absolute;inset:1px;z-index:-1;clip-path:inherit;background:linear-gradient(135deg,#3a2912,#1a1310)}

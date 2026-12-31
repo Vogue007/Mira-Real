@@ -50,3 +50,9 @@ Gravações reais do Freesound, obtidas pela coleção FSD50K. Alterações em t
 - Cartas e artes das 24 skins: coleção enviada pelo dono do projeto (dezembro de 2026). As camadas da holografia saem delas (`tools/skins/camadas.py`).
 - Desenhos das pinturas nas armas (`assets/skins/pintura/NN.webp`): gerados por código neste projeto (`tools/skins/padroes.py`). Os decalques `_d` das skins 13, 17, 18, 19, 20, 21 e 22 são recortes dessas mesmas artes; os da 23 e da 24 são desenhados por código.
 - Letras impressas nas cartas: Barlow Condensed e DM Sans (SIL OFL 1.1).
+
+Club 18+ (pasta `club/`):
+- Texturas de madeira, couro, concreto e metal, céu e plantas: **Poly Haven** (https://polyhaven.com), licença CC0: wood_planks, black_painted_planks, oak_wood_planks, brown_leather, brushed_concrete_03, box_profile_metal_sheet, the_sky_is_on_fire, pachira_aquatica_01, anthurium_botany_01. O mármore preto foi gerado por código.
+- DJ, atendente, frequentadores e movimentos capturados: **Microsoft Rocketbox Avatar Library**, Copyright (c) 2020 Microsoft, licença MIT (texto em licenses/microsoft-rocketbox.txt), via `codepawl/rocketbox-*-glb` no Hugging Face. Alterações: malhas e texturas reduzidas, movimentos adaptados aos operadores do jogo.
+- `club/vendor/mediasoup-client.js` (voz): **mediasoup-client**, licença ISC (texto em licenses/mediasoup-client.txt).
+- Salão, luz pré-calculada e a música `set-teste.mp3` foram feitos para o jogo (veja `tools/club`).

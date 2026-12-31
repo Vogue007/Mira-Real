@@ -1,0 +1,10 @@
+// Plantas do Poly Haven (CC0) em versão leve. Uso: node plantas.mjs <pasta mod> <saida.glb>
+import { createRequire } from 'node:module'; const req = createRequire(process.env.MODULOS || import.meta.url), imp = n => import(req.resolve(n));
+const { NodeIO } = await imp('@gltf-transform/core'), { ALL_EXTENSIONS } = await imp('@gltf-transform/extensions'), F = await imp('@gltf-transform/functions'), { MeshoptDecoder, MeshoptEncoder, MeshoptSimplifier } = await imp('meshoptimizer'), sharp = (await imp('sharp')).default; await MeshoptEncoder.ready; await MeshoptSimplifier.ready;
+const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder, 'meshopt.encoder': MeshoptEncoder }), [src, out] = process.argv.slice(2);
+const main = await io.read(`${src}/pachira_aquatica_01/pachira_aquatica_01.gltf`), keep = { pachira_aquatica_01: ['_d', '_c'], anthurium_botany_01: ['_a', '_b'] };
+F.mergeDocuments(main, await io.read(`${src}/anthurium_botany_01/anthurium_botany_01.gltf`)); const r = main.getRoot(); console.log(r.listNodes().map(n => n.getName() + ':' + (n.getMesh()?.listPrimitives().reduce((s, p) => s + p.getIndices().getCount() / 3, 0) || 0)).join(' '));
+for (const n of r.listNodes()) { const k = Object.keys(keep).find(k => n.getName().startsWith(k)); if (n.getMesh() && !(k && keep[k].some(s => n.getName().endsWith(s)))) n.dispose(); else n.setTranslation([0, 0, 0]); }
+const b = r.listBuffers()[0]; r.listAccessors().forEach(a => a.setBuffer(b)); r.listBuffers().slice(1).forEach(x => x.dispose());
+await main.transform(F.prune(), F.weld(), F.simplify({ simplifier: MeshoptSimplifier, ratio: .5, error: .01 }), F.unpartition(), F.textureCompress({ encoder: sharp, targetFormat: 'webp', resize: [512, 512], quality: 82 }), F.meshopt({ encoder: MeshoptEncoder })); await io.write(out, main);
+console.log(r.listNodes().map(n => n.getName() + ':' + (n.getMesh()?.listPrimitives().reduce((s, p) => s + p.getIndices().getCount() / 3, 0) || 0)).join(' '), r.listMaterials().map(m => m.getName() + m.getAlphaMode()));
