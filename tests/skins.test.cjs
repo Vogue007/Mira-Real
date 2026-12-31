@@ -12,3 +12,10 @@ for (const f of ['skins-catalog.js', 'skins-ui.js', 'skin-viewer.js', 'weapon-pa
 assert(html.indexOf('skins-catalog.js') < html.indexOf('skins-ui.js')); assert.match(html, /W\.skinEquip\(i\.code\|\|null\)/); assert.match(html, /W\.skinBuy\(i\.code\)/);
 assert(!/skinEquip|skinBuy|setSkin/.test(ui), 'a tela não equipa nem compra por conta própria'); for (const s of S) assert(i18n.includes(s.desc), 'tradução: ' + s.desc);
 console.log('PASS: 24 skins (códigos, arquivos, cache, traduções e regra do servidor)');
+// A skin de cada jogador aparece na arma dele para os outros
+{
+  const arena = read('arena.js'), peer = read('peer-paint.js'), sql = read('supabase/migrations/20261231060000_skins_of.sql');
+  assert(sw.includes("'peer-paint.js'")); assert.match(arena, /A\.paint = PEERPAINT\.of\(P\.name\)/); assert.match(arena, /paint: PEERPAINT\.sample/, 'a pintura precisa ser preparada no carregamento');
+  assert.match(arena, /!p\.npc && !ctx\.solo/, 'NPC não tem conta: não pergunta skin'); assert.match(read('wallet.js'), /rpc\('skins_of'/); assert.match(sql, /revoke all[^;]*from public, anon/);
+  const v = new Set([peer, read('vm3d.js'), read('lobby-hero.js'), read('skin-viewer.js')].map(t => t.match(/weapon-paint\.js(\?v=\d+)/)[1])); assert.equal(v.size, 1, 'weapon-paint.js com versões diferentes');
+}

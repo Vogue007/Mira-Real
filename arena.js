@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/meshopt_decoder.module.js';
 import { MAPS, MAP_KEYS, boxGeo } from './maps.js?v=14';
+import * as PEERPAINT from './peer-paint.js?v=1';
 import { prepare as prepareLight, detail } from './light-models.js?v=2';
 import { FX } from './combat-fx.js?v=1';
 import { HEAL } from './heal-fx.js?v=1';
@@ -417,14 +418,18 @@ function poseAvatar(A, st) { // agachado: corpo encolhido; deitado: corpo no ch�
   A.tag.position.y = [2.05, 1.55, .85, 1.35][st] || 2.05;
 }
 function setAvatarGun(A, k) {
-  if (A.wp === k && A.gun) return; // sem arma ainda (modelo não carregou): tenta de novo no próximo quadro
+  if (A.wp === k && A.gun) { if (A.painted !== (A.paint || null)) paintGun(A); return; } // sem arma ainda (modelo não carregou): tenta de novo no próximo quadro
   const pist = k === 'pistol' || k === 'mpistol'; const g = V.gunClone && V.gunClone(k); if (!g) return;
   if (A.gun) A.gunAt.remove(A.gun); A.wp = k; const s = pist ? 1.35 : 1.25; g.scale.setScalar(s); A.gunS = s;
   if (A.bones) { const R = (GRIP[k] || GRIP.pistol).R; g.position.set(-R[0] * s, -R[1] * s, -R[2] * s); } // o cabo fica na origem (na mão)
   else if (!pist) g.position.z = .12;
   // material próprio dos personagens (não divide com a arma em primeira pessoa, que usa outra cena e outras luzes)
   g.traverse(o => { if (o.isMesh) { o.frustumCulled = false; o.castShadow = true; o.visible = true; if (o.material) o.material = Array.isArray(o.material) ? o.material.map(gunMat) : gunMat(o.material); } });
-  A.gun = g; A.gunAt.add(g);
+  A.gun = g; A.gunAt.add(g); A.painted = null; if (A.paint) paintGun(A);
+}
+// Pintura (skin) do dono da arma. A.paint vem de peer-paint.js; null é a arma de fábrica.
+function paintGun(A) {
+  const P = A.painted = A.paint || null; A.gun.traverse(o => { if (!o.isMesh || Array.isArray(o.material)) return; const base = o.factory ||= o.material; o.material = P && V.paintCopy ? V.paintCopy(o, base, A.wp, P) : base; });
 }
 const GUN_MATS = new WeakMap();
 function gunMat(m) { let c = GUN_MATS.get(m); if (!c) { c = m.clone(); c.transparent = false; c.opacity = 1; c.depthTest = true; c.depthWrite = true; c.side = THREE.DoubleSide; if (c.transmission || c.userData.glass) { c.transmission = 0; c.color.set(0x1b2a33); c.roughness = .15; } c.needsUpdate = true; GUN_MATS.set(m, c); } return c; } // lente da luneta sem vidro de verdade: com ele, um fuzil à vista fazia o mapa inteiro ser desenhado duas vezes por quadro
@@ -730,7 +735,7 @@ function peer(id) {
   const A = makeAvatar(p, ally); setAvatarGun(A, 'pistol'); scene.add(A.root); if (ctx.link || ctx.field) A.root.traverse(o => { if (o.isMesh) o.castShadow = false; });
   const sp = spawnFor(p, roomPlayers());
   P = { A, s: [{ t: performance.now() - 200, x: sp.x, z: sp.z, y: sp.yaw, q: 0, w: 0, h: 0, st: 0 }], cur: { x: sp.x, z: sp.z, y: WORLD ? groundAt(sp.x, sp.z, 20) : 0 }, fall: 0, speed: 0 };
-  P.key = id; peers.set(id, P); return P;
+  P.key = id; P.name = !p.npc && !ctx.solo ? p.name : ''; if (P.name) PEERPAINT.ask(P.name); peers.set(id, P); return P;
 }
 // Quando alguém volta para o treino, os NPCs que tinham caído voltam juntos: até 11 bonecos novos na mesma mensagem.
 // No meio da partida nasce um por quadro; os outros esperam a próxima mensagem do servidor (0,05 s), e a imagem não para.
@@ -784,7 +789,7 @@ function stepPeers(dt) {
       const zoom = ctx.zoom() || 1, far = dist / zoom, n = P.det === 0 ? (far > 9 ? 1 : 0) : far < 7 ? 0 : P.det === 2 ? (far < 30 ? 1 : 2) : far > 34 ? 2 : 1;
       if (n !== P.det || A.gun !== P.detGun) { P.det = n; P.detGun = A.gun; detail(A.model, n); detail(A.gun, Math.max(1, n)); }
       P.lag = (P.lag || 0) + dt; if (ctx.isAlive(id) && (!A.root.visible || P.lag < (far > 45 ? .1 : far > 20 ? .045 : 0))) continue; }
-    const step = ctx.link ? Math.min(.2, P.lag) : dt; P.lag = 0; poseAvatar(A, ctx.isAlive(id) ? S.st | 0 : 0); A.up.rotation.x = S.q * .7; A.aimQ = S.q; if (!A.legs && !A.bones) A.gunAt.rotation.x = S.q; setAvatarGun(A, WKEYS[S.w] || 'pistol');
+    const step = ctx.link ? Math.min(.2, P.lag) : dt; P.lag = 0; poseAvatar(A, ctx.isAlive(id) ? S.st | 0 : 0); A.up.rotation.x = S.q * .7; A.aimQ = S.q; if (!A.legs && !A.bones) A.gunAt.rotation.x = S.q; A.paint = PEERPAINT.of(P.name); setAvatarGun(A, WKEYS[S.w] || 'pistol');
     const alive = ctx.isAlive(id);
     if (!alive) { if (!charDie(A, step)) { P.fall = Math.min(1, P.fall + dt * 2.5); A.root.rotation.x = -P.fall * Math.PI / 2; } A.tag.visible = false; }
     else { P.fall = 0; A.root.rotation.x = 0; A.tag.visible = ctx.link ? ctx.link.tag(A.tag, id) : true; charRevive(A); walkAnim(A, P.speed / (SPEED * STANCE[S.st | 0].sp), step); }
@@ -1054,7 +1059,7 @@ async function warm() {
     if (warmed) { warmed.visible = true; scene.add(warmed); } else {
       const g = warmed = new THREE.Group();
       for (const k in CHARS) { const A = makeAvatar({ name: '', color: '#fff', char: k }, false); if (ctx.link) A.tag.material.fog = A.tag.material.toneMapped = false; g.add(A.root); } // a etiqueta igual à do jogo (coin-fx.js): o primeiro adversário à vista não para a imagem
-      for (const k of WKEYS) { const h = { gunAt: new THREE.Group() }; setAvatarGun(h, k); if (h.gun) { await prepareLight(h.gun); g.add(h.gunAt); } await wait(); }
+      for (const k of WKEYS) { const h = { gunAt: new THREE.Group() }; setAvatarGun(h, k); if (h.gun) { await prepareLight(h.gun); g.add(h.gunAt); } const s = { gunAt: new THREE.Group(), paint: PEERPAINT.sample }; setAvatarGun(s, k); if (s.gun) g.add(s.gunAt); await wait(); } // com e sem pintura: a primeira skin que aparece na partida não para a imagem
       const n = V.nadeClone(); if (n) g.add(n); if (V.makeLoot) g.add(V.makeLoot('warm')); if ((ctx.link || ctx.field)?.canHeal) g.add(HEAL.sample());
       const TX = V.fxTex(); if (TX) for (const k of ['smoke', 'spark']) g.add(new THREE.Sprite(new THREE.SpriteMaterial({ map: TX[k], transparent: true, depthWrite: false, blending: k === 'smoke' ? THREE.NormalBlending : THREE.AdditiveBlending })));
       g.add(new THREE.Mesh(new THREE.CylinderGeometry(.006, .012, 1, 5, 1, true), tracerMat()), new THREE.Mesh(new THREE.PlaneGeometry(.09, .09), new THREE.MeshBasicMaterial({ map: TEX.hole, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 })));
@@ -1084,6 +1089,7 @@ async function start(c) {
   for (const p of players) if (p.id !== myId()) peer(p.id);
   if (ctx.solo) makeDummies();
   lastSent = null; sendT = 0; pushHist(myId(), me.x, me.z);
+  await PEERPAINT.settle(2500); // as skins de quem já está na arena chegam ainda na tela de carregamento
   if (ctx.link || ctx.field) await warm();
   resetPace(lite); V.setGyro(false); V.setWorld(render); on = true; window.S3D?.walls((o, d, L) => rayMap(o, d, L).t);
   if (!ctx.solo) ctx.pub({ t: 's', i: myId(), p: [+me.x.toFixed(2), +me.z.toFixed(2)], y: +me.yaw.toFixed(2), q: 0, w: Math.max(0, WKEYS.indexOf(ctx.wp())) });

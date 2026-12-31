@@ -2,7 +2,7 @@
 // Entra andando uma vez, para em prontidão e só desenha enquanto o lobby está à vista. Nada aqui passa para a partida.
 import * as THREE from 'three';
 import { clone } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/utils/SkeletonUtils.js';
-import * as PAINT from './weapon-paint.js?v=1';
+import * as PAINT from './weapon-paint.js?v=2';
 import { read, pose } from './lobby-pose.js?v=1';
 
 const GUNS = { pistol: ['pistol.glb?v=2', .26], rifle: ['arms_m4.glb', .72], sniper: ['rifle.glb', .72], mpistol: ['mpistol.glb', .21], smg: ['smg.glb', .58], carbine: ['carbine.glb', .6] };

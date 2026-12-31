@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/meshopt_decoder.module.js';
 import { RoomEnvironment } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/environments/RoomEnvironment.js';
-import * as PAINT from './weapon-paint.js?v=1';
+import * as PAINT from './weapon-paint.js?v=2';
 const GUNS = { pistol: ['pistol.glb?v=2', .26], rifle: ['arms_m4.glb', .72], sniper: ['rifle.glb', .72], mpistol: ['mpistol.glb', .21], smg: ['smg.glb', .58], carbine: ['carbine.glb', .6] };
 const BASE = new URL('./models/', import.meta.url).href;
 
