@@ -11,6 +11,11 @@
   const reduce = matchMedia('(prefers-reduced-motion:reduce)');
   const still = () => reduce.matches || !(window.SKINSUI && SKINSUI.fx()); // a chave "Holografia" da aba Skins vale aqui também
   const bar = (v, max, name) => `<div class="tmBar" role="progressbar" aria-label="${name}" aria-valuemin="0" aria-valuemax="${max}" aria-valuenow="${v}"><i style="transform:scaleX(${max > 0 ? Math.max(0, Math.min(1, v / max)) : 0})"></i></div>`;
+  // no servidor o dia vira à 0h UTC e a semana na segunda, 0h UTC; aqui aparecem no relógio de quem joga (em Brasília, 21:00 e domingo, 21:00)
+  const DAY = 864e5, next = (every, from = 0) => new Date(Math.ceil((Date.now() + 1 - from) / every) * every + from);
+  const hour = d => d.toLocaleTimeString(loc(), { hour: '2-digit', minute: '2-digit' });
+  const reset = () => `<span class="notr">${hour(next(DAY))}</span>`;
+  const weekly = () => { const d = next(7 * DAY, 4 * DAY); return `<span>Reinicia toda semana:</span> <span class="notr">${d.toLocaleDateString(loc(), { weekday: 'long' })}, ${hour(d)}</span>`; }; // 05/01/1970 foi segunda
   const notice = (h, body, art = 'cup') => `<div class="tmEmpty">${art === 'pin' ? PIN : `<img src="${P + art}.webp" alt="">`}<h2>${h}</h2>${body}</div>`;
   const loading = tab => `<div class="tmLoad ${tab}" role="status"><span>Carregando…</span><i></i><i></i><i></i></div>`;
 
@@ -30,7 +35,7 @@
   function rank(box, d, X) {
     const rows = d.rows || [], city = X.scope === 'city', mine = d.me || rows.find(r => r.me), top = rows.slice(0, 3), rest = rows.slice(3), lead = rows[0];
     const seg = `<div class="tmSeg" role="group" aria-label="Ranking da semana"><button type="button" data-s="br" aria-pressed="${!city}">Brasil</button><button type="button" data-s="city" aria-pressed="${city}">Minha cidade</button></div>`;
-    const head = `<div class="tmHd"><h2>Ranking semanal${city && d.city ? ` <small class="notr">${esc(d.city)}</small>` : ''}</h2>${seg}</div>`, foot = `<p class="tmFt">${CLOCK}<span>Reinicia toda segunda-feira</span></p>`;
+    const head = `<div class="tmHd"><h2>Ranking semanal${city && d.city ? ` <small class="notr">${esc(d.city)}</small>` : ''}</h2>${seg}</div>`, foot = `<p class="tmFt">${CLOCK}<span>${weekly()}</span></p>`;
     if (city && !d.city) { box.innerHTML = head + `<div class="tmFill">${notice('Minha cidade', '<p>Coloque sua cidade no perfil (Editar) para ver o ranking dela.</p><div class="tmActs"><button type="button" class="tmBtn hot" data-a="city">Editar perfil</button><button type="button" class="tmBtn" data-s="br">Voltar ao Brasil</button></div>', 'pin')}</div>` + foot; return; }
     // o operador e a foto só são conhecidos neste aparelho: os outros aparecem com a silhueta e a inicial
     const card = p => { const m = Math.min(3, p.pos), n = Array.from(p.nick || 'Jogador');
@@ -54,8 +59,6 @@
   const mart = id => MART.find(a => a[0].test(id)) || [0, 'm1', ''];
   const coin = v => `<b class="nxv"><img src="${P}nx.webp" alt=""><span class="notr">+${nx(v)} NX</span></b>`;
   const mst = x => x.claimed ? ['ok', 'Prêmio recebido'] : x.prog >= x.goal ? ['go', 'Concluída'] : ['', 'Em andamento'];
-  // o dia das missões vira à 0h UTC no servidor (current_date); aqui aparece no relógio de quem joga (21:00 em Brasília)
-  const reset = () => `<span class="notr">${new Date(Math.ceil((Date.now() + 1) / 864e5) * 864e5).toLocaleTimeString(loc(), { hour: '2-digit', minute: '2-digit' })}</span>`;
   function miss(box, m, tourn) {
     const done = m.filter(x => x.prog >= x.goal).length, sum = m.reduce((a, x) => a + Number(x.reward || 0), 0);
     box.innerHTML = `<div class="tmHd ms"><h2>Missões de hoje</h2><p class="n"><span class="notr">${done} / ${m.length}</span> <span>concluídas</span></p><p class="rn">${CLOCK}<span><span>Renovam às</span> ${reset()}</span></p></div><div class="tmMs">` + m.map((x, i) => { const [c, t] = mst(x);
@@ -111,7 +114,7 @@ ${d.premium ? `<p class="own">${CROWN}<span>Passe premium ativo</span></p>` : `<
       $(dlg, '.x').onclick = () => dlg.close(); dlg.addEventListener('click', e => { if (e.target === dlg) { const b = dlg.getBoundingClientRect(); if (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom) dlg.close(); } }); dlg.addEventListener('close', () => $(dlg, '.bd').replaceChildren()); }
     dlg.className = cls; $(dlg, 'h2').textContent = title; $(dlg, '.bd').innerHTML = html; if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0; return dlg;
   }
-  const how = () => sheet('Como pontuar', row('Partida online', '<span class="notr">+5</span> <span>pontos</span>') + row('Vitória', '<span class="notr">+30</span> <span>pontos</span>') + row('Cada abate', '<span class="notr">+10</span> <span>pontos</span>') + '<p>O ranking reinicia toda segunda-feira. Os mesmos pontos valem como XP no passe.</p>');
+  const how = () => sheet('Como pontuar', row('Partida online', '<span class="notr">+5</span> <span>pontos</span>') + row('Vitória', '<span class="notr">+30</span> <span>pontos</span>') + row('Cada abate', '<span class="notr">+10</span> <span>pontos</span>') + '<p>' + weekly() + '</p><p>Os mesmos pontos valem como XP no passe.</p>');
   const about = () => sheet('Sobre a temporada', row('NX', 'Munição e skins', 'ice') + row('XP', 'Progresso no passe') + row('NC', 'Moeda da carteira') + '<p>Jogue partidas online para subir no ranking, cumprir as missões do dia e avançar no passe.</p><p>NX não é NC: não pode ser sacado nem usado em desafios.</p>');
   window.SEASONUI = { rank, miss, pass, how, about, notice, loading, tournEmpty, tournBox, recenter() { at = null; } };
 })();
