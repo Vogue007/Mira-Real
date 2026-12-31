@@ -28,6 +28,22 @@ export async function load(code) {
   const S = entry(code); if (!S) return null;
   const [map, motif] = await Promise.all([tex(S.num, true), S.paint.motif ? tex(S.num + '_d') : blank]); return { S, map, motif };
 }
+// O mesmo desenho em tamanho pequeno, para a arma dos outros jogadores: de longe não se nota, ocupa pouca memória e entra no meio da partida sem travar a imagem.
+async function small(name, rep) {
+  const im = new Image(); im.src = DIR + name + '.webp'; await im.decode(); const c = document.createElement('canvas'); c.width = c.height = 256; c.getContext('2d').drawImage(im, 0, 0, 256, 256);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; if (rep) t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
+}
+export async function loadSmall(code) {
+  const S = entry(code); if (!S) return null;
+  const [map, motif] = await Promise.all([small(S.num, true), S.paint.motif ? small(S.num + '_d') : blank]); return { S, map, motif };
+}
+export const sample = () => ({ S: { code: '-', paint: { size: .3, rough: .5, metal: .5 } }, map: blank, motif: blank }); // só para preparar o programa da placa de vídeo no carregamento
+// Material pintado para a cópia de uma peça (src = peça da arma original, base = material da cópia). Um só para todos que usam a mesma skin.
+const others = new WeakMap();
+export function forCopy(src, base, key, P) {
+  const g = src.userData.orig || src.material; if (!paintable(src) || !g.map || g.transparent || SKIP.test(g.name || '')) return base;
+  if (!others.has(src)) others.set(src, new Map()); const all = others.get(src), id = P.S.code; if (!all.has(id)) all.set(id, material(base, src, key, P)); return all.get(id);
+}
 export function forget() { texs.clear(); } // larga os desenhos vistos na prévia; quem está usando algum fica com o seu
 // brilho médio da textura original: serve para manter arranhões e sombras sem escurecer a pintura
 const lums = new WeakMap();

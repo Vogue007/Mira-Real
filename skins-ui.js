@@ -83,7 +83,7 @@
     const one = shown().length < 2; $(dlg, '.pv').disabled = $(dlg, '.nx').disabled = one; if (keep) return;
     if (!arma) { turn++; viewer?.close(); viewer = null; card($(dlg, '.zCard'), s); return; }
     $(dlg, '.zCard').replaceChildren(); const my = ++turn, st = $(dlg, '.z3d p'); st.textContent = 'Carregando…';
-    try { const m = await import('./skin-viewer.js?v=1'); if (my !== turn) return; viewer = viewer || m.open($(dlg, 'canvas'), reduce.matches); await viewer.show(gun, s.code); if (my === turn) st.textContent = ''; }
+    try { const m = await import('./skin-viewer.js?v=2'); if (my !== turn) return; viewer = viewer || m.open($(dlg, 'canvas'), reduce.matches); await viewer.show(gun, s.code); if (my === turn) st.textContent = ''; }
     catch (e) { console.warn('[skins]', e); if (my === turn) st.textContent = 'Não consegui abrir a arma em 3D neste aparelho.'; }
   }
 

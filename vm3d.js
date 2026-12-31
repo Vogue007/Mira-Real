@@ -3,7 +3,7 @@
 // A página principal chama window.VM3.* e, a cada quadro, VM3.sync({...}).
 import * as THREE from 'three'; // mapeado no importmap da página
 import { FX } from './combat-fx.js?v=1';
-import * as PAINT from './weapon-paint.js?v=1';
+import * as PAINT from './weapon-paint.js?v=2';
 import { slim, mobile } from './slim-textures.js?v=1';
 import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/meshopt_decoder.module.js';
@@ -678,7 +678,8 @@ function resetCombatFX(){
 }
 
 // ================= Pinturas (skins) da arma em primeira pessoa =================
-// Só a arma do próprio jogador muda; cópias para outros bonecos usam o material original. Desenho e ajustes: weapon-paint.js e skins-catalog.js.
+// setSkin muda só a arma do próprio jogador. As cópias para outros bonecos nascem originais; a pintura de cada dono entra por paintCopy (arena.js). Desenho e ajustes: weapon-paint.js e skins-catalog.js.
+const copyOf = new WeakMap(); // peça da cópia -> peça da arma original
 let skinCode = null, skinP = null, skinReady = Promise.resolve();
 function applySkin() { for (const [k, m] of Object.entries(models)) PAINT.apply(m, k, skinP); }
 function setSkin(code) {
@@ -708,8 +709,8 @@ window.VM3 = {
   look(dYawDeg, dPitchDeg) { mot.lx += dYawDeg; mot.ly += dPitchDeg; }, walk(k) { st.walk = k; },
   gunClone(k) { const m = models[k]; if (!m) return null; const g = new THREE.Group(); g.rotation.y = m.rotation.y; const src = [], c = m.children[0].clone(); const rm = []; let i = 0;
     m.children[0].traverse(o => src.push(o)); // clone() copia userData como JSON: o material original só existe na peça de origem
-    c.traverse(o => { const from = src[i++]; if (o.isSkinnedMesh || o.userData.sleeve || o.name === 'Mag2') rm.push(o); else if (o.isMesh && from.userData.orig) o.material = from.userData.orig; }); rm.forEach(o => o.parent.remove(o)); g.add(c); return g; },
-  setSkin,
+    c.traverse(o => { const from = src[i++]; if (o.isSkinnedMesh || o.userData.sleeve || o.name === 'Mag2') rm.push(o); else if (o.isMesh) { copyOf.set(o, from); if (from.userData.orig) o.material = from.userData.orig; } }); rm.forEach(o => o.parent.remove(o)); g.add(c); return g; },
+  setSkin, paintCopy(o, base, k, P) { const from = copyOf.get(o); return from ? PAINT.forCopy(from, base, k, P) : base; },
   nadeClone() { return nadeModel ? nadeModel.clone() : null; }, makeLoot, animLoot, slim, fxTex() { return TX; },
   get renderer() { return renderer; }, get envMap() { return scene && scene.environment; }, hasOrient() { return W3.has; }, setZoom(z) { W3.zoom = z || 1; },
 };

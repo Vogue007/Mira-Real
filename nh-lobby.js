@@ -1,7 +1,7 @@
 /* Presentation only: existing licensed game assets, no combat, network or payment changes. */
 const api = window.NHLobbyBridge;
 const $ = id => document.getElementById(id);
-import { createHero } from './lobby-hero.js?v=1';
+import { createHero } from './lobby-hero.js?v=2';
 import { clone } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/utils/SkeletonUtils.js';
 const menu = $('menu'), dialog = $('nhInspect'), modes = $('quickModeDlg'), art = menu.querySelector('.art');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');

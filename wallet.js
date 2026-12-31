@@ -51,6 +51,7 @@ W.passInfo = () => rpc('pass_info');
 W.passBuy = () => after(rpc('pass_buy'));
 W.passClaim = (lvl, track) => after(rpc('pass_claim', { p_level: lvl, p_track: track }));
 W.skins = () => rpc('skins_info');
+W.skinsOf = nicks => rpc('skins_of', { p_nicks: nicks }); // skin equipada de quem está na mesma arena: { apelido: código }
 W.skinBuy = code => after(rpc('skin_buy', { p_code: code }));
 W.skinEquip = code => rpc('skin_equip', { p_code: code });
 W.tournList = () => rpc('tourn_list');
