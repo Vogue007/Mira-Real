@@ -50,6 +50,10 @@ for i in range(1,25):
     bg=bg.clip(0,255)
     # moldura e textos, presos na borda: a faixa inteira + o que destoa do fundo dentro das caixas de texto
     dd=c.astype('float32')-bg;df=(dd if i>=22 else np.abs(dd)).max(2);lo=26 if i>=22 else 8;ta=np.clip((bl(df,.6)-lo)/34,0,1)*box*(1-(al>.02))
+    if i>=22:  # fundo claro atrás do cabeçalho: marca e número levam junto um pedaço suave da arte, para não sumirem
+        hb=np.zeros((H,W),'float32')
+        for x0,y0,x1,y1 in((50,46,288,116),(594,66,718,102)):hb[y0:y1,x0:x1]=1
+        ta=np.maximum(ta,np.clip(bl(hb,5)*1.6-.1,0,1))
     fa=np.maximum(band*1.0,ta);frame=np.dstack([c,fa*255]).clip(0,255).astype('uint8');frame[fa<.01]=0
     # traço para o brilho de tinta: bordas dentro da silhueta, escuro no branco
     gy=cv2.cvtColor(rgb,cv2.COLOR_BGR2GRAY);e=cv2.Canny(cv2.GaussianBlur(gy,(0,0),1.1),40,110);ln=255-(bl(cv2.dilate(e,np.ones((2,2))),.7)*(al>.8)).clip(0,255).astype('uint8')
