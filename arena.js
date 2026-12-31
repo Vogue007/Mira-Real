@@ -195,7 +195,7 @@ function makeCharAvatar(p, ally) {
       if (bn.fing) { bn.fingRest = new Map(); for (const h of ['R', 'L']) for (const k in bn.fing[h]) for (const b of bn.fing[h][k]) bn.fingRest.set(b, b.quaternion.clone()); } }
     // pose de descanso (pernas retas): usada quando o personagem está parado em pé, no lugar do quadro congelado da caminhada
     A.rest = []; m.traverse(o => { if (o.isBone && /(Hips|Spine\d?|(Left|Right)(UpLeg|Leg|Foot|ToeBase)|pelvis|spine_0\d|(thigh|calf|foot|ball)_[lr])$/.test(o.name)) A.rest.push([o, o.quaternion.clone(), /(Hips|pelvis)$/.test(o.name) ? o.position.clone() : null]); });
-    A.idle = 1; }
+    A.idle = 1; A.clean = [...new Set([...A.rest.map(r => r[0]), ...(A.bones ? [bn.neck, bn.head] : [])])].map(o => [o, o.quaternion.clone(), o.position.clone()]); }
   if (C.rigged) { A.mixer = new THREE.AnimationMixer(m); A.acts = {};
     for (const c of C.anims) { const a = A.mixer.clipAction(c); a.play(); a.setEffectiveWeight(0); A.acts[c.name.toLowerCase().replace(/_inplace$/, '').replace(/_\d+$/, '')] = a; } }
   // arma: na frente do peito, apontando para onde o jogador olha
@@ -206,6 +206,13 @@ function makeCharAvatar(p, ally) {
   const tag = tagSprite(p.name, ally ? '#5cf2a0' : '#ff8a8a'); tag.position.y = 2.05; if (ally) { tag.material.depthTest = false; tag.renderOrder = 5; } root.add(tag); A.tag = tag;
   return A;
 }
+// O mixer só escreve no osso quando o valor da animação muda. Com a pose parada (agachado sem andar), o giro da mira somava no do quadro
+// anterior e o corpo se contorcia sem parar. Por isso os ossos voltam à pose limpa da animação antes de cada quadro.
+function mix(A, dt) {
+  if (A.clean) for (const [b, q, p] of A.clean) { b.quaternion.copy(q); b.position.copy(p); }
+  A.mixer.update(dt);
+  if (A.clean) for (const [b, q, p] of A.clean) { q.copy(b.quaternion); p.copy(b.position); }
+}
 // animações por postura: [parado, andando] (em pé usa andar/correr)
 const STANCE_CLIPS = [null, ['squat_stance', 'cautious_crouch_walk_forward'], ['prone_idle', 'prone_idle']]; // deitado andando: corpo na pose deitada e pernas pelo crawlLegs
 // Movimentos de uma vez só: A.move = { clip, t, rate, hold }. hold: segundo da animação em que espera no ar até tocar o chão.
@@ -213,7 +220,7 @@ function startMove(A, clip, rate, hold = Infinity) { if (A.acts?.[clip]) A.move 
 function moveAnim(A, dt) {
   const M = A.move, a = A.acts[M.clip], D = a.getClip().duration; M.t = Math.min(M.t + dt * M.rate, M.hold, D - .001); a.timeScale = 0; a.time = M.t;
   const f = Math.min(1, dt * 16); for (const key in A.acts) { const b = A.acts[key], cur = b.getEffectiveWeight(); b.setEffectiveWeight(cur + ((b === a ? 1 : 0) - cur) * f); }
-  A.mixer.update(dt); A.idle = 0; holdGun(A);
+  mix(A, dt); A.idle = 0; holdGun(A);
 }
 function charAnim(A, k, dt) { // k = velocidade / velocidade máxima da postura
   if (!A.mixer) { A.phase += dt * 9 * k; A.body.position.y = Math.abs(Math.sin(A.phase)) * .04 * Math.min(1, k); return; }
@@ -230,7 +237,7 @@ function charAnim(A, k, dt) { // k = velocidade / velocidade máxima da postura
   // troca suave entre animações
   const f = Math.min(1, dt * 8);
   for (const key in A.acts) { const a = A.acts[key], cur = a.getEffectiveWeight(); a.setEffectiveWeight(cur + (a._w - cur) * f); }
-  A.mixer.update(dt);
+  mix(A, dt);
   if (st === 2 && has) { A.body.position.y += ((PRONE_LIFT[A.char] || 0) - A.body.position.y) * Math.min(1, dt * 40); A.phase += dt * 7 * Math.min(1.2, k); A.crawl = (A.crawl || 0) + (mv - (A.crawl || 0)) * f; crawlLegs(A); } // deitado: encosta no chão
   if (A.rest) { // parado em pé: pernas e tronco voltam para a pose reta (sem perna torta)
     const want = st === 0 ? 1 - mv : 0; A.idle += (want - A.idle) * f;
@@ -244,7 +251,7 @@ function charDie(A, dt) {
   const f = Math.min(1, dt * 14); // troca rápida da pose atual para a queda
   for (const key in A.acts) { const a = A.acts[key], cur = a.getEffectiveWeight(), w = a === d ? 1 : 0; a.setEffectiveWeight(cur + (w - cur) * f); }
   if (A.gun) A.gun.visible = false; // a arma cai da mão
-  A.mixer.update(dt); return true;
+  mix(A, dt); return true;
 }
 function charRevive(A) {
   if (!A.dying) return; A.dying = false; const d = A.acts.death_shot;
