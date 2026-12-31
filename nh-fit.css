@@ -13,12 +13,15 @@
   #tutSheet>div{width:min(860px,100%);padding:8px 14px 14px;gap:10px}
   #tutSheet .tx{width:44px;height:44px}
   #tutSheet .tutPane{min-height:min(210px,100dvh - 154px);align-content:start}
-  #tutList{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
-  #tutList button{gap:9px;padding:5px}#tutList .tp{width:96px}
-  #tutList b{font-size:16px;line-height:1.1}#tutList small{font-size:12px;line-height:1.2}
+  /* 12 vídeos sem rolar: 4 por linha, com a capa no fundo do cartão */
+  #tutList{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+  #tutList button{position:relative;display:flex;align-items:flex-end;height:clamp(56px,calc((100dvh - 158px)/3),104px);padding:5px 8px;overflow:hidden;isolation:isolate}
+  #tutList .tp{position:absolute;inset:0;width:auto;aspect-ratio:auto;z-index:-1}#tutList .tp::after{content:"";position:absolute;inset:0;background:linear-gradient(#070b1200 10%,#070b12e6 72%)}
+  #tutList img{border-radius:0;object-position:50% 30%}#tutList em{top:4px;right:4px;bottom:auto;z-index:1}
+  #tutList b{font-size:16px;line-height:1.1;text-shadow:0 1px 3px #000}#tutList small{font-size:12px;line-height:1.15;margin-top:1px;color:#d3dce8;text-shadow:0 1px 3px #000}
   #tutSheet .cred{font-size:13px;margin:0}
 }
-@media (orientation:landscape) and (max-height:360px){#tutList{gap:5px}#tutList .tp{width:78px}#tutList b{font-size:15px}#tutList small{display:none}}
+@media (orientation:landscape) and (max-width:760px){#tutList b{font-size:15px}#tutList small{display:none}}
 @media (orientation:landscape) and (max-width:760px){#tutSheet #tutTxt{font-size:13px;line-height:1.4}}
 
 /* ===== Áudio, controles e sensibilidade ===== */
