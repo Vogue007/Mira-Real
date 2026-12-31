@@ -483,6 +483,19 @@ function onLock() { input.locked = document.pointerLockElement === pad; }
 // Fora da partida ou digitando num campo, a tecla é do campo.
 function onKey(e) { const d = e.type === 'keydown'; const k = e.code; if (d && (!on || document.querySelector('dialog[open]') || e.target.closest?.('input,textarea,select'))) return; if (/^(Key[WASDQE]|Arrow(Up|Down|Left|Right)|ShiftLeft)$/.test(k)) { input.keys[k] = d; e.preventDefault(); if (d && k !== 'ShiftLeft') grabOnWalk(e); }
   if (on && d && !e.repeat) { if (k === 'Space') { jump(); e.preventDefault(); } if (k === 'KeyC') stance(); } }
+// Jogando de fato: vivo e sem menu, pausa ou aviso por cima do jogo.
+function inPlay() { return on && ctx.isAlive(myId()) && !document.querySelector('dialog[open]') && document.elementFromPoint(innerWidth / 2, innerHeight / 2) === pad; }
+// Roda do mouse ou dois dedos no touchpad: próxima arma ou a anterior. O touchpad manda dezenas de eventos por gesto (e continua
+// mandando depois que o dedo sai), então cada gesto troca uma arma só; o próximo começa após uma pausa ou ao inverter o sentido.
+const WHEEL = { gap: 150, min: 40 }, roll = { t: -1e9, sum: 0, dir: 0 };
+function onWheel(e) {
+  if (!input.locked || e.ctrlKey || !inPlay()) return;
+  const d = (e.deltaY || (e.shiftKey ? e.deltaX : 0)) * (e.deltaMode ? 33 : 1); if (!d) return; // com Shift (correr) a roda vira horizontal
+  if (e.timeStamp - roll.t > WHEEL.gap) roll.sum = roll.dir = 0;
+  roll.t = e.timeStamp; if (d * roll.sum < 0) roll.sum = 0; roll.sum += d;
+  const dir = Math.sign(roll.sum); if (Math.abs(roll.sum) < WHEEL.min || dir === roll.dir) return;
+  roll.dir = dir; ctx.setWp(WKEYS[(WKEYS.indexOf(ctx.wp()) + dir + WKEYS.length) % WKEYS.length]);
+}
 // Botões: PULAR e postura (abaixar -> deitar -> levantar)
 const STANCE_LABEL = ['ABAIXAR', 'DEITAR', 'LEVANTAR'];
 function stanceUI() { const b = document.getElementById('bStance'), go = me.st === 3 || canSlide(); me.goUI = go; if (b) { const w = go ? 'DESLIZAR' : STANCE_LABEL[me.st], t = window.NHI18N ? NHI18N.tr(w) : w; b.querySelector('.cx').textContent = t; b.setAttribute('aria-label', t); b.dataset.st = go ? 3 : me.st; b.classList.toggle('on', me.st > 0); } }
@@ -516,7 +529,7 @@ function bindInput() {
   pad = document.getElementById('arenaPad'); const fire = document.getElementById('bFire');
   pad.addEventListener('pointerdown', onPadDown); addEventListener('pointermove', onPadMove); addEventListener('pointerup', onPadUp); addEventListener('pointercancel', onPadUp);
   fire.addEventListener('pointerdown', onFireDown); fire.addEventListener('pointermove', onFireMove); fire.addEventListener('pointerup', onFireUp); fire.addEventListener('pointercancel', onFireUp);
-  addEventListener('mousemove', onMouseMove); addEventListener('mousedown', onMouseDown); addEventListener('mouseup', onMouseUp);
+  addEventListener('mousemove', onMouseMove); addEventListener('mousedown', onMouseDown); addEventListener('mouseup', onMouseUp); addEventListener('wheel', onWheel, { passive: true });
   addEventListener('blur', release); addEventListener('orientationchange', release); document.addEventListener('visibilitychange', () => document.hidden && release());
   document.addEventListener('pointerlockchange', onLock); addEventListener('keydown', onKey); addEventListener('keyup', onKey);
   const tap = (id, f) => { const b = document.getElementById(id); if (b) b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); f(); }); };
