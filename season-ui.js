@@ -54,13 +54,15 @@
   const mart = id => MART.find(a => a[0].test(id)) || [0, 'm1', ''];
   const coin = v => `<b class="nxv"><img src="${P}nx.webp" alt=""><span class="notr">+${nx(v)} NX</span></b>`;
   const mst = x => x.claimed ? ['ok', 'Prêmio recebido'] : x.prog >= x.goal ? ['go', 'Concluída'] : ['', 'Em andamento'];
+  // o dia das missões vira à 0h UTC no servidor (current_date); aqui aparece no relógio de quem joga (21:00 em Brasília)
+  const reset = () => `<span class="notr">${new Date(Math.ceil((Date.now() + 1) / 864e5) * 864e5).toLocaleTimeString(loc(), { hour: '2-digit', minute: '2-digit' })}</span>`;
   function miss(box, m, tourn) {
     const done = m.filter(x => x.prog >= x.goal).length, sum = m.reduce((a, x) => a + Number(x.reward || 0), 0);
-    box.innerHTML = `<div class="tmHd ms"><h2>Missões de hoje</h2><p class="n"><span class="notr">${done} / ${m.length}</span> <span>concluídas</span></p><p class="rn">${CLOCK}<span>Renovam à meia-noite</span></p></div><div class="tmMs">` + m.map((x, i) => { const [c, t] = mst(x);
+    box.innerHTML = `<div class="tmHd ms"><h2>Missões de hoje</h2><p class="n"><span class="notr">${done} / ${m.length}</span> <span>concluídas</span></p><p class="rn">${CLOCK}<span><span>Renovam às</span> ${reset()}</span></p></div><div class="tmMs">` + m.map((x, i) => { const [c, t] = mst(x);
       return `<article class="tmM tmHolo ${c}"><div class="in"><img class="pic" src="${P + mart(x.id)[1]}.webp" alt="" draggable="false"><i class="foil"></i><b class="no notr">${String(i + 1).padStart(2, '0')}</b><h3><button type="button" data-i="${i}"><span>${esc(x.txt)}</span>${GO}</button></h3><div class="pr">${bar(x.prog, x.goal, 'Progresso')}<span class="notr">${x.prog} / ${x.goal}</span></div><div class="st">${c === 'go' ? `<button type="button" class="tmBtn hot" data-m="${esc(x.id)}">Pegar prêmio</button>` : `<p>${c ? OK : '<i></i>'}<span>${t}</span></p>`}${coin(x.reward)}</div></div></article>`; }).join('')
       + `</div>${tourn}<p class="tmFt two"><span>Use NX para obter munição e skins.</span><b><span>Total diário:</span> <span class="notr">${nx(sum)} NX</span></b></p>`;
     box.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { const x = m[+b.dataset.i], a = mart(x.id);
-      sheet(x.txt, `<img class="wide" src="${P + a[1]}.webp" alt="">${row('Progresso', `<span class="notr">${x.prog} / ${x.goal}</span>`)}${row('Situação', mst(x)[1])}${row('Recompensa', `<span class="notr">+${nx(x.reward)} NX</span>`, 'ice')}${a[2] ? `<p>${a[2]}</p>` : ''}<p>As missões são renovadas à meia-noite. Pegue o prêmio antes disso.</p>`); });
+      sheet(x.txt, `<img class="wide" src="${P + a[1]}.webp" alt="">${row('Progresso', `<span class="notr">${x.prog} / ${x.goal}</span>`)}${row('Situação', mst(x)[1])}${row('Recompensa', `<span class="notr">+${nx(x.reward)} NX</span>`, 'ice')}${a[2] ? `<p>${a[2]}</p>` : ''}<p>Pegue o prêmio antes da renovação.</p>`); });
     tilt(box);
   }
   const tournEmpty = () => `<section class="tmTr"><img src="${P}cup.webp" alt=""><h2>Torneios</h2><p>Nenhum torneio agendado.</p></section>`;

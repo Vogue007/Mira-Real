@@ -14,4 +14,7 @@ for (const f of ['fundo', 'cup', 'ticket', 'nx', 'stack', 'm0', 'm1', 'm2', 'm3'
 for (const f of ['season-ui.js', 'nh-season.css']) assert(sw.includes(`'${f}'`), f);
 for (const f of sw.matchAll(/'(assets\/temporada\/[^']+)'/g)) assert(fs.existsSync(path.join(root, f[1])), f[1]);
 assert(css.includes('prefers-reduced-motion'));
+// o dia das missões vira à 0h UTC no servidor: a tela mostra essa hora no fuso de quem joga
+assert(!/enova\w* à meia-noite/.test(ui), 'a hora da renovação vem do relógio, não de um texto fixo');
+assert(ui.includes("<span>Renovam às</span> ${reset()}</span>"));
 console.log('PASS: temporada (servidor manda, arte por objetivo, cache e traduções)');
