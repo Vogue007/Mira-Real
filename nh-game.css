@@ -4,10 +4,6 @@
 .nh :is(button,summary,input,select,[tabindex]):focus-visible,#pubResult button:focus-visible,#pubHold button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 
 /* ===== Início ===== */
-#menu #bRejoin[hidden]{display:none!important}
-#menu.authed .menu>#bRejoin,#menu .menu>#bRejoin{grid-column:1/-1;order:0;display:grid;justify-items:start;align-content:center;gap:1px;min-height:54px;padding:6px 16px;text-align:left}
-#menu #bRejoin b{font:italic 700 24px/1 BC,sans-serif}#menu #bRejoin small{font:500 12px/1.2 DM,sans-serif;letter-spacing:0;text-transform:none;color:#3a2a08}
-#menu.live #bQuick{background:#0b0c10d9;color:#ffe3a3;border:1.5px solid #ffca5c}#menu.live #bQuick *{color:inherit}
 
 /* ===== Perfil: cor com nome e marca ===== */
 .nh #colors{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin:0}
