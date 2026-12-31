@@ -66,6 +66,7 @@ function build() {
 <div class="ficha pubBal"><p id="pubBalP">Pontos de demonstração: não valem dinheiro e não saem da sua carteira.</p><strong id="pubPts">10.000</strong></div>
 <p id="pubNote" hidden>O jogo fechou sozinho neste celular. Deixei o gráfico mais leve para a arena abrir.</p>
 <div id="pubRow"><p id="pubMsg" role="status">Conectando…</p><p id="pubNpc" hidden>NPCs são adversários controlados pelo computador.</p><div id="pubNiv" role="radiogroup" aria-label="Nível dos NPCs" hidden><span>Nível dos NPCs</span></div><button type="button" id="pubResume" hidden>Voltar para a partida</button><button type="button" id="pubClip" hidden>Ver como você caiu</button><button type="button" id="pubVideo" class="notr" hidden></button></div>
+<div id="pubGente" role="group" aria-label="Pessoas jogando agora" hidden></div>
 <div id="pubMaps" role="radiogroup" aria-label="Mapa" hidden></div>
 <div id="pubCards"></div></div></main>`;
   document.body.insertBefore(s, $('game'));
@@ -79,6 +80,7 @@ function build() {
   $('pubMaps').innerHTML = PLACES.map(p => `<button type="button" role="radio" data-map="${p.key}"><img src="${p.thumb}" alt="" loading="lazy" width="480" height="270"><span><b>${p.name}</b><small>${p.about}</small></span></button>`).join('');
   $('pubMaps').onclick = e => { const b = e.target.closest('[data-map]'); if (!b || want !== null || active !== null) return; try { localStorage.setItem(PICK, b.dataset.map); } catch (_) {} cards(); };
   $('pubMaps').onkeydown = e => { const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (!d) return; e.preventDefault(); const l = [...$('pubMaps').children], b = l[(l.findIndex(x => x.dataset.map === chosen()) + d + l.length) % l.length]; b.click(); b.focus(); };
+  $('pubGente').onclick = e => { const b = e.target.closest('[data-junto]'); if (!b || b.disabled || want !== null || active !== null) return; const [lv, map, entry] = b.dataset.junto.split('/'); try { localStorage.setItem(NIVEL, lv); localStorage.setItem(PICK, map); } catch (_) {} cards(); if (nivel() === lv && chosen() === map) confirmEntry(+entry); };
   $('pubCards').onclick = e => { const b = e.target.closest('[data-entry]'); if (b && !b.disabled) confirmEntry(+b.dataset.entry); };
 }
 function dress() { // textos de cada modo
@@ -96,8 +98,15 @@ let refT = 0;
 const choice = () => !fila && !real && !!maps, chosen = () => { if (!choice()) return 'vale'; let k; try { k = localStorage.getItem(PICK); } catch (e) {} return k && (k === 'vale' || maps[k]) ? k : 'vale'; };
 // Nível dos NPCs, também só do Treino Online: cada nível tem as suas arenas, e o moderado é o treino de sempre.
 const levels = () => !fila && !real && !!niveis, nivel = () => { if (!levels()) return 'moderado'; let k; try { k = localStorage.getItem(NIVEL); } catch (e) {} return NIVEIS.some(n => n[0] === k) && (k === 'moderado' || niveis[k]) ? k : 'moderado'; };
+// Onde há gente jogando agora, em qualquer nível, mapa e entrada do Treino Online: cada combinação é uma arena separada, e sem isto dois amigos podem não se achar.
+const busy = () => !choice() || active !== null ? [] : [['moderado', { arenas, maps }], ...Object.entries(niveis || {})].flatMap(([lv, l]) => [['vale', l.arenas], ...Object.entries(l.maps || {})].flatMap(([map, rows]) => rows.filter(a => a.players > 0 && a.players < a.capacity && !a.expired).map(a => ({ lv, map, entry: a.entry, n: a.players })))).sort((a, b) => b.n - a.n).slice(0, 3);
+function people() {
+  const box = $('pubGente'), l = busy(), html = l.map(a => `<button type="button" data-junto="${a.lv}/${a.map}/${a.entry}"><span><b>${a.n === 1 ? '1 pessoa jogando' : a.n + ' pessoas jogando'}</b><small><bdi>${placeOf(a.map).name}</bdi>${niveis ? ` · <bdi>${NIVEIS.find(n => n[0] === a.lv)[1]}</bdi>` : ''} · <bdi>Entrada: ${a.entry}</bdi></small></span><em>Entrar junto</em></button>`).join('');
+  box.hidden = !l.length; if (box.nhHtml !== html) { const k = box.contains(document.activeElement) && document.activeElement.dataset.junto; box.nhHtml = html; box.innerHTML = html; if (k) box.querySelector(`[data-junto="${k}"]`)?.focus(); }
+  for (const b of box.children) b.disabled = want !== null;
+}
 function cards() {
-  const box = $('pubCards'); if (!box) return; const M = $('pubMaps'), N = $('pubNiv'), mine = chosen(), lv = nivel(), from = lv === 'moderado' ? { arenas, maps } : niveis[lv], rows = mine === 'vale' ? from.arenas : from.maps[mine]; M.hidden = !choice(); N.hidden = !levels() || active !== null;
+  const box = $('pubCards'); if (!box) return; const M = $('pubMaps'), N = $('pubNiv'), mine = chosen(), lv = nivel(), from = lv === 'moderado' ? { arenas, maps } : niveis[lv], rows = mine === 'vale' ? from.arenas : from.maps[mine]; people(); M.hidden = !choice(); N.hidden = !levels() || active !== null;
   if (!N.hidden) for (const b of N.querySelectorAll('button')) { const on = b.dataset.nivel === lv; b.setAttribute('aria-checked', on); b.tabIndex = on ? 0 : -1; b.disabled = want !== null; }
   if (!M.hidden) for (const b of M.children) { const on = b.dataset.map === mine; b.hidden = b.dataset.map !== 'vale' && !maps[b.dataset.map]; b.setAttribute('aria-checked', on); b.tabIndex = on ? 0 : -1; b.disabled = want !== null || active !== null; }
   if (fila) { $('pubNpc').hidden = true; $('pubResume').hidden = active === null || inGame; board?.busy(want !== null || active !== null); return; }

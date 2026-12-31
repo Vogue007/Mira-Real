@@ -109,3 +109,12 @@
 #prVideo:disabled{opacity:.7}#pubResult.sv h1{font-size:clamp(30px,9vw,54px)}#pubResult .svSim{margin:0;font-size:13px;color:#ffdf8d}
 @media(orientation:landscape) and (min-width:560px){#pubResult.sv h1{font-size:clamp(28px,11dvh,52px)}#pubResult.sv .prPrize strong{font-size:clamp(34px,13dvh,60px)}#pubResult.sv .prActs{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}#pubResult.sv #prAgain{grid-column:1/-1}#pubResult.sv .prActs button{padding-inline:8px}}
 #pubResult.sv #prVideo:not(:disabled){border-color:#ffd76b;color:#ffd76b}
+/* Treino Online: onde há gente jogando agora, com entrada direta */
+#pubGente{flex:none;display:grid;gap:6px}#pubGente[hidden]{display:none}
+#pub #pubGente button{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;min-height:46px;margin:0;padding:5px 6px 5px 12px;border:1px solid #58d68d8c;border-radius:12px;background:#10251a;color:#fff;text-align:left;letter-spacing:0;text-transform:none}
+#pubGente span{display:grid;gap:2px;min-width:0}#pubGente b{font:700 14px/1.15 DM,sans-serif;color:#8ff0b5}
+#pubGente small{display:block;font:400 12px/1.2 DM,sans-serif;letter-spacing:0;text-transform:none;color:#e6e2d8}
+#pubGente em{flex:none;padding:10px 12px;border-radius:9px;background:#58d68d;color:#06210f;font:700 13px/1 DM,sans-serif;white-space:nowrap}
+#pub #pubGente button:disabled{opacity:.6}
+@media(orientation:landscape) and (min-width:560px){#pubGente{grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}}
+@media(orientation:landscape) and (max-width:1000px){#pubGente:has(>:nth-child(2)) em{padding:9px 8px;font-size:12px}#pubGente:has(>:nth-child(3)) em{padding:9px 11px;font-size:0}#pubGente:has(>:nth-child(3)) em::after{content:"\203a";font-size:20px;line-height:.8}}

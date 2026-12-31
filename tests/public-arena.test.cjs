@@ -37,6 +37,8 @@ for (const v of ['honor-maps.js', 'honor-place.js', 'honor-kit.js', 'honor-parts
 assert.match(pub, /const choice = \(\) => !fila && !real && !!maps/, 'a escolha do mapa é só do Treino Online');
 // Níveis dos NPCs: só no Treino Online e só quando o servidor oferece; o moderado é o treino de sempre e não vai no pedido
 assert.match(pub, /const levels = \(\) => !fila && !real && !!niveis/, 'o nível é só do Treino Online'); assert.match(pub, /level: nivel\(\) !== 'moderado' \? nivel\(\) : undefined/);
+// Onde há gente jogando: só no Treino Online, com a entrada confirmada como sempre
+assert.match(pub, /const busy = \(\) => !choice\(\)/); assert.match(pub, /chosen\(\) === map\) confirmEntry\(\+entry\)/);
 // Uma conta, um aparelho por vez no Treino Online: quando o servidor confere a conta, a página entra pela conta e nunca pela vaga guardada no navegador
 assert.match(pub, /else if \(m\.login\) \{[^}]*joinTreino\(\); \} else if \(id\) send\(\{ t: 'resume'/); assert.match(pub, /dev: DEV, auto: auto \? 1 : undefined/); assert.match(pub, /'elsewhere', 'login', 'nick'\]\.includes\(m\.error\)/);
 // Gemido de quem é atingido: todo personagem tem voz, e cada arquivo existe e fica guardado no aparelho
