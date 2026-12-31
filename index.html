@@ -665,11 +665,12 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 </style>
 <link rel="stylesheet" href="nh-lobby.css?v=14.2">
 <link rel="stylesheet" href="public-arena.css?v=16">
-<link rel="stylesheet" href="nh-screens.css?v=10">
+<link rel="stylesheet" href="nh-screens.css?v=11">
 <link rel="stylesheet" href="nh-game.css?v=5">
 <link rel="stylesheet" href="nh-hud.css?v=5">
 <link rel="stylesheet" href="nh-wallet.css?v=1">
-<link rel="stylesheet" href="nh-fit.css?v=5">
+<link rel="stylesheet" href="nh-fit.css?v=6">
+<link rel="stylesheet" href="nh-season.css?v=1">
 </head>
 <body>
 <!-- VINHETA: vídeo de abertura, uma vez por abertura do app -->
@@ -704,7 +705,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 <p class="priv"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg> Foto e cores ficam salvas neste celular</p></div>
 </form></div></main></section>
 <!-- CARTEIRA -->
-<section class="screen nh" id="prog"><main><header><h1 class="pgT"><img src="assets/logo.png" alt=""><span>Temporada <em>1</em></span></h1><div class="ptabs" role="tablist" aria-label="Temporada"><button data-t="rank" type="button" role="tab" aria-controls="progBody">Ranking</button><button data-t="miss" type="button" role="tab" aria-controls="progBody">Missões</button><button data-t="pass" type="button" role="tab" aria-controls="progBody">Passe</button><button data-t="skin" type="button" role="tab" aria-controls="progBody">Skins</button></div><button aria-label="Voltar" class="ajuda" id="pgBack"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg></button></header><div class="pg">
+<section class="screen nh" id="prog"><main><header><h1 class="pgT"><img src="assets/logo.png" alt=""><span>Temporada <em>01</em></span></h1><div class="ptabs" role="tablist" aria-label="Temporada"><button data-t="rank" type="button" role="tab" aria-controls="progBody">Ranking</button><button data-t="miss" type="button" role="tab" aria-controls="progBody">Missões</button><button data-t="pass" type="button" role="tab" aria-controls="progBody">Passe</button><button data-t="skin" type="button" role="tab" aria-controls="progBody">Skins</button></div><button aria-label="Sobre a temporada" class="tmInfo" id="pgInfo" type="button"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-5m0-3v.01"/></svg></button><button aria-label="Voltar" class="ajuda" id="pgBack"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg></button></header><div class="pg">
 <div id="progBody" aria-live="polite"></div>
 </div></main></section>
 <section class="screen nh" id="wallet"><main><header><h1>Carteira</h1><nav id="wTabs" role="tablist" aria-label="Carteira" hidden><button type="button" role="tab" id="wTbuy" data-t="buy" aria-controls="wBuy">Comprar</button><button type="button" role="tab" id="wTwd" data-t="wd" aria-controls="wWd">Sacar</button><button type="button" role="tab" id="wThist" data-t="hist" aria-controls="wHistP">Extrato</button><button type="button" role="tab" id="wTrg" data-t="rg" aria-controls="wRg">Limites</button></nav><button aria-label="Voltar" class="ajuda" id="wBack"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg></button></header><div class="pg">
@@ -1002,12 +1003,13 @@ label{font-weight:600;color:var(--dim);font-size:14px}
   </div>
 </section>
 
-<script src="i18n.js?v=fit42"></script>
+<script src="i18n.js?v=fit43"></script>
 <script src="tutorials.js?v=1"></script>
 <script src="ar-calibration.js"></script>
 <script src="holo.js?v=2"></script>
 <script src="skins-catalog.js"></script>
-<script src="skins-ui.js"></script>
+<script src="skins-ui.js?v=2"></script>
+<script src="season-ui.js?v=1"></script>
 <script src="clip.js?v=4"></script>
 <script src="config.js"></script>
 <script src="nh-hud.js?v=4"></script>
@@ -2599,67 +2601,51 @@ let prices={mag_pistol:.25,mag_rifle:.5,mag_sniper:.75,mag_mpistol:.35,mag_smg:.
 function drawWalletRow(){drawHubAcc();const W=NW(),out=!!W&&!W.user,b=$('bWallet');$('wBal').textContent=!W?'Em breve':out?'Sem conta':nc(W.balance())+' NC'+(W.promo()>0?' · '+nc(W.promo())+' NX':'');b.textContent=out?'Criar conta / Entrar':'Abrir';b.classList.toggle('gold',out)}
 /* Ranking, missões, passe e skins (Fase 3) */
 let progTab='rank',progScope='br',progFrom='menu';
+let progBack=null,progSeq=0; // aba de onde se abriu a de Skins; pedido mais novo (o que chegar atrasado não desenha)
 let progShown=null;const progPos={}; // onde cada aba parou, para voltar ao mesmo ponto
 const keepProg=()=>{if(progShown&&$('prog').classList.contains('on'))progPos[progShown]=$('prog').scrollTop;progShown=null};
-function openProg(tab){const cur=document.querySelector('.screen.on');progFrom=cur&&cur.id!=='prog'?cur.id:'menu';progTab=tab||progTab;show('prog');drawProg()}
-$('bProg').onclick=()=>openProg();$('pgBack').onclick=()=>{keepProg();show(progFrom)};
+function openProg(tab){const cur=document.querySelector('.screen.on');progFrom=cur&&cur.id!=='prog'?cur.id:'menu';progTab=tab||progTab;progBack=null;SEASONUI.recenter();show('prog');drawProg()}
+$('bProg').onclick=()=>openProg();$('pgBack').onclick=()=>{keepProg();if(progTab==='skin'&&progBack){progTab=progBack;progBack=null;return drawProg()}show(progFrom)};$('pgInfo').onclick=SEASONUI.about;
+function goSkin(code){keepProg();progBack=progTab;progTab='skin';SKINSUI.focus(code);skKeep=true;drawProg()}
 const progTabs=document.querySelector('#prog .ptabs');
-progTabs.addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b&&b.dataset.t!==progTab){keepProg();progTab=b.dataset.t;drawProg()}});
+progTabs.addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b&&b.dataset.t!==progTab){keepProg();progBack=b.dataset.t==='skin'?progTab:null;progTab=b.dataset.t;drawProg()}});
 progTabs.addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key],l=[...progTabs.children];if(!d)return;e.preventDefault();const b=l[(l.indexOf(document.activeElement)+d+l.length)%l.length];b.focus();b.click()});
 const pc=(h,body)=>`<div class="pcard">${h?`<h2>${h}</h2>`:''}${body}</div>`;
 async function drawProg(){keepProg();[...progTabs.children].forEach(b=>{const on=b.dataset.t===progTab;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1});
   const box=$('progBody'),W=NW();
-  if(!W||!W.user){box.innerHTML=pc('Entre para participar','<p>O ranking, as missões, o passe e as skins ficam na sua conta NEEWHONOR. Entre com seu e-mail para começar a somar pontos nas partidas online.</p><button class="gold" type="button" id="pgLogin">Entrar ou criar conta</button>');$('pgLogin').onclick=openWallet;return}
-  box.innerHTML='<p class="sub" style="text-align:center;color:var(--muted)">Carregando…</p>';const tab=progTab;
-  try{if(tab==='rank')await drawRank(box,W);else if(tab==='miss')await drawMiss(box,W);else if(tab==='pass')await drawPass(box,W);else await drawSkins(box,W);
-    if(progTab===tab&&$('prog').classList.contains('on')){progShown=tab;$('prog').scrollTop=progPos[tab]||0}}
-  catch(e){if(progTab===tab)box.innerHTML=pc('Não foi possível carregar','<p>'+esc(e.message)+'</p>')}}
-const nick=t=>`<span class="notr nk">${esc(t)}</span>`;
-async function drawRank(box,W){const d=await W.board(progScope);if(progTab!=='rank')return;const rows=d.rows||[],mine=d.me||rows.find(r=>r.me);
-  // foto: só existe a deste aparelho; os outros aparecem com a inicial
-  const av=p=>p.me&&prof&&prof.photo?`<span class="av ph" style="background-image:url('${esc(prof.photo)}')"></span>`:`<span class="av notr" style="background:${esc(p.color||'#888')}">${esc(Array.from(p.nick)[0].toUpperCase())}</span>`;
-  // ordem visual 2º, 1º, 3º; o número e o metal são a posição que o servidor deu (em empate, os dois têm a mesma)
-  const top=[1,0,2].map(i=>rows[i]?`<div class="pl${i} m${Math.min(3,rows[i].pos)}${rows[i].me?' me':''}">${av(rows[i])}<i class="notr">${rows[i].pos}</i>${nick(rows[i].nick)}<b><span class="notr">${rows[i].pts}</span> <small>pontos</small></b></div>`:'').join('');
-  const scope=`<div class="seg" role="group" aria-label="Ranking da semana"><button type="button" data-s="city" aria-pressed="${progScope==='city'}">Minha cidade</button><button type="button" data-s="br" aria-pressed="${progScope==='br'}">Brasil</button></div>`;
-  const list=rows.slice(3).map(p=>`<div class="rk${p.me?' me':''}"><em>${p.pos}</em>${nick(p.nick)} <small class="notr">${esc(p.city||'')}</small><b>${p.pts}</b></div>`).join('');
-  const empty=progScope==='city'&&!d.city?'<p>Coloque sua cidade no perfil (Editar) para ver o ranking dela.</p>':rows.length?'':'<p>Ninguém pontuou ainda esta semana. Jogue uma partida online e seja o primeiro.</p>';
-  const me=`<div class="mypos${mine?'':' off'}"><span>Sua posição</span>${mine?`<strong class="notr">${mine.pos}º</strong><b><span class="notr">${mine.pts}</span> <small>pontos</small></b>`:'<em>Você ainda não pontuou nesta semana.</em>'}</div>`;
-  box.innerHTML=`<div class="rkhd">${scope}<h2>Ranking da semana${progScope==='city'&&d.city?` · <span class="notr">${esc(d.city)}</span>`:''}</h2></div><div class="rkgrid"><div class="rkside"><div class="pcard">${top?`<div class="pod">${top}</div>`:empty}</div><details class="pcard"><summary>Como pontuar</summary><p>Zera toda segunda-feira. Partida online: 5 pontos, vitória +30, cada abate +10.</p></details></div><div class="rkside">${me}${list?`<div class="pcard rklist">${list}</div>`:''}</div></div>`;
-  box.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{progScope=b.dataset.s;progPos.rank=0;progShown=null;drawProg()})}
-async function drawMiss(box,W){const m=await W.missions();if(progTab!=='miss')return;
-  box.innerHTML=`<div class="rkhd"><h2>Missões de hoje</h2><p>Renovam à meia-noite. O prêmio é em NX, para munição e skins.</p></div><div class="msg">`+m.map(x=>{const done=x.prog>=x.goal;
-    return `<div class="pcard ms${x.claimed?' ok':done?' go':''}"><h3>${esc(x.txt)}</h3><div class="pbar" role="progressbar" aria-valuemin="0" aria-valuemax="${x.goal}" aria-valuenow="${x.prog}"><i style="width:${Math.round(100*x.prog/x.goal)}%"></i></div><p class="mv"><span class="notr">${x.prog} / ${x.goal}</span><b class="notr">+${nc(x.reward)} NX</b></p>${done&&!x.claimed?`<button type="button" class="gold" data-m="${esc(x.id)}">Pegar prêmio</button>`:`<p class="st">${x.claimed?'Prêmio recebido':'Em andamento'}</p>`}</div>`}).join('')+'</div>'
-    +await tournHtml(W);
+  if(!W||!W.user){box.innerHTML=SEASONUI.notice('Entre para participar','<p>O ranking, as missões, o passe e as skins ficam na sua conta NEEWHONOR. Entre com seu e-mail para começar a somar pontos nas partidas online.</p><div class="tmActs"><button class="tmBtn hot" type="button" id="pgLogin">Entrar ou criar conta</button></div>');$('pgLogin').onclick=openWallet;return}
+  const tab=progTab,seq=++progSeq;box.innerHTML=SEASONUI.loading(tab);
+  try{const live=()=>seq===progSeq;if(tab==='rank')await drawRank(box,W,live);else if(tab==='miss')await drawMiss(box,W,live);else if(tab==='pass')await drawPass(box,W,live);else await drawSkins(box,W);
+    if(seq===progSeq&&$('prog').classList.contains('on')){progShown=tab;$('prog').scrollTop=progPos[tab]||0}}
+  catch(e){if(seq!==progSeq)return;box.innerHTML=SEASONUI.notice('Não foi possível carregar','<p>'+esc(e.message)+'</p><div class="tmActs"><button type="button" class="tmBtn hot" id="pgRetry">Tentar de novo</button></div>');$('pgRetry').onclick=()=>drawProg()}}
+// voltou para o jogo com a tela aberta: busca os números de novo
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$('prog').classList.contains('on')&&progShown&&progTab!=='skin'&&!document.querySelector('dialog[open]'))drawProg()});
+async function drawRank(box,W,live){const d=await W.board(progScope);if(!live())return;
+  SEASONUI.rank(box,d,{scope:progScope,char:myChar(),photo:prof&&prof.photo||''});
+  box.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{if(progScope===b.dataset.s)return;progScope=b.dataset.s;progPos.rank=0;progShown=null;drawProg()});
+  const how=box.querySelector('[data-a=how]'),ct=box.querySelector('[data-a=city]');if(how)how.onclick=SEASONUI.how;if(ct)ct.onclick=()=>{keepProg();openAcc(true)}}
+async function drawMiss(box,W,live){const [m,t]=await Promise.all([W.missions(),tournHtml(W)]);if(!live())return;
+  SEASONUI.miss(box,m,t);
   bindTourn(box,W);
   box.querySelectorAll('[data-m]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{await W.missionClaim(b.dataset.m);nhToast('Prêmio recebido');drawProg();progDot()}catch(e){nhToast(e.message);b.disabled=false}})}
 /* torneios com prêmio fixo pago pela casa */
 const RND=(r,last)=>r===last?'Final':r===last-1?'Semifinal':r===last-2?'Quartas':'Rodada '+r;
-async function tournHtml(W){let list=[];try{list=await W.tournList()}catch(e){return pc('Torneios','<p>'+esc(e.message)+'</p>')}
-  if(!list.length)return pc('Torneios','<p>Nenhum torneio marcado agora. Quando abrir, ele aparece aqui com o prêmio e a data.</p>');
-  return list.map(t=>{const last=Math.max(0,...t.matches.map(m=>m.round)),when=new Date(t.starts_at).toLocaleString([], {weekday:'short',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+async function tournHtml(W){let list=[];try{list=await W.tournList()}catch(e){return SEASONUI.tournBox('<p>'+esc(e.message)+'</p>')}
+  if(!list.length)return SEASONUI.tournEmpty();
+  return SEASONUI.tournBox(list.map(t=>{const last=Math.max(0,...t.matches.map(m=>m.round)),when=new Date(t.starts_at).toLocaleString([], {weekday:'short',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
     const st=t.status==='open'?`${t.entries} de ${t.slots} inscritos`:t.status==='running'?'Em andamento':'Encerrado'+(t.winner?' · campeão '+esc(t.winner):'');
     const mine=t.matches.find(m=>m.mine&&!m.winner&&m.a&&m.b);
     const br=t.matches.length?'<div class="brk">'+[...new Set(t.matches.map(m=>m.round))].map(r=>`<div><small>${RND(r,last)}</small>${t.matches.filter(m=>m.round===r).map(m=>`<p class="${m.mine?'me':''}"><span class="${m.winner==='a'?'w':''}">${esc(m.a||'—')}</span> x <span class="${m.winner==='b'?'w':''}">${esc(m.b||'—')}</span></p>`).join('')}</div>`).join('')+'</div>':'';
     const btn=t.status!=='open'?'':t.joined?`<button type="button" data-tl="${t.id}">Cancelar inscrição</button>`:t.entries>=t.slots?'<button type="button" disabled>Lotado</button>':`<button class="gold" type="button" data-tj="${t.id}">Inscrever-se grátis</button>`;
-    return pc(esc(t.name),`<p>${esc(when)} · prêmio ${nc(t.prize)} NC para o campeão · ${st}</p>${t.rules?'<p>'+esc(t.rules)+'</p>':''}${mine?'<p style="color:var(--gold)">Sua partida está liberada. Crie uma sala, chame seu adversário pelo WhatsApp e grave o clipe do resultado.</p>':''}${br}${btn}<p>Inscrição grátis. Para receber o prêmio é preciso ter a verificação 18+ da carteira aprovada.</p>`)}).join('')}
+    return pc(esc(t.name),`<p>${esc(when)} · prêmio ${nc(t.prize)} NC para o campeão · ${st}</p>${t.rules?'<p>'+esc(t.rules)+'</p>':''}${mine?'<p style="color:var(--gold)">Sua partida está liberada. Crie uma sala, chame seu adversário pelo WhatsApp e grave o clipe do resultado.</p>':''}${br}${btn}<p>Inscrição grátis. Para receber o prêmio é preciso ter a verificação 18+ da carteira aprovada.</p>`)}).join(''))}
 function bindTourn(box,W){box.querySelectorAll('[data-tj]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{await W.tournJoin(b.dataset.tj);nhToast('Inscrição feita');drawProg()}catch(e){nhToast(e.message);b.disabled=false}});
   box.querySelectorAll('[data-tl]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{await W.tournLeave(b.dataset.tl);drawProg()}catch(e){nhToast(e.message);b.disabled=false}})}
 const rwTxt=r=>r.skin?({skin_camo:'Skin Camuflada',skin_neon:'Skin Neon',skin_gold:'Skin Ouro'}[r.skin]||'Skin'):'+'+nc(r.promo)+' NX';
-const LOCK='<svg class="lk" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>';
-async function drawPass(box,W){const d=await W.passInfo();if(progTab!=='pass')return;if(!d.season){box.innerHTML=pc('Sem temporada ativa','<p>A próxima temporada começa em breve.</p>');return}
-  const top=d.level>=d.max,inLvl=d.xp-d.level*d.per,pct=top?100:Math.round(100*inLvl/d.per),stones=d.levels.filter(l=>l.premium.skin||l.free.skin),next=stones.find(l=>l.level>d.level);
-  const prize=r=>r.skin?`<img src="assets/skins/${(NHSKINS.find(k=>k.code===r.skin)||NHSKINS[0]).num}_s.webp" alt="" loading="lazy"><span>${rwTxt(r)}</span>`:`<span class="nx notr">${rwTxt(r)}</span>`;
-  // cada prêmio diz o próprio estado; só o que já pode ser recebido é um botão ligado
-  const cell=(l,tr)=>{const r=l[tr],got=l[tr+'_claimed'],ok=l.level<=d.level,prem=tr==='premium'&&!d.premium,can=ok&&!got&&!prem;
-    return `<button type="button" class="cel ${tr}${got?' got':can?' can':''}${r.skin?' big':''}" data-l="${l.level}" data-tr="${tr}" ${can?'':'disabled'}>${prize(r)}<small>${got?'Recebido':can?'Pegar':prem?LOCK+'<span>Premium</span>':LOCK+`<span>Nível ${l.level}</span>`}</small></button>`};
-  const cols=d.levels.map(l=>`<div class="col${l.level<=d.level?' ok':''}${l.level===d.level+1?' nxt':''}"><b><span class="notr">${l.level}</span>${l.level===d.level+1?' <small>Próximo</small>':''}</b>${cell(l,'free')}${cell(l,'premium')}</div>`).join('');
-  box.innerHTML=`<div class="pshd"><div class="pslv"><small>Nível do passe</small><strong class="notr">${d.level}<em>/${d.max}</em></strong></div><div class="psxp"><div class="pbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%"></i></div><p>${top?'<span>Nível máximo</span>':`<span class="notr">${inLvl} / ${d.per} XP</span>`}<span>Termina em <span class="notr">${new Date(d.ends+'T12:00').toLocaleDateString(window.NHI18N?NHI18N.locale:'pt-BR')}</span></span></p>${next?`<p class="psnx"><span>Próximo marco:</span> <b>Nível ${next.level}</b> <b>${rwTxt(next.premium.skin?next.premium:next.free)}</b></p>`:''}</div>`+
-    (d.premium?'<p class="pson">Passe premium ativo</p>':`<button type="button" id="bPassBuy" class="gold"><span>Ver passe</span> <span class="notr">· ${nc(d.price)} NC</span></button>`)+
-    `</div><div class="pst"><div class="lanes" aria-hidden="true"><b></b><span>Grátis</span><span class="g">Premium</span></div><div class="trk" tabindex="0" role="group" aria-label="Prêmios do passe">${cols}</div></div><p class="psft">Cada partida online dá XP (os mesmos pontos do ranking).</p>`;
-  const trk=box.querySelector('.trk'),nx=trk.querySelector('.nxt')||trk.lastElementChild;trk.scrollLeft=passX??Math.max(0,nx.offsetLeft-trk.offsetLeft-nx.offsetWidth*1.15);trk.onscroll=()=>{passX=trk.scrollLeft};
-  const bb=$('bPassBuy');if(bb)bb.onclick=()=>nhModal('Passe premium','O passe custa '+nc(d.price)+' NC da sua carteira e vale até o fim da temporada.\n\nComprar não entrega os prêmios na hora: cada um depende de subir de nível no passe jogando partidas online.\n\n'+stones.filter(l=>l.premium.skin).map(l=>'Nível '+l.level+': '+rwTxt(l.premium)).join('\n')+'\n\nSeu nível do passe agora: '+d.level+'.','Comprar',async()=>{try{await W.passBuy();nhToast('Passe premium ativo');drawProg()}catch(e){nhModal('Não deu certo',e.message)}});
+async function drawPass(box,W,live){const d=await W.passInfo();if(!live())return;if(!d.season){box.innerHTML=SEASONUI.notice('Sem temporada ativa','<p>A próxima temporada começa em breve.</p>','ticket');return}
+  const stones=d.levels.filter(l=>l.premium.skin||l.free.skin);SEASONUI.pass(box,d,{nc,openSkin:goSkin});
+  const bb=$('bPassBuy');if(bb)bb.onclick=()=>nhModal('Passe premium','O passe custa '+nc(d.price)+' NC da sua carteira e vale até o fim da temporada.\n\nComprar não entrega os prêmios na hora: cada um depende de subir de nível no passe jogando partidas online.\n\n'+stones.filter(l=>l.premium.skin).map(l=>'Nível '+l.level+': '+rwTxt(l.premium)).join('\n')+'\n\nSeu nível do passe agora: '+d.level+'.','Comprar',async()=>{if(bb.disabled)return;bb.disabled=true;try{await W.passBuy();nhToast('Passe premium ativo');drawProg()}catch(e){bb.disabled=false;nhModal('Não deu certo',e.message)}});
   box.querySelectorAll('[data-l]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{await W.passClaim(+b.dataset.l,b.dataset.tr);nhToast('Prêmio recebido');drawProg()}catch(e){nhToast(e.message);b.disabled=false}})}
-let passX=null,skKeep=false;
+let skKeep=false;
 /* aba Skins: a tela fica em skins-ui.js; aqui ficam equipar e comprar, sempre com a resposta do servidor */
 async function drawSkins(box,W){const d=await W.skins();if(progTab!=='skin')return;const keep=skKeep;skKeep=false;const again=()=>{skKeep=true;return drawProg()};
   SKINSUI.draw(box,{nc,user:W.user.id,keep,
