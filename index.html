@@ -107,6 +107,9 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 #status{position:absolute;left:50%;bottom:max(150px,env(safe-area-inset-bottom));transform:translateX(-50%);font-weight:700;font-size:18px;background:rgba(0,0,0,.5);padding:4px 14px;border-radius:10px;display:none;white-space:nowrap}
 #game.training #vm{visibility:hidden!important}
 #loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;background:rgba(13,20,36,.85);font-size:20px;font-weight:700;text-align:center;padding:20px}
+#loadTip{margin:14px 0 0;max-width:min(560px,88vw);box-sizing:border-box;min-height:calc(4.2em + 20px);padding:10px 20px;border-radius:12px;background:#080d14b8;font:500 16px/1.4 DM,sans-serif;color:#fff;text-wrap:balance}
+#loadTip[hidden]{display:none}#loadTip b{display:block;margin-bottom:2px;color:#ffdc91}#loadTip span{display:block;animation:dica .35s ease-out}
+@keyframes dica{from{opacity:0;transform:translateY(6px)}}@media (prefers-reduced-motion:reduce){#loadTip span{animation:none}}
 #pausem{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(13,20,36,.85)}
 #pausem.on{display:flex}
 
@@ -954,7 +957,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
   <button class="ctl" id="bShop" aria-label="Loja"><span class="cx">LOJA</span></button>
   <div id="shop"><button id="buyMag">+1 carregador <b id="buyMagP"></b></button><button id="buyNade">+1 granada <b id="buyNadeP"></b></button></div>
   <div id="pausem"><div class="card"><h2>Pausado</h2><p class="sub">A partida continua para os outros.</p><button class="main" id="bResume">Voltar</button><button id="bClipTgl" type="button">Gravar clipe: ligado</button><button id="nhFeedbackPause" type="button" aria-haspopup="dialog" aria-controls="nhFeedbackDialog">Áudio e vibração</button><button id="nhControlsPause" type="button" aria-haspopup="dialog" aria-controls="nhControlsDialog">Personalizar controles</button><button id="nhSensitivityPause" type="button" aria-haspopup="dialog" aria-controls="nhSensitivityDialog">Sensibilidade da mira</button><button id="bQuit">Sair da partida</button></div></div>
-  <div id="loading"><span id="loadTxt">Carregando…</span><span class="sub" id="loadSub"></span><button id="trainingExit" type="button" style="display:none">Voltar ao menu</button></div>
+  <div id="loading"><span id="loadTxt">Carregando…</span><span class="sub" id="loadSub"></span><p id="loadTip" class="notr" hidden><b></b><span></span></p><button id="trainingExit" type="button" style="display:none">Voltar ao menu</button></div>
 </section>
 
 <!-- FIM -->
@@ -1317,7 +1320,7 @@ $('bJoin').onclick=()=>{if(needAcc('bJoin'))return;readName();const code=$('join
 function lobbyErr(t){$('lobbyErr').textContent=t}
 /* Salas em modo Real (servidor próprio, NC da carteira): só onde o config.js tem salasReal. Código de 6 letras = Real, de 4 = Treino. */
 const SALAS=window.NH_CONFIG&&NH_CONFIG.salasReal||null;
-if(SALAS){const salas=fn=>import('./real-rooms.js?v=9').then(fn).catch(e=>{console.warn('salas',e);nhToast('Não consegui abrir as salas do modo Real. Verifique a internet.')}),free=$('bCreate').onclick,join=$('bJoin').onclick;
+if(SALAS){const salas=fn=>import('./real-rooms.js?v=10').then(fn).catch(e=>{console.warn('salas',e);nhToast('Não consegui abrir as salas do modo Real. Verifique a internet.')}),free=$('bCreate').onclick,join=$('bJoin').onclick;
   $('joinCode').maxLength=6;
   $('bCreate').onclick=()=>{if(!needAcc('bCreate'))salas(m=>m.choose(free))};
   $('bJoin').onclick=()=>{const c=$('joinCode').value.trim().toUpperCase();if(c.length===6){if(!needAcc('bJoin'))salas(m=>m.enter(c));return}if(c.length===4)return join();menuErr('Digite o código da sala: 4 ou 6 letras.')};
@@ -1584,10 +1587,10 @@ quickModeDlg.addEventListener('close',()=>{if(!quickModeDlg.open){document.body.
 quickModeDlg.addEventListener('click',e=>{if(e.target!==quickModeDlg)return;const r=quickModeDlg.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeQuickModes()});
 $('bQuick').onclick=()=>{if(!needAcc('bQuick'))openQuickModes()};
 $('qmClose').onclick=closeQuickModes;
-$('qmPublic').onclick=()=>{closeQuickModes();askSensors();if(typeof needAcc==='function'&&needAcc('qmPublic'))return;import('./public-arena.js?v=32').then(m=>m.open()).catch(e=>{console.warn('arena pública',e);nhToast('Não consegui abrir a arena pública. Verifique a internet.')})};
+$('qmPublic').onclick=()=>{closeQuickModes();askSensors();if(typeof needAcc==='function'&&needAcc('qmPublic'))return;import('./public-arena.js?v=33').then(m=>m.open()).catch(e=>{console.warn('arena pública',e);nhToast('Não consegui abrir a arena pública. Verifique a internet.')})};
 /* Desafio modo Real: só aparece onde o config.js tem arenaReal. O banco decide quem entra. */
 $('qmReal').hidden=!(window.NH_CONFIG&&NH_CONFIG.arenaReal);
-$('qmReal').onclick=()=>{closeQuickModes();askSensors();if(needAcc('qmReal'))return;import('./public-arena.js?v=32').then(m=>m.open(true)).catch(e=>{console.warn('modo real',e);nhToast('Não consegui abrir o Desafio modo Real. Verifique a internet.')})};
+$('qmReal').onclick=()=>{closeQuickModes();askSensors();if(needAcc('qmReal'))return;import('./public-arena.js?v=33').then(m=>m.open(true)).catch(e=>{console.warn('modo real',e);nhToast('Não consegui abrir o Desafio modo Real. Verifique a internet.')})};
 /* Arenas públicas: valendo NC da carteira onde o config.js tem arenasValendo; com arenaFilas, só créditos de teste. */
 /* Partida que ainda pode ser recuperada: o servidor confere e devolve o mesmo lugar, sem entrada nova. */
 function drawRejoin(){let on=false;try{on=FILAS_ON&&Date.now()-(localStorage.getItem('nh_sv_live')||0)<12e5}catch(e){}$('bRejoin').hidden=!on;$('menu').classList.toggle('live',on)}
@@ -1596,7 +1599,7 @@ $('bRejoin').onclick=()=>$('qmFilas').click();drawRejoin();
 if(window.NH_CONFIG&&NH_CONFIG.afiliados){$('qmRefer').style.display='none';$('qmReferGo').hidden=false;$('qmRefer').closest('.qmPane').querySelector('.qmCopy p').textContent='Convide amigos e acompanhe suas comissões.'}
 $('qmReferGo').onclick=()=>{closeQuickModes();if(needAcc('qmReferGo'))return;import('./affiliate.js?v=2').then(m=>m.open()).catch(e=>{console.warn('indicações',e);nhToast('Não consegui abrir. Verifique a internet.')})};
 $('qmFilas').hidden=!FILAS_ON;
-$('qmFilas').onclick=()=>{closeQuickModes();askSensors();if(needAcc('qmFilas'))return;import('./public-arena.js?v=32').then(m=>m.open('filas')).catch(e=>{console.warn('salas públicas',e);nhToast('Não consegui abrir a arena pública. Verifique a internet.')})};
+$('qmFilas').onclick=()=>{closeQuickModes();askSensors();if(needAcc('qmFilas'))return;import('./public-arena.js?v=33').then(m=>m.open('filas')).catch(e=>{console.warn('salas públicas',e);nhToast('Não consegui abrir a arena pública. Verifique a internet.')})};
 /* Arena pública: a rede e a tela ficam em public-arena.js; aqui só o acesso ao jogo */
 window.NHG={openWallet:tab=>openWallet(tab),
   openStore(need){openWallet('buy');$('wAmt').value=Math.max(1,Math.ceil(need||10));nhToast('Faltam NC para o Desafio modo Real. Escolha quanto comprar.')}, // carrinho de NC, já com o que falta
@@ -1620,7 +1623,7 @@ window.NH_LITE=0;(()=>{let c=null,L=null;const get=k=>{try{return JSON.parse(loc
   L=get('nh_lite');if(L&&L.at>17983656e5&&Date.now()-L.at<12096e5)NH_LITE=L.n;c=get('nh_pub_run');if(!c)return;
   let here=false,gpu=false;try{here=!!sessionStorage.getItem('nh_pub');gpu=!!sessionStorage.getItem('nh_pub_gpu');sessionStorage.removeItem('nh_pub_gpu')}catch(e){}
   const back=()=>{try{localStorage.removeItem('nh_pub_run');if(Date.now()-c.at>12e5)return;NH_LITE=Math.min(2,NH_LITE+1);localStorage.setItem('nh_lite',JSON.stringify({n:NH_LITE,at:Date.now()}))}catch(e){}
-    afterIntro(()=>{if(!running&&$('menu').classList.contains('on'))import('./public-arena.js?v=32').then(m=>m.recover(c,gpu?'gpu':'crash')).catch(()=>{})})};
+    afterIntro(()=>{if(!running&&$('menu').classList.contains('on'))import('./public-arena.js?v=33').then(m=>m.recover(c,gpu?'gpu':'crash')).catch(()=>{})})};
   if(here)back();else setTimeout(()=>{const n=get('nh_pub_run');if(n&&n.at===c.at)back()},5000)})(); // sem a marca desta aba, pode ser outra aba jogando: a marca dela continua mudando
 /* Câmera do celular: com amigos (sala sem NC no servidor das salas) ou treino com alvos */
 let cmSize=1;try{cmSize=Math.min(5,Math.max(1,+localStorage.getItem('nh_cam_size')||1))}catch(e){}
@@ -1634,7 +1637,7 @@ $('qmCamera').onclick=openCamera;
 $('cmBack').onclick=()=>{camDlg.close();openQuickModes()};
 $('cmTrain').onclick=()=>{if(running)return;camDlg.close();$('bSolo').click()};
 $('cmFriends').onclick=()=>{if(running)return;camDlg.close();askSensors();if(needAcc('cmFriends'))return;if(!SALAS)return $('bCreate').click();
-  import('./real-rooms.js?v=9').then(m=>m.playFriends(cmSize)).catch(e=>{console.warn('salas',e);nhToast('Não consegui abrir a sala. Verifique a internet.')})};
+  import('./real-rooms.js?v=10').then(m=>m.playFriends(cmSize)).catch(e=>{console.warn('salas',e);nhToast('Não consegui abrir a sala. Verifique a internet.')})};
 
 function quickKill(){const q=room.quick;if(!q||!running||q.done)return;q.kills++;if(room.players[0])room.players[0].kills=q.kills;status('ALVOS '+q.kills+' / '+q.goal,1500);
   if(q.kills>=q.goal){q.done=1;status('DESAFIO COMPLETO!',2000);setTimeout(()=>{if(running&&solo&&room.quick)endGame({win:0})},1600)}}
@@ -1643,6 +1646,7 @@ $('bChallenge').onclick=()=>{if(needAcc('bChallenge'))return;const cam=room.targ
 const isArena=()=>room.world==='arena';
 let MS={kills:0,deaths:0,shots:0,hits:0,snipe:0}; // números desta partida (vão para o ranking)
 let CT=null; // treino pela câmera (camera-training.js)
+let TIPS=null;const hideTips=()=>TIPS&&TIPS.stop(); // dicas enquanto a arena carrega (loading-tips.js)
 async function startGame(){
   const generation=++gameGeneration;nhStopAmbience();dets=[];detAt=0;pops.length=0;sparks.length=0;nhResetCombat();vozLast.clear();loadVoices();loadSounds();window.nhAudioKick();
   trainingLoading=solo;
@@ -1652,17 +1656,18 @@ async function startGame(){
   hideClip();MS={kills:0,deaths:0,shots:0,hits:0,snipe:0};
   const arena=isArena();$('game').classList.toggle('arena',arena);$('game').classList.remove('dead');
   soloDead=false;clearTimeout(soloDeadT);show('game');$('game').classList.toggle('public',!!pubLink);$('bTalk').style.display=solo||pubLink?'none':'';video.style.filter='';running=true;resetInv();reloading=false;drawWbar();drawVM();myHp=MAX_HP;soloStats={hits:0,shots:0};drawAmmo();drawHp();drawAlive();drawPot();drawShop();nhApplyControls();
-  $('loading').style.display='flex';
+  $('loading').style.display='flex';delete $('loading').dataset.fail;hideTips();
   if(arena){ // Arena 3D: sem câmera e sem detector de pessoas
     $('loadTxt').textContent='Carregando a arena…';$('loadSub').textContent='Na primeira vez pode levar alguns segundos.';
+    import('./loading-tips.js?v=1').then(m=>{TIPS=m;if(running&&generation===gameGeneration&&$('loading').style.display!=='none'&&!$('loading').dataset.fail)m.start({run:!pubLink||pubLink.canRun,slide:!pubLink||pubLink.canSlide,nade:!pubLink||pubLink.canNade!==false,...pubLink?.tips})}).catch(()=>{});
     try{await load3D();if(!running||generation!==gameGeneration)return;if(solo)requireTrainingArsenal();import('./sound3d.js?v=1').then(m=>{m.load();if(audio(true)&&fxBus)m.prepare(ac,fxBus)}).catch(e=>console.warn('som 3D',e));await import('./arena.js?v=38');if(pubLink)await pubLink.prepare();else if(!solo){RM=await roomMaps();if(!running||generation!==gameGeneration)return;await RM.prepare(okMap(room.map),k=>{$('loadSub').textContent=Math.round(k*100)+'%'})}if(!running||generation!==gameGeneration)return;
       await ARENA.start({me,link:pubLink,field:!solo&&!pubLink?RM.hooks(()=>room,me.id):null,room:()=>room,solo,pub:m=>net&&net.pub('s',m),isFoe:id=>{const a=room.players.find(p=>p.id===me.id),b=room.players.find(p=>p.id===id);return solo||!a||!b||a.team!==b.team},
         isAlive:id=>id===me.id?myAlive():!!(room.players.find(p=>p.id===id)||{}).alive,zoom,aiming:()=>aiming,wp:()=>wp,setWp:setWeapon,sensitivity:()=>nhArenaSensitivity(aiming,WEAPONS[wp].zoom),
         botAcc:room.botAcc||1,setFiring:on=>{firing=on;fireHeld=false;if(on)tryFire()},setAim:on=>{if(on!==aiming)setAim(on)},sound:sndAt,groan:groanAt,touchLoot,botHit});if(pubLink&&pubLink.ready)await pubLink.ready()}
-    catch(e){if(!running||generation!==gameGeneration)return;console.warn(e);if(solo||pubLink)$('trainingExit').style.display='';$('loadTxt').textContent='Não consegui abrir a arena 3D.';$('loadSub').textContent='Verifique a internet e tente de novo.';return}
+    catch(e){if(!running||generation!==gameGeneration)return;console.warn(e);$('loading').dataset.fail=1;hideTips();if(solo||pubLink)$('trainingExit').style.display='';$('loadTxt').textContent='Não consegui abrir a arena 3D.';$('loadSub').textContent='Verifique a internet e tente de novo.';return}
     if(!running||generation!==gameGeneration){if(!running)ARENA.stop();return}trainingLoading=false; // acabou enquanto o mapa ainda abria
     if(!solo&&!pubLink)RM.begin(room,Date.now()-hostSkew-room.startAt,{id:me.id,host:isHost,send:sendHost,all:broadcast});
-    nhSyncAmbience();$('loading').style.display='none';
+    nhSyncAmbience();$('loading').style.display='none';hideTips();
     if(solo&&room.quick){feed('Desafio: derrube '+room.quick.goal+' robôs');setTimeout(()=>running&&solo&&feed('Ande com o dedo esquerdo, mire com o direito'),2500)}
     else if(solo){feed('Treino na Arena: ande com o dedo esquerdo, mire com o direito');setTimeout(()=>running&&solo&&feed('Cuidado: os alvos atiram de volta. Esconda-se atrás das coberturas!'),2500)}else if(innerHeight>innerWidth)feed('Dica: deite o celular para ver mais');
     if(!pubLink||pubLink.record)window.CLIP&&CLIP.start(pubLink?pubLink.record:null);cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);return}
@@ -1699,7 +1704,7 @@ async function startGame(){
   },cameraMobile()?1600:0);
 }
 function loadScript(src){return new Promise((ok,no)=>{if(document.querySelector(`script[src="${src}"]`))return ok();const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('não carregou '+src));document.head.appendChild(s)})}
-function stopGame(){nhStopAmbience();trainingLoading=false;gameGeneration++;nhReloadToken++;nhResetCombat();$('game').classList.remove('training');if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}video.srcObject=null;dets=[];detAt=0;window.CLIP&&CLIP.on&&CLIP.stop(true);RM&&RM.finish();window.ARENA&&ARENA.stop();CT&&CT.stop();running=false;talking=false;cancelAnimationFrame(raf);firing=false;aiming=false;video.style.transform='';$('pausem').classList.remove('on');$('scope').classList.remove('on');$('bAim').classList.remove('on');$('cross').style.display=''}
+function stopGame(){hideTips();nhStopAmbience();trainingLoading=false;gameGeneration++;nhReloadToken++;nhResetCombat();$('game').classList.remove('training');if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}video.srcObject=null;dets=[];detAt=0;window.CLIP&&CLIP.on&&CLIP.stop(true);RM&&RM.finish();window.ARENA&&ARENA.stop();CT&&CT.stop();running=false;talking=false;cancelAnimationFrame(raf);firing=false;aiming=false;video.style.transform='';$('pausem').classList.remove('on');$('scope').classList.remove('on');$('bAim').classList.remove('on');$('cross').style.display=''}
 
 async function detectLoop(generation){
   while(running&&generation===gameGeneration){

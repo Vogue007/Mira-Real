@@ -405,6 +405,7 @@ const link = {
     const r = (v, n) => Math.round(v * n) / n; send({ t: 'input', q: ++q, x: r(c.x, 100), y: r(c.y, 100), a: r(c.a, 1000), p: r(c.p, 1000), s: c.s, i: c.i, r: c.r || undefined, w: c.w, j: jumped || undefined }); jumped = false;
     track.push({ q, x: me.x, z: me.z }); if (track.length > 100) track.shift();
   },
+  get tips() { return { pub: true, nade: server >= 3, heal: !!heals, field: !!H, one: !!SV, ext: match?.mode === 'extracao' ? match.rules?.ms : 0 }; }, // o que as dicas do carregamento podem citar
   jump() { jumped = true; },
   fire(w, a, p, o, seen) { inflight[w] = (inflight[w] || 0) + 1; send({ t: 'fire', w: WEAPONS.indexOf(w), a, p, o, at: minOff === null ? undefined : seen - minOff }); },
   reload(w) { send({ t: 'reload', w: WEAPONS.indexOf(w) }); },
