@@ -37,6 +37,8 @@ for (const v of ['honor-maps.js', 'honor-place.js', 'honor-kit.js', 'honor-parts
 assert.match(pub, /const choice = \(\) => !fila && !real && !!maps/, 'a escolha do mapa é só do Treino Online');
 // Níveis dos NPCs: só no Treino Online e só quando o servidor oferece; o moderado é o treino de sempre e não vai no pedido
 assert.match(pub, /const levels = \(\) => !fila && !real && !!niveis/, 'o nível é só do Treino Online'); assert.match(pub, /level: nivel\(\) !== 'moderado' \? nivel\(\) : undefined/);
+// Uma conta, um aparelho por vez no Treino Online: quando o servidor confere a conta, a página entra pela conta e nunca pela vaga guardada no navegador
+assert.match(pub, /else if \(m\.login\) \{[^}]*joinTreino\(\); \} else if \(id\) send\(\{ t: 'resume'/); assert.match(pub, /dev: DEV, auto: auto \? 1 : undefined/); assert.match(pub, /'elsewhere', 'login', 'nick'\]\.includes\(m\.error\)/);
 // Gemido de quem é atingido: todo personagem tem voz, e cada arquivo existe e fica guardado no aparelho
 const voz = /const VOZ=\{([^;]+?)\},vozBuf/.exec(html)[1]; for (const c of ['luna', 'maya']) assert.match(voz, new RegExp(c + ":\\['f'")); for (const c of ['raven', 'atlas', 'kaio']) assert.match(voz, new RegExp(c + ":\\['m'"));
 for (const s of 'fm') for (const n of [1, 2, 3, 4, 5, '-queda']) { const f = `assets/voz/${s}${n}.mp3`; assert(fs.existsSync(path.join(__dirname, '..', f)) && sw.includes(`'${f}'`), 'falta a voz ' + f); }
