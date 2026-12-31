@@ -3,6 +3,7 @@
 // A página principal chama window.VM3.* e, a cada quadro, VM3.sync({...}).
 import * as THREE from 'three'; // mapeado no importmap da página
 import { FX } from './combat-fx.js?v=1';
+import * as PAINT from './weapon-paint.js?v=1';
 import { slim, mobile } from './slim-textures.js?v=1';
 import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/meshopt_decoder.module.js';
@@ -78,7 +79,7 @@ async function init(canvas, onProgress) {
   let done = 0;
   const loadGun=async ([k, G]) => {
     const g = await loader.loadAsync(BASE + G.file); if (g.parser.json.images?.length > 4) await slim(g); // armas de poucas texturas ficam inteiras
-    clearGlass(g.scene); if (G.rig) { models[k] = setupRig(g, G); if (skinCode) applySkin(); done++; onProgress && onProgress(done / Object.keys(GUNS).length); return; }
+    clearGlass(g.scene); if (G.rig) { models[k] = setupRig(g, G); PAINT.measure(models[k]); if (skinP) PAINT.apply(models[k], k, skinP); done++; onProgress && onProgress(done / Object.keys(GUNS).length); return; }
     const m = g.scene;
     m.traverse(o => { if (o.isMesh) { o.frustumCulled = false; if (o.material) { o.material.envMapIntensity = 0.8; } } });
     // centraliza e normaliza o tamanho
@@ -87,7 +88,7 @@ async function init(canvas, onProgress) {
     const turn = new THREE.Group(); turn.rotation.y = -Math.PI / 2; turn.add(wrap);
     // ponto do cano (frente) e altura do topo da arma, já em unidades da cena
     turn.userData.muzzleZ = -(size.x * s) / 2; turn.userData.topY = (box.max.y - ctr.y) * s;
-    models[k] = turn; if (skinCode) applySkin(); done++; onProgress && onProgress(done / Object.keys(GUNS).length);
+    models[k] = turn; PAINT.measure(models[k]); if (skinP) PAINT.apply(models[k], k, skinP); done++; onProgress && onProgress(done / Object.keys(GUNS).length);
   };
   // Em celulares, evite os picos de memória ao decodificar seis GLBs de uma vez: dois por vez.
   if(mobile){const queue=Object.entries(GUNS),lane=async()=>{while(queue.length)await loadGun(queue.shift())};await Promise.all([lane(),lane()])}else await Promise.all(Object.entries(GUNS).map(loadGun));
@@ -110,6 +111,7 @@ function clearGlass(root) { root.traverse(o => { for (const m of o.isMesh ? [].c
 // Desenha cada arma uma vez, ainda na tela de carregamento. Sem isso o aparelho prepara a arma na primeira troca, e o jogo para por um instante.
 let warmedFor = null;
 async function warm() {
+  await Promise.race([skinReady, new Promise(ok => setTimeout(ok, 4000))]);
   const mark = skinCode || '-', own = st.wp, auto = renderer.autoClear; if (warmedFor === mark) return;
   for (const k of Object.keys(GUNS)) { if (!models[k]) continue; setWeapon(k, true); flash.visible = true; renderer.autoClear = false; renderer.render(scene, camera); renderer.autoClear = auto; await new Promise(ok => setTimeout(ok, 0)); }
   setWeapon(own, true); warmedFor = mark;
@@ -676,24 +678,12 @@ function resetCombatFX(){
 }
 
 // ================= Pinturas (skins) da arma em primeira pessoa =================
-// Só a arma do próprio jogador muda; cópias para outros bonecos usam o material original.
-const PAINTS = {
-  skin_camo: { color: 0x8a9460, rough: .85, metal: .1 },
-  skin_neon: { color: 0x5fe6ff, rough: .35, metal: .4, emissive: 0x0b5f7a, ei: .55 },
-  skin_gold: { color: 0xffc95a, rough: .22, metal: 1 },
-  skin_recruit: { color: 0xd8443c, rough: .4, metal: .6, emissive: 0x3a0a08, ei: .4 },
-};
-let skinCode = null;
-function applySkin() {
-  const S = PAINTS[skinCode];
-  for (const m of Object.values(models)) m.traverse(o => {
-    if (!o.isMesh || !o.material || o.isSkinnedMesh || o.userData.sleeve) return; // braços não recebem a pintura da arma
-    if (!o.userData.orig) o.userData.orig = o.material;
-    if (!S) { o.material = o.userData.orig; return; }
-    const mt = o.userData.orig.clone(); mt.color = new THREE.Color(S.color); mt.roughness = S.rough; mt.metalness = S.metal;
-    if (S.emissive) { mt.emissive = new THREE.Color(S.emissive); mt.emissiveIntensity = S.ei; }
-    o.material = mt;
-  });
+// Só a arma do próprio jogador muda; cópias para outros bonecos usam o material original. Desenho e ajustes: weapon-paint.js e skins-catalog.js.
+let skinCode = null, skinP = null, skinReady = Promise.resolve();
+function applySkin() { for (const [k, m] of Object.entries(models)) PAINT.apply(m, k, skinP); }
+function setSkin(code) {
+  const S = PAINT.entry(code), next = S ? S.code : null; if (next === skinCode && (!next || skinP)) return skinReady; skinCode = next;
+  return skinReady = PAINT.load(next).then(P => { if (skinCode !== next) return; skinP = P; applySkin(); }).catch(e => { console.warn('pintura', e); if (skinCode === next) { skinCode = skinP = null; applySkin(); } });
 }
 window.VM3 = {
   ready: false,
@@ -719,7 +709,7 @@ window.VM3 = {
   gunClone(k) { const m = models[k]; if (!m) return null; const g = new THREE.Group(); g.rotation.y = m.rotation.y; const src = [], c = m.children[0].clone(); const rm = []; let i = 0;
     m.children[0].traverse(o => src.push(o)); // clone() copia userData como JSON: o material original só existe na peça de origem
     c.traverse(o => { const from = src[i++]; if (o.isSkinnedMesh || o.userData.sleeve || o.name === 'Mag2') rm.push(o); else if (o.isMesh && from.userData.orig) o.material = from.userData.orig; }); rm.forEach(o => o.parent.remove(o)); g.add(c); return g; },
-  setSkin(code) { skinCode = PAINTS[code] ? code : null; if (Object.keys(models).length) applySkin(); },
+  setSkin,
   nadeClone() { return nadeModel ? nadeModel.clone() : null; }, makeLoot, animLoot, slim, fxTex() { return TX; },
   get renderer() { return renderer; }, get envMap() { return scene && scene.environment; }, hasOrient() { return W3.has; }, setZoom(z) { W3.zoom = z || 1; },
 };

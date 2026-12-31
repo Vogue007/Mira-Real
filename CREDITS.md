@@ -45,3 +45,8 @@ Gravações reais do Freesound, obtidas pela coleção FSD50K. Alterações em t
 - `assets/vendor/tone/` (músicas criadas por código, usado por `music.js`): **Tone.js** 15.1.22 por Yotam Mann, licença MIT (licenses/tone.txt)
 - `tools/sons/jsfxr/` (gerador de efeitos): **jsfxr** 1.4.1, domínio público (licenses/jsfxr.txt)
 - Efeitos: camadas feitas no jsfxr misturadas (`tools/sons`) com gravações CC0 1.0 do Freesound, obtidas pela coleção FSD50K: granadas M67 (67469, 67470, 67473) e explosão (182429) por **qubodup**; metal (54850) por **qubodup** e (259553) por **nicktermer**; bala na parede (267341) por **coolguy244e**; pés no chão (421141) por **GiocoSound** e (422751) por **KieranKeegan**. Endereço de cada uma: https://freesound.org/s/<número>/
+
+## Skins de arma (`assets/skins/`)
+- Cartas e artes das 24 skins: coleção enviada pelo dono do projeto (dezembro de 2026). As camadas da holografia saem delas (`tools/skins/camadas.py`).
+- Desenhos das pinturas nas armas (`assets/skins/pintura/NN.webp`): gerados por código neste projeto (`tools/skins/padroes.py`). Os decalques `_d` das skins 13, 17, 18, 19, 20, 21 e 22 são recortes dessas mesmas artes; os da 23 e da 24 são desenhados por código.
+- Letras impressas nas cartas: Barlow Condensed e DM Sans (SIL OFL 1.1).

@@ -665,11 +665,11 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 </style>
 <link rel="stylesheet" href="nh-lobby.css?v=14.2">
 <link rel="stylesheet" href="public-arena.css?v=15">
-<link rel="stylesheet" href="nh-screens.css?v=9">
+<link rel="stylesheet" href="nh-screens.css?v=10">
 <link rel="stylesheet" href="nh-game.css?v=5">
 <link rel="stylesheet" href="nh-hud.css?v=5">
 <link rel="stylesheet" href="nh-wallet.css?v=1">
-<link rel="stylesheet" href="nh-fit.css?v=4">
+<link rel="stylesheet" href="nh-fit.css?v=5">
 </head>
 <body>
 <!-- VINHETA: vídeo de abertura, uma vez por abertura do app -->
@@ -1002,10 +1002,12 @@ label{font-weight:600;color:var(--dim);font-size:14px}
   </div>
 </section>
 
-<script src="i18n.js?v=fit40"></script>
+<script src="i18n.js?v=fit41"></script>
 <script src="tutorials.js?v=1"></script>
 <script src="ar-calibration.js"></script>
-<script src="holo.js"></script>
+<script src="holo.js?v=2"></script>
+<script src="skins-catalog.js"></script>
+<script src="skins-ui.js"></script>
 <script src="clip.js?v=4"></script>
 <script src="config.js"></script>
 <script src="nh-hud.js?v=4"></script>
@@ -1984,7 +1986,7 @@ $('trainingExit').onclick=leave;
 $('vm3').addEventListener('webglcontextlost',()=>{if(solo&&running)trainingFailure();else if(pubLink&&running)pubLink.lost()});
 let vm3Loading=null;
 function load3D(){if(window.VM3?.ready)return Promise.resolve();if(vm3Loading)return vm3Loading;
-  vm3Loading=import('./vm3d.js?v=19').then(()=>{try{VM3.setSkin(localStorage.getItem('nh_skin')||null)}catch(e){}return window.VM3.start($('vm3'))}).then(()=>{$('vm').style.visibility='hidden';window.VM3.setWeapon(wp);VM3.setArms(armsCfg());flushBoxes()})
+  vm3Loading=import('./vm3d.js?v=20').then(()=>{try{VM3.setSkin(localStorage.getItem('nh_skin')||null)}catch(e){}return window.VM3.start($('vm3'))}).then(()=>{$('vm').style.visibility='hidden';window.VM3.setWeapon(wp);VM3.setArms(armsCfg());flushBoxes()})
   .catch(e=>{console.warn('3D indisponível',e);vm3Loading=null;throw e});return vm3Loading}
 function askSensors(){try{const a=[window.DeviceOrientationEvent,window.DeviceMotionEvent];for(const E of a)if(E&&E.requestPermission)E.requestPermission().catch(()=>{})}catch(e){}}
 ['bCreate','bJoin','bSolo','bArena'].forEach(id=>$(id).addEventListener('click',askSensors));
@@ -2646,7 +2648,7 @@ const rwTxt=r=>r.skin?({skin_camo:'Skin Camuflada',skin_neon:'Skin Neon',skin_go
 const LOCK='<svg class="lk" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>';
 async function drawPass(box,W){const d=await W.passInfo();if(progTab!=='pass')return;if(!d.season){box.innerHTML=pc('Sem temporada ativa','<p>A próxima temporada começa em breve.</p>');return}
   const top=d.level>=d.max,inLvl=d.xp-d.level*d.per,pct=top?100:Math.round(100*inLvl/d.per),stones=d.levels.filter(l=>l.premium.skin||l.free.skin),next=stones.find(l=>l.level>d.level);
-  const prize=r=>r.skin?`<img src="assets/cards/${esc(r.skin)}_s.webp" alt="" loading="lazy"><span>${rwTxt(r)}</span>`:`<span class="nx notr">${rwTxt(r)}</span>`;
+  const prize=r=>r.skin?`<img src="assets/skins/${(NHSKINS.find(k=>k.code===r.skin)||NHSKINS[0]).num}_s.webp" alt="" loading="lazy"><span>${rwTxt(r)}</span>`:`<span class="nx notr">${rwTxt(r)}</span>`;
   // cada prêmio diz o próprio estado; só o que já pode ser recebido é um botão ligado
   const cell=(l,tr)=>{const r=l[tr],got=l[tr+'_claimed'],ok=l.level<=d.level,prem=tr==='premium'&&!d.premium,can=ok&&!got&&!prem;
     return `<button type="button" class="cel ${tr}${got?' got':can?' can':''}${r.skin?' big':''}" data-l="${l.level}" data-tr="${tr}" ${can?'':'disabled'}>${prize(r)}<small>${got?'Recebido':can?'Pegar':prem?LOCK+'<span>Premium</span>':LOCK+`<span>Nível ${l.level}</span>`}</small></button>`};
@@ -2657,24 +2659,14 @@ async function drawPass(box,W){const d=await W.passInfo();if(progTab!=='pass')re
   const trk=box.querySelector('.trk'),nx=trk.querySelector('.nxt')||trk.lastElementChild;trk.scrollLeft=passX??Math.max(0,nx.offsetLeft-trk.offsetLeft-nx.offsetWidth*1.15);trk.onscroll=()=>{passX=trk.scrollLeft};
   const bb=$('bPassBuy');if(bb)bb.onclick=()=>nhModal('Passe premium','O passe custa '+nc(d.price)+' NC da sua carteira e vale até o fim da temporada.\n\nComprar não entrega os prêmios na hora: cada um depende de subir de nível no passe jogando partidas online.\n\n'+stones.filter(l=>l.premium.skin).map(l=>'Nível '+l.level+': '+rwTxt(l.premium)).join('\n')+'\n\nSeu nível do passe agora: '+d.level+'.','Comprar',async()=>{try{await W.passBuy();nhToast('Passe premium ativo');drawProg()}catch(e){nhModal('Não deu certo',e.message)}});
   box.querySelectorAll('[data-l]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{await W.passClaim(+b.dataset.l,b.dataset.tr);nhToast('Prêmio recebido');drawProg()}catch(e){nhToast(e.message);b.disabled=false}})}
-let passX=null,skSel=null;
-async function drawSkins(box,W){const d=await W.skins();if(progTab!=='skin')return;const eq=d.equipped||'';
-  const L=[{code:'',card:'orig',name:'Original',owned:true},...d.items.map(i=>({...i,card:SKCARD[i.code]?i.code:'orig',name:i.name.replace('Pintura ','')}))];if(!L.some(i=>i.code===skSel))skSel=L.some(i=>i.code===eq)?eq:'';
-  const st=i=>i.code===eq?'Equipada':i.owned?'Disponível':i.buyable?nc(i.price)+' NC':'Bloqueada';
-  box.innerHTML=`<div class="skv"><div class="skg" role="radiogroup" aria-label="Skins de arma">${L.map(i=>`<button type="button" class="skt${i.code===eq?' eq':''}" role="radio" data-k="${esc(i.code)}"><span class="im" style="background-image:url(assets/cards/${i.card}_s.webp),url(assets/cards/${i.card}_b.webp)"></span><b>${esc(i.name)}</b><small>${st(i)}</small></button>`).join('')}</div><div class="skp"><div class="skc"></div><div class="ski" aria-live="polite"></div></div></div>`;
-  const paint=focus=>{const i=L.find(x=>x.code===skSel),on=i.code===eq;box.querySelectorAll('.skt').forEach(b=>{const s=b.dataset.k===skSel;b.setAttribute('aria-checked',s);b.tabIndex=s?0:-1;if(s&&focus)b.focus()});
-    const host=box.querySelector('.skc'),c=document.createElement('div');host.replaceChildren(c);const k=SKCARD[i.card],p='assets/cards/'+i.card;
-    if(window.HOLO)HOLO.select(HOLO.card(c,{subject:p+'_s.webp',background:p+'_b.webp',line:p+'_l.webp',title:i.name,subtitle:'Skin de arma',edition:'NEEWHONOR',tag:'SKIN',stars:k[2],accent:k[0],finish:k[1],scale:1.05,depth:.45}),on);else{c.className='skf';c.style.backgroundImage=`url(${p}_s.webp),url(${p}_b.webp)`}
-    box.querySelector('.ski').innerHTML=`<small class="vw">Visualizando</small><h2>${esc(i.name)}</h2>${i.owned?'':i.buyable?`<strong class="notr">${nc(i.price)} NC</strong>`:'<p>Convide 5 amigos para ganhar esta skin.</p>'}<button type="button" id="skDo" class="${on||!i.owned&&!i.buyable?'':'gold'}" ${on||!i.owned&&!i.buyable?'disabled':''}>${on?'Equipada':i.owned?'Equipar':i.buyable?'Ver preço':'Bloqueada'}</button><p class="nt">Muda só a pintura de todas as suas armas. Dano e precisão não mudam.</p>`;
-    $('skDo').onclick=async()=>{const b=$('skDo');if(i.owned){b.disabled=true;try{const r=await W.skinEquip(i.code||null);applySkin(r.equipped);drawProg()}catch(e){nhToast(e.message);b.disabled=false}return}
-      // mesma conta do servidor: primeiro os NX, e só o resto sai dos NC
-      b.disabled=true;await W.refresh();b.disabled=false;const price=+i.price,nx=Math.min(Math.max(W.promo(),0),price),rest=Math.round((price-nx)*100)/100,lack=rest>W.balance();
-      nhModal(lack?'Saldo insuficiente':'Comprar skin','Preço: '+nc(price)+' NC\nSai dos seus NX: '+nc(nx)+'\nSai dos seus NC: '+nc(rest)+(lack?'\n\nVocê tem '+nc(W.balance())+' NC. Nada foi descontado.':'\n\nSeus NX são usados primeiro.'),lack?'Abrir carteira':'Comprar',lack?()=>{keepProg();openWallet()}:async()=>{try{const r=await W.skinBuy(i.code);applySkin(r.equipped);nhToast('Skin comprada');drawProg()}catch(e){nhModal('Não deu certo',e.message)}})}};
-  box.querySelector('.skg').onclick=e=>{const b=e.target.closest('.skt');if(b){skSel=b.dataset.k;paint()}};
-  box.querySelector('.skg').onkeydown=e=>{const v={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1}[e.key];if(!v)return;e.preventDefault();skSel=L[(L.findIndex(x=>x.code===skSel)+v+L.length)%L.length].code;paint(true)};
-  paint()}
-// skins de arma como cartões holográficos (só a prévia grande): a arma pintada é o personagem do cartão
-const SKCARD={orig:['#c9ced8','silver',1],skin_camo:['#a8b878','silver',2],skin_neon:['#5fe6ff','pearl',3],skin_gold:['#ffcf6a','gold',4],skin_recruit:['#ff5a4a','pearl',3]};
+let passX=null,skKeep=false;
+/* aba Skins: a tela fica em skins-ui.js; aqui ficam equipar e comprar, sempre com a resposta do servidor */
+async function drawSkins(box,W){const d=await W.skins();if(progTab!=='skin')return;const keep=skKeep;skKeep=false;const again=()=>{skKeep=true;return drawProg()};
+  SKINSUI.draw(box,{nc,user:W.user.id,keep,
+    async equip(i){try{const r=await W.skinEquip(i.code||null);applySkin(r.equipped);await again()}catch(e){nhModal('Não deu certo',e.message)}},
+    // mesma conta do servidor: primeiro os NX, e só o resto sai dos NC
+    async buy(i){await W.refresh();const price=+i.price,nx=Math.min(Math.max(W.promo(),0),price),rest=Math.round((price-nx)*100)/100,lack=rest>W.balance();
+      nhModal(lack?'Saldo insuficiente':'Comprar skin','Preço: '+nc(price)+' NC\nSai dos seus NX: '+nc(nx)+'\nSai dos seus NC: '+nc(rest)+(lack?'\n\nVocê tem '+nc(W.balance())+' NC. Nada foi descontado.':'\n\nSeus NX são usados primeiro.'),lack?'Abrir carteira':'Comprar',lack?()=>{$('skZoom')?.close();keepProg();openWallet()}:async()=>{try{const r=await W.skinBuy(i.code);applySkin(r.equipped);nhToast('Skin comprada');await again()}catch(e){nhModal('Não deu certo',e.message)}})}},d)}
 function applySkin(code){try{localStorage.setItem('nh_skin',code||'')}catch(e){}window.VM3&&VM3.setSkin&&VM3.setSkin(code||null)}
 let skinSynced=null;async function syncSkin(){const W=NW();if(!W||!W.user||skinSynced===W.user.id)return;skinSynced=W.user.id;try{const d=await W.skins();applySkin(d.equipped)}catch(e){skinSynced=null}}
 async function progDot(){const W=NW();if(!W||!W.user){$('progDot').classList.remove('on');return}try{const m=await W.missions();$('progDot').classList.toggle('on',m.some(x=>x.prog>=x.goal&&!x.claimed))}catch(e){}}
