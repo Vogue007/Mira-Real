@@ -7,6 +7,8 @@ window.NH_CONFIG = {
   arenasValendo: 'wss://arena.neewhonor.com/arenas-ws',
   // Desafio privado (Arena 3D e câmera), de 1x1 a 5x5, com NC da carteira. Quem entra é decidido no banco. Apagar esta linha esconde o modo.
   salasReal: 'wss://arena.neewhonor.com/privado-ws',
+  // Club 18+: sala 3D com conversa e voz. O servidor só aceita conta com verificação 18+ aprovada. Apagar esta linha esconde o botão.
+  club: 'wss://arena.neewhonor.com/club-ws',
   // Indique e ganhe: comissões por indicado. Regras, saldos e saques ficam no banco (aff_config). Apagar esta linha volta para "Em breve".
   afiliados: true
 };
