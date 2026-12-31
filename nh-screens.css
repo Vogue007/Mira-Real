@@ -195,7 +195,7 @@ body.nhLock .screen,body.nhLock #menu .menu{overflow:hidden}
 #pubCards.fila .c20{--m:#a9bccd}#pubCards.fila .c50{--m:#f2bb48}
 #pubCards.fila .cat.on{outline:2px solid var(--m)}
 #pubCards.fila .cat{position:relative;overflow:hidden;isolation:isolate}
-#pubCards.fila .mapa{position:absolute;inset:0;z-index:-1}#pubCards.fila .mapa::after{content:"";position:absolute;inset:0;background:linear-gradient(#0d0e12b0,#0d0e12f2 62%)}
+#pubCards.fila .mapa{position:absolute;inset:0;z-index:-1}#pubCards.fila .mapa::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0d0e12b3,#0d0e1273 45%,transparent 80%),linear-gradient(#0d0e1266,#0d0e1240 25%,#0d0e12b3 60%,#0d0e12f2 85%)}
 #pubCards.fila .mapa img{display:block;width:100%;height:100%;object-fit:cover}
 #pubCards.fila .mapa span{position:absolute;z-index:1;inset:7px 12px auto auto;font:700 13px/1 DM,sans-serif;color:#fff;text-shadow:0 1px 3px #000}
 #pubCards.fila .ct{display:flex;align-items:center;gap:11px}
@@ -212,6 +212,10 @@ body.nhLock .screen,body.nhLock #menu .menu{overflow:hidden}
 #pub #pubCards.fila.espera .minha{flex:1;min-height:0;max-height:440px}
 @media (orientation:portrait) and (max-width:599px){#pub.nh>main{height:auto}#pub .pg,#pub #pubMaps,#pub #pubCards.fila,#pubCards.fila .cats{flex:none;max-height:none}#pub .pubHd{flex-wrap:wrap}#pub #pubMaps{min-height:120px}#pub #pubRow{flex-wrap:wrap}}
 @media (max-width:480px){#pub.filas #pubT{font-size:21px}#pubCards.fila .cat{grid-template-columns:minmax(0,1fr) auto;column-gap:12px}#pubCards.fila .cat button{grid-column:2;grid-row:2/4;align-self:center;margin:0;padding:0 16px}#pubCards.fila .cat>:not(button){grid-column:1}#pubCards.fila .cat>:is(.est,.min,.mapa){grid-column:1/-1}}
+/* Cartões das arenas: a foto do mapa aparece limpa no alto e os dados ficam embaixo, sobre o fundo escuro. Vale para os dois modos. */
+#pub #pubCards.fila .cat .mapa{grid-area:auto!important}#pub #pubCards.fila .cat :is(h2,strong,.nf,.est){text-shadow:0 1px 3px #000}
+@media (min-width:600px){#pub #pubCards.fila .cat{grid-template-rows:1fr auto auto auto auto}#pub #pubCards.fila .cat .ct{align-self:end;padding-top:0}}
+@media (min-width:600px) and (min-height:560px){#pub #pubCards.fila .cat .mapa img{height:calc(100% - 140px)}#pub #pubCards.fila .cat .mapa::after{background:linear-gradient(#0d0e1299,transparent 46px),linear-gradient(to top,#121317 140px,#121317a6 205px,transparent 275px)}}
 
 /* ===== Temporada ===== */
 #prog.nh>main{max-width:none;background:linear-gradient(150deg,#17140d,#0a0b0f 42%)}
