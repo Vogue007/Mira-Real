@@ -88,7 +88,7 @@
   }
 
   function draw(el, ctx, d) {
-    const again = box && opened; X = ctx; box = el; L = list(d); favKey = 'nh_fav_skins:' + ctx.user; try { favs = new Set(JSON.parse(get(favKey) || '[]')); } catch (e) { favs = new Set(); }
+    const again = opened; X = ctx; box = el; L = list(d); favKey = 'nh_fav_skins:' + ctx.user; try { favs = new Set(JSON.parse(get(favKey) || '[]')); } catch (e) { favs = new Set(); }
     if (!ctx.keep || !again || !L.some(s => s.code === sel)) { filter = 'all'; sel = (L.find(s => s.eq) || L[0]).code; }
     opened = true; fit();
     el.innerHTML = `<div class="skv"><div class="skL"><div class="skBar" role="group" aria-label="Filtrar cartas"><button type="button" data-f="all">Todas</button><button type="button" data-f="6">Super-raras</button><button type="button" data-f="fav" aria-label="Favoritas">${STAR}</button><select aria-label="Raridade"><option value="">Raridade</option>${[1, 2, 3, 4, 5, 6].map((n, i) => `<option value="${n}">${['Comum', 'Incomum', 'Rara', 'Épica', 'Lendária', 'Super-rara'][i]}</option>`).join('')}</select><div class="skPg"><button type="button" class="p" aria-label="Página anterior">${PREV}</button><span class="notr"></span><button type="button" class="n" aria-label="Próxima página">${NEXT}</button></div></div><div class="skGrid" role="radiogroup" aria-label="Skins de arma"></div></div>
@@ -101,5 +101,7 @@
     grid(); panel(); if (dlg?.open) { $(big, '*')?.remove(); zoom(mode === 'arma'); }
   }
   function setF(f) { filter = f; const v = shown(); if (v.length && !v.some(s => s.code === sel)) sel = v[0].code; page = 0; fit(); grid(); if (v.length) panel(); else $(box, '.skBig').replaceChildren(); }
-  window.SKINSUI = { draw };
+  // abre a aba já na carta pedida (marcos do passe)
+  function focus(code) { sel = code; filter = 'all'; opened = true; }
+  window.SKINSUI = { draw, fx, focus };
 })();
