@@ -123,7 +123,7 @@ create function public.store_live(p public.store_products) returns boolean langu
   select p.status = 'published' and (p.starts_at is null or p.starts_at <= now()) and (p.ends_at is null or p.ends_at > now()) $$;
 create function public.store_card(p public.store_products, p_user uuid) returns jsonb language sql stable security definer set search_path = public, pg_temp as $$
   select jsonb_build_object('code',p.code,'name',p.name,'slot',p.slot,'collection',p.collection,'price',p.price_cents,'version',p.version,'thumb',p.thumb,
-    'models',(select coalesce(jsonb_object_agg(k, v->>'file'),'{}') from jsonb_each(p.models) m(k,v)),'credit',concat_ws(' · ',p.author,p.license),
+    'models',(select coalesce(jsonb_object_agg(k, v->>'file'),'{}') from jsonb_each(p.models) m(k,v)),'credit',concat_ws(' · ',p.author,p.license),'source',p.source_url,
     'state',case when p_user is not null and exists(select 1 from store_owned w where w.user_id = p_user and w.product = p.code) then 'owned' when store_live(p) then 'available' else 'out' end) $$;
 create function public.store_look_card(l public.store_looks) returns jsonb language sql stable security definer set search_path = public, pg_temp as $$
   select jsonb_build_object('slug',l.slug,'name',l.name,'official',l.owner is null,'discount',l.discount_cents,'items',(select coalesce(jsonb_agg(i.product order by array_position(array['top','bottom','shoes'],p.slot), i.product),'[]') from store_look_items i join store_products p on p.code = i.product where i.look = l.slug)) $$;

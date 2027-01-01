@@ -1,6 +1,7 @@
 // Corpo de prova da NH Store: veste as peças no mesmo esqueleto, esconde a pele coberta e toca os movimentos do jogo.
 import * as THREE from 'three';
 import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js';
+import { criarPano, medeRepouso, reguaPano } from './pano.js?v=1';
 import { MeshoptDecoder } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/meshopt_decoder.module.js';
 
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), at = p => new URL(p, import.meta.url).href, NEXT = { Arm: 'ForeArm', ForeArm: 'Hand', UpLeg: 'Leg', Leg: 'Foot' };
@@ -18,16 +19,17 @@ function clipes(H, D, lista, ossos) {
     return [n, new THREE.AnimationClip(n, M / H.fps - (loop ? 1 / H.fps : 0), [new THREE.VectorKeyframeTrack(B[0].name + '.position', t, p), ...B.map((b, i) => new THREE.QuaternionKeyframeTrack(b.name + '.quaternion', t, r[i]))])];
   }));
 }
-export async function criarCorpo({ corpo = 'm', pele = 2, balanco = true, cache = new Map() } = {}) {
+export async function criarCorpo({ corpo = 'm', pele = 2, balanco = true, tecido = true, cache = new Map() } = {}) {
   arquivos ||= Promise.all([bin('../club/assets/movimentos.bin'), bin('assets/andar.bin')]).catch(e => { arquivos = null; throw e; });
   const [g, [[H, D], [H2, D2]], tex] = await Promise.all([loader.loadAsync(at(`assets/corpos/corpo.${corpo}.glb`)), arquivos, new THREE.TextureLoader().loadAsync(at(`assets/corpos/pele.${corpo}.${pele}.webp`))]);
   const raiz = new THREE.Group(), m = g.scene, ossos = {}, slots = {}, desc = new Set(); raiz.add(m); let carne; m.updateMatrixWorld(true);
   const pinta = t => { t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; carne.material.map?.dispose(); carne.material.map = t; carne.material.needsUpdate = true; };
   m.traverse(o => { if (o.isBone) ossos[nome(o)] = o; if (!o.isMesh) return; o.frustumCulled = false; desc.add(o.geometry).add(o.material); if (/^corpo/.test(o.name)) carne = o; else if (/eyebrows|eyelashes/.test(o.name)) o.material.depthWrite = false; }); pinta(tex);
+  const repouso = medeRepouso(ossos, m), regua = reguaPano(tecido === false ? 0 : tecido === true ? 2 : tecido);
   const todos = carne.geometry.index.array.slice(), lista = Object.fromEntries(Object.entries(H.clips).filter(([k]) => k.endsWith('_' + corpo)).map(([k, v]) => [k.slice(0, -2), v])), clips = { ...clipes(H, D, lista, ossos), ...clipes({ ...H, clips: H2.clips }, D2, Object.fromEntries(Object.entries(H2.clips).filter(([k]) => k.endsWith('_' + corpo)).map(([k, v]) => [k.slice(0, -2), v])), ossos) };
   const mixer = new THREE.AnimationMixer(m), acoes = {}; let atual = '', vez = 0; const vento = { value: V() }, vel = V(), ant = V(), p = V();
   function pele_() { const e = Object.values(slots).map(s => s.esconde).filter(Boolean), idx = e.length ? todos.filter((_, i) => { const f = i / 6 | 0; return !e.some(b => b[f >> 3] >> (f & 7) & 1); }) : todos; carne.geometry.setIndex(new THREE.BufferAttribute(idx, 1)); m.position.y = Math.max(0, ...Object.values(slots).map(s => s.sola || 0)); }
-  const solta = s => { if (!slots[s]) return; slots[s].malhas.forEach(x => { x.removeFromParent(); x.skeleton.dispose(); }); delete slots[s]; };
+  const solta = s => { if (!slots[s]) return; slots[s].pano?.descartar(); slots[s].malhas.forEach(x => { x.removeFromParent(); x.skeleton.dispose(); }); delete slots[s]; };
   const self = {
     raiz, ossos, slots, clips, corpo, get anim() { return atual; }, altura: g.scene.userData.altura || 1.75,
     async pele(i) { pinta(await new THREE.TextureLoader().loadAsync(at(`assets/corpos/pele.${corpo}.${i}.webp`))); },
@@ -35,13 +37,15 @@ export async function criarCorpo({ corpo = 'm', pele = 2, balanco = true, cache 
     async vestir(slot, url) {
       const n = ++vez; self[slot + '_'] = n; if (!url) { solta(slot); pele_(); return; }
       if (!cache.has(url)) cache.set(url, loader.loadAsync(url).catch(e => { cache.delete(url); throw e; })); const f = await cache.get(url); if (self[slot + '_'] !== n) return; solta(slot);
-      const ud = f.scene.userData, malhas = []; f.scene.updateMatrixWorld(true); f.scene.traverse(o => { if (!o.isSkinnedMesh) return; const x = new THREE.SkinnedMesh(o.geometry, o.material); x.frustumCulled = false; x.name = o.name; x.castShadow = true; o.getWorldPosition(x.position); o.getWorldQuaternion(x.quaternion); o.getWorldScale(x.scale); m.add(x); x.updateMatrixWorld(true); x.bind(new THREE.Skeleton(o.skeleton.bones.map(b => ossos[nome(b)]), o.skeleton.boneInverses.map(b => b.clone())), new THREE.Matrix4()); barra(x, slot); malhas.push(x); });
-      slots[slot] = { malhas, url, sola: ud.sola || 0, esconde: ud.esconde && Uint8Array.from(atob(ud.esconde), c => c.charCodeAt(0)) }; pele_();
+      const ud = f.scene.userData, malhas = []; f.scene.updateMatrixWorld(true); f.scene.traverse(o => { if (!o.isSkinnedMesh) return; const x = new THREE.SkinnedMesh(o.geometry, o.material); x.frustumCulled = false; x.name = o.name; x.castShadow = true; o.getWorldPosition(x.position); o.getWorldQuaternion(x.quaternion); o.getWorldScale(x.scale); m.add(x); x.updateMatrixWorld(true); x.bind(new THREE.Skeleton(o.skeleton.bones.map(b => ossos[nome(b)]), o.skeleton.boneInverses.map(b => b.clone())), new THREE.Matrix4()); if (!(ud.pano && tecido !== false && o.geometry.attributes._pano)) barra(x, slot); malhas.push(x); });
+      const pano = ud.pano && tecido !== false && malhas[0]?.geometry.attributes._pano ? criarPano(malhas[0], ud.pano, ossos, repouso, corpo) : null;
+      slots[slot] = { malhas, url, pano, sola: ud.sola || 0, esconde: ud.esconde && Uint8Array.from(atob(ud.esconde), c => c.charCodeAt(0)) }; pele_();
     },
     tocar(k, fade = .3) { if (k === atual || !clips[k]) return; const a = acoes[k] ||= mixer.clipAction(clips[k]); a.reset().setEffectiveWeight(1).fadeIn(atual ? fade : 0).play(); if (atual) acoes[atual].fadeOut(fade); atual = k; },
     fixar(k, t) { mixer.stopAllAction(); const a = acoes[k] ||= mixer.clipAction(clips[k]); a.reset().setEffectiveWeight(1).play(); atual = k; mixer.setTime(0); a.time = clips[k].duration * t; mixer.update(0); raiz.updateMatrixWorld(true); },
+    get tecido() { return regua.nivel; }, set tecido(v) { regua.nivel = v; }, get tecidoMs() { return regua.ms; },
     balanco(v) { balanco = v; if (!v) vento.value.set(0, 0, 0); },
-    tick(dt) { mixer.update(dt); if (!balanco) return; raiz.updateMatrixWorld(true); ossos.Spine.getWorldPosition(p); raiz.worldToLocal(p); if (dt > 0 && ant.lengthSq()) { const a = ant.sub(p).multiplyScalar(1 / Math.max(dt, .008)); vel.addScaledVector(a, dt * 5).addScaledVector(vento.value, -dt * 90).multiplyScalar(Math.exp(-dt * 7)); vento.value.addScaledVector(vel, dt).clampLength(0, .012); } ant.copy(p); },
+    tick(dt) { mixer.update(dt); const ps = Object.values(slots).filter(s => s.pano); if (ps.length) { raiz.updateMatrixWorld(true); const t = performance.now(); for (const s of ps) s.pano.tick(dt, regua.nivel); if (regua.nivel) regua.conta(performance.now() - t, dt); } if (!balanco) return; raiz.updateMatrixWorld(true); ossos.Spine.getWorldPosition(p); raiz.worldToLocal(p); if (dt > 0 && ant.lengthSq()) { const a = ant.sub(p).multiplyScalar(1 / Math.max(dt, .008)); vel.addScaledVector(a, dt * 5).addScaledVector(vento.value, -dt * 90).multiplyScalar(Math.exp(-dt * 7)); vento.value.addScaledVector(vel, dt).clampLength(0, .012); } ant.copy(p); },
     descartar() { mixer.stopAllAction(); mixer.uncacheRoot(m); Object.keys(slots).forEach(solta); raiz.removeFromParent(); carne.material.map?.dispose(); desc.forEach(x => { x.map?.dispose(); x.dispose(); }); },
   };
   // balanço leve da barra: uma conta por ponto na placa de vídeo, só para fora do corpo; desliga com balanco(false)
