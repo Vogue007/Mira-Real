@@ -30,3 +30,4 @@
 @media (hover:hover) and (pointer:fine){#cidade button:hover:not(:disabled){background-color:rgba(255,255,255,.14)}#cidade button.ouro:hover{filter:brightness(1.07)}}
 @media (prefers-reduced-motion:reduce){#cidade *{animation:none!important;transition:none!important}}
 @media (min-aspect-ratio:1/1) and (max-width:1000px){#cidade .aviso{top:calc(var(--st) + 56px)}}
+#cidade .peles{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}#cidade .peles button{min-height:40px;padding:0}#cidade .peles .sel{outline:3px solid var(--g);outline-offset:2px}#cidade .grade:has(>:nth-child(2):last-child){grid-template-columns:1fr 1fr}

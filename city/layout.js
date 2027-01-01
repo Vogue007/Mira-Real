@@ -9,8 +9,8 @@ const rad = Math.PI / 180;
 const L = (id, nome, p, porta, volta, dentro, mais) => { const c = Math.cos(p[2] * rad), s = Math.sin(p[2] * rad), w = ([x, z]) => [p[0] + x * c + z * s, p[1] - x * s + z * c]; return { id, nome, p, porta: w(porta), volta: [...w(volta), Math.atan2(-s, -c)], dentro, mundo: w, local: (x, z) => { const a = x - p[0], b = z - p[1]; return [a * c - b * s, a * s + b * c]; }, ...mais }; };
 export const LUGARES = [
   L('store', 'NH Store', [-11, 35.25, 90], [3.4, .2], [3.4, 1.7], [-4.5, 4.5, -9.5, 0, 0], { acao: 'Ver catálogo', texto: 'Roupas e acessórios da marca.' }),
-  L('barber', 'NH Barber', [-11, 27.25, 90], [.6, .1], [.6, 1.7], [-3, 3, -9, 0, 0], { acao: 'Ver cortes', texto: 'Corte e barba para o seu operador.' }),
-  L('ink', 'NH Ink', [-11, 19.5, 90], [1.1, .1], [1.1, 1.7], [-4.4, 4.4, -11, 0, 0], { acao: 'Ver desenhos', texto: 'Tatuagens para o seu operador.' }),
+  L('barber', 'NH Barber', [-11, 27.25, 90], [.6, .1], [.6, 1.7], [-3, 3, -9, 0, 0], { acao: 'Ver cortes', texto: 'Corte, barba e cor para o seu personagem.' }),
+  L('ink', 'NH Ink', [-11, 19.5, 90], [1.1, .1], [1.1, 1.7], [-4.4, 4.4, -11, 0, 0], { acao: 'Ver desenhos', texto: 'Tatuagens para o seu personagem.' }),
   L('dance', 'NH Dance', [-11, 19.5, 90], [5.5, -.6], [5.5, 1.1], [-4.4, 4.4, -11, 0, 3.85], { acao: 'Experimentar dança', texto: 'Estúdio no andar de cima da NH Ink. Suba a escada iluminada.', rota: [5.5, .6] }),
   L('avatar', 'Avatar Studio', [-33, 9, 62], [0, 7.4], [0, 9.6], [-5.3, 5.3, -5.3, 5.3, 0], { acao: 'Conhecer o estúdio', texto: 'Personalização do seu operador.' }),
   L('arena', 'NH Arena', [-39, -22, 24], [0, 9.9], [0, 15.4], [-8.8, 8.8, -4, 8.5, 1.05], { acao: 'Escolher partida', texto: 'As partidas do jogo, com as mesmas regras e salas do lobby.' }),
@@ -20,6 +20,8 @@ export const LUGARES = [
   L('club', 'Club 18+', [18, -12, -30], [0, 1.1], [0, 4.4], null, { acao: 'Entrar no Club', texto: 'Só para maiores de 18 anos, com a verificação de idade aprovada.' }),
   { id: 'praca', nome: 'Praça central', volta: [0, 13.2, 0], texto: 'A fonte com o emblema.' }, { id: 'marina', nome: 'Marina', volta: [46.2, -11.4, -60 * rad], texto: 'Píer com vista para o Pão de Açúcar.' },
 ];
+// onde a pessoa fica durante a prova de corte, tatuagem e dança: metros dentro do prédio, altura do piso e giro
+export const PROVA = { barber: { em: [1, -6.3], y: .03, yaw: 0 }, ink: { em: [-2.2, -7.6], y: .03, yaw: 0 }, dance: { em: [1, -5], y: 3.88, yaw: -90, instrutor: [.3, -1.25] } };
 export const LUGAR = Object.fromEntries(LUGARES.map(l => [l.id, l]));
 // Figurantes do cenário: não são jogadores. rota = passeia entre pontos; mesa/banco = sentado; em = parado dentro de um prédio. core = aparece também na qualidade leve.
 const G = 'city/assets/gente/';

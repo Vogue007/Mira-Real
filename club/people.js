@@ -12,11 +12,11 @@ const Q = () => new THREE.Quaternion(), V = (x = 0, y = 0, z = 0) => new THREE.V
 const BIP = b => 'Bip01_' + (({ Hips: 'Pelvis', Neck: 'Neck', Head: 'Head' })[b] || (/^Spine/.test(b) ? b : (b[0] === 'L' ? 'L_' : 'R_') + ({ Shoulder: 'Clavicle', Arm: 'UpperArm', ForeArm: 'Forearm', Hand: 'Hand', UpLeg: 'Thigh', Leg: 'Calf', Foot: 'Foot', ToeBase: 'Toe0' })[b.replace(/^(Left|Right)/, '')]));
 const NEXT = { Arm: 'ForeArm', ForeArm: 'Hand', UpLeg: 'Leg', Leg: 'Foot' }, UPPER = /^(Spine|Neck|Head|LeftShoulder|LeftArm|LeftForeArm|LeftHand|RightShoulder|RightArm|RightForeArm|RightHand)/;
 
-// mais = outro arquivo no mesmo formato de movimentos.bin (a cidade usa para andar); gente = pasta dos figurantes
-export async function createPeople({ scene, glow, low = false, base, mais = null }) {
+// mais = outro arquivo no mesmo formato de movimentos.bin (a cidade usa para andar e dançar), um endereço ou uma lista; dancas = movimentos a mais que todo operador sabe fazer; gente = pasta dos figurantes
+export async function createPeople({ scene, glow, low = false, base, mais = null, dancas = [] }) {
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), at = p => new URL(p, base).href, files = new Map(), all = new Set(), geos = new Set(), texs = new Set();
   const raw = await fetch(at('club/assets/movimentos.bin')).then(r => { if (!r.ok) throw Error('movimentos'); return r.arrayBuffer(); }), n = new DataView(raw).getUint32(0, true), H = JSON.parse(new TextDecoder().decode(new Uint8Array(raw, 4, n))), W = H.bones.length * 4 + 3; let D = new Int16Array(raw, 4 + n);
-  if (mais) { const r2 = await fetch(at(mais)).then(r => { if (!r.ok) throw Error('movimentos'); return r.arrayBuffer(); }), n2 = new DataView(r2).getUint32(0, true), H2 = JSON.parse(new TextDecoder().decode(new Uint8Array(r2, 4, n2))), D2 = new Int16Array(r2, 4 + n2), all2 = new Int16Array(D.length + D2.length); all2.set(D); all2.set(D2, D.length); for (const [k, [o, N, l]] of Object.entries(H2.clips)) H.clips[k] = [o + D.length, N, l]; D = all2; }
+  for (const arq of [mais].flat().filter(Boolean)) { const r2 = await fetch(at(arq)).then(r => { if (!r.ok) throw Error('movimentos'); return r.arrayBuffer(); }), n2 = new DataView(r2).getUint32(0, true), H2 = JSON.parse(new TextDecoder().decode(new Uint8Array(r2, 4, n2))), D2 = new Int16Array(r2, 4 + n2), all2 = new Int16Array(D.length + D2.length); all2.set(D); all2.set(D2, D.length); for (const [k, [o, N, l]] of Object.entries(H2.clips)) H.clips[k] = [o + D.length, N, l]; D = all2; }
   const boneOf = model => { const m = {}; model.traverse(o => { if (o.isBone || /^(mixamorig|Bip01)/.test(o.name)) m[o.name.replace(/^mixamorig:?/, '').replace(/ /g, '_')] = o; }); return b => m[b] || m[BIP(b)]; };
   // Giro no mundo = movimento × ajuste entre as poses de descanso × descanso do personagem
   function retarget(model, names) {
@@ -42,7 +42,7 @@ export async function createPeople({ scene, glow, low = false, base, mais = null
       const m = g.scene; fit(m, 1.78); track(m); m.traverse(o => { if (o.isMesh) o.material.envMapIntensity = .85; });
       const find = n => g.animations.find(c => c.name.toLowerCase() === n), walk = sex === 'f' && find('walking_woman') || find('walking'), run = find('running'), hip = boneOf(m)('Hips').name;
       for (const t of walk.tracks) if (/Hand(Thumb|Index|Middle|Ring|Pinky)\d\.quaternion$/.test(t.name)) { const b = m.getObjectByName(t.name.split('.')[0]); if (b) b.quaternion.fromArray(t.values, 0); }
-      const names = ['idle', 'look', ...DANCES, ...ONCE, 'sit', 'sit2', 'talk'].map(k => k + '_' + sex), clips = retarget(m, names), stride = {};
+      const names = ['idle', 'look', ...DANCES, ...ONCE, 'sit', 'sit2', 'talk'].map(k => k + '_' + sex).concat(dancas), clips = retarget(m, names), stride = {};
       for (const [k, c0] of [['walk', walk], ['run', run]]) { const c = c0.clone(); c.name = k; const z0 = c.tracks.reduce((s, t) => Math.min(s, t.times[0]), 9); for (const t of c.tracks) { t.times = t.times.map(x => x - z0); if (t.name === hip + '.position') for (let i = 3; i < t.values.length; i += 3) { t.values[i] = t.values[0]; if (Math.abs(t.values[i + 2] - t.values[2]) > 1e-6 && /^(mixamorig)/.test(hip)) t.values[i + 2] = t.values[2]; } } c.tracks = c.tracks.filter(t => !t.name.endsWith('.scale')); c.resetDuration(); clips.push(c);
         stride[k] = passo(m, c, k === 'run' ? 3 : 2); }
       return { m, clips, stride, sex };

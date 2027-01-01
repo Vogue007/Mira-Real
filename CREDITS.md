@@ -63,6 +63,13 @@ NeewHonor City (pasta `city/`, feita com `tools/city`):
 - Cadeira de barbeiro (BarberShopChair_01), texturas de paralelepípedo, granito, reboco, concreto, telha, deck e rocha e o céu (the_sky_is_on_fire): **Poly Haven** (https://polyhaven.com), CC0.
 - Bicicleta: **"Bicycle ^^"** por pot4tochip, CC BY 4.0, https://sketchfab.com/3d-models/467c6873188044ee85066fa3cea957f5. Capacete: **"motorcycle helmet classic"** por zeleniy89, CC BY 4.0, https://sketchfab.com/3d-models/a4d4ef2f17c843828cf24d538a9edbd3. Os dois via `codepawl/objaverse-clean-glb`; malhas reduzidas e cores trocadas.
 - Pessoas do cenário e movimento de andar (`city/assets/gente`, `andar.bin`): **Microsoft Rocketbox**, Copyright (c) 2020 Microsoft, MIT (licenses/microsoft-rocketbox.txt); malhas e texturas reduzidas.
+- Cupê, bugue e scooter do NH Motors (`city/assets/veiculos`): desenhos originais, sem marca real, gerados no **Meshy** com a conta do dono do projeto em 01/01/2027 (`tools/city/veiculos.mjs`).
+
+NH Barber, NH Ink e NH Dance (pasta `estilo/`, feita com `tools/estilo`):
+- Cabelos em malha: **MakeHuman** e comunidade MakeHuman, CC0 1.0, pelo pacote `ara3d-data` 1.4.0. Cortes rentes, barbas, cores, encaixe e redução feitos neste projeto.
+- Parte dos desenhos de tatuagem usa ícones de **game-icons.net** (Lorc, Delapouite e colaboradores), CC BY 3.0, https://creativecommons.org/licenses/by/3.0/, redesenhados com textura de tinta, cores e composição; a lista está em `tools/estilo/desenhos.py`. Os demais foram feitos por código neste projeto.
+- Danças novas (`dancas.bin`): movimentos da biblioteca do **Meshy**, com a conta do dono do projeto em 01/01/2027, adaptados aos corpos do jogo.
+
 NH Store (pasta `loja/`):
 - Corpos, cabelos e moldes das 12 peças: **MakeHuman** (http://www.makehumancommunity.org), licença CC0 1.0, por Data Collection AB, Joel Palmius e Jonas Hauquier. Corte, folga, pintura, pesos e redução feitos neste projeto (`tools/loja`). A autoria de cada peça também está no painel e em `loja/assets/lote.json`.
 - Movimentos de dança e sentar: os mesmos do Club (Microsoft Rocketbox, MIT).
