@@ -1,6 +1,6 @@
 // "Meu personagem" na cidade: o corpo comum da NH Store, vestido e com o visual da pessoa, no mesmo formato de corpo que a cidade já usa para os operadores (club/people.js).
 import * as THREE from 'three';
-import { criarCorpo } from '../loja/corpo.js?v=1';
+import { criarCorpo } from '../loja/corpo.js?v=2';
 import { aparencia, comDancas } from './aparencia.js?v=1';
 const EM_CIMA = /^(Spine|Neck|Head|LeftShoulder|LeftArm|LeftForeArm|LeftHand|RightShoulder|RightArm|RightForeArm|RightHand)/, V = () => new THREE.Vector3();
 

@@ -39,13 +39,13 @@ export async function createPeople({ scene, glow, low = false, base, mais = null
   const passo = (m, c, n) => { const probe = clone(m), mx = new THREE.AnimationMixer(probe), f = boneOf(probe)('RightFoot'), z = []; mx.clipAction(c).play(); for (let i = 0; i < 16; i++) { mx.setTime(c.duration * i / 16); probe.updateMatrixWorld(true); z.push(f.getWorldPosition(V()).z); } mx.uncacheRoot(probe); return (Math.max(...z) - Math.min(...z)) * n / c.duration; };
   function operator(char, hd) {
     const [file, sex] = CHARS[char] || CHARS.atlas; return load(hd && !low ? `models/chars/${file}.glb?v=clube` : `club/assets/operadores/${file}.glb`, g => {
-      const m = g.scene; fit(m, 1.78); track(m); m.traverse(o => { if (o.isMesh) o.material.envMapIntensity = .85; });
+      const m = g.scene; fit(m, 1.78); track(m); m.traverse(o => { if (o.isMesh) o.material.envMapIntensity = .85; }); m.updateMatrixWorld(true); const rb = boneOf(m), repouso = { p: {}, q: {} }; for (const k of ['RightArm', 'RightForeArm', 'RightHand']) { repouso.p[k] = rb(k).getWorldPosition(V()); repouso.q[k] = rb(k).getWorldQuaternion(Q()); }
       const find = n => g.animations.find(c => c.name.toLowerCase() === n), walk = sex === 'f' && find('walking_woman') || find('walking'), run = find('running'), hip = boneOf(m)('Hips').name;
       for (const t of walk.tracks) if (/Hand(Thumb|Index|Middle|Ring|Pinky)\d\.quaternion$/.test(t.name)) { const b = m.getObjectByName(t.name.split('.')[0]); if (b) b.quaternion.fromArray(t.values, 0); }
       const names = ['idle', 'look', ...DANCES, ...ONCE, 'sit', 'sit2', 'talk'].map(k => k + '_' + sex).concat(dancas), clips = retarget(m, names), stride = {};
       for (const [k, c0] of [['walk', walk], ['run', run]]) { const c = c0.clone(); c.name = k; const z0 = c.tracks.reduce((s, t) => Math.min(s, t.times[0]), 9); for (const t of c.tracks) { t.times = t.times.map(x => x - z0); if (t.name === hip + '.position') for (let i = 3; i < t.values.length; i += 3) { t.values[i] = t.values[0]; if (Math.abs(t.values[i + 2] - t.values[2]) > 1e-6 && /^(mixamorig)/.test(hip)) t.values[i + 2] = t.values[2]; } } c.tracks = c.tracks.filter(t => !t.name.endsWith('.scale')); c.resetDuration(); clips.push(c);
         stride[k] = passo(m, c, k === 'run' ? 3 : 2); }
-      return { m, clips, stride, sex };
+      return { m, clips, stride, sex, repouso };
     });
   }
   const extra = (model, names) => load(model.includes('/') ? model + '.glb' : `club/assets/gente/${model}.glb`, g => { const m = g.scene; m.updateMatrixWorld(true); track(m); m.traverse(o => { if (o.isMesh) { o.material.envMapIntensity = .5; o.material.roughness = .8; } }); const B = {}; m.traverse(o => { B[o.name.replace(/ /g, '_')] = o; }); for (const [k, q] of Object.entries(H.fingers)) B[k.replace(/ /g, '_')]?.quaternion.fromArray(q); const clips = retarget(m, names), stride = {}, w = clips.find(c => c.name === 'walk'); if (w) stride.walk = passo(m, w, 2); return { m, clips, stride, sex: model.split('/').pop()[0] === 'f' ? 'f' : 'm' }; });
@@ -55,7 +55,7 @@ export async function createPeople({ scene, glow, low = false, base, mais = null
   function body(src) {
     const root = new THREE.Group(), m = clone(src.m), holder = new THREE.Group(); holder.rotation.y = Math.PI; holder.add(m); root.add(holder); scene.add(root); const mixer = new THREE.AnimationMixer(m), B = boneOf(m), blobs = [1.05, .42, .42].map((s, i) => { const o = new THREE.Mesh(shGeo, shMat); o.scale.set(s, 1, s * (i ? 1.25 : .9)); o.renderOrder = 0; root.add(o); return o; }), head = B('Head'), feet = [B('LeftFoot'), B('RightFoot')], act = {}; root.updateMatrixWorld(true); const headRest = head.getWorldQuaternion(Q()).invert().multiply(holder.quaternion); let cur = '', over = null, idleT = 6 + Math.random() * 8;
     const get = name => act[name] ||= mixer.clipAction(src.clips.find(c => c.name === name)), v = V(), self = {
-      root, holder, head, headRest, sex: src.sex, get anim() { return cur; }, lift: 0,
+      root, holder, head, headRest, osso: B, repouso: src.repouso, sex: src.sex, get anim() { return cur; }, lift: 0,
       play(name, fade = .28) { if (cur === name || !src.clips.some(c => c.name === name)) return; const a = get(name); a.reset().setEffectiveWeight(1).setLoop(THREE.LoopRepeat).fadeIn(cur ? fade : 0).play(); if (cur) act[cur].fadeOut(fade); cur = name; },
       // gesto de uma vez só: por cima do que estiver tocando; sentado, só da cintura para cima
       once(name, upper) { const c0 = src.clips.find(c => c.name === name); if (!c0) return; if (over) over.fadeOut(.2); let c = c0; if (upper) { const k = src.m.uuid + name; if (!upperClip.has(k)) { const names = new Set(H.bones.filter(b => UPPER.test(b)).map(b => boneOf(src.m)(b).name)), x = c0.clone(); x.tracks = x.tracks.filter(t => names.has(t.name.split('.')[0]) && t.name.endsWith('quaternion')); upperClip.set(k, x); } c = upperClip.get(k); }

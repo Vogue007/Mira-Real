@@ -129,7 +129,7 @@ function monta({ char = 'atlas', acoes = {}, em = null, onClose = () => {} } = {
   function luzNormal() { if (!hemiAntes || !cena) return; const { hemi, sol, lado } = cena.luzes, a = hemiAntes; hemi.color.copy(a[0]); hemi.groundColor.copy(a[1]); sol.color.copy(a[2]); sol.position.copy(a[3]); lado.position.copy(a[4]); hemiAntes = null; }
 
   // música da própria casa, feita por código para o Club
-  let disco = null; function batida(v) { if (v) { disco ||= Object.assign(new Audio(new URL('../club/assets/musica/set-teste.mp3', import.meta.url).href), { loop: true }); disco.volume = Math.min(1, conf.som * .8); disco.play().catch(() => {}); } else disco?.pause(); }
+  let disco = null; function batida(v) { if (!v) { disco?.pause(); return; } if (!disco) { const d = disco = Object.assign(new Audio(), { loop: true }); fetch(new URL('../club/assets/musica/baile.mp3', import.meta.url)).then(r => { if (!r.ok) throw Error('música'); return r.blob(); }).then(x => { if (fim) return; d.src = d.url = URL.createObjectURL(new Blob([x], { type: 'audio/mpeg' })); if (prova) d.play().catch(() => {}); }).catch(e => { console.warn(e); disco = null; }); } disco.volume = Math.min(1, conf.som * .7); if (disco.url) disco.play().catch(() => {}); }
 
   // ---------- câmera ----------
   const cam = new THREE.PerspectiveCamera(50, 1, .1, 4000), olho = new THREE.Vector3(), mira = new THREE.Vector3(), q0 = new THREE.Quaternion(), M = new THREE.Matrix4(), cima = new THREE.Vector3(0, 1, 0); let alcance = 3, ratio = 1, maxR = 1, alvo = 60, lento = 0, folga = 0, calma = 0; const med = { n: 0, t: 0, fps: 0 };
@@ -219,7 +219,7 @@ function monta({ char = 'atlas', acoes = {}, em = null, onClose = () => {} } = {
 
   // ---------- saída ----------
   function desmonta() { if (raf) cancelAnimationFrame(raf); raf = 0; limpaRota(); fechaFolha(); if (prova) { prova.mostra?.fecha(); prova.est?.box.remove(); prova.prof?.remove(); prova = null; hemiAntes = null; cam.clearViewOffset(); ui.classList.remove('provando'); disco?.pause(); } arrasta.clear(); keys.clear(); if (eu.corpo?.corpo) eu.corpo.remove(); eu.corpo = null; eu.assento = null; passeio = []; gente?.dispose(); gente = null; cena?.dispose(); cena = null; const r = renderer; renderer = null; if (r) { r.dispose(); r.forceContextLoss(); r.domElement.remove(); } chave = ''; lista = []; acao.replaceChildren(); }
-  function sai(depois) { if (fim) return; fim = true; geracao++; desmonta(); som?.fim(); disco?.pause(); disco = null; clearTimeout(notaT); offs.forEach(f => f()); box.remove(); aberta = null; depois?.(); }
+  function sai(depois) { if (fim) return; fim = true; geracao++; desmonta(); som?.fim(); disco?.pause(); if (disco?.url) URL.revokeObjectURL(disco.url); disco = null; clearTimeout(notaT); offs.forEach(f => f()); box.remove(); aberta = null; depois?.(); }
   const fecha = () => sai(onClose);
   entra(em);
   return { close: fecha, el: box, get pronta() { return !!cena && porta.hidden; }, // o resto é para os testes

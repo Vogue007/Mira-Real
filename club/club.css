@@ -42,3 +42,10 @@
 
 /* Ver look (NH Store) */
 .lookNh{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.lookNh a{display:grid;gap:2px;padding:8px;border:1px solid #ffffff26;border-radius:10px;background:#241a12;color:#fff;text-decoration:none;line-height:1.2}.lookNh img{width:100%;aspect-ratio:1;object-fit:contain}.lookNh small{color:#e2ae5b;font-weight:700}
+
+/* bar e DJ */
+#club .copoUi{position:absolute;left:50%;bottom:calc(var(--sb) + 58px);transform:translateX(-50%);display:flex;gap:8px}#club .copoUi button{background:var(--glass);border-color:var(--g);color:var(--g2);backdrop-filter:blur(6px)}
+#club .nx{color:var(--g2)!important;font-weight:700}#club .cardapio{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}#club .cardapio button{display:grid;gap:2px;justify-items:start;text-align:left;padding:9px 10px;font-size:14px;align-content:start}#club .cardapio i{width:22px;height:26px;border-radius:3px 3px 7px 7px;border:1.5px solid rgba(255,255,255,.55);margin-bottom:3px}#club .cardapio small{font-weight:500;color:var(--dim);font-size:12px}#club .cardapio span{color:var(--g2)}
+#club .quem>*{flex:0 1 auto}#club .agora{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;border-left:3px solid var(--g);padding-left:10px}#club .agora b{font-size:18px}#club .agora span,#club .agora small,#club .filaDj span,#club .faixas span{color:var(--dim);font-size:13px}
+#club .filaDj,#club .faixas{display:grid;gap:6px}#club .filaDj div,#club .faixas div{display:flex;align-items:center;gap:10px}#club .filaDj b,#club .faixas b{flex:1;min-width:0}#club .faixas div{border-top:1px solid rgba(255,255,255,.1);padding-top:6px}#club .faixas button,#club .filaDj button{min-height:40px}#club input[type=search]{font:500 16px DM,sans-serif;color:var(--ink);background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 12px;width:100%}
+@media (max-width:1000px){#club .copoUi{bottom:calc(var(--sb) + 110px)}}@media (max-aspect-ratio:1/1){#club .copoUi{bottom:calc(var(--sb) + 198px)}#club .cardapio{grid-template-columns:repeat(2,minmax(0,1fr))}}
