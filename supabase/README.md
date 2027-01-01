@@ -69,3 +69,15 @@ e use a URL `https://<projeto>.supabase.co/functions/v1/usdt-webhook`.
 Depósito: `usdt-create` gera o endereço e o valor; o aviso IPN credita as NeewCoins. Saque: o jogador cadastra um endereço
 TRC20 como chave de saque; no painel admin, "Enviar USDT pela CoinPayments" chama `usdt-payout`, a CoinPayments pede
 confirmação por e-mail e o aviso IPN marca o saque como pago.
+
+
+## E-mail com o resultado da verificação 18+
+
+Aprovou ou recusou (no painel ou pela Didit), o jogador recebe um aviso no e-mail de cadastro, em PT, EN ou ES conforme o país.
+
+1. Na Resend, crie uma chave só de envio para `mail.neewhonor.com` e salve como `RESEND_API_KEY` nos secrets do Supabase (opcional: `MAIL_FROM`).
+2. Aplique `20270101210000_kyc_mail.sql` e publique a função `kyc-mail`.
+3. Ligue: `update kyc_mail_control set enabled = true, url = 'https://<projeto>.supabase.co/functions/v1/kyc-mail';` (desligar: `enabled = false`).
+
+Só decisões tomadas depois de ligar são avisadas. Envios: `select created_at, kind, status, error from kyc_mails order by created_at desc;`
+A cota da Resend é a mesma dos códigos de login.

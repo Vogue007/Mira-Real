@@ -9,3 +9,6 @@ verify_jwt = false
 
 [functions.usdt-webhook]
 verify_jwt = false
+
+[functions.kyc-mail]
+verify_jwt = false
