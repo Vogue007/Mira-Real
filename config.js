@@ -9,6 +9,8 @@ window.NH_CONFIG = {
   salasReal: 'wss://arena.neewhonor.com/privado-ws',
   // Club 18+: sala 3D com conversa e voz. O servidor só aceita conta com verificação 18+ aprovada. Apagar esta linha esconde o botão.
   club: 'wss://arena.neewhonor.com/club-ws',
+  // NeewHonor City: bairro 3D para passear. Em construção; true mostra o botão "Explorar cidade" no lobby e false esconde tudo.
+  city: false,
   // Indique e ganhe: comissões por indicado. Regras, saldos e saques ficam no banco (aff_config). Apagar esta linha volta para "Em breve".
   afiliados: true
 };

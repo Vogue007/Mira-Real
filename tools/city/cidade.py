@@ -139,7 +139,7 @@ def ink():
   MATS.setdefault('onca', (None, 1, (.06, .05, .045), .5, 0, 0)); add(bm, 'onca', uv=False, g='arte'); texto('NH INK', 'letrao', 1.75, 3.85, .06, 1.25, depth=.12, lado='ouro'); luz('AREA', 0, 7.4, 1.8, 70, tam=4, para=(0, 5.2, 0))
   beiral((-w - .3, 8.05, .2), (w + .3, 8.05, .2))
   # estúdio de tatuagem
-  prop('poltrona', .9, .03, -3.2, 215, 1.05); redondo(.9, -3.2, .6, 0, 1.2); box('preto', -1.9, -.1, .5, .62, -4.2, -3.5, .05, solid=True); box('preto', -2.6, -1.85, .55, .95, -4.15, -3.55, .05, Matrix.Rotation(rad(-35), 4, 'Y')); box('aco', -1.2, -.8, 0, .5, -4, -3.7)
+  prop('maca', .9, .03, -3.2, 215); redondo(.9, -3.2, .6, 0, 1.2); box('preto', -1.9, -.1, .5, .62, -4.2, -3.5, .05, solid=True); box('preto', -2.6, -1.85, .55, .95, -4.15, -3.55, .05, Matrix.Rotation(rad(-35), 4, 'Y')); box('aco', -1.2, -.8, 0, .5, -4, -3.7)
   for i in range(5):
     for j in range(2): x = -3.7 + i * 1.15 + (j % 2) * .1; y = 1.25 + j * .95; box('preto', x, x + .62, y, y + .8, -d + .02, -d + .05); box('creme', x + .04, x + .58, y + .04, y + .76, -d + .05, -d + .06); torno('grafite', [(.16, 0), (.001, .004)], x + .31, y + .4, -d + .065, 7, False, Matrix.Rotation(rad(90), 4, 'X'))
   for i in range(4): box('preto', -w + .02, -w + .05, 1.2, 2.1, -6.8 + i * 1.1, -6.1 + i * 1.1); box('creme', -w + .05, -w + .06, 1.25, 2.05, -6.75 + i * 1.1, -6.15 + i * 1.1)
@@ -278,6 +278,7 @@ def motors():
   for i, (r, dx) in enumerate(((2.9, 0), (2.5, .35), (2.1, .1))): anel(-2.3 + dx, 4.35 - i * .38, -3.6, r, .09, 5.2, r * .62)
   for i in range(18): box('carvalho', -w + .02, -w + .12, .0, 4.6, -d + .3 + i * .28, -d + .42 + i * .28)
   prateleiras(.5, 6, -d + .02, (1.4, 2.1, 2.8)); [prop('capacete', .9 + i * .95, y_, -d + .2, 0, .3) for i in range(6) for y_ in (1.4, 2.1)]; box('preto', -5.8, -3.6, 0, 1.05, -9.3, -8.5, .03, solid=True); box('luz', -5.8, -3.6, .1, .13, -8.49, -8.47); emblema(-3.2, 3.1, -d + .05, 1.5, .1)
+  box('luz', -w, w, 5.24, 5.28, -d - .24, -d - .2); verde('hera', (-w, h, -d - .25), (w, h, -d - .25), cai=2.6, n=26)
   [luz('AREA', x, 5.1, z, 150, tam=1.6) for x, z in ((-4, -3), (0, -3), (4, -4), (-2, -8), (4, -8))]; verde('flor', (-w, h + .1, .3), (-w + 4.5, h + .1, .3), cai=1.4, n=24); verde('hera', (-w + 3, h + .1, .3), (w, h + .1, .3), cai=1.5, n=24); [verde('palma', (x, h + .1, -2 - abs(x) * .3), s=.42) for x in (-4, -.5, 3.5)]; [verde('folhas', (R(-w, w), h + .1, R(-1, .1)), s=R(.9, 1.5)) for _ in range(16)]
 def residencia(hotel=False):
   w, d, n, a = 7.2, 11, 5, 3.15; y0 = 4.2; box('travertino', -w, w, 0, y0 + n * a, -d, -3.4); solido(-w, w, -d, -3.4, 0, 20); box('travertino', -w - .2, -w + 2.6, 0, y0 + n * a + .8, -d, .3, .04, solid=True); box('grafite', -w + .35, -w + 2.25, y0 - .2, y0 + n * a - .3, .3, .42, .02)
@@ -292,6 +293,11 @@ def residencia(hotel=False):
     if i % 2: box('creme', xs + 2, xs + 4, y, y + .4, -.9, -.2, .08); box('creme', xs + 2, xs + 4, y, y + .75, -1.15, -.88, .08)
     verde('hera', (xs + .2, y, z1), (xs + 1.6 + (i % 3), y, z1), cai=1.9, n=10); i % 2 and verde('hera', (xe - 2.4, y, z1 - .05), (xe - 3.6, y, z1), cai=1.3, n=6)
   T = y0 + n * a; pergola(xs + .6, xe - 2, T, -5, -.4, 2.6); guarda([(xe - .2, -5.6), (xe - .2, -1), (xe - 1.4, .5), (xs, .7)], T, 1, 'inox', True); verde('hera', (-w - .1, T + .8, .35), (-w + 2.6, T + .8, .35), cai=3.6, n=20); [verde('palma', (x, T, z), s=.4) for x, z in ((xs + 1, .1), (xe - 1, -2.5), (0, -6))]; [verde('folhas', (R(xs, xe - 1.5), T, R(-.1, .5)), s=R(.9, 1.5)) for _ in range(14)]
+  for i in range(n):  # fundos e laterais também têm janelas acesas, porque a praça vê este lado
+    y = y0 + i * a; box('travertino', -w - .12, w + .12, y - .3, y - .05, -d - .14, -3.4, .02)
+    for j in range(6): x = -w + .75 + j * 2.35; quad2('quarto', x, x + 1.5, y + .35, y + 2.35, -d - .03, (i + j) % 2, j % 2); barras('aco', [((x, y + .35, -d - .05), (x + 1.5, y + .35, -d - .05)), ((x, y + 2.35, -d - .05), (x + 1.5, y + 2.35, -d - .05)), *[((x + q, y + .35, -d - .05), (x + q, y + 2.35, -d - .05)) for q in (0, .75, 1.5)]], .05)
+    for s_ in (-1, 1): janela_lado(s_ * w, y + .35, -9.2, s_); s_ < 0 and janela_lado(s_ * w, y + .35, -6.2, s_)
+  box('grafite', -w, w, 0, y0 - .5, -d - .06, -d); verde('hera', (-w, y0 + n * a + .1, -d - .15), (w, y0 + n * a + .1, -d - .15), cai=2.4, n=26)
   if hotel: box('travertino', -w, w, 0, y0 - .4, -3.5, .6); solido(-w, w + .9, -3.5, .9, 0, 20); box('luz', -w + 2.8, w, .05, .09, .61, .63); [quad2('quarto', -w + 3 + i * 2.6, -w + 5.2 + i * 2.6, .3, 3, .62, i % 2, 0) for i in range(4)]; return
   # térreo recuado, marquise curva com o nome e pilares iluminados
   C = arredonda(-3.9, w + 2.2, -3.4, 5.4, (.01, 2, 3, 3), 8); prisma('travertino', C, 3.3, 4.35, 'y', smooth=True); prisma('carvalho', arredonda(-3.7, w + 2, -3.4, 5.2, (.01, 2, 2.9, 2.9), 8), 3.27, 3.295); texto('NH RESIDENCE', 'letrao', 1.6, 3.58, 5.46, .62, 'dm-700', .05, 'latao', 1, sp=1.12); luz('AREA', 1.5, 4.9, 7.4, 60, tam=3, para=(1.5, 3.8, 5.4)); box('luz', -1, 5.4, 3.255, 3.27, 4.9, 4.96)
@@ -410,13 +416,7 @@ def orla():
   for i in range(8):
     for s in (-1, 1): torno('grafite', [(.14, -3), (.14, .75), (.001, .78)], s * 1.62, 0, 1 + i * 3.5, 10, False); i % 2 and (halo(s * 1.62, .95, 1 + i * 3.5, .8), luz('POINT', s * 1.62, 1.0, 1 + i * 3.5, 12), torno('lampada', [(.06, .78), (.06, .95), (.001, .97)], s * 1.62, 0, 1 + i * 3.5, 8, False))
   solido(-1.75, -1.5, .4, L, 0, 1.2); solido(1.5, 1.75, .4, L, 0, 1.2); solido(-1.6, 1.6, L, L + .2, 0, 1.2); lugar(60.5, -1.5, 62); iate(); lugar()
-def iate():  # lancha de 15 m com três conveses
-  n = 16; L = 15; bm = bmesh.new(); rows = []
-  for i in range(n + 1): t = i / n; z = -L / 2 + L * t; b = 2.1 * (1 - max(0, (t - .45) / .55) ** 2.2); sh = 1.35 + .75 * t ** 2; rows.append([bm.verts.new(B(*p)) for p in ((-b, sh, z), (-b * .92, .5, z - .1 * t), (-b * .55, -.9, z - .9 * t), (b * .55, -.9, z - .9 * t), (b * .92, .5, z - .1 * t), (b, sh, z))])
-  for p, q in zip(rows, rows[1:]): [bm.faces.new((p[j], p[j + 1], q[j + 1], q[j])) for j in range(5)]; bm.faces.new((p[5], p[0], q[0], q[5]))
-  bm.faces.new(rows[0]); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=.001); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); M = Matrix.Translation((0, 0, -1.3)); vivo(add(bm, 'branco', M, True), 30)
-  Y = -1.3; cab = lambda x, z0, z1, y0, y1, m, r: prisma(m, arredonda(-x, x, z0, z1, (.2, .2, r, r), 6), Y + y0, Y + y1, smooth=True)
-  cab(1.75, -6.2, 4.4, 1.5, 1.75, 'branco', 1.5); cab(1.6, -4.4, 3.4, 1.75, 2.5, 'preto', 1.3); cab(1.75, -6, 3.2, 2.5, 2.75, 'branco', 1.4); cab(1.25, -2.8, 1.6, 2.75, 3.4, 'preto', 1.0); cab(1.55, -4.6, 1.3, 3.4, 3.58, 'branco', 1.2); box('luz', -1.62, 1.62, Y + 1.78, Y + 1.84, -4.45, -4.42); [box('quarto', s * 1.61 - .01, s * 1.61 + .01, Y + 1.95, Y + 2.35, -3.9, 1.8) for s in (-1, 1)]; barras('inox', [((s * .9, Y + 3.5, -2), (0, Y + 4.7, -2.4)) for s in (-1, 1)] + [((0, Y + 4.7, -2.4), (0, Y + 5.6, -2.5))], .06); luz('AREA', 0, Y + 2.4, -5.2, 60, tam=1.5); halo(0, Y + 2.2, -5, 1.6)
+def iate(): prop('iate', 0, -2.15, 0); luz('AREA', 0, 1.1, -5.2, 60, tam=1.5); halo(0, .9, -5, 1.6)  # iate de 17 m, modelo do Meshy
 
 PREDIOS = [  # zona, função, x, z, giro
   ('lojas', store, -11, 35.25, 90), ('lojas', barber, -11, 27.25, 90), ('lojas', ink, -11, 19.5, 90), ('leste', casarao, 11, 22, -90), ('leste', mural, 11, 34, -90), ('avatar', avatar_studio, -33, 9, 62),

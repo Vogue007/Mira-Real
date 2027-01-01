@@ -117,52 +117,23 @@ def tinta(m, cor, ro, me_=0, tira=True):
   for i in ('Base Color', 'Roughness', 'Metallic', 'Normal', 'Alpha') if tira else (): [m.node_tree.links.remove(l) for l in list(p.inputs[i].links)]
   p.inputs['Base Color'].default_value = (*cor, 1); p.inputs['Roughness'].default_value = ro; p.inputs['Metallic'].default_value = me_; p.inputs['Alpha'].default_value = 1; m.surface_render_method = 'DITHERED'
 def novo(n, cor, ro, me_=0): m = bpy.data.materials.new(n); m.use_nodes = True; tinta(m, cor, ro, me_); return m
-def manequim(f, nome, bone_=False):
-  antes = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=f'{DL}/{f}'); novos = [o for o in bpy.data.objects if o not in antes]; arm = next(o for o in novos if o.type == 'ARMATURE'); ms = [o for o in novos if o.type == 'MESH' and len(o.data.vertices) > 300]; arm.animation_data_clear(); P = {b.name.replace(' ', '_'): b for b in arm.pose.bones}
-  for b in arm.pose.bones: b.matrix_basis = Matrix()
-  bpy.context.view_layer.update()
-  for s, sx in (('L', 1), ('R', -1)):  # braços soltos ao lado do corpo
-    for n, d in ((f'Bip01_{s}_UpperArm', Vector((.2 * sx, .02, -1))), (f'Bip01_{s}_Forearm', Vector((.1 * sx, -.22, -1)))):
-      b = P[n]; ch = P[n.replace('UpperArm', 'Forearm').replace('_Forearm', '_Forearm') if 'Upper' in n else f'Bip01_{s}_Hand']; W = arm.matrix_world; h = W @ b.head; cur = (W @ ch.head - h).normalized(); q = cur.rotation_difference(d.normalized() if (W @ P['Bip01_L_UpperArm'].head).x > 0 else Vector((-d.x, d.y, d.z)).normalized()); M = Matrix.Translation(h) @ q.to_matrix().to_4x4() @ Matrix.Translation(-h) @ W @ b.matrix; b.matrix = W.inverted() @ M; bpy.context.view_layer.update()
-  dg = bpy.context.evaluated_depsgraph_get(); out = []
-  for o in ms:
-    vg = {g.index: g.name.replace(' ', '_') for g in o.vertex_groups}; dom = [vg.get(max(v.groups, key=lambda g: g.weight).group, '') if v.groups else '' for v in o.data.vertices]; me = bpy.data.meshes.new_from_object(o.evaluated_get(dg)); me.transform(o.matrix_world); q = bpy.data.objects.new('x', me); bpy.context.scene.collection.objects.link(q); bm = bmesh.new(); bm.from_mesh(me); bm.verts.ensure_lookup_table()
-    cab = re.compile('Head|Eye|Jaw|Lip|Mouth|Cheek|Nose|Tongue|Brow|Chin|Nub|Teeth|MasterMouth'); pele = {v.index for v, d in zip(bm.verts, dom) if re.search('Hand|Finger|Neck', d)}; fora = {v.index for v, d in zip(bm.verts, dom) if cab.search(d)}; me.materials.append(BRANCO); ib = len(me.materials) - 1; bm.to_mesh(me) if 0 else None
-    for f_ in bm.faces:
-      if sum(v.index in pele for v in f_.verts) >= 2: f_.material_index = ib
-    top = [v.co.copy() for v in bm.verts if v.index in fora]; bmesh.ops.delete(bm, geom=[f_ for f_ in bm.faces if sum(v.index in fora for v in f_.verts) >= 2], context='FACES'); bm.to_mesh(me); out.append(q); cabeca = top if len(top) > 50 and o is max(ms, key=lambda m: len(m.data.vertices)) else None
-    if top: HEAD.setdefault(nome, []).extend(top)
-  [bpy.data.objects.remove(o) for o in novos]; c = np.array([tuple(v) for v in HEAD[nome]]); ct = c.mean(0); z1 = c[:, 2].max(); cy = (c[:, 1].min() + c[:, 1].max()) / 2
-  bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=18, v_segments=12, radius=1)
-  for v in bm.verts: t = v.co.z; w = .078 * (1 - .22 * max(0, -t) ** 1.5); v.co = Vector((v.co.x * w, v.co.y * .1 * (1 - .15 * max(0, -t)) - .01 * (1 - t), t * .128))
-  bm.transform(Matrix.Translation((0 * ct[0], cy, z1 - .15))); me = bpy.data.meshes.new('h'); bm.to_mesh(me); bm.free(); me.materials.append(BRANCO); [setattr(p, 'use_smooth', True) for p in me.polygons]; h = bpy.data.objects.new('h', me); bpy.context.scene.collection.objects.link(h); out.append(h)
-  if bone_: k.zona = 'tmp'; lugar(0, 0); z = z1 - .13; torno('preto', [(.088, 0), (.094, .05), (.078, .1), (.04, .128), (.001, .132)], 0, z, -cy, 16); box('preto', -.075, .075, z, z + .014, -cy + .05, -cy + .18, .006); out += [o for v in k.parts.values() for o in v]; k.parts.clear()
-  bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in out]; bpy.context.view_layer.objects.active = out[0]; bpy.ops.object.join(); o = bpy.context.view_layer.objects.active; bpy.ops.object.shade_smooth(); ajusta(o, nome, None, 2, 0, 4200)
-def modelos():
-  global BRANCO, HEAD; inicia(TEX, TEX2, FONTS, EMB); lugar(); BRANCO = novo('gesso', (.78, .75, .7), .45); HEAD = {}
-  manequim('dl/rb_male-adult-10.glb', 'manequim_a', True); manequim('dl/rb_male-adult-04.glb', 'manequim_b')
-  traz('mod/BarberShopChair_01/BarberShopChair_01.gltf', 'barbeiro', tri=2600); traz('mod/mid_century_lounge_chair/mid_century_lounge_chair.gltf', 'poltrona', tri=2200)
+def solto(o, n=400):  # tira pedacinhos que não encostam no resto do modelo
+  bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5); left = set(bm.verts); ilhas = []
+  while left:
+    f = [left.pop()]; g = set(f)
+    while f: v = f.pop(); [(left.discard(w), g.add(w), f.append(w)) for e in v.link_edges for w in e.verts if w in left]
+    ilhas.append(g)
+  print(o.name, 'partes', sorted((len(g) for g in ilhas), reverse=True)[:8], len(ilhas)); bm.free()
+def modelos():  # my/ = peças geradas no Meshy; mod/ = Poly Haven; dl/ = Objaverse
+  inicia(TEX, TEX2, FONTS, EMB); lugar()
+  for f, n, tam, eixo, giro, tri in (('manequim_r', 'manequim_a', 1.86, 2, 0, 6500), ('manequim_b', 'manequim_b', 1.86, 2, 0, 6500), ('carro', 'carro', 4.6, 1, 0, 13000), ('moto', 'moto', 2.1, 1, 0, 10000), ('poltrona', 'maca', 1.85, 1, -90, 4200), ('iate', 'iate', 17, 1, -90, 8000)):
+    o = traz(f'my/{f}.glb', n, tam, eixo, giro, tri)
+    for m in o.data.materials: m.name = 'meshy_' + n
+    solto(o)
+  traz('mod/BarberShopChair_01/BarberShopChair_01.gltf', 'barbeiro', tri=2600)
   o = traz('dl/ob_bicycle-467c6873.glb', 'bicicleta', 1.72, 1, 0, 3600); [tinta(m, (.03, .03, .033), .4, .3) for m in o.data.materials]
   traz('dl/ob_motorcycle-helmet-classic-a4d4ef2f.glb', 'capacete', .34, 1, 0, 1100)
-  o = traz('dl/ob_motorcycle-custom-bike-jawa-low-poly-13771fe5.glb', 'moto', 2.05, 0, 0, 9000, tira=('hild',)); o.data.transform(Matrix.Rotation(rad(90), 4, 'Z'))
-  for m in o.data.materials:
-    n = m.name.split('.')[0]; tinta(m, *((.02, .02, .022), .45, 0) if n in ('black_paint', 'black_plastic', 'greu_plastic', 'Material') else ((.65, .65, .65), .25, 1) if n in ('chrome', 'metall', 'diskl') else ((1, .64, .17), .3, 1) if n in ('red_paint', 'gold_paint') else ((.09, .035, .015), .55, 0) if n == 'brown_skin' else ((.03, .03, .035), .22, .4))
-  o = traz('dl/ob_fictional-supercar-v12-goblin-0a20e49a.glb', 'carro', 4.55, 1, 0, None, tira=('shadow',)); PRATA = novo('prata', (.55, .56, .58), .28, .85); OURO = novo('ouro_carro', (1, .64, .17), .3, 1); PRETO = novo('faixa', (.015, .015, .017), .3, .2)
-  i = next(i for i, m in enumerate(o.data.materials) if 'clearcoat' in m.name); o.data.materials[i] = PRATA; o.data.materials.append(OURO); o.data.materials.append(PRETO); N = len(o.data.materials); bm = bmesh.new(); bm.from_mesh(o.data)
-  for x in (-.34, -.28, -.08, .08, .28, .34): bmesh.ops.bisect_plane(bm, geom=list({g for f in bm.faces if f.material_index == i for g in (f, *f.edges, *f.verts)}), plane_co=(x, 0, 0), plane_no=(1, 0, 0))
-  for f in bm.faces:
-    if f.material_index != i or f.normal.z < .15: continue
-    x = abs(f.calc_center_median().x); f.material_index = N - 2 if .28 < x < .34 else N - 1 if .08 < x < .28 else i
-  for v in {v for f in bm.faces if f.material_index >= min(i, N - 2) for v in f.verts}: v.co += v.normal * .004  # o brilho fica por cima da lataria
-  bm.to_mesh(o.data); bm.free(); g = o.vertex_groups.new(name='livre'); g.add(list({v for p in o.data.polygons if p.material_index not in (i, N - 1, N - 2) for v in p.vertices}), 1, 'REPLACE'); d = o.modifiers.new('d', 'DECIMATE'); d.vertex_group = 'livre'; d.ratio = .42; bpy.context.view_layer.objects.active = o; bpy.ops.object.modifier_apply(modifier='d'); o.vertex_groups.clear(); print('carro', sum(len(p.vertices) - 2 for p in o.data.polygons))
-  for n in [n for m in o.data.materials for n in m.node_tree.nodes if n.type == 'TEX_IMAGE']:  # o verde de fábrica vira prata
-    im = n.image; q = np.empty(im.size[0] * im.size[1] * 4, np.float32); im.pixels.foreach_get(q); q = q.reshape(-1, 4); v = (q[:, 1] > q[:, 0] * 1.25) & (q[:, 1] > q[:, 2] * 1.25) & (q[:, 1] > .12); q[v, :3] = (q[v, 1:2] * .9 + .25); v = (q[:, 0] > q[:, 1] * 1.6) & (q[:, 0] > .2); q[v, :3] = .04; im.pixels.foreach_set(q.ravel()); im.update(); im.pack()
-  o.data.transform(Matrix.Rotation(math.pi, 4, 'Z')); hit = o.evaluated_get(bpy.context.evaluated_depsgraph_get()); z = .42; ok, p, *_ = o.ray_cast(Vector((0, 4, z)), Vector((0, -1, 0))); print('placa', ok, p); k.zona = 'carro'; box('preto', -.24, .24, z - .13, z + .15, -p.y - .03, -p.y + .01, .01); emblema(0, z + .01, -p.y - .035, .2, .01, False, rot=Matrix.Rotation(math.pi, 4, 'Z'))
-  for m in o.data.materials:
-    if 'glass' in m.name: tinta(m, (.01, .01, .012), .06, .2)
-    if 'tire' in m.name: tinta(m, (.015, .015, .015), .8)
-  for n, c in (('m006_body', .4), ('Standardmaterial', .28)):
-    for t in [t for m in bpy.data.materials if m.name.startswith(n) for t in m.node_tree.nodes if t.type == 'TEX_IMAGE' and any(l.to_socket.name == 'Base Color' for l in t.outputs[0].links)]: im = t.image; q = np.empty(im.size[0] * im.size[1] * 4, np.float32); im.pixels.foreach_get(q); q = q.reshape(-1, 4); q[:, :3] = q[:, :3].mean(1, keepdims=True) * c; im.pixels.foreach_set(q.ravel()); im.update(); im.pack()
+  for t in [t for m in bpy.data.materials if m.name.startswith('Standardmaterial') for t in m.node_tree.nodes if t.type == 'TEX_IMAGE' and any(l.to_socket.name == 'Base Color' for l in t.outputs[0].links)]: im = t.image; q = np.empty(im.size[0] * im.size[1] * 4, np.float32); im.pixels.foreach_get(q); q = q.reshape(-1, 4); q[:, :3] = q[:, :3].mean(1, keepdims=True) * .28; im.pixels.foreach_set(q.ravel()); im.update(); im.pack()
   exporta('modelos', True)
 import re, numpy as np
 for f in FAZ: globals()[f]()

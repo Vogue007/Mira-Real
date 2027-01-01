@@ -3,7 +3,7 @@
 export const COSTA = [[53, 46], [53, -4], [44, -20], [44, -42], [-58, -42], [-58, 46]], MAR = -1.6, RAIO = .3, ANDAR = 1.55, CORRER = 3.9;
 export const INICIO = { x: 0, z: 36, yaw: 0 }, PRACA = { x: 0, z: 13.2, yaw: 0 }, SOL = 24 * Math.PI / 180, PAO = 13 * Math.PI / 180;
 // câmera da imagem 01 (vista do alto) e das outras referências: posição e ponto de mira
-export const VISTAS = { cidade: [[0, 14.5, 47], [0, 1.5, 0], 58], lojas: [[-3.4, 1.75, 38.2], [-10.4, 2.9, 27.2], 62], avatar: [[-19.2, 2.1, 15.2], [-33, 3.3, 8.6], 62], danca: [[-18.9, 5.6, 22.9], [-12.6, 5.35, 15.4], 72], arena: [[-22.5, 1.75, 2.6], [-29.6, 5.1, -22], 66], motors: [[46.6, 1.8, 40.5], [43.4, 3.9, 12], 62], club: [[10.4, 1.75, 2.4], [17.6, 3.7, -12], 62] };
+export const VISTAS = { cidade: [[0, 14.5, 47], [0, 1.5, 0], 58], lojas: [[-3.4, 1.75, 38.2], [-10.4, 2.9, 27.2], 62], avatar: [[-23.6, 2, 18.4], [-33.4, 3.5, 7.6], 70], danca: [[-12.4, 5.55, 22.6], [-20.6, 5.35, 15.6], 76], arena: [[-22.5, 1.75, 2.6], [-29.6, 5.1, -22], 66], motors: [[46.6, 1.8, 40.5], [43.4, 3.9, 12], 62], club: [[10.4, 1.75, 2.4], [17.6, 3.7, -12], 62] };
 const rad = Math.PI / 180;
 // p = posição e giro do prédio; porta e volta em metros dentro do prédio (z para fora da fachada); dentro = caixa do interior [x0, x1, z0, z1, piso]
 const L = (id, nome, p, porta, volta, dentro, mais) => { const c = Math.cos(p[2] * rad), s = Math.sin(p[2] * rad), w = ([x, z]) => [p[0] + x * c + z * s, p[1] - x * s + z * c]; return { id, nome, p, porta: w(porta), volta: [...w(volta), Math.atan2(-s, -c)], dentro, mundo: w, local: (x, z) => { const a = x - p[0], b = z - p[1]; return [a * c - b * s, a * s + b * c]; }, ...mais }; };
@@ -28,6 +28,6 @@ export const GENTE = [
   { m: G + 'm10', rota: [[-3.4, 30], [-13, 9.5], [-20.5, 11.5], [-15, -8], [0, -11], [4, 14]], core: 1 }, { m: G + 'f11', rota: [[3, 24], [12.5, 4], [9.5, -6], [-9, -7], [-10.5, 4.5], [-3, 21]], core: 1 }, { m: 'f1', rota: [[-8.6, 36], [-8.6, 25], [-10, 8], [0, 10.5], [8.8, 24], [8.6, 33]], core: 1 },
   { m: G + 'm11', rota: [[49, 38], [48.8, 20], [48.6, 2], [30, -4], [30, 2], [48.4, 8]], core: 1 }, { m: G + 'f10', rota: [[-22, -2], [-6, -36], [30, -37], [41, -30], [8, -22]] }, { m: 'm1', rota: [[6, -36], [-25, -37.4], [-20, -12], [-9, -10]] },
   { m: 'f2', mesa: [0, 0], clipes: ['sit2_f'] }, { m: 'm2', mesa: [0, 2], clipes: ['sit_m'], core: 1 }, { m: 'f4', mesa: [2, 1], clipes: ['sit2_f'], core: 1 }, { m: G + 'm12', mesa: [7, 1], clipes: ['sit_m'] }, { m: 'f3', banco: 3, clipes: ['sit2_f'] },
-  { m: 'm3', em: [null, -6.4, 9.2, 0, 2.2], clipes: ['talk_m', 'idle_m'] }, { m: G + 'f11', em: [null, -5.2, 8.6, 0, 1.35], clipes: ['talk_f', 'idle_f'] },
+  { m: 'm3', em: [null, -6.4, 9.2, 0, -1.107], clipes: ['talk_m', 'idle_m'] }, { m: G + 'f11', em: [null, -5.2, 8.6, 0, 2.034], clipes: ['talk_f', 'idle_f'] },
   { m: 'bar', em: ['barber', -.85, -4.15, .03, 0], clipes: ['work_m', 'idle_m'], perto: 1 }, { m: 'm1', em: ['barber', -1.5, -3.32, .03, 20], clipes: ['sit_m'], senta: .62, perto: 1 },
 ];

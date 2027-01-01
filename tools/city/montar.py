@@ -26,6 +26,8 @@ for n, x, y, z, yaw, s in kit.k.info['props']:
   elif n.startswith('guardasol'): proxy(x, y + 2.5, z, 2.6, .1, 2.6, 0, True)
   elif n.startswith('manequim'): proxy(x, y + .45, z, .3, .9, .2, yaw, True); proxy(x, y + 1.2, z, .42, .6, .26, yaw, True)
   elif n in ('barbeiro', 'poltrona'): proxy(x, y + .5, z, .6, .2, .8, yaw); proxy(x, y + .1, z, .5, .1, .5, 0, True)
+  elif n == 'maca': proxy(x, y + .5, z, .6, .25, 1.5, yaw); proxy(x, y + .05, z, .7, .1, .7, 0, True)
+  elif n == 'iate': proxy(x, y + 1.5, z, 4, 2.4, 14, yaw); proxy(x, y + 3.6, z, 3, 1.8, 7, yaw)
   elif n == 'carro': proxy(x, y + .5, z, 1.85, .6, 4.5, yaw); proxy(x, y + .95, z, 1.4, .4, 2.2, yaw)
   elif n == 'moto': proxy(x, y + .55, z, .35, .6, 1.9, yaw)
   elif n in ('poste', 'balizador'): proxy(x, y + .5, z, .16, 1, .16, 0, True)
@@ -46,7 +48,7 @@ for n, x, y, z, yaw, s in I['props']: P.append((x, y + {'guardasol_preto': 2.0, 
 for v in I['verde']:
   a = v['p'][0]; b = v['p'][-1]; h = meio.get(v['t'], .75) * v.get('s', 1); P.append((a[0] + (.5 if v['t'] == 'palma' else 0), a[1] + h, a[2]) if len(v['p']) == 1 else ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2 - v.get('cai', 1) * .4, (a[2] + b[2]) / 2))
 GR = dict(x0=-58, z0=-44, passo=2, nx=57, nz=46, y=1.45); P += [(GR['x0'] + i * 2, GR['y'], GR['z0'] + j * 2) for j in range(GR['nz']) for i in range(GR['nx'])]
-bm = bmesh.new(); l = bm.loops.layers.uv.new('luz'); L = 128; q = 0
+bm = bmesh.new(); l = bm.loops.layers.uv.new('luz'); L = 144; q = 0
 for x, y, z in P:
   c = B(x, y, z)
   for d in ((0, 0, 1), (1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0)):
@@ -56,7 +58,7 @@ for x, y, z in P:
 me = bpy.data.meshes.new('sonda'); bm.to_mesh(me); bm.free(); me.materials.append(kit.mat('cinza')); o = bpy.data.objects.new('sonda', me); S.collection.objects.link(o); o['zona'] = 'sonda'; o.hide_render = True; assert q < L * L, q
 json.dump({'pontos': len(P), 'props': len(I['props']), 'verde': len(I['verde']), 'grade': GR, 'L': L}, open(f'{OUT}/sondas.json', 'w'))
 # segundo UV por zona, um desenho só com todas as peças da zona
-SIZE = {'lojas': 2048, 'leste': 2048, 'avatar': 1024, 'arena': 2048, 'orlap': 2048, 'oeste': 1024, 'club': 2048, 'fonte': 512, 'praca': 1024, 'orla': 1024, 'chao': 2048}
+SIZE = {'chao': 2048, 'fonte': 512, 'praca': 1024, 'lojas': 1536, 'arena': 1536, 'club': 1280, 'leste': 1280, 'orlap': 1536, 'avatar': 1024, 'oeste': 768, 'orla': 768}
 for g, size in SIZE.items():
   obs = juntos.get(g)
   if not obs: continue
@@ -68,7 +70,7 @@ for g, size in SIZE.items():
       for lp in me.loops: c = o.matrix_world @ me.vertices[lp.vertex_index].co; u[lp.index].uv = ((c.x + 60) / 116, (c.y + 60) / 116)
     continue
   bpy.context.view_layer.objects.active = obs[0]; bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.smart_project(angle_limit=rad(66), island_margin=.0006, area_weight=0, scale_to_bounds=False); bpy.ops.uv.select_all(action='SELECT'); bpy.ops.uv.average_islands_scale(); bpy.ops.uv.pack_islands(margin=2.0 / size, margin_method='FRACTION', rotate=True, shape_method='AABB'); bpy.ops.object.mode_set(mode='OBJECT')
-SIZE['sonda'] = 512; json.dump(SIZE, open(f'{OUT}/tamanhos.json', 'w')); bpy.ops.wm.save_as_mainfile(filepath=f'{OUT}/cidade.blend'); print(f'blend {time.time() - t0:.0f}s')
+SIZE['sonda'] = 576; json.dump(SIZE, open(f'{OUT}/tamanhos.json', 'w')); bpy.ops.wm.save_as_mainfile(filepath=f'{OUT}/cidade.blend'); print(f'blend {time.time() - t0:.0f}s')
 bpy.ops.object.select_all(action='DESELECT')
 for v in juntos.values():
   for o in v: o.select_set(True); o.data.uv_layers['uv'].active_render = True

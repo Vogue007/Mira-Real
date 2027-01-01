@@ -110,3 +110,8 @@
 
 /* Club 18+ (só quando ligado no config.js) */
 #menu.comClub .lbTwo{grid-template-columns:1fr 1.25fr 1fr}#menu.comClub .lbTwo button{gap:clamp(5px,9*var(--u),14px);padding:0 calc(6*var(--u));font-size:clamp(12px,18*var(--u),26px)}#menu #bClub:not([hidden]){position:relative;isolation:isolate;border:0;border-radius:0;box-shadow:none;background:#c9963c;clip-path:polygon(0 0,100% 0,100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,0 100%);display:flex;align-items:center;justify-content:center;color:#ffe3a6}#menu #bClub::before{content:"";position:absolute;inset:1px;z-index:-1;clip-path:inherit;background:linear-gradient(135deg,#3a2912,#1a1310)}
+
+/* NeewHonor City (só quando ligada no config.js): quatro atalhos na mesma linha, ícone em cima do nome */
+#menu.comCidade .lbTwo{grid-template-columns:repeat(4,1fr);gap:clamp(5px,10*var(--u),14px)}#menu.comCidade:not(.comClub) .lbTwo{grid-template-columns:repeat(3,1fr)}
+#menu.comCidade .lbTwo button{flex-direction:column;justify-content:center;align-items:center;gap:clamp(1px,5*var(--u),8px);min-height:clamp(50px,76*var(--u),110px);padding:2px 4px;font-size:clamp(11.5px,16*var(--u),23px);line-height:1.1;text-align:center}#menu.comCidade .lbTwo svg{width:clamp(16px,24*var(--u),34px);height:clamp(16px,24*var(--u),34px)}
+#menu #bCity:not([hidden]){position:relative;isolation:isolate;border:0;border-radius:0;box-shadow:none;background:#c9963c;clip-path:polygon(0 0,100% 0,100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,0 100%);display:flex;color:#ffe3a6}#menu #bCity::before{content:"";position:absolute;inset:1px;z-index:-1;clip-path:inherit;background:linear-gradient(135deg,#4a2440,#1d1322)}#menu #bCity svg{color:var(--or)}
