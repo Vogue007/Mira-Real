@@ -1,0 +1,8 @@
+// servidor do repositório + chromium com three local
+import { createRequire } from 'node:module'; import fs from 'node:fs'; import http from 'node:http'; const { chromium } = createRequire(process.env.PLAYWRIGHT || import.meta.url)('playwright'); const R = new URL('../..', import.meta.url).pathname.replace(/\/$/, '');
+const T = { js: 'text/javascript', mjs: 'text/javascript', html: 'text/html', css: 'text/css', json: 'application/json', webp: 'image/webp', png: 'image/png' };
+export async function abre(vp = { width: 800, height: 600 }, o = {}) {
+  const srv = http.createServer((q, r) => { let p = decodeURIComponent(q.url.split('?')[0]); if (p.endsWith('/')) p += 'index.html'; try { const b = fs.readFileSync(R + p); r.setHeader('content-type', T[p.split('.').pop()] || 'application/octet-stream'); r.end(b); } catch { r.statusCode = 404; r.end(); } }).listen(0); await new Promise(r => srv.on('listening', r)); const u = `http://localhost:${srv.address().port}`;
+  const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), cx = await b.newContext({ viewport: vp, ...o }); await cx.route('https://cdn.jsdelivr.net/npm/three@0.170.0/**', r => r.fulfill({ path: (process.env.THREE || 'node_modules/three/') + r.request().url().split('three@0.170.0/')[1], contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' } }));
+  const p = await cx.newPage(); p.on('pageerror', e => console.log('ERR', e.message)); p.on('console', m => m.type() === 'error' && console.log('CON', m.text())); return { b, p, u, cx, fim: async () => { await b.close(); srv.close(); } };
+}

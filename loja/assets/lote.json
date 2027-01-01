@@ -1,0 +1,942 @@
+[
+ {
+  "sku": "TESTE-01",
+  "code": "jaqueta-grafite-nh",
+  "name": "Jaqueta grafite NH",
+  "slot": "top",
+  "price_cents": 500,
+  "collection": "orla-dourada",
+  "collection_name": "Orla Dourada",
+  "thumb": "assets/miniaturas/jaqueta-grafite-nh.webp",
+  "source_id": "nh-fabrica:jaqueta-grafite-nh",
+  "source_url": "http://www.makehumancommunity.org",
+  "author": "MakeHuman (molde) e NeewHonor",
+  "license": "CC0 1.0",
+  "changes": "Molde male_casualsuit05: folga, corte e bainha refeitos, ajuste aos dois corpos, pintura própria da NH, pesos no esqueleto do jogo, redução e compactação.",
+  "fit": {
+   "m": {
+    "walk": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0,
+     "calca_fora_pct": 0.17
+    },
+    "run": {
+     "ok": true,
+     "pele_fora_pct": 0.18,
+     "p90_mm": 8.8,
+     "calca_fora_pct": 0
+    },
+    "dance": {
+     "ok": true,
+     "pele_fora_pct": 0.22,
+     "p90_mm": 20.5,
+     "calca_fora_pct": 0
+    },
+    "sit": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0,
+     "calca_fora_pct": 1.02
+    }
+   },
+   "f": {
+    "walk": {
+     "ok": true,
+     "pele_fora_pct": 0.94,
+     "p90_mm": 18.2,
+     "calca_fora_pct": 0.75
+    },
+    "run": {
+     "ok": true,
+     "pele_fora_pct": 0.62,
+     "p90_mm": 11.6,
+     "calca_fora_pct": 1.04
+    },
+    "dance": {
+     "ok": true,
+     "pele_fora_pct": 0.68,
+     "p90_mm": 19.9,
+     "calca_fora_pct": 0.38
+    },
+    "sit": {
+     "ok": true,
+     "pele_fora_pct": 0.74,
+     "p90_mm": 13.8,
+     "calca_fora_pct": 2.54
+    }
+   }
+  },
+  "models": {
+   "m": {
+    "file": "assets/pecas/jaqueta-grafite-nh.m.glb",
+    "sha256": "ad2d416c61c7f19f50162db305c0e10cf7a968c351047a58ffc85c95d2c6bebd",
+    "tris": 4660,
+    "bytes": 104296
+   },
+   "f": {
+    "file": "assets/pecas/jaqueta-grafite-nh.f.glb",
+    "sha256": "9fea094f5b7698fb004a60914ba707b0114d0d63ca56713d3006abfebea5d4c8",
+    "tris": 4582,
+    "bytes": 104132
+   }
+  }
+ },
+ {
+  "sku": "TESTE-02",
+  "code": "calca-cargo-preta",
+  "name": "Calça cargo preta",
+  "slot": "bottom",
+  "price_cents": 300,
+  "collection": "orla-dourada",
+  "collection_name": "Orla Dourada",
+  "thumb": "assets/miniaturas/calca-cargo-preta.webp",
+  "source_id": "nh-fabrica:calca-cargo-preta",
+  "source_url": "http://www.makehumancommunity.org",
+  "author": "MakeHuman (molde) e NeewHonor",
+  "license": "CC0 1.0",
+  "changes": "Molde male_casualsuit03: folga, corte e bainha refeitos, ajuste aos dois corpos, pintura própria da NH, pesos no esqueleto do jogo, redução e compactação.",
+  "fit": {
+   "m": {
+    "walk": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "run": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "dance": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "sit": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    }
+   },
+   "f": {
+    "walk": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "run": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "dance": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "sit": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    }
+   }
+  },
+  "models": {
+   "m": {
+    "file": "assets/pecas/calca-cargo-preta.m.glb",
+    "sha256": "98803fc79715dce2bf0f458099a54fd2f830bb0ea0d000b6425c6fe5fb06d595",
+    "tris": 3440,
+    "bytes": 90912
+   },
+   "f": {
+    "file": "assets/pecas/calca-cargo-preta.f.glb",
+    "sha256": "9a0ee7266b3855b3577e2d4d5ce1b9222a7477e5f89315abdd9b665ce6767904",
+    "tris": 3440,
+    "bytes": 93824
+   }
+  }
+ },
+ {
+  "sku": "TESTE-03",
+  "code": "tenis-dourado",
+  "name": "Tênis dourado",
+  "slot": "shoes",
+  "price_cents": 200,
+  "collection": "orla-dourada",
+  "collection_name": "Orla Dourada",
+  "thumb": "assets/miniaturas/tenis-dourado.webp",
+  "source_id": "nh-fabrica:tenis-dourado",
+  "source_url": "http://www.makehumancommunity.org",
+  "author": "MakeHuman (molde) e NeewHonor",
+  "license": "CC0 1.0",
+  "changes": "Molde shoes05: sola e cadarço novos, ajuste aos dois corpos, pintura própria da NH, pesos no esqueleto do jogo, redução e compactação.",
+  "fit": {
+   "m": {
+    "walk": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "run": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "dance": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "sit": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    }
+   },
+   "f": {
+    "walk": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "run": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "dance": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "sit": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    }
+   }
+  },
+  "models": {
+   "m": {
+    "file": "assets/pecas/tenis-dourado.m.glb",
+    "sha256": "a457ee5573d782a6f49e88113d8af3214c27208fe3869a5ec48b99bba7969131",
+    "tris": 5464,
+    "bytes": 106696
+   },
+   "f": {
+    "file": "assets/pecas/tenis-dourado.f.glb",
+    "sha256": "a5360f1139865b5bdb9a1914852b617804a6f16dd0fd22504a133f3efca79813",
+    "tris": 5464,
+    "bytes": 104244
+   }
+  }
+ },
+ {
+  "sku": "TESTE-04",
+  "code": "jaqueta-corrida-vermelha",
+  "name": "Jaqueta de corrida vermelha",
+  "slot": "top",
+  "price_cents": 400,
+  "collection": "pista-rubra",
+  "collection_name": "Pista Rubra",
+  "thumb": "assets/miniaturas/jaqueta-corrida-vermelha.webp",
+  "source_id": "nh-fabrica:jaqueta-corrida-vermelha",
+  "source_url": "http://www.makehumancommunity.org",
+  "author": "MakeHuman (molde) e NeewHonor",
+  "license": "CC0 1.0",
+  "changes": "Molde male_casualsuit02: folga, corte e bainha refeitos, ajuste aos dois corpos, pintura própria da NH, pesos no esqueleto do jogo, redução e compactação.",
+  "fit": {
+   "m": {
+    "walk": {
+     "ok": true,
+     "pele_fora_pct": 0.04,
+     "p90_mm": 6.1,
+     "calca_fora_pct": 0.15
+    },
+    "run": {
+     "ok": true,
+     "pele_fora_pct": 0.04,
+     "p90_mm": 16.7,
+     "calca_fora_pct": 0.89
+    },
+    "dance": {
+     "ok": true,
+     "pele_fora_pct": 0.2,
+     "p90_mm": 6,
+     "calca_fora_pct": 0.15
+    },
+    "sit": {
+     "ok": true,
+     "pele_fora_pct": 0.11,
+     "p90_mm": 5.8,
+     "calca_fora_pct": 0.55
+    }
+   },
+   "f": {
+    "walk": {
+     "ok": true,
+     "pele_fora_pct": 0.03,
+     "p90_mm": 3.8,
+     "calca_fora_pct": 0.53
+    },
+    "run": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0,
+     "calca_fora_pct": 0.13
+    },
+    "dance": {
+     "ok": true,
+     "pele_fora_pct": 0.01,
+     "p90_mm": 4.3,
+     "calca_fora_pct": 0.8
+    },
+    "sit": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0,
+     "calca_fora_pct": 0
+    }
+   }
+  },
+  "models": {
+   "m": {
+    "file": "assets/pecas/jaqueta-corrida-vermelha.m.glb",
+    "sha256": "3764de1172ec54300576038926f226add9405aeb1d4d2f3802aaca7c64a5cc00",
+    "tris": 10450,
+    "bytes": 145936
+   },
+   "f": {
+    "file": "assets/pecas/jaqueta-corrida-vermelha.f.glb",
+    "sha256": "050a01c9c0ff1fd2ec3d8856bef20a86b3accaebdfde5db5e3a713eb389f7b1b",
+    "tris": 10290,
+    "bytes": 147996
+   }
+  }
+ },
+ {
+  "sku": "TESTE-05",
+  "code": "calca-de-pista",
+  "name": "Calça de pista",
+  "slot": "bottom",
+  "price_cents": 200,
+  "collection": "pista-rubra",
+  "collection_name": "Pista Rubra",
+  "thumb": "assets/miniaturas/calca-de-pista.webp",
+  "source_id": "nh-fabrica:calca-de-pista",
+  "source_url": "http://www.makehumancommunity.org",
+  "author": "MakeHuman (molde) e NeewHonor",
+  "license": "CC0 1.0",
+  "changes": "Molde male_casualsuit03: folga, corte e bainha refeitos, ajuste aos dois corpos, pintura própria da NH, pesos no esqueleto do jogo, redução e compactação.",
+  "fit": {
+   "m": {
+    "walk": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "run": {
+     "ok": true,
+     "pele_fora_pct": 0.04,
+     "p90_mm": 1.6
+    },
+    "dance": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "sit": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    }
+   },
+   "f": {
+    "walk": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "run": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "dance": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "sit": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    }
+   }
+  },
+  "models": {
+   "m": {
+    "file": "assets/pecas/calca-de-pista.m.glb",
+    "sha256": "5f01b60a21e20efabdae0e53a8f3e4973f6c6881411347700c6587ee8615424b",
+    "tris": 1960,
+    "bytes": 64992
+   },
+   "f": {
+    "file": "assets/pecas/calca-de-pista.f.glb",
+    "sha256": "f1563f6de4497c6dfea24dac7277c179d1e22ec2f864122ebe9c9634c49ff34a",
+    "tris": 1960,
+    "bytes": 66148
+   }
+  }
+ },
+ {
+  "sku": "TESTE-06",
+  "code": "tenis-vermelho",
+  "name": "Tênis vermelho",
+  "slot": "shoes",
+  "price_cents": 200,
+  "collection": "pista-rubra",
+  "collection_name": "Pista Rubra",
+  "thumb": "assets/miniaturas/tenis-vermelho.webp",
+  "source_id": "nh-fabrica:tenis-vermelho",
+  "source_url": "http://www.makehumancommunity.org",
+  "author": "MakeHuman (molde) e NeewHonor",
+  "license": "CC0 1.0",
+  "changes": "Molde shoes05: sola e cadarço novos, ajuste aos dois corpos, pintura própria da NH, pesos no esqueleto do jogo, redução e compactação.",
+  "fit": {
+   "m": {
+    "walk": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "run": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "dance": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "sit": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    }
+   },
+   "f": {
+    "walk": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "run": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "dance": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "sit": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    }
+   }
+  },
+  "models": {
+   "m": {
+    "file": "assets/pecas/tenis-vermelho.m.glb",
+    "sha256": "49cc4bd702c26232acf8e86b59f17b2cae0e9a9ba48ba4815fd16da4b2a6e491",
+    "tris": 5464,
+    "bytes": 102972
+   },
+   "f": {
+    "file": "assets/pecas/tenis-vermelho.f.glb",
+    "sha256": "460625dd655f1d8aae6cc2a1332e64e85a3f2237946a2b02d57b2eddc17d64ee",
+    "tris": 5464,
+    "bytes": 100820
+   }
+  }
+ },
+ {
+  "sku": "TESTE-07",
+  "code": "camisa-linho-branca",
+  "name": "Camisa branca de linho",
+  "slot": "top",
+  "price_cents": 200,
+  "collection": "brisa-da-baia",
+  "collection_name": "Brisa da Baía",
+  "thumb": "assets/miniaturas/camisa-linho-branca.webp",
+  "source_id": "nh-fabrica:camisa-linho-branca",
+  "source_url": "http://www.makehumancommunity.org",
+  "author": "MakeHuman (molde) e NeewHonor",
+  "license": "CC0 1.0",
+  "changes": "Molde male_casualsuit03: folga, corte e bainha refeitos, ajuste aos dois corpos, pintura própria da NH, pesos no esqueleto do jogo, redução e compactação.",
+  "fit": {
+   "m": {
+    "walk": {
+     "ok": true,
+     "pele_fora_pct": 0.62,
+     "p90_mm": 19.9,
+     "calca_fora_pct": 1.35
+    },
+    "run": {
+     "ok": true,
+     "pele_fora_pct": 0.08,
+     "p90_mm": 3.8,
+     "calca_fora_pct": 0.23
+    },
+    "dance": {
+     "ok": true,
+     "pele_fora_pct": 0.35,
+     "p90_mm": 19.9,
+     "calca_fora_pct": 1.13
+    },
+    "sit": {
+     "ok": true,
+     "pele_fora_pct": 0.12,
+     "p90_mm": 18.1,
+     "calca_fora_pct": 0
+    }
+   },
+   "f": {
+    "walk": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0,
+     "calca_fora_pct": 2.38
+    },
+    "run": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0,
+     "calca_fora_pct": 1.52
+    },
+    "dance": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0,
+     "calca_fora_pct": 0.94
+    },
+    "sit": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0,
+     "calca_fora_pct": 1.3
+    }
+   }
+  },
+  "models": {
+   "m": {
+    "file": "assets/pecas/camisa-linho-branca.m.glb",
+    "sha256": "e8f2d17cd94e43f4e7e3e7e0a8ce062715238d0c6badc84386fa8822ec521b08",
+    "tris": 3708,
+    "bytes": 104176
+   },
+   "f": {
+    "file": "assets/pecas/camisa-linho-branca.f.glb",
+    "sha256": "19b6c12a085c331af5c9c9714ec2a5af1d41e7d63706fb949f488e2f4ff1a18d",
+    "tris": 3708,
+    "bytes": 109540
+   }
+  }
+ },
+ {
+  "sku": "TESTE-08",
+  "code": "bermuda-verde",
+  "name": "Bermuda verde",
+  "slot": "bottom",
+  "price_cents": 200,
+  "collection": "brisa-da-baia",
+  "collection_name": "Brisa da Baía",
+  "thumb": "assets/miniaturas/bermuda-verde.webp",
+  "source_id": "nh-fabrica:bermuda-verde",
+  "source_url": "http://www.makehumancommunity.org",
+  "author": "MakeHuman (molde) e NeewHonor",
+  "license": "CC0 1.0",
+  "changes": "Molde male_casualsuit03: folga, corte e bainha refeitos, ajuste aos dois corpos, pintura própria da NH, pesos no esqueleto do jogo, redução e compactação.",
+  "fit": {
+   "m": {
+    "walk": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "run": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "dance": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "sit": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    }
+   },
+   "f": {
+    "walk": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "run": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "dance": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "sit": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    }
+   }
+  },
+  "models": {
+   "m": {
+    "file": "assets/pecas/bermuda-verde.m.glb",
+    "sha256": "fbc85dabb6271cd74a2523a5f98cad64b4715010509efb61ec23fc2d67748acc",
+    "tris": 1300,
+    "bytes": 60332
+   },
+   "f": {
+    "file": "assets/pecas/bermuda-verde.f.glb",
+    "sha256": "b8ad2a90c9d4be7556153666fbbc5fbd68b61b50db6900aa0e7d8dc61871ce69",
+    "tris": 1250,
+    "bytes": 59468
+   }
+  }
+ },
+ {
+  "sku": "TESTE-09",
+  "code": "tenis-nautico",
+  "name": "Tênis náutico",
+  "slot": "shoes",
+  "price_cents": 100,
+  "collection": "brisa-da-baia",
+  "collection_name": "Brisa da Baía",
+  "thumb": "assets/miniaturas/tenis-nautico.webp",
+  "source_id": "nh-fabrica:tenis-nautico",
+  "source_url": "http://www.makehumancommunity.org",
+  "author": "MakeHuman (molde) e NeewHonor",
+  "license": "CC0 1.0",
+  "changes": "Molde shoes05: sola e cadarço novos, ajuste aos dois corpos, pintura própria da NH, pesos no esqueleto do jogo, redução e compactação.",
+  "fit": {
+   "m": {
+    "walk": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "run": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "dance": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "sit": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    }
+   },
+   "f": {
+    "walk": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "run": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "dance": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "sit": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    }
+   }
+  },
+  "models": {
+   "m": {
+    "file": "assets/pecas/tenis-nautico.m.glb",
+    "sha256": "2c27957f1743429883da04ce806889e2e348c1e89af0d732c9dfafb406c3350f",
+    "tris": 5464,
+    "bytes": 97588
+   },
+   "f": {
+    "file": "assets/pecas/tenis-nautico.f.glb",
+    "sha256": "07c22999ac3898cad1e84d9db958775786f1c5e8af199c61a570113e0be33ab8",
+    "tris": 5464,
+    "bytes": 96228
+   }
+  }
+ },
+ {
+  "sku": "TESTE-10",
+  "code": "camiseta-oversized-preta",
+  "name": "Camiseta oversized preta",
+  "slot": "top",
+  "price_cents": 100,
+  "collection": "avulsas",
+  "collection_name": "Peças avulsas",
+  "thumb": "assets/miniaturas/camiseta-oversized-preta.webp",
+  "source_id": "nh-fabrica:camiseta-oversized-preta",
+  "source_url": "http://www.makehumancommunity.org",
+  "author": "MakeHuman (molde) e NeewHonor",
+  "license": "CC0 1.0",
+  "changes": "Molde male_casualsuit06: folga, corte e bainha refeitos, ajuste aos dois corpos, pintura própria da NH, pesos no esqueleto do jogo, redução e compactação.",
+  "fit": {
+   "m": {
+    "walk": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0,
+     "calca_fora_pct": 0.39
+    },
+    "run": {
+     "ok": true,
+     "pele_fora_pct": 0.08,
+     "p90_mm": 11.7,
+     "calca_fora_pct": 1.03
+    },
+    "dance": {
+     "ok": true,
+     "pele_fora_pct": 0.15,
+     "p90_mm": 11.1,
+     "calca_fora_pct": 0.05
+    },
+    "sit": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0,
+     "calca_fora_pct": 0.47
+    }
+   },
+   "f": {
+    "walk": {
+     "ok": true,
+     "pele_fora_pct": 0.04,
+     "p90_mm": 1.6,
+     "calca_fora_pct": 0.75
+    },
+    "run": {
+     "ok": true,
+     "pele_fora_pct": 0.34,
+     "p90_mm": 24.1,
+     "calca_fora_pct": 1.94
+    },
+    "dance": {
+     "ok": true,
+     "pele_fora_pct": 0.75,
+     "p90_mm": 24.3,
+     "calca_fora_pct": 0.62
+    },
+    "sit": {
+     "ok": true,
+     "pele_fora_pct": 1.58,
+     "p90_mm": 26.3,
+     "calca_fora_pct": 0.9
+    }
+   }
+  },
+  "models": {
+   "m": {
+    "file": "assets/pecas/camiseta-oversized-preta.m.glb",
+    "sha256": "093a9d63d40a391d168b0bfc84b88c0cf1262967ca3e07e4ef88446ec89dd99c",
+    "tris": 6224,
+    "bytes": 82556
+   },
+   "f": {
+    "file": "assets/pecas/camiseta-oversized-preta.f.glb",
+    "sha256": "2e3ed71b7077935b74b6702782676e6abde473e05f7a81271187a16cc6a32012",
+    "tris": 6224,
+    "bytes": 84308
+   }
+  }
+ },
+ {
+  "sku": "TESTE-11",
+  "code": "moletom-areia",
+  "name": "Moletom areia",
+  "slot": "top",
+  "price_cents": 300,
+  "collection": "avulsas",
+  "collection_name": "Peças avulsas",
+  "thumb": "assets/miniaturas/moletom-areia.webp",
+  "source_id": "nh-fabrica:moletom-areia",
+  "source_url": "http://www.makehumancommunity.org",
+  "author": "MakeHuman (molde) e NeewHonor",
+  "license": "CC0 1.0",
+  "changes": "Molde male_casualsuit02: folga, corte e bainha refeitos, ajuste aos dois corpos, pintura própria da NH, pesos no esqueleto do jogo, redução e compactação.",
+  "fit": {
+   "m": {
+    "walk": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0,
+     "calca_fora_pct": 0
+    },
+    "run": {
+     "ok": true,
+     "pele_fora_pct": 0.04,
+     "p90_mm": 21.4,
+     "calca_fora_pct": 0
+    },
+    "dance": {
+     "ok": true,
+     "pele_fora_pct": 0.33,
+     "p90_mm": 24.9,
+     "calca_fora_pct": 0.09
+    },
+    "sit": {
+     "ok": true,
+     "pele_fora_pct": 0.25,
+     "p90_mm": 6.4,
+     "calca_fora_pct": 0
+    }
+   },
+   "f": {
+    "walk": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0,
+     "calca_fora_pct": 0
+    },
+    "run": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0,
+     "calca_fora_pct": 0
+    },
+    "dance": {
+     "ok": true,
+     "pele_fora_pct": 0.06,
+     "p90_mm": 18,
+     "calca_fora_pct": 0
+    },
+    "sit": {
+     "ok": true,
+     "pele_fora_pct": 0.1,
+     "p90_mm": 8.6,
+     "calca_fora_pct": 0
+    }
+   }
+  },
+  "models": {
+   "m": {
+    "file": "assets/pecas/moletom-areia.m.glb",
+    "sha256": "9fe040cd08e2706e57325ac598e427a64b11f53e1d2bed96bd678ed2941f00c9",
+    "tris": 10830,
+    "bytes": 174592
+   },
+   "f": {
+    "file": "assets/pecas/moletom-areia.f.glb",
+    "sha256": "8a76132d5eac406ae26f517b74d02aafaf4ea974b8b617ab2252449d10617ff9",
+    "tris": 10666,
+    "bytes": 174472
+   }
+  }
+ },
+ {
+  "sku": "TESTE-12",
+  "code": "calca-jeans-azul",
+  "name": "Calça jeans azul",
+  "slot": "bottom",
+  "price_cents": 200,
+  "collection": "avulsas",
+  "collection_name": "Peças avulsas",
+  "thumb": "assets/miniaturas/calca-jeans-azul.webp",
+  "source_id": "nh-fabrica:calca-jeans-azul",
+  "source_url": "http://www.makehumancommunity.org",
+  "author": "MakeHuman (molde) e NeewHonor",
+  "license": "CC0 1.0",
+  "changes": "Molde male_casualsuit02: folga, corte e bainha refeitos, ajuste aos dois corpos, pintura própria da NH, pesos no esqueleto do jogo, redução e compactação.",
+  "fit": {
+   "m": {
+    "walk": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "run": {
+     "ok": true,
+     "pele_fora_pct": 0.04,
+     "p90_mm": 1.5
+    },
+    "dance": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "sit": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    }
+   },
+   "f": {
+    "walk": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "run": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "dance": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "sit": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    }
+   }
+  },
+  "models": {
+   "m": {
+    "file": "assets/pecas/calca-jeans-azul.m.glb",
+    "sha256": "b2c3c9f004ffc81aea83ef63edc682e711e9b6422ebde64a3a3b792de71e4763",
+    "tris": 1960,
+    "bytes": 86692
+   },
+   "f": {
+    "file": "assets/pecas/calca-jeans-azul.f.glb",
+    "sha256": "57b57c76681fa71dff64da86e6bdfcf3e6ce5c7d5e60880ef4ad9d2b538ca006",
+    "tris": 1960,
+    "bytes": 88168
+   }
+  }
+ }
+]

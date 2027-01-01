@@ -63,3 +63,8 @@ NeewHonor City (pasta `city/`, feita com `tools/city`):
 - Cadeira de barbeiro (BarberShopChair_01), texturas de paralelepípedo, granito, reboco, concreto, telha, deck e rocha e o céu (the_sky_is_on_fire): **Poly Haven** (https://polyhaven.com), CC0.
 - Bicicleta: **"Bicycle ^^"** por pot4tochip, CC BY 4.0, https://sketchfab.com/3d-models/467c6873188044ee85066fa3cea957f5. Capacete: **"motorcycle helmet classic"** por zeleniy89, CC BY 4.0, https://sketchfab.com/3d-models/a4d4ef2f17c843828cf24d538a9edbd3. Os dois via `codepawl/objaverse-clean-glb`; malhas reduzidas e cores trocadas.
 - Pessoas do cenário e movimento de andar (`city/assets/gente`, `andar.bin`): **Microsoft Rocketbox**, Copyright (c) 2020 Microsoft, MIT (licenses/microsoft-rocketbox.txt); malhas e texturas reduzidas.
+NH Store (pasta `loja/`):
+- Corpos, cabelos e moldes das 12 peças: **MakeHuman** (http://www.makehumancommunity.org), licença CC0 1.0, por Data Collection AB, Joel Palmius e Jonas Hauquier. Corte, folga, pintura, pesos e redução feitos neste projeto (`tools/loja`). A autoria de cada peça também está no painel e em `loja/assets/lote.json`.
+- Movimentos de dança e sentar: os mesmos do Club (Microsoft Rocketbox, MIT).
+- Fachada, provador e miniaturas: feitos no projeto a partir da arte da marca enviada pelo dono.
+- `tools/loja/garmentcode.py` lê moldes do **GarmentCodeData** (ETH Zurich, https://doi.org/10.3929/ethz-b-000690432, CC BY 4.0). Nenhuma peça desse conjunto está publicada; quando houver, o crédito dos autores é obrigatório.

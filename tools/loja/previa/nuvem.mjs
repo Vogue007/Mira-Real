@@ -1,0 +1,26 @@
+// Nuvem de mentira para testar a loja: faz o papel do serviço de contas e das funções do banco, sobre um Postgres que roda dentro do próprio programa.
+// O banco é o de verdade (todas as migrações do site). Só as pessoas, os códigos de e-mail e os saldos são fictícios. Nada sai deste computador.
+export const CONTAS = { 'ana@teste.nh': 'Ana (afiliada A)', 'bruno@teste.nh': 'Bruno (afiliado B)', 'carla@teste.nh': 'Carla (compradora, indicada pela Ana)', 'davi@teste.nh': 'Davi (comprador sem indicação)', 'equipe@teste.nh': 'Equipe (painel)' }, CODIGO = '123456';
+export function nuvem(db) {
+  const tipos = new Map(); let fila = Promise.resolve(); const vez = f => { const r = fila.then(f); fila = r.catch(() => { }); return r; }, b64 = o => btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  const le = t => { try { const c = JSON.parse(decodeURIComponent(escape(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))))); return c.sub && c.exp * 1000 > Date.now() ? c : null; } catch { return null; } };
+  const pessoa = async u => { const r = (await db.query('select id, email, raw_user_meta_data m, created_at from auth.users where id = $1', [u])).rows[0]; return r && { id: r.id, aud: 'authenticated', role: 'authenticated', email: r.email, email_confirmed_at: r.created_at, created_at: r.created_at, updated_at: r.created_at, app_metadata: { provider: 'email' }, user_metadata: r.m, identities: [] }; };
+  const sessao = async u => { const user = await pessoa(u), exp = Math.floor(Date.now() / 1000) + 86400; return { access_token: `${b64({ alg: 'none', typ: 'JWT' })}.${b64({ sub: u, role: 'authenticated', email: user.email, exp, aud: 'authenticated' })}.teste`, token_type: 'bearer', expires_in: 86400, expires_at: exp, refresh_token: 'r-' + u, user }; };
+  async function rpc(nome, args, quem) {
+    if (!/^[a-z_0-9]+$/.test(nome)) return [404, { message: 'função não encontrada' }]; if (!tipos.has(nome)) tipos.set(nome, (await db.query("select proretset s, proargnames n, array(select format_type(t,null) from unnest(proargtypes::oid[]) with ordinality x(t,o) order by o) t from pg_proc where pronamespace='public'::regnamespace and proname=$1 order by pronargs desc limit 1", [nome])).rows[0]); const f = tipos.get(nome); if (!f) return [404, { code: 'PGRST202', message: `Could not find the function public.${nome}` }];
+    const v = [], p = Object.entries(args || {}).map(([k, x]) => { const i = (f.n || []).indexOf(k); if (i < 0) throw Error(`argumento ${k} não existe`); const t = f.t[i]; v.push(x == null ? null : /^jsonb?$/.test(t) ? JSON.stringify(x) : t.endsWith('[]') ? '{' + x.map(y => '"' + String(y).replace(/["\\]/g, '\\$&') + '"').join(',') + '}' : String(x)); return `${k} => $${v.length}::text::${t}`; });
+    try { return [200, await db.transaction(async tx => { await tx.query("select set_config('role',$1,true), set_config('request.jwt.claims',$2,true)", [quem ? 'authenticated' : 'anon', quem ? JSON.stringify({ sub: quem.sub, role: 'authenticated', email: quem.email }) : '']); const q = `public.${nome}(${p.join(', ')})`; return (await tx.query(f.s ? `select coalesce(jsonb_agg(to_jsonb(r)),'[]') v from ${q} r` : `select to_jsonb(${q}) v`, v)).rows[0].v; })]; }
+    catch (e) { return [400, { code: e.code || 'P0001', message: e.message }]; }
+  }
+  return {
+    limpar: () => vez(() => db.query('select public.store_housekeeping()')),
+    responde: (metodo, caminho, cabecalhos, corpo) => vez(async () => {
+      const u = new URL(caminho, 'http://x'), p = u.pathname, quem = le((cabecalhos.authorization || cabecalhos.Authorization || '').slice(7)), d = corpo ? JSON.parse(corpo) : {};
+      if (p === '/auth/v1/otp') { const m = String(d.email || '').toLowerCase(); let r = (await db.query('select id from auth.users where email = $1', [m])).rows[0]; if (!r && d.create_user === false) return [422, { code: 'otp_disabled', error_code: 'otp_disabled', msg: 'Signups not allowed for otp' }]; if (!r) { const id = crypto.randomUUID(); await db.query('insert into auth.users(id,email,raw_user_meta_data,email_confirmed_at) values($1,$2,$3,now())', [id, m, JSON.stringify(d.data || {})]); } return [200, {}]; }
+      if (p === '/auth/v1/verify') { const r = (await db.query('select id from auth.users where email = $1', [String(d.email || '').toLowerCase()])).rows[0]; if (!r || d.token !== CODIGO) return [403, { code: 'otp_expired', error_code: 'otp_expired', msg: 'Token has expired or is invalid' }]; return [200, await sessao(r.id)]; }
+      if (p === '/auth/v1/token') { const id = String(d.refresh_token || '').slice(2); return await pessoa(id).catch(() => null) ? [200, await sessao(id)] : [400, { code: 'refresh_token_not_found', msg: 'Invalid Refresh Token' }]; }
+      if (p === '/auth/v1/user') return quem ? [200, await pessoa(quem.sub)] : [401, { msg: 'sem sessão' }]; if (p === '/auth/v1/logout') return [204, null];
+      if (p.startsWith('/rest/v1/rpc/')) return rpc(p.slice(13), d, quem); if (p === '/rest/v1/items') return [200, (await db.query('select code,name,price from public.items where active')).rows]; if (p.startsWith('/rest/v1/')) return [200, []]; return [404, { message: 'não existe na prévia' }];
+    }),
+  };
+}
