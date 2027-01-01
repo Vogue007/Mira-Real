@@ -10,7 +10,7 @@ Siga `previa/LEIA-ME.md`. Direto do repositório: `MODULOS=<pasta>/x.js node pre
 - Navegador, com a prévia recém-iniciada em 8080: `U=http://localhost:8080 node testes/navegador-demonstracao.mjs` e, com banco novo, `node testes/navegador-casos.mjs` (precisa do Playwright).
 
 ## Ligar e desligar
-1. Banco: `supabase/migrations/20270101210000_nh_store.sql`. Nasce com loja, compra e comissão desligadas.
+1. Banco: `supabase/migrations/20270101220000_nh_store.sql`. Nasce com loja, compra e comissão desligadas.
 2. Publique a página antes do banco: uma página antiga em cache não conhece a linha "NH Store" do extrato.
 3. Desligar só a comissão, as compras ou a loja: painel, aba NH Store. Esconder tudo da página: apague `loja` do `config.js`.
 4. Remover do banco: `desfazer_nh_store.sql`. Ele só serve antes da primeira venda de verdade; depois, desligue pelo painel para não perder pedidos.
