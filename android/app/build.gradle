@@ -1,0 +1,44 @@
+plugins { id 'com.android.application' }
+
+// A chave fica FORA do repositório. Ver android/README.md.
+def signing = new Properties()
+def signingFile = System.getenv('NH_SIGNING_PROPERTIES')
+if (signingFile) file(signingFile).withInputStream { signing.load(it) }
+
+android {
+    namespace 'com.neewhonor.game'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'com.neewhonor.game'
+        minSdk 24
+        targetSdk 36
+        versionCode 10
+        versionName '1.0.0'
+    }
+    signingConfigs {
+        if (signingFile) {
+            release {
+                storeFile file(signing['storeFile'])
+                storePassword signing['storePassword']
+                keyAlias signing['keyAlias']
+                keyPassword signing['keyPassword']
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
+            if (signingFile) signingConfig signingConfigs.release
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.8.0'
+}

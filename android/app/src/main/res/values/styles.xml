@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="dark">#090F19</color>
+    <style name="Launch" parent="android:Theme.Translucent.NoTitleBar"/>
+</resources>
