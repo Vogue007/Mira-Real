@@ -56,3 +56,10 @@ Club 18+ (pasta `club/`):
 - DJ, atendente, frequentadores e movimentos capturados: **Microsoft Rocketbox Avatar Library**, Copyright (c) 2020 Microsoft, licença MIT (texto em licenses/microsoft-rocketbox.txt), via `codepawl/rocketbox-*-glb` no Hugging Face. Alterações: malhas e texturas reduzidas, movimentos adaptados aos operadores do jogo.
 - `club/vendor/mediasoup-client.js` (voz): **mediasoup-client**, licença ISC (texto em licenses/mediasoup-client.txt).
 - Salão, luz pré-calculada e a música `set-teste.mp3` foram feitos para o jogo (veja `tools/club`).
+
+NeewHonor City (pasta `city/`, feita com `tools/city`):
+- Prédios, praça, fonte, móveis, palmeiras, ipês, mar, calçada portuguesa e luz pré-calculada: modelados por código neste projeto. Emblema, logotipo e artes da marca: enviados pelo dono do projeto.
+- Dois manequins, carro, moto, iate e poltrona de tatuagem: gerados no **Meshy** (https://www.meshy.ai) com a conta do dono do projeto em 01/01/2027, a partir de descrições e de recortes das imagens de referência dele. Uso conforme o plano da conta.
+- Cadeira de barbeiro (BarberShopChair_01), texturas de paralelepípedo, granito, reboco, concreto, telha, deck e rocha e o céu (the_sky_is_on_fire): **Poly Haven** (https://polyhaven.com), CC0.
+- Bicicleta: **"Bicycle ^^"** por pot4tochip, CC BY 4.0, https://sketchfab.com/3d-models/467c6873188044ee85066fa3cea957f5. Capacete: **"motorcycle helmet classic"** por zeleniy89, CC BY 4.0, https://sketchfab.com/3d-models/a4d4ef2f17c843828cf24d538a9edbd3. Os dois via `codepawl/objaverse-clean-glb`; malhas reduzidas e cores trocadas.
+- Pessoas do cenário e movimento de andar (`city/assets/gente`, `andar.bin`): **Microsoft Rocketbox**, Copyright (c) 2020 Microsoft, MIT (licenses/microsoft-rocketbox.txt); malhas e texturas reduzidas.
