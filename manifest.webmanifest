@@ -47,6 +47,10 @@
     {
       "platform": "webapp",
       "url": "https://neewhonor.com/manifest.webmanifest"
+    },
+    {
+      "platform": "play",
+      "id": "com.neewhonor.game"
     }
   ]
 }
