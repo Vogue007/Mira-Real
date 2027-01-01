@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>NH Avatar Studio</title>
+<meta name="description" content="Crie o visual do seu personagem na NeewHonor.">
+<meta name="theme-color" content="#0b0d16"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<link rel="icon" href="../favicon.ico"><link rel="stylesheet" href="avatar.css?v=1">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
+<script src="../config.js"></script>
+</head>
+<body>
+<header id="topo">
+  <a id="sair" href="../" aria-label="Voltar ao jogo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></a>
+  <h1><img src="../club/assets/emblema.webp" alt="" width="34" height="34"><span>NH AVATAR STUDIO</span></h1>
+  <p id="teste" hidden>Ambiente de teste</p>
+  <nav id="abas" aria-label="Estúdio" hidden></nav>
+  <div id="conta"><output id="saldo" hidden></output><button id="entrar" type="button">Entrar</button></div>
+</header>
+<main>
+  <section id="cena" aria-label="Prévia em 3D">
+    <p id="carga" role="status"></p>
+    <div id="movE" class="movs" role="group" aria-label="Movimentos"></div><div id="movD" class="movs" role="group" aria-label="Acessórios"></div>
+  </section>
+  <section id="painel" aria-live="polite"></section>
+</main>
+<dialog id="dlg"></dialog>
+<p id="aviso" role="status"></p>
+<script type="module" src="../wallet.js"></script>
+<script type="module" src="avatar.js?v=1"></script>
+</body>
+</html>
