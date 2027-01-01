@@ -1,4 +1,4 @@
--- Desfaz a 20270101210000_nh_store.sql. Para só desligar, prefira: select adm_store_config(false,false,false);
+-- Desfaz a 20270101220000_nh_store.sql. Para só desligar, prefira: select adm_store_config(false,false,false);
 -- Recusa se houver venda ou comissão da loja: nesse caso os lançamentos ficam no livro-caixa e a loja deve ser só desligada.
 begin;
 do $$ begin
