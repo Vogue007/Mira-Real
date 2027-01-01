@@ -12,9 +12,11 @@ const Q = () => new THREE.Quaternion(), V = (x = 0, y = 0, z = 0) => new THREE.V
 const BIP = b => 'Bip01_' + (({ Hips: 'Pelvis', Neck: 'Neck', Head: 'Head' })[b] || (/^Spine/.test(b) ? b : (b[0] === 'L' ? 'L_' : 'R_') + ({ Shoulder: 'Clavicle', Arm: 'UpperArm', ForeArm: 'Forearm', Hand: 'Hand', UpLeg: 'Thigh', Leg: 'Calf', Foot: 'Foot', ToeBase: 'Toe0' })[b.replace(/^(Left|Right)/, '')]));
 const NEXT = { Arm: 'ForeArm', ForeArm: 'Hand', UpLeg: 'Leg', Leg: 'Foot' }, UPPER = /^(Spine|Neck|Head|LeftShoulder|LeftArm|LeftForeArm|LeftHand|RightShoulder|RightArm|RightForeArm|RightHand)/;
 
-export async function createPeople({ scene, glow, low = false, base }) {
+// mais = outro arquivo no mesmo formato de movimentos.bin (a cidade usa para andar); gente = pasta dos figurantes
+export async function createPeople({ scene, glow, low = false, base, mais = null }) {
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), at = p => new URL(p, base).href, files = new Map(), all = new Set(), geos = new Set(), texs = new Set();
-  const raw = await fetch(at('club/assets/movimentos.bin')).then(r => { if (!r.ok) throw Error('movimentos'); return r.arrayBuffer(); }), n = new DataView(raw).getUint32(0, true), H = JSON.parse(new TextDecoder().decode(new Uint8Array(raw, 4, n))), D = new Int16Array(raw, 4 + n), W = H.bones.length * 4 + 3;
+  const raw = await fetch(at('club/assets/movimentos.bin')).then(r => { if (!r.ok) throw Error('movimentos'); return r.arrayBuffer(); }), n = new DataView(raw).getUint32(0, true), H = JSON.parse(new TextDecoder().decode(new Uint8Array(raw, 4, n))), W = H.bones.length * 4 + 3; let D = new Int16Array(raw, 4 + n);
+  if (mais) { const r2 = await fetch(at(mais)).then(r => { if (!r.ok) throw Error('movimentos'); return r.arrayBuffer(); }), n2 = new DataView(r2).getUint32(0, true), H2 = JSON.parse(new TextDecoder().decode(new Uint8Array(r2, 4, n2))), D2 = new Int16Array(r2, 4 + n2), all2 = new Int16Array(D.length + D2.length); all2.set(D); all2.set(D2, D.length); for (const [k, [o, N, l]] of Object.entries(H2.clips)) H.clips[k] = [o + D.length, N, l]; D = all2; }
   const boneOf = model => { const m = {}; model.traverse(o => { if (o.isBone || /^(mixamorig|Bip01)/.test(o.name)) m[o.name.replace(/^mixamorig:?/, '').replace(/ /g, '_')] = o; }); return b => m[b] || m[BIP(b)]; };
   // Giro no mundo = movimento × ajuste entre as poses de descanso × descanso do personagem
   function retarget(model, names) {
@@ -33,6 +35,8 @@ export async function createPeople({ scene, glow, low = false, base }) {
   const load = (path, make) => { if (!files.has(path)) files.set(path, loader.loadAsync(at(path)).then(make).catch(e => { files.delete(path); throw e; })); return files.get(path); };
   const track = m => m.traverse(o => { if (!o.isMesh) return; o.frustumCulled = false; geos.add(o.geometry); geos.add(o.material); for (const v of Object.values(o.material)) if (v?.isTexture) texs.add(v); });
   const fit = (m, h) => { m.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(m), s = h / (b.max.y - b.min.y); m.scale.multiplyScalar(s); m.position.y -= b.min.y * s; };
+  // metros por segundo de um passo: o quanto o pé direito vai e volta
+  const passo = (m, c, n) => { const probe = clone(m), mx = new THREE.AnimationMixer(probe), f = boneOf(probe)('RightFoot'), z = []; mx.clipAction(c).play(); for (let i = 0; i < 16; i++) { mx.setTime(c.duration * i / 16); probe.updateMatrixWorld(true); z.push(f.getWorldPosition(V()).z); } mx.uncacheRoot(probe); return (Math.max(...z) - Math.min(...z)) * n / c.duration; };
   function operator(char, hd) {
     const [file, sex] = CHARS[char] || CHARS.atlas; return load(hd && !low ? `models/chars/${file}.glb?v=clube` : `club/assets/operadores/${file}.glb`, g => {
       const m = g.scene; fit(m, 1.78); track(m); m.traverse(o => { if (o.isMesh) o.material.envMapIntensity = .85; });
@@ -40,11 +44,11 @@ export async function createPeople({ scene, glow, low = false, base }) {
       for (const t of walk.tracks) if (/Hand(Thumb|Index|Middle|Ring|Pinky)\d\.quaternion$/.test(t.name)) { const b = m.getObjectByName(t.name.split('.')[0]); if (b) b.quaternion.fromArray(t.values, 0); }
       const names = ['idle', 'look', ...DANCES, ...ONCE, 'sit', 'sit2', 'talk'].map(k => k + '_' + sex), clips = retarget(m, names), stride = {};
       for (const [k, c0] of [['walk', walk], ['run', run]]) { const c = c0.clone(); c.name = k; const z0 = c.tracks.reduce((s, t) => Math.min(s, t.times[0]), 9); for (const t of c.tracks) { t.times = t.times.map(x => x - z0); if (t.name === hip + '.position') for (let i = 3; i < t.values.length; i += 3) { t.values[i] = t.values[0]; if (Math.abs(t.values[i + 2] - t.values[2]) > 1e-6 && /^(mixamorig)/.test(hip)) t.values[i + 2] = t.values[2]; } } c.tracks = c.tracks.filter(t => !t.name.endsWith('.scale')); c.resetDuration(); clips.push(c);
-        const probe = clone(m), mx = new THREE.AnimationMixer(probe), f = boneOf(probe)('RightFoot'), z = []; mx.clipAction(c).play(); for (let i = 0; i < 16; i++) { mx.setTime(c.duration * i / 16); probe.updateMatrixWorld(true); z.push(f.getWorldPosition(V()).z); } stride[k] = (Math.max(...z) - Math.min(...z)) * (k === 'run' ? 3 : 2) / c.duration; mx.uncacheRoot(probe); }
+        stride[k] = passo(m, c, k === 'run' ? 3 : 2); }
       return { m, clips, stride, sex };
     });
   }
-  const extra = (model, names) => load(`club/assets/gente/${model}.glb`, g => { const m = g.scene; m.updateMatrixWorld(true); track(m); m.traverse(o => { if (o.isMesh) { o.material.envMapIntensity = .5; o.material.roughness = .8; } }); const B = {}; m.traverse(o => { B[o.name.replace(/ /g, '_')] = o; }); for (const [k, q] of Object.entries(H.fingers)) B[k.replace(/ /g, '_')]?.quaternion.fromArray(q); return { m, clips: retarget(m, names), stride: {}, sex: model[0] === 'f' ? 'f' : 'm' }; });
+  const extra = (model, names) => load(model.includes('/') ? model + '.glb' : `club/assets/gente/${model}.glb`, g => { const m = g.scene; m.updateMatrixWorld(true); track(m); m.traverse(o => { if (o.isMesh) { o.material.envMapIntensity = .5; o.material.roughness = .8; } }); const B = {}; m.traverse(o => { B[o.name.replace(/ /g, '_')] = o; }); for (const [k, q] of Object.entries(H.fingers)) B[k.replace(/ /g, '_')]?.quaternion.fromArray(q); const clips = retarget(m, names), stride = {}, w = clips.find(c => c.name === 'walk'); if (w) stride.walk = passo(m, w, 2); return { m, clips, stride, sex: model.split('/').pop()[0] === 'f' ? 'f' : 'm' }; });
   // sombra de contato: manchas suaves no corpo e nos pés
   const shMat = new THREE.MeshBasicMaterial({ map: glow, color: 0, transparent: true, opacity: .62, depthWrite: false }), shGeo = new THREE.PlaneGeometry(1, 1); shGeo.rotateX(-Math.PI / 2); geos.add(shMat); geos.add(shGeo);
   const upperClip = new Map();
@@ -71,6 +75,6 @@ export async function createPeople({ scene, glow, low = false, base }) {
     return { list: out, tick(dt, f) { out.forEach((b, i) => { if (low && (f + i) % 2) return; b.tick(low ? dt * 2 : dt); if (b.info.clips.length > 1 && (b.next -= dt) < 0) { b.next = 15 + Math.random() * 6; b.play(b.info.clips[b.anim === b.info.clips[0].replace(/_[mf]$/, '') ? 1 : 0].replace(/_[mf]$/, ''), .7); }
       if (b.hat) { b.head.getWorldQuaternion(q).multiply(b.headRest); b.headPos(p); b.hat.quaternion.copy(q); b.hat.position.copy(p).add(up.clone().applyQuaternion(q)); } }); } };
   }
-  return { operator, body, addExtras, seatRef: SEAT_REF, dispose() { [...all].forEach(b => b.remove()); geos.forEach(x => x.dispose()); texs.forEach(t => { t.dispose(); t.image?.close?.(); }); files.clear(); upperClip.clear(); } };
+  return { operator, extra, body, addExtras, seatRef: SEAT_REF, dispose() { [...all].forEach(b => b.remove()); geos.forEach(x => x.dispose()); texs.forEach(t => { t.dispose(); t.image?.close?.(); }); files.clear(); upperClip.clear(); } };
 }
 export const speedOf = r => r ? RUN : WALK;
