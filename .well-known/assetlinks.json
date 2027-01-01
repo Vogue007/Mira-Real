@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.neewhonor.game",
+      "sha256_cert_fingerprints": ["BA:7A:62:F2:59:E4:8D:2F:D9:4F:64:DC:92:5A:33:04:9B:5F:2A:BB:E7:90:A6:29:78:62:AD:F7:3F:B0:CC:68"]
+    }
+  }
+]
