@@ -56,3 +56,9 @@ Club 18+ (pasta `club/`):
 - DJ, atendente, frequentadores e movimentos capturados: **Microsoft Rocketbox Avatar Library**, Copyright (c) 2020 Microsoft, licença MIT (texto em licenses/microsoft-rocketbox.txt), via `codepawl/rocketbox-*-glb` no Hugging Face. Alterações: malhas e texturas reduzidas, movimentos adaptados aos operadores do jogo.
 - `club/vendor/mediasoup-client.js` (voz): **mediasoup-client**, licença ISC (texto em licenses/mediasoup-client.txt).
 - Salão, luz pré-calculada e a música `set-teste.mp3` foram feitos para o jogo (veja `tools/club`).
+
+NH Store (pasta `loja/`):
+- Corpos, cabelos e moldes das 12 peças: **MakeHuman** (http://www.makehumancommunity.org), licença CC0 1.0, por Data Collection AB, Joel Palmius e Jonas Hauquier. Corte, folga, pintura, pesos e redução feitos neste projeto (`tools/loja`). A autoria de cada peça também está no painel e em `loja/assets/lote.json`.
+- Movimentos de dança e sentar: os mesmos do Club (Microsoft Rocketbox, MIT).
+- Fachada, provador e miniaturas: feitos no projeto a partir da arte da marca enviada pelo dono.
+- `tools/loja/garmentcode.py` lê moldes do **GarmentCodeData** (ETH Zurich, https://doi.org/10.3929/ethz-b-000690432, CC BY 4.0). Nenhuma peça desse conjunto está publicada; quando houver, o crédito dos autores é obrigatório.

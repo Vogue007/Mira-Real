@@ -1,0 +1,9 @@
+{
+  "name": "nh-store-previa",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": { "start": "node servidor.mjs 8080" },
+  "dependencies": { "@electric-sql/pglite": "0.6.4", "@supabase/supabase-js": "2.121.0", "three": "0.170.0" }
+}
