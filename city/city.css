@@ -29,3 +29,4 @@
 @media (max-aspect-ratio:1/1){#cidade .acao{bottom:calc(var(--sb) + 158px)}#cidade .aviso{top:calc(var(--st) + 62px);max-width:86vw}#cidade .folha,#cidade .folha.larga{top:auto;max-height:78%;left:var(--sl);width:auto}#cidade .mapaCorpo{grid-template-columns:1fr}}
 @media (hover:hover) and (pointer:fine){#cidade button:hover:not(:disabled){background-color:rgba(255,255,255,.14)}#cidade button.ouro:hover{filter:brightness(1.07)}}
 @media (prefers-reduced-motion:reduce){#cidade *{animation:none!important;transition:none!important}}
+@media (min-aspect-ratio:1/1) and (max-width:1000px){#cidade .aviso{top:calc(var(--st) + 56px)}}

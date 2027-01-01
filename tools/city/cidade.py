@@ -377,7 +377,7 @@ def rua():
     for z in (42.5, 34.5, 27.5, 22): poste(s * 6.1, z)
   # canteiros, flores e bancos da rua
   for x, z0, z1 in ((7.0, 29.5, 31.5), (-7.2, 37.2, 39), (7, 41, 43.5)): canteiro(x - .75, x + .75, z0, z1, .45, flores=.5, dens=3)
-  arvore(-7.3, 22.6, 1.0); arvore(8.0, 18.8, 1.0); arvore(7.6, 36.5, .9); mesa(-7.6, 33.6, 'preto', 30); mesa(-7.8, 30.9, 'preto', 70); banco(7.4, 24.2, -90); prop('bicicleta', 7.6, 0, 26.6, 75); redondo(7.6, 26.6, .5, 0, 1); vaso(-6.9, 27.4, .4, .7, 'concreto', s=1.5)
+  arvore(-7.3, 22.6, 1.0); arvore(8.0, 18.8, 1.0); arvore(7.6, 36.5, .9); mesa(-7.6, 33.6, None, 30); mesa(-7.8, 30.9, None, 70); banco(7.4, 24.2, -90); prop('bicicleta', 7.6, 0, 26.6, 75); redondo(7.6, 26.6, .5, 0, 1); vaso(-6.9, 27.4, .4, .7, 'concreto', s=1.5)
 def arvore(x, z, s=1, m='concreto', r=1.05, y=0):  # primavera ou ipê florido num canteiro redondo com luz no pé
   torno(m, [(r, .08), (r, .52), (r - .12, .56), (r - .16, .46), (.001, .46)], x, y, z, 28, False); torno('preto', [(r - .08, 0), (r - .08, .1)], x, y, z, 28, False); volta('luz', [(-.06, .03), (-.06, .06)], x, y, z, 0, 360, r, passo=12); redondo(x, z, r, y, y + 2.2); verde('ipe', (x, y + .44, z), s=s); [verde(random.choice(('folhas', 'flor', 'capim')), (x + .55 * math.cos(i * 1.25), y + .46, z + .55 * math.sin(i * 1.25)), s=R(.6, .9)) for i in range(5)]; luz('SPOT', x + .6, y + .6, z + .5, 130, para=(x, y + 4, z), cone=100)
 def palmeira(x, z, s=1, y=0, solta=False):
@@ -392,7 +392,7 @@ def jardins():
   for x in range(-50, 44, 9): palmeira(x + 2.5, -39.3, 1.0 + .07 * math.sin(x)); banco(x + 6.5, -38.9, 180) if x % 2 else None
   for a in (22, 68, 112, 158, 205, 250, 292, 335): poste(18.6 * math.cos(rad(a)), 18.6 * math.sin(rad(a)))
   for a in (-62, -118, 180, 0): x, z = 15 * math.cos(rad(a)), 15 * math.sin(rad(a)); banco(x, z, math.degrees(math.atan2(-x, -z)))
-  for x, z, c in ((-13.2, 7.6, 'preto'), (-15.8, 9.2, 'preto'), (-12.4, 10.6, 'preto'), (-17.5, -2.6, 'claro'), (-20, .6, 'claro'), (15.4, -6.2, 'claro'), (18.2, -5.0, 'claro')): mesa(x, z, c, R(0, 90))
+  for x, z, c in ((-13.2, 7.6, 'preto'), (-15.8, 9.2, 'preto'), (-12.4, 10.6, 'preto'), (-17.5, -2.6, 'claro'), (-20, .6, 'claro'), (15.4, -6.2, None), (18.2, -5.0, None)): mesa(x, z, c, R(0, 90))
   canteiro(-30, -24.5, -5.3, -3.4, .6, flores=.45, dens=2.5); canteiro(28.6, 31.5, 21.0, 22.3, .5, flores=.4, dens=3); canteiro(-20.5, -18.6, 18.4, 21.8, .5, dens=2.5)
   prop('bicicleta', 48.6, 0, 27.2, 20); prop('bicicleta', 48.3, 0, 28.1, 20); solido(47.7, 49.2, 26.8, 28.5, 0, 1)
   # lateral e fundo fechados por muro verde e árvores

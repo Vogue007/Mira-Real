@@ -34,7 +34,7 @@ function monta({ char = 'atlas', acoes = {}, em = null, onClose = () => {} } = {
     if (fim || g !== geracao) return; if (lugar) vai(lugar); else if (!parado) voo = { t: 0 }; porta.hidden = true; hud(); ultimo = performance.now(); if (!raf) raf = requestAnimationFrame(laco); (renderer.domElement).focus?.({ preventScroll: true });
   }
   async function constroi(passo, g) {
-    const fraco = touch && ((navigator.deviceMemory || 8) <= 4 || (navigator.hardwareConcurrency || 8) <= 4); low = conf.q === 'leve' || (conf.q === 'auto' && fraco);
+    const fraco = touch && ((navigator.deviceMemory || 8) < 8 || (navigator.hardwareConcurrency || 8) <= 4); low = conf.q === 'leve' || (conf.q === 'auto' && fraco);
     const R = renderer = new THREE.WebGLRenderer({ antialias: !low, powerPreference: 'high-performance' }); R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.7; maxR = Math.min(devicePixelRatio || 1, low ? 1.15 : conf.q === 'alto' ? 2 : touch ? 1.5 : 2); ratio = maxR; alvo = low ? 30 : 60;
     R.domElement.tabIndex = -1; R.domElement.setAttribute('aria-label', 'NeewHonor City em 3D'); box.prepend(R.domElement); R.domElement.addEventListener('webglcontextlost', e => { if (fim || renderer !== R) return; e.preventDefault(); const p = { x: eu.x, z: eu.z, yaw: eu.yaw }; desmonta(); titulo('NeewHonor City', 'O aparelho fechou a parte gráfica.'); pb.append(btn('Abrir na qualidade leve', () => { conf.q = 'leve'; entra(p); }, 'ouro')); porta.hidden = false; }); tamanho();
     const valido = x => { if (fim || g !== geracao || renderer !== R) { x?.dispose?.(); throw Error('cancelado'); } return x; };
@@ -47,9 +47,9 @@ function monta({ char = 'atlas', acoes = {}, em = null, onClose = () => {} } = {
 
   // ---------- figurantes ----------
   async function figurantes() {
-    const mesas = cena.info.props.filter(p => p[0] === 'mesa'), bs = cena.info.props.filter(p => p[0] === 'banco'); passeio = [];
+    const mesas = cena.info.props.filter(p => p[0] === 'mesa'), bs = cena.info.props.filter(p => p[0] === 'banco'); passeio = []; const sexo = m => m.split('/').pop()[0] === 'f' ? 'f' : 'm', lista_ = d => d.clipes || ['walk_' + sexo(d.m), 'idle_' + sexo(d.m)], todos = {}; for (const d of GENTE) for (const c of lista_(d)) (todos[d.m] ||= new Set()).add(c); // o mesmo modelo pode aparecer andando e sentado
     await Promise.all(GENTE.filter(d => !low || d.core).map(async (d, i) => {
-      const s = d.m.split('/').pop()[0] === 'f' ? 'f' : 'm', clipes = d.clipes || ['walk_' + s, 'idle_' + s], corpo = gente.body(await gente.extra(d.m, clipes)), p = { d, corpo, clipes: clipes.map(c => c.replace(/_[mf]$/, '')), troca: 8 + Math.random() * 10, x: 0, z: 0, y: 0, yaw: 0, v: 0, r: .32, i }, poeNo = a => { a.livre = false; p.x = a.x; p.z = a.z; p.y = a.y; p.yaw = a.yaw; p.lift = .46 - gente.seatRef; p.r = .01; };
+      const clipes = lista_(d), corpo = gente.body(await gente.extra(d.m, [...todos[d.m]])), p = { d, corpo, clipes: clipes.map(c => c.replace(/_[mf]$/, '')), troca: 8 + Math.random() * 10, x: 0, z: 0, y: 0, yaw: 0, v: 0, r: .32, i }, poeNo = a => { a.livre = false; p.x = a.x; p.z = a.z; p.y = a.y; p.yaw = a.yaw; p.lift = .46 - gente.seatRef; p.r = .01; };
       if (d.rota) { p.n = i % d.rota.length; [p.x, p.z] = d.rota[p.n]; p.vel = 1.02 + (i % 4) * .09; p.trilha = []; p.espera = Math.random() * 2; }
       else if (d.mesa) { const m = mesas[d.mesa[0] % mesas.length], c = bancos.filter(b => b.t === 'cadeira' && b.livre).sort((a, b) => Math.hypot(a.x - m[1], a.z - m[3]) - Math.hypot(b.x - m[1], b.z - m[3])); poeNo(c[0]); }
       else if (d.banco != null) { const b = bs[d.banco % bs.length]; poeNo(bancos.find(a => a.t === 'banco' && Math.hypot(a.x - b[1], a.z - b[3]) < .2)); }
@@ -92,7 +92,7 @@ function monta({ char = 'atlas', acoes = {}, em = null, onClose = () => {} } = {
     if (voo) { voo.t += dt; const k = suave(clamp((voo.t - .7) / 3.2, 0, 1)), [p, a] = VISTAS.cidade; q0.copy(cam.quaternion); cam.position.set(...p).lerp(olho, k); M.lookAt(new THREE.Vector3(...p), new THREE.Vector3(...a), cima); cam.quaternion.setFromRotationMatrix(M).slerp(q0, k); eu.corpo.root.visible = true; if (k >= 1) voo = null; }
   }
   let ultimo = 0;
-  function pinta(dt, t = performance.now()) { const d = !!dentroDe(eu.x, eu.z), p = fixa ? fixa[0] : [eu.x, 0, eu.z]; cena.update(t / 1000, p[0], p[2], dt, fixa ? true : !d); }
+  function pinta(dt, t = performance.now()) { const d = !!dentroDe(eu.x, eu.z), p = fixa ? fixa[0] : [eu.x, 0, eu.z]; cena.update(t / 1000, p[0], p[2], dt, fixa ? true : !d, cam.position); }
   function laco(t) {
     raf = 0; if (fim || !cena) return; raf = requestAnimationFrame(laco); if (document.hidden || pausa) { ultimo = t; return; } const gap = t - ultimo, dt = Math.min(.1, gap / 1000); if (low && gap < 24) return; ultimo = t; frame++;
     if (gap < 500) { med.n++; med.t += gap; } if (med.t > 1200) { med.fps = Math.round(med.n * 1000 / med.t); med.n = med.t = 0; if (med.fps < alvo * .86) { lento++; folga = 0; } else { folga++; lento = 0; } if (lento >= 2 && ratio > .6) { ratio = Math.max(.6, ratio * .86); lento = 0; tamanho(); } else if (folga >= 8 && ratio < maxR && med.fps >= alvo * .97) { ratio = Math.min(maxR, ratio * 1.1); folga = 0; tamanho(); } }
@@ -129,7 +129,7 @@ function monta({ char = 'atlas', acoes = {}, em = null, onClose = () => {} } = {
     if (l.id === 'arena' && acoes.partida) return suspende(() => acoes.partida(() => sai(() => onClose())));
     if (l.id === 'arsenal' && acoes.arsenal) return suspende(() => acoes.arsenal());
     if (l.id === 'dance') { const f = painel('danca', 'NH Dance'); f.append(el('p', '', 'Experimente os passos no seu operador. Experimentar é grátis.')); const g = el('div', 'grade'); [['Gingado', 'dance1'], ['Balanço', 'dance2'], ['Festa', 'dance3']].forEach(([n, k]) => g.append(btn(n, () => { levanta(); eu.danca = k; }, 'ouro'))); f.append(g, btn('Parar de dançar', () => { eu.danca = ''; }), el('p', 'nota', 'A compra de danças chega em uma próxima etapa.')); return; }
-    const f = painel('lugar', l.nome); f.append(el('p', '', l.texto), el('p', 'nota', l.id === 'club' ? 'O Club não está disponível nesta versão.' : 'Este espaço ainda está em construção. Você já pode passear por aqui; a compra e a personalização chegam em uma próxima etapa, e nada é cobrado agora.'));
+    const f = painel('lugar', l.nome); f.append(el('p', '', l.texto), el('p', 'nota', /^(club|arena|arsenal)$/.test(l.id) ? 'Esta porta só funciona quando a cidade é aberta pelo lobby do jogo.' : 'Este espaço ainda está em construção. Você já pode passear por aqui; a compra e a personalização chegam em uma próxima etapa, e nada é cobrado agora.'));
   }
   // outra tela do jogo por cima: a cidade espera parada e continua do mesmo ponto
   async function suspende(f) { fechaFolha(); pausa = true; keys.clear(); som?.pausa(true); let novo = null; try { novo = await f(); } catch (e) { console.warn('cidade', e); } if (fim) return; pausa = false; som?.pausa(false); if (novo && novo !== char) { char = novo; try { await vesteEu(); } catch (e) { console.warn('operador', e); } } }
@@ -163,5 +163,5 @@ function monta({ char = 'atlas', acoes = {}, em = null, onClose = () => {} } = {
   const fecha = () => sai(onClose);
   entra(em);
   return { close: fecha, el: box, get pronta() { return !!cena && porta.hidden; }, // o resto é para os testes
-    get estado() { return { x: eu.x, y: eu.y, z: eu.z, yaw: eu.yaw, v: eu.v, anim: eu.corpo?.anim, sentado: !!eu.assento, lugar: nomeLugar, acoes: lista.map(x => x[0]), fps: med.fps, ratio, low, pausa, voo: !!voo, rota: rota?.id || null, cam: cam.position.toArray(), pessoas: passeio.map(p => [p.x, p.z]), chamadas: renderer?.info.render.calls, tri: renderer?.info.render.triangles, mem: renderer && { ...renderer.info.memory } }; }, vai, usa: id => usa(LUGAR[id]), rota: tracaRota, gira(y, p) { vista.yaw = y; if (p != null) vista.pitch = p; }, foto(v) { fixa = v ? (Array.isArray(v) ? v : VISTAS[v]) : null; if (!v) tamanho(); voo = null; ui.style.display = v ? 'none' : ''; }, mundo: () => mundo, cena: () => cena, cam, vista };
+    get estado() { return { x: eu.x, y: eu.y, z: eu.z, yaw: eu.yaw, v: eu.v, anim: eu.corpo?.anim, sentado: !!eu.assento, lugar: nomeLugar, acoes: lista.map(x => x[0]), fps: med.fps, ratio, low, pausa, voo: !!voo, rota: rota?.id || null, cam: cam.position.toArray(), pessoas: passeio.map(p => [p.x, p.z]), chamadas: renderer?.info.render.calls, tri: renderer?.info.render.triangles, mem: renderer && { ...renderer.info.memory } }; }, vai, usa: id => usa(LUGAR[id]), rota: tracaRota, gira(y, p) { vista.yaw = y; if (p != null) vista.pitch = p; }, foto(v) { fixa = v ? (Array.isArray(v) ? v : VISTAS[v]) : null; if (v) { eu.x = fixa[0][0]; eu.z = fixa[0][2]; } else tamanho(); voo = null; ui.style.display = v ? 'none' : ''; }, mundo: () => mundo, cena: () => cena, cam, vista };
 }
