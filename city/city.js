@@ -133,7 +133,7 @@ function monta({ char = 'atlas', acoes = {}, em = null, onClose = () => {} } = {
     const f = painel('lugar', l.nome); f.append(el('p', '', l.texto), el('p', 'nota', /^(club|arena|arsenal)$/.test(l.id) ? 'Esta porta só funciona quando a cidade é aberta pelo lobby do jogo.' : 'Este espaço ainda está em construção. Você já pode passear por aqui; a compra e a personalização chegam em uma próxima etapa, e nada é cobrado agora.'));
   }
   // outra tela do jogo por cima: a cidade espera parada e continua do mesmo ponto
-  async function suspende(f) { fechaFolha(); pausa = true; keys.clear(); som?.pausa(true); let novo = null; try { novo = await f(); } catch (e) { console.warn('cidade', e); } if (fim) return; pausa = false; som?.pausa(false); if (novo && novo !== char) { char = novo; try { await vesteEu(); } catch (e) { console.warn('operador', e); } } }
+  async function suspende(f) { fechaFolha(); pausa = true; keys.clear(); som?.pausa(true); let novo = null; try { novo = await f(); } catch (e) { console.warn('cidade', e); if (!fim) aviso('Não consegui abrir agora. Verifique a internet.'); } if (fim) return; pausa = false; som?.pausa(false); if (typeof novo === 'string' && novo && novo !== char) { char = novo; try { await vesteEu(); } catch (e) { console.warn('operador', e); } } }
   function mapa() {
     const f = painel('mapa', 'Mapa'), cv = el('canvas', 'planta'), corpo = el('div', 'mapaCorpo'), ls = el('div', 'lugares'); f.classList.add('larga'); corpo.append(cv, ls); f.append(corpo);
     const W = 620, H = 520, e = 5, X = x => (x + 62) * e, Z = z => (z + 46) * e + 20; cv.width = W; cv.height = H; cv.setAttribute('aria-label', 'Planta da cidade'); const c = cv.getContext('2d');
