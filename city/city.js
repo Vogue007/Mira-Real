@@ -128,6 +128,7 @@ function monta({ char = 'atlas', acoes = {}, em = null, onClose = () => {} } = {
     if (l.id === 'club' && acoes.club) return sai(() => acoes.club(() => openCity({ char, acoes, em: 'club', onClose })), true);
     if (l.id === 'arena' && acoes.partida) return suspende(() => acoes.partida(() => sai(() => onClose())));
     if (l.id === 'arsenal' && acoes.arsenal) return suspende(() => acoes.arsenal());
+    if (l.id === 'store' && acoes.loja) return suspende(() => acoes.loja({ char })); // módulo da NH Store; a promessa termina quando a loja fecha
     if (l.id === 'dance') { const f = painel('danca', 'NH Dance'); f.append(el('p', '', 'Experimente os passos no seu operador. Experimentar é grátis.')); const g = el('div', 'grade'); [['Gingado', 'dance1'], ['Balanço', 'dance2'], ['Festa', 'dance3']].forEach(([n, k]) => g.append(btn(n, () => { levanta(); eu.danca = k; }, 'ouro'))); f.append(g, btn('Parar de dançar', () => { eu.danca = ''; }), el('p', 'nota', 'A compra de danças chega em uma próxima etapa.')); return; }
     const f = painel('lugar', l.nome); f.append(el('p', '', l.texto), el('p', 'nota', /^(club|arena|arsenal)$/.test(l.id) ? 'Esta porta só funciona quando a cidade é aberta pelo lobby do jogo.' : 'Este espaço ainda está em construção. Você já pode passear por aqui; a compra e a personalização chegam em uma próxima etapa, e nada é cobrado agora.'));
   }
