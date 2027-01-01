@@ -17,7 +17,7 @@ let aberta = null;
 export function openCity(opts = {}) { return aberta || (aberta = monta(opts)); }
 
 function monta({ char = 'atlas', acoes = {}, em = null, onClose = () => {} } = {}) {
-  const box = el('div'); box.id = 'cidade'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'NeewHonor City'); document.body.append(box);
+  const box = el('div'); box.id = 'cidade'; box.style.cssText = 'position:fixed;inset:0'; /* a tela 3D é medida por esta caixa: ela não pode depender do css já ter chegado */ box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'NeewHonor City'); document.body.append(box);
   const css = document.querySelector('link[data-cidade]') || Object.assign(document.head.appendChild(document.createElement('link')), { rel: 'stylesheet', href: new URL('./city.css?v=1', import.meta.url).href }); css.dataset.cidade = '1';
   const offs = [], on = (t, e, f, o) => { t.addEventListener(e, f, o); offs.push(() => t.removeEventListener(e, f, o)); };
   const parado = matchMedia('(prefers-reduced-motion: reduce)').matches, touch = matchMedia('(pointer: coarse)').matches;
@@ -31,11 +31,11 @@ function monta({ char = 'atlas', acoes = {}, em = null, onClose = () => {} } = {
   async function entra(lugar) {
     const g = ++geracao; porta.hidden = false; titulo('NeewHonor City', 'Abrindo a cidade…'); const barra = el('div', 'carga'), f = el('i'); barra.append(f); pb.append(barra); const passo = v => { f.style.width = Math.round(4 + clamp(v, 0, 1) * 96) + '%'; };
     try { await constroi(passo, g); } catch (e) { if (fim || g !== geracao) return; console.error('cidade', e); desmonta(); titulo('NeewHonor City', 'Não foi possível abrir a cidade neste aparelho. Confira a internet ou use a qualidade leve.'); const l = el('div', 'linha'); l.append(btn('Voltar ao lobby', fecha), btn('Tentar na qualidade leve', () => { conf.q = 'leve'; entra(lugar); }, 'ouro')); pb.append(l); return; }
-    if (fim || g !== geracao) return; if (lugar) vai(lugar); else if (!parado) voo = { t: 0 }; porta.hidden = true; hud(); ultimo = performance.now(); if (!raf) raf = requestAnimationFrame(laco); (renderer.domElement).focus?.({ preventScroll: true });
+    if (fim || g !== geracao) return; if (lugar) vai(lugar); else if (!parado) voo = { t: 0 }; calma = 4000; lento = folga = med.n = med.t = 0; /* a lentidão da entrada não conta para baixar a nitidez */ porta.hidden = true; hud(); ultimo = performance.now(); if (!raf) raf = requestAnimationFrame(laco); (renderer.domElement).focus?.({ preventScroll: true });
   }
   async function constroi(passo, g) {
     const fraco = touch && ((navigator.deviceMemory || 8) < 8 || (navigator.hardwareConcurrency || 8) <= 4); low = conf.q === 'leve' || (conf.q === 'auto' && fraco);
-    const R = renderer = new THREE.WebGLRenderer({ antialias: !low, powerPreference: 'high-performance' }); R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.7; maxR = Math.min(devicePixelRatio || 1, low ? 1.15 : conf.q === 'alto' ? 2 : touch ? 1.5 : 2); ratio = maxR; alvo = low ? 30 : 60;
+    const R = renderer = new THREE.WebGLRenderer({ antialias: !low || !touch, powerPreference: 'high-performance' }); R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.7; maxR = Math.min(devicePixelRatio || 1, low ? 1.15 : conf.q === 'alto' ? 2 : touch ? 1.5 : 2); ratio = maxR; alvo = low ? 30 : 60;
     R.domElement.tabIndex = -1; R.domElement.setAttribute('aria-label', 'NeewHonor City em 3D'); box.prepend(R.domElement); R.domElement.addEventListener('webglcontextlost', e => { if (fim || renderer !== R) return; e.preventDefault(); const p = { x: eu.x, z: eu.z, yaw: eu.yaw }; desmonta(); titulo('NeewHonor City', 'O aparelho fechou a parte gráfica.'); pb.append(btn('Abrir na qualidade leve', () => { conf.q = 'leve'; entra(p); }, 'ouro')); porta.hidden = false; }); tamanho();
     const valido = x => { if (fim || g !== geracao || renderer !== R) { x?.dispose?.(); throw Error('cancelado'); } return x; };
     cena = valido(await criaCena({ renderer: R, low, onStep: v => passo(v * .72) })); mundo = criaMundo(cena.info);
@@ -83,8 +83,8 @@ function monta({ char = 'atlas', acoes = {}, em = null, onClose = () => {} } = {
     const o = typeof l === 'string' ? LUGAR[l] && { x: LUGAR[l].volta[0], z: LUGAR[l].volta[1], yaw: LUGAR[l].volta[2] } : l; if (!o) return; levanta(); voo = null; eu.danca = ''; [eu.x, eu.z] = mundo.empurra(o.x, o.z, o.y || 0); eu.y = mundo.chao(eu.x, eu.z, (o.y || 0) + .2) ?? 0; eu.yaw = vista.yaw = o.yaw || 0; vista.pitch = .1; eu.v = 0; if (eu.corpo) { eu.corpo.root.position.set(eu.x, eu.y, eu.z); eu.corpo.root.rotation.y = eu.yaw; } alcance = .6; }
 
   // ---------- câmera ----------
-  const cam = new THREE.PerspectiveCamera(50, 1, .1, 4000), olho = new THREE.Vector3(), mira = new THREE.Vector3(), q0 = new THREE.Quaternion(), M = new THREE.Matrix4(), cima = new THREE.Vector3(0, 1, 0); let alcance = 3, ratio = 1, maxR = 1, alvo = 60, lento = 0, folga = 0; const med = { n: 0, t: 0, fps: 0 };
-  function tamanho() { if (!renderer) return; const w = box.clientWidth || innerWidth, h = box.clientHeight || innerHeight; renderer.setPixelRatio(ratio); renderer.setSize(w, h, false); cam.aspect = w / h; cam.fov = w < h ? 64 : 50; cam.updateProjectionMatrix(); } on(window, 'resize', tamanho);
+  const cam = new THREE.PerspectiveCamera(50, 1, .1, 4000), olho = new THREE.Vector3(), mira = new THREE.Vector3(), q0 = new THREE.Quaternion(), M = new THREE.Matrix4(), cima = new THREE.Vector3(0, 1, 0); let alcance = 3, ratio = 1, maxR = 1, alvo = 60, lento = 0, folga = 0, calma = 0; const med = { n: 0, t: 0, fps: 0 };
+  let larg = 0, alt = 0; function tamanho() { if (!renderer) return; const w = larg = box.clientWidth || innerWidth, h = alt = box.clientHeight || innerHeight; renderer.setPixelRatio(ratio); renderer.setSize(w, h, false); cam.aspect = w / h; cam.fov = w < h ? 64 : 50; cam.updateProjectionMatrix(); } on(window, 'resize', tamanho);
   function poe(dt) { // por cima do ombro, sem atravessar parede
     if (fixa) { const [p, a, f] = fixa; cam.position.set(...p); cam.lookAt(...a); const v = f * (cam.aspect > 1.9 ? .85 : .82); if (cam.fov !== v) { cam.fov = v; cam.updateProjectionMatrix(); } eu.corpo.root.visible = false; return; }
     const s = eu.assento, r = eu.corpo.root.position, y0 = r.y + (s ? 1.25 : 1.55), largo = clamp((cam.aspect - .8) / 1.2, 0, 1), lado = .5 * largo + .08, fx = -Math.sin(vista.yaw), fz = -Math.cos(vista.yaw), rx = -fz, rz = fx, cp = Math.cos(vista.pitch), sp = Math.sin(vista.pitch); let hx = r.x, hz = r.z; const sd = mundo.alcance(hx, y0, hz, rx, 0, rz, lado); if (sd >= lado) { hx += rx * lado; hz += rz * lado; } else { const k = Math.max(0, sd - .25); hx += rx * k; hz += rz * k; }
@@ -94,8 +94,8 @@ function monta({ char = 'atlas', acoes = {}, em = null, onClose = () => {} } = {
   let ultimo = 0;
   function pinta(dt, t = performance.now()) { const d = !!dentroDe(eu.x, eu.z), p = fixa ? fixa[0] : [eu.x, 0, eu.z]; cena.update(t / 1000, p[0], p[2], dt, fixa ? true : !d, cam.position); }
   function laco(t) {
-    raf = 0; if (fim || !cena) return; raf = requestAnimationFrame(laco); if (document.hidden || pausa) { ultimo = t; return; } const gap = t - ultimo, dt = Math.min(.1, gap / 1000); if (low && gap < 24) return; ultimo = t; frame++;
-    if (gap < 500) { med.n++; med.t += gap; } if (med.t > 1200) { med.fps = Math.round(med.n * 1000 / med.t); med.n = med.t = 0; if (med.fps < alvo * .86) { lento++; folga = 0; } else { folga++; lento = 0; } if (lento >= 2 && ratio > .6) { ratio = Math.max(.6, ratio * .86); lento = 0; tamanho(); } else if (folga >= 8 && ratio < maxR && med.fps >= alvo * .97) { ratio = Math.min(maxR, ratio * 1.1); folga = 0; tamanho(); } }
+    raf = 0; if (fim || !cena) return; raf = requestAnimationFrame(laco); if (document.hidden || pausa) { ultimo = t; return; } const gap = t - ultimo, dt = Math.min(.1, gap / 1000); if (low && gap < 24) return; ultimo = t; frame++; if (box.clientWidth && (box.clientWidth !== larg || box.clientHeight !== alt)) tamanho();
+    if (calma > 0) calma -= Math.min(gap, 500); else if (gap < 500) { med.n++; med.t += gap; } if (med.t > 1200) { med.fps = Math.round(med.n * 1000 / med.t); med.n = med.t = 0; if (med.fps < alvo * .86) { lento++; folga = 0; } else { folga++; lento = 0; } if (lento >= 2 && ratio > .6) { ratio = Math.max(.6, ratio * .86); lento = 0; tamanho(); } else if (folga >= 8 && ratio < maxR && med.fps >= alvo * .97) { ratio = Math.min(maxR, ratio * 1.1); folga = 0; tamanho(); } }
     if (!voo && !fixa) anda(dt); else eu.corpo.tick(dt); for (const p of passeio) moveFigurante(p, dt); poe(dt); pinta(dt, t); if (frame % 8 === 0) { opcoes(); som?.atualiza(eu.x, eu.z); } renderer.info.reset(); renderer.render(cena.scene, cam);
   }
 
