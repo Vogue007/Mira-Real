@@ -5,7 +5,8 @@
         android:label="@string/app_name"
         android:icon="@mipmap/ic_launcher"
         android:theme="@style/Launch"
-        android:allowBackup="false">
+        android:allowBackup="false"
+        android:manageSpaceActivity="com.google.androidbrowserhelper.trusted.ManageDataLauncherActivity">
 
         <!-- O aplicativo declara que confia no site; o site confirma em /.well-known/assetlinks.json -->
         <meta-data android:name="asset_statements" android:resource="@string/asset_statements"/>
@@ -39,6 +40,11 @@
         </activity>
 
         <activity android:name="com.google.androidbrowserhelper.trusted.FocusActivity"/>
+
+        <!-- "Gerenciar espaço" do Android. A biblioteca exige esta declaração: sem ela o aplicativo fecha ao abrir -->
+        <activity android:name="com.google.androidbrowserhelper.trusted.ManageDataLauncherActivity">
+            <meta-data android:name="android.support.customtabs.trusted.MANAGE_SPACE_URL" android:value="@string/launch_url"/>
+        </activity>
 
         <!-- Avisos do site aparecem com o nome e o ícone do aplicativo -->
         <activity android:name="com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity"/>
