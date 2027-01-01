@@ -19,3 +19,17 @@ Siga `previa/LEIA-ME.md`. Direto do repositório: `MODULOS=<pasta>/x.js node pre
 ## Roupas
 `corpos.py` faz os dois corpos, `roupas.py` as peças (corte, pano simulado no Blender, pintura), `medir.py` mede o caimento em movimento, `leve.mjs` compacta, `miniaturas.mjs` fotografa e `lote.mjs` monta o lote do painel. `garmentcode.py` traz moldes do GarmentCodeData, um por vez.
 Limites para aprovar: até 12.000 triângulos e 900 KB por corpo; até 2% de pele aparecendo fora do lugar e até 6% da calça passando pela blusa em cada movimento.
+
+### Acervo GarmentCodeData
+Ordem: baixe um trecho de um lote em `libdrive.ethz.ch` (150 MB dão cerca de 100 peças; não precisa do conjunto inteiro), depois:
+1. `registro.py` casa o corpo neutro do conjunto (`neutral_body/mean_all.obj`) com os nossos dois corpos. Só uma vez.
+2. `tecidos.py` guarda o catálogo: número da peça, nome, preço, coleção, cor e estampa. Rode sozinho para refazer `acervo.json`.
+3. `acervo.py` veste cada peça nos dois corpos, sem trabalho manual: redução, folga, caimento, pesos, bainha e pintura. Cerca de 15 segundos por peça e corpo.
+4. `medir.py` reprova o que atravessa o corpo. Peça reprovada sai do catálogo.
+Só servem blusas, calças, bermudas e saias separadas. Vestido e macacão, que são boa parte do conjunto, pedem um tipo novo no banco: "peça inteira".
+
+### Tecido que se mexe
+`pano_movel.py` entra antes do `leve.mjs`: grava em cada peça uma malha pequena (cerca de 600 pontos) e quanto cada ponto pode sair do lugar. `loja/pano.js` simula essa malha no aparelho (peso, balanço, dobra, corpo como obstáculo) e a placa de vídeo leva o movimento à roupa inteira. Não usa biblioteca de fora.
+Níveis: 2 completo, 1 leve, 0 desligado. Baixa sozinho quando passa de 4 ms por quadro ou o aparelho fica abaixo de 25 quadros; "Imagem leve" desliga. Em cena com muitos personagens use `criarCorpo({ tecido: false })`.
+
+Pacotes: dados do MakeHuman em `ara3d-data` 1.4.0 (npm); `meshoptimizer` para Python (pip).

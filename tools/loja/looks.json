@@ -1,0 +1,82 @@
+{
+ "orla-dourada": {
+  "nome": "Orla Dourada",
+  "itens": [
+   "jaqueta-grafite-nh",
+   "calca-cargo-preta",
+   "tenis-dourado"
+  ]
+ },
+ "pista-rubra": {
+  "nome": "Pista Rubra",
+  "itens": [
+   "jaqueta-corrida-vermelha",
+   "calca-de-pista",
+   "tenis-vermelho"
+  ]
+ },
+ "brisa-da-baia": {
+  "nome": "Brisa da Baía",
+  "itens": [
+   "camisa-linho-branca",
+   "bermuda-verde",
+   "tenis-nautico"
+  ]
+ },
+ "passeio-no-calcadao": {
+  "nome": "Passeio no Calçadão",
+  "itens": [
+   "camiseta-calcadao",
+   "bermuda-areia-vivo",
+   "tenis-nautico"
+  ]
+ },
+ "rua-nh": {
+  "nome": "Rua NH",
+  "itens": [
+   "camiseta-nh-chumbo",
+   "calca-jogger-camuflada",
+   "tenis-dourado"
+  ]
+ },
+ "jardim-botanico": {
+  "nome": "Jardim Botânico",
+  "itens": [
+   "blusa-manga-asa-folhagem",
+   "calca-alfaiataria-risca",
+   "tenis-nautico"
+  ]
+ },
+ "centro-xadrez": {
+  "nome": "Centro Xadrez",
+  "itens": [
+   "camisa-solta-xadrez",
+   "saia-lapis-fenda",
+   "tenis-vermelho"
+  ]
+ },
+ "neon-nh": {
+  "nome": "Neon NH",
+  "itens": [
+   "jaqueta-neon-nh",
+   "calca-neon-nh",
+   "tenis-branco"
+  ]
+ },
+ "agasalho-noite": {
+  "nome": "Agasalho Noite",
+  "itens": [
+   "jaqueta-agasalho-preta",
+   "calca-agasalho-preta",
+   "tenis-branco"
+  ]
+ },
+ "caveira-limao": {
+  "nome": "Caveira Limão",
+  "itens": [
+   "moletom-caveira-limao",
+   "calca-couro-preta",
+   "tenis-limao"
+  ]
+ }
+}

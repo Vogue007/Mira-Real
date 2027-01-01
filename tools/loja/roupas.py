@@ -138,18 +138,94 @@ def sapato(a, base, sola, cores, pala=True):
   p.junta(*out); p.sola = -(p.V[:, 1].min())
   def pinta(P, N, M, G, L):
     b, det, sol, cad, met = cores; S = np.where(P[..., 0] > 0, 1, -1); f = np.where((S > 0)[..., None], a.J['LeftFoot'], a.J['RightFoot']); tb = np.where((S > 0)[..., None], a.J['LeftToeBase'], a.J['RightToeBase']); e = tb - f; e[..., 1] = 0; e /= np.linalg.norm(e, axis=-1, keepdims=True); z = ((P - f) * e).sum(-1); x = (P[..., 0] - f[..., 0]) * e[..., 2] - (P[..., 2] - f[..., 2]) * e[..., 0]; y = P[..., 1]; c = np.ones(P.shape) * b; h = np.zeros(M.shape); hd = (z < -.012 - (y - .04) * .3); dt = np.maximum(hd, (z > .165 * a.h) * 1.) * (G == 0); c = mix(c, det, dt); fx = np.zeros(M.shape)
-    for k in (0, .020, .040): fx = np.maximum(fx, linha((z - .045 - k) + (y - .045) * .75, .0055) * (y < .078) * (abs(x) > .018) * (G == 0))
+    for k in (.020,): fx = np.maximum(fx, linha((z - .045 - k) + (y - .045) * 1.1, .010) * (y < .078) * (abs(x) > .018) * (G == 0))
     c = mix(c, det if not met else OURO, fx); c = np.where((G == 1)[..., None], np.array([.80, .80, .78]) * (.9 + .1 * np.sin(np.arctan2(P[..., 0] - f[..., 0], P[..., 2] - f[..., 2]) * 40))[..., None], c); c = np.where((G == 2)[..., None], sol, c); c = np.where((G == 3)[..., None], cad, c); bor = linha(z + .012 + (y - .04) * .3, .002) + linha(z - .165 * a.h, .002); fr = np.sin(z * 500) * (G == 2) * (y < .004); mm = (met * np.maximum(dt, fx) * .85 if met else 0 * fx); return c * (1 + .12 * trama(P, 900)[..., None]), np.where(G == 2, .55, np.where(G == 1, .95, np.where(mm > .4, .32, .5))), mm, -np.clip(bor, 0, 1) * (G == 0) * .0008 + fx * .0008 + fr * .001
   return p, pinta, None, {'sola': float(p.sola)}
 def tenis_dourado(a): return sapato(a, 'shoes_shoes05', (.030, .038, .010), (PRETO * 1.3, OURO, BRANCO, OURO * .9, 1))
 def tenis_vermelho(a): return sapato(a, 'shoes_shoes05', (.028, .036, .010), (VERM, BRANCO, BRANCO, BRANCO, 0))
 def tenis_nautico(a): return sapato(a, 'shoes_shoes05', (.020, .024, .006), (np.array([.018, .05, .15]), np.array([.50, .33, .17]), BRANCO, BRANCO, 0))
-PECAS = {'jaqueta-grafite-nh': jaqueta_grafite, 'calca-cargo-preta': calca_cargo, 'tenis-dourado': tenis_dourado, 'jaqueta-corrida-vermelha': jaqueta_corrida, 'calca-de-pista': calca_pista, 'tenis-vermelho': tenis_vermelho, 'camisa-linho-branca': camisa_linho, 'bermuda-verde': bermuda, 'tenis-nautico': tenis_nautico, 'camiseta-oversized-preta': camiseta, 'moletom-areia': moletom, 'calca-jeans-azul': jeans}
-def esconde(a, p, calcado=False, cima=False):  # faces do corpo cobertas pela peça, longe das aberturas
+# ---------- conjunto neon: estampa própria da NH (emblema, caveiras, estrelas, raios, coroas e chamas) ----------
+NEON = [(255, 62, 168), (64, 236, 255), (124, 255, 92), (255, 214, 70), (176, 96, 255), (255, 92, 70), (236, 232, 222), (214, 168, 96)]; TILE = {}
+def icone(k, cor):  # cada desenho em um quadrado próprio
+  from PIL import ImageDraw; S = 400; i = Image.new('RGBA', (S, S), (0, 0, 0, 0)); d = ImageDraw.Draw(i); c = S / 2; P = lambda v: [(c + x * c, c + y * c) for x, y in v]; e = (20, 16, 24, 255); cor = tuple(cor) + (255,)
+  if k == 'caveira':
+    d.ellipse((c - .72 * c, c - .86 * c, c + .72 * c, c + .42 * c), fill=cor); d.rounded_rectangle((c - .42 * c, c + .1 * c, c + .42 * c, c + .8 * c), 34, fill=cor)
+    for z in (-1, 1): d.ellipse((c + z * .31 * c - 42, c - .28 * c - 40, c + z * .31 * c + 42, c - .28 * c + 46), fill=e)
+    d.polygon(P([(0, .02), (-.1, .24), (.1, .24)]), fill=e); [d.line(P([(x, .46), (x, .78)]), fill=e, width=11) for x in (-.2, 0, .2)]
+  elif k == 'estrela': d.polygon(P([(math.sin(a * math.pi / 5) * (.86 if a % 2 == 0 else .36), -math.cos(a * math.pi / 5) * (.86 if a % 2 == 0 else .36)) for a in range(10)]), fill=cor)
+  elif k == 'raio': d.polygon(P([(.18, -.9), (-.5, .12), (-.06, .12), (-.22, .9), (.52, -.22), (.06, -.22)]), fill=cor)
+  elif k == 'coroa': d.polygon(P([(-.8, .5), (-.8, -.4), (-.38, .02), (0, -.66), (.38, .02), (.8, -.4), (.8, .5)]), fill=cor); d.line(P([(-.8, .26), (.8, .26)]), fill=e, width=16)
+  elif k == 'chama': d.polygon(P([(0, -.92), (.24, -.42), (.5, -.52), (.64, .2), (.42, .72), (0, .9), (-.42, .72), (-.64, .2), (-.36, -.12), (-.16, -.3)]), fill=cor); d.polygon(P([(.04, -.05), (.28, .34), (.18, .66), (0, .74), (-.18, .66), (-.28, .34)]), fill=e)
+  elif k == 'nh': a = EMB.split()[3].resize((S, int(S * EMB.height / EMB.width))); g = np.asarray(EMB.convert('L').resize(a.size)) / 255.; M = (np.asarray(a) / 255. * np.clip(.35 + g * 1.5, 0, 1) * 255).astype('u1'); y = (S - a.height) // 2; i.paste(Image.new('RGBA', a.size, cor), (0, y), Image.fromarray(M))
+  return i
+def neon_tile(claro=False, n=7, L=1400):
+  from PIL import ImageDraw
+  if claro in TILE: return TILE[claro]
+  fundo = (238, 236, 230) if claro else (13, 12, 15); im = Image.new('RGB', (L, L), fundo); r = np.random.default_rng(11 + claro); q = L / n
+  K = ['caveira', 'nh', 'estrela', 'raio', 'nh', 'coroa', 'caveira', 'chama', 'estrela']
+  for y in range(n):
+    for x in range(n):
+      k = K[(x * 2 + y * 5) % 9]; cor = NEON[(x * 3 + y * 5 + x * y) % 8]; cor = tuple(int(v * .78) for v in cor) if claro else cor; t = int(q * (1.0 if k in ('caveira', 'nh') else .66)); i = icone(k, cor).resize((t, t), Image.LANCZOS).rotate(r.uniform(-14, 14), Image.BICUBIC, True); px, py = int((x + .5 * (y % 2) + .5) * q - i.width / 2), int((y + .5) * q - i.height / 2); [im.paste(i, (px + a, py + b), i) for a in (-L, 0, L) for b in (-L, 0, L)]
+  d = ImageDraw.Draw(im)
+  for y in range(n):
+    for x in range(n): cx, cy = ((x + .5 * (y % 2)) * q) % L, y * q; c = NEON[(x + 3 * y) % 8]; d.ellipse((cx - 8, cy - 8, cx + 8, cy + 8), fill=tuple(int(v * .8) for v in c))
+  TILE[claro] = (np.asarray(im) / 255.) ** 2.2; return TILE[claro]
+def neon(u, v, claro=False, tam=.40): T = neon_tile(claro); L = len(T); return T[(-v / tam * L).astype(int) % L, (u / tam * L).astype(int) % L]
+def jaqueta_neon(a):
+  p, _, _, _ = jaqueta_corrida(a); T = arvore(p.V, p.F); C = []  # corrente de elos no peito
+  for an in np.linspace(-1.25, 1.25, 27):
+    x = math.sin(an) * .088 * a.h; y = a.neck + .012 * a.h - .115 * a.h * (math.cos(an) + .1); q, n, _, _ = T.ray_cast(Vector((x, y, .6)), Vector((0, 0, -1)));
+    if q is not None: C.append(np.array(q) + np.array(n) * .006)
+  for i in range(len(C) - 1):
+    e = C[i + 1] - C[i]; l = np.linalg.norm(e) * .74; e /= np.linalg.norm(e) + 1e-9; w = np.cross(e, [0, 0, 1]) if i % 2 else np.array([0, 0, 1.]); w -= e * (w @ e); w /= np.linalg.norm(w); m = (C[i] + C[i + 1]) / 2; p.junta(tubo([m + e * l * math.cos(g) + w * .0044 * math.sin(g) for g in np.arange(6) / 6 * 2 * math.pi], .0017, a.peso(m)[0], 8, 3, (.72, .05, .2, .05), True))
+  b = C[len(C) // 2] - [0, .019, 0]; k = caixa(b, np.array([.012, 0, 0]), np.array([0, .015, 0]), np.array([0, 0, .005]), a.peso(b)[0], 8, .2, (.72, .12, .1, .05)); p.junta(k)
+  def pinta(P, N, M, G, L):
+    x, y = P[..., 0], P[..., 1]; t, ang, r = a.braco(P); mg = a.manga(P); br = mg & (x > 0); u = np.where(mg, ang * .058, np.arctan2(x, P[..., 2] - .005) * .15); v = np.where(mg, -t * .28, y); c = np.where(br[..., None], neon(u, v, True), neon(u, v)); brilho = c.max(-1)
+    bd = np.maximum(suave(a.cin + .055 - y, 0, .004) * ~mg * (G == 0), suave(t, 1.70, 1.71) * mg); c = mix(c, PRETO * 1.1, bd); c = mix(c, BRANCO, linha(t - 1.695, .01) * mg); c = np.where((G == 5)[..., None], BRANCO, c); g = (G == 6) | (G == 8); c = np.where(g[..., None], OURO, c)
+    return c * (1 + .12 * trama(P, 1200)[..., None]), np.where(g, .28, .62 - .12 * (brilho > .3)), g * .95, bd * (np.sin(np.where(mg, ang * 30, x * 700)) * .0006) + trama(P, 600, 3) * .0003
+  return p, pinta, None, {}
+def calca_neon(a):
+  p = legs(a, .008, .012); p.barra(.005, .015)
+  def pinta(P, N, M, G, L):
+    t, ang, r = a.perna(P); fora = np.cos(ang) > 0; w = r * np.sin(ang); c = neon(ang * .078 * np.where(P[..., 0] > 0, 1, -1) + .1, P[..., 1] + .07); f = (abs(w) < .022) & fora; c = mix(c, BRANCO, f); c = mix(c, PRETO, np.maximum(linha(w - .0235, .002), linha(w + .0235, .002)) * fora); bd = suave(t, 1.80, 1.805); c = mix(c, PRETO * 1.1, bd); return c * (1 + .12 * trama(P, 1200)[..., None]), np.where(f, .55, .6), 0 * t, bd * np.sin(ang * 40) * .0006 + trama(P, 700, 3) * .0003
+  return p, pinta, 'outfit_male_casualsuit03_normal.jpg', {}
+def tenis_branco(a): return sapato(a, 'shoes_shoes05', (.032, .040, .012), (BRANCO * 1.1, BRANCO, BRANCO, BRANCO, 0))
+# ---------- rua: ideias vistas em personagens de streetwear, com corte, cor e estampa nossos ----------
+LIMAO = np.array([.30, .78, .06]); MENTA = np.array([.16, .44, .27])
+def agasalho_preto(a):
+  p, _, _, _ = jaqueta_corrida(a)
+  def pinta(P, N, M, G, L):
+    x, y = abs(P[..., 0]), P[..., 1]; t, ang, r = a.braco(P); mg = a.manga(P) & (G == 0); fr = ~mg & (G == 0); c = PRETO * 1.35 * (1 + .3 * trama(P, 1300)[..., None]); d = y - (a.neck - .10 * a.h - .30 * a.h * (1 - np.clip(x / (.15 * a.h), 0, 1) ** 1.6)); viv = linha(d, .0032) * fr * (x < .16 * a.h); viv = np.maximum(viv, linha(ang - .35, .032) * mg * (t < 1.66)); pal = fr & (d > 0); c = np.where(pal[..., None], c * 1.9, c); c = mix(c, BRANCO, viv); bd = np.maximum(suave(a.cin + .055 - y, 0, .004) * fr, suave(t, 1.70, 1.71) * mg); c = mix(c, PRETO, bd); d1, a1 = decalque(P, N, .085 * a.h, a.neck - .17 * a.h, .05); a1 = a1 * (G == 0); c = mix(c, d1 ** 2.2, a1); z = G == 6; c = np.where(z[..., None], BRANCO * .8, c)
+    return c, np.where(z, .35, np.where(pal, .42, .58)) - a1 * .1, np.maximum(a1 * .8, z * .9), viv * .0009 + bd * np.sin(np.where(mg, ang * 30, P[..., 0] * 700)) * .0006 + trama(P, 700, 3) * .0002
+  return p, pinta, None, {}
+def calca_agasalho(a):
+  p = legs(a, .009, .022); p.barra(.005, .015)
+  def pinta(P, N, M, G, L): t, ang, r = a.perna(P); w = r * np.sin(ang); f = linha(w, .0035) * (np.cos(ang) > 0); c = mix(PRETO * 1.35 * (1 + .3 * trama(P, 1300)[..., None]), BRANCO, f); v = linha(ang - 1.57, .02) * (t > .1) * .5; return mix(c, PRETO * 2.6, v), .58 + 0 * t, 0 * t, f * .0009 + v * .0006 + trama(P, 700, 3) * .0002
+  return p, pinta, 'outfit_male_casualsuit03_normal.jpg', {}
+def moletom_caveira(a):
+  p, _, _, _ = moletom(a); cv = icone('caveira', (150, 255, 70)); cr = icone('coroa', (255, 214, 70)); ig = Image.new('RGBA', (400, 620)); ig.alpha_composite(cr.resize((250, 250)), (75, 0)); ig.alpha_composite(cv, (0, 200))
+  def pinta(P, N, M, G, L):
+    t, ang, r = a.braco(P); mg = a.manga(P) & (G == 0); y = P[..., 1]; c = PRETO * 1.5 * (1 + .25 * trama(P, 900)[..., None]); e = np.where(mg, ang * .06, P[..., 0]); esc = (.5 + .5 * np.sin(e * 190 + 1.3 * np.sin(e * 71))) ** 3; gota = suave(np.where(mg, t * .28 - 1.50 * .28, (a.cin + .125 * a.h) - y) + esc * .05, .028, .031) * (G == 0); bd = np.maximum(suave(a.cin + .058 - y, 0, .003) * (~mg) * (G == 0), suave(t, 1.68, 1.69) * mg); c = mix(c, LIMAO, gota); c = mix(c, LIMAO * .55, bd); c = np.where((G == 8)[..., None], LIMAO, c); c = np.where((G == 7)[..., None], PRETO * 2, c)
+    d1, a1 = decalque(P, N, 0, a.neck - .17 * a.h, .15, True, ig); d2, a2 = decalque(P, N, 0, a.neck - .24 * a.h, .22, False); a1, a2 = a1 * (G == 0), a2 * (G == 0); c = mix(mix(c, d1 ** 2.2, a1), d2 ** 2.2, a2); return c, .93 - a2 * .5, a2 * .7, bd * np.sin(np.where(mg, ang * 34, np.arctan2(P[..., 0], P[..., 2]) * 130)) * .0009 + gota * .0006 + trama(P, 500, 3) * .0006
+  return p, pinta, None, {}
+def casaco_menta(a):
+  p, _, _, _ = jaqueta_corrida(a)
+  def pinta(P, N, M, G, L):
+    x, y = P[..., 0], P[..., 1]; t, ang, r = a.braco(P); mg = a.manga(P) & (G == 0); u = np.where(mg, ang * .058, np.where(abs(N[..., 2]) > .35, x, P[..., 2])); v = np.where(mg, t * .28, y); q = .042; f = lambda k: (np.abs((k / q) % 1 - .5) < .25) * 1.; cr = BRANCO * 1.05; c = mix(np.ones(P.shape) * cr, MENTA, .5 * f(u) + .5 * f(v)); c = mix(c, hx_('1f5b41'), np.maximum(linha((u / q + .5) % 1 - .5, .035), linha((v / q + .5) % 1 - .5, .035)) * .55); bd = np.maximum(suave(a.cin + .055 - y, 0, .004) * ~mg * (G == 0), suave(t, 1.70, 1.71) * mg); c = mix(c, hx_('1f5b41'), bd); c = np.where((G == 5)[..., None], hx_('1f5b41'), c); z = G == 6; c = np.where(z[..., None], OURO, c); d2, a2 = decalque(P, N, 0, a.neck - .25 * a.h, .2, False); a2 = a2 * (G == 0); c = mix(c, d2 ** 2.2, a2)
+    return c * (1 + .15 * trama(P, 1100)[..., None]), np.where(z, .3, .8) - a2 * .4, np.maximum(a2 * .8, z * .9), bd * np.sin(np.where(mg, ang * 30, x * 700)) * .0008 + trama(P, 600, 3) * .0006
+  return p, pinta, None, {}
+def hx_(t): c = np.array([int(t[i:i + 2], 16) for i in (0, 2, 4)]) / 255.; return ((c + .055) / 1.055) ** 2.4
+def calca_couro(a):
+  p = legs(a, .007, .005); p.barra(.005, .015)
+  def pinta(P, N, M, G, L): t, ang, r = a.perna(P); g = ruido(P, 260, 3) * ruido(P, 520, 5); j = np.clip(sum(linha(t - k, .006) for k in (.84, .90, .96, 1.02, 1.08)), 0, 1) * (np.sin(ang) > .1); return PRETO * 1.3 * (1 + .4 * g[..., None]) * (1 - .4 * j[..., None]), .30 + .25 * g, 0 * t, -g * .0009 - j * .0012
+  return p, pinta, 'outfit_male_casualsuit03_normal.jpg', {}
+def tenis_limao(a): return sapato(a, 'shoes_shoes05', (.034, .042, .013), (LIMAO, LIMAO * .35, LIMAO * .8, BRANCO, 0))
+PECAS = {'jaqueta-grafite-nh': jaqueta_grafite, 'calca-cargo-preta': calca_cargo, 'tenis-dourado': tenis_dourado, 'jaqueta-corrida-vermelha': jaqueta_corrida, 'calca-de-pista': calca_pista, 'tenis-vermelho': tenis_vermelho, 'camisa-linho-branca': camisa_linho, 'bermuda-verde': bermuda, 'tenis-nautico': tenis_nautico, 'camiseta-oversized-preta': camiseta, 'moletom-areia': moletom, 'calca-jeans-azul': jeans, 'jaqueta-neon-nh': jaqueta_neon, 'calca-neon-nh': calca_neon, 'tenis-branco': tenis_branco, 'jaqueta-agasalho-preta': agasalho_preto, 'calca-agasalho-preta': calca_agasalho, 'moletom-caveira-limao': moletom_caveira, 'jaqueta-xadrez-menta': casaco_menta, 'calca-couro-preta': calca_couro, 'tenis-limao': tenis_limao}
+def esconde(a, p, calcado=False, cima=False, alcance=.07, voltas=2):  # faces do corpo cobertas pela peça, longe das aberturas
   T = arvore(p.V, p.F); V, N = a.c.V, normais(a.c.V, a.c.F); us = np.unique(a.c.F); cob = np.zeros(len(V), bool)
-  for i in us: cob[i] = T.ray_cast(Vector(V[i] - N[i] * .002), Vector(N[i]), .07)[0] is not None
+  for i in us: cob[i] = T.ray_cast(Vector(V[i] - N[i] * .002), Vector(N[i]), alcance)[0] is not None
   e = np.concatenate([a.c.F[:, [0, 1]], a.c.F[:, [1, 2]], a.c.F[:, [2, 3]], a.c.F[:, [3, 0]]])
-  for _ in range(2): x = cob.copy(); np.logical_and.at(x, e[:, 0], cob[e[:, 1]]); np.logical_and.at(x, e[:, 1], cob[e[:, 0]]); cob = x
+  for _ in range(voltas): x = cob.copy(); np.logical_and.at(x, e[:, 0], cob[e[:, 1]]); np.logical_and.at(x, e[:, 1], cob[e[:, 0]]); cob = x
   h = cob[a.c.F].all(1)
   if calcado: k = a.c.W[:, [OSSOS.index(b) for b in ('LeftFoot', 'RightFoot', 'LeftToeBase', 'RightToeBase')]].sum(1) > .5; h |= k[a.c.F].any(1)
   if cima:  # axila: o pano dobra ali; a pele por baixo nunca aparece

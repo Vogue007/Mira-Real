@@ -71,7 +71,8 @@ NH Barber, NH Ink e NH Dance (pasta `estilo/`, feita com `tools/estilo`):
 - Danças novas (`dancas.bin`): movimentos da biblioteca do **Meshy**, com a conta do dono do projeto em 01/01/2027, adaptados aos corpos do jogo.
 
 NH Store (pasta `loja/`):
-- Corpos, cabelos e moldes das 12 peças: **MakeHuman** (http://www.makehumancommunity.org), licença CC0 1.0, por Data Collection AB, Joel Palmius e Jonas Hauquier. Corte, folga, pintura, pesos e redução feitos neste projeto (`tools/loja`). A autoria de cada peça também está no painel e em `loja/assets/lote.json`.
+- Corpos, cabelos e moldes das outras peças: **MakeHuman** (http://www.makehumancommunity.org), licença CC0 1.0, por Data Collection AB, Joel Palmius e Jonas Hauquier. Corte, folga, pintura, pesos e redução feitos neste projeto (`tools/loja`). A autoria de cada peça também está no painel e em `loja/assets/lote.json`.
 - Movimentos de dança e sentar: os mesmos do Club (Microsoft Rocketbox, MIT).
 - Fachada, provador e miniaturas: feitos no projeto a partir da arte da marca enviada pelo dono.
-- `tools/loja/garmentcode.py` lê moldes do **GarmentCodeData** (ETH Zurich, https://doi.org/10.3929/ethz-b-000690432, CC BY 4.0). Nenhuma peça desse conjunto está publicada; quando houver, o crédito dos autores é obrigatório.
+- Moldes das peças cujo `source_id` começa com `garmentcodedata:` em `loja/assets/lote.json`: **GarmentCodeData** v2, por Maria Korosteleva, Timur Levent Kesdogan, Fabian Kemper, Stephan Wenninger, Jasmin Koller, Yuhan Zhang, Mario Botsch e Olga Sorkine-Hornung (ETH Zurich), https://doi.org/10.3929/ethz-b-000690432, licença CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Alterações: ajuste aos dois corpos da NH, malha reduzida, novo caimento, bainha, pesos no esqueleto do jogo, cores e estampas próprias. A loja mostra esse crédito em cada peça. O simulador NvidiaWarp-GarmentCode não foi usado.
+- Estampas (folhagem, hibisco, neon NH e demais): desenhadas por código neste projeto (`tools/loja/tecidos.py`, `tools/loja/roupas.py`).
