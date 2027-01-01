@@ -76,3 +76,8 @@ NH Store (pasta `loja/`):
 - Fachada, provador e miniaturas: feitos no projeto a partir da arte da marca enviada pelo dono.
 - Moldes das peças cujo `source_id` começa com `garmentcodedata:` em `loja/assets/lote.json`: **GarmentCodeData** v2, por Maria Korosteleva, Timur Levent Kesdogan, Fabian Kemper, Stephan Wenninger, Jasmin Koller, Yuhan Zhang, Mario Botsch e Olga Sorkine-Hornung (ETH Zurich), https://doi.org/10.3929/ethz-b-000690432, licença CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Alterações: ajuste aos dois corpos da NH, malha reduzida, novo caimento, bainha, pesos no esqueleto do jogo, cores e estampas próprias. A loja mostra esse crédito em cada peça. O simulador NvidiaWarp-GarmentCode não foi usado.
 - Estampas (folhagem, hibisco, neon NH e demais): desenhadas por código neste projeto (`tools/loja/tecidos.py`, `tools/loja/roupas.py`).
+
+## NH Avatar Studio
+
+- Quatro modelos de exemplo do ambiente de teste (Rafael, Bianca, Caio e Lia) e suas miniaturas: **Microsoft Rocketbox Avatar Library**, Copyright (c) 2020 Microsoft, licença MIT (texto em licenses/microsoft-rocketbox.txt). Alterações: ossos renomeados, malha e texturas reduzidas.
+- Estúdio, guitarra, copo, paisagem e anéis: feitos por código para o jogo. Jaquetas da prateleira: peças da NH Store.
