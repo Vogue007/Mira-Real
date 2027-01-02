@@ -25,7 +25,7 @@ const DENY = {
   solo: () => L('Fique parado no chão para extrair', 'Stand on the ground to extract', 'Quédate en el suelo para extraer'), zona: () => L('Volte para a área segura para extrair', 'Return to the safe area to extract', 'Vuelve al área segura para extraer'),
 };
 const UP = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5M5 22h14"/></svg>', RING = 2 * Math.PI * 21;
-const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'public-extraction.css?v=2'; document.head.append(css);
+const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'public-extraction.css?v=3'; document.head.append(css);
 
 let fx = null, fxLoad = null, on = false, match = null, me = null, box = null, mine = null, last = {}, tap = 0, asked = 0, said = {}, beat = 0, send = () => {}, paint = '';
 const others = new Map();
