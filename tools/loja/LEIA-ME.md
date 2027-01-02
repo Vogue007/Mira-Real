@@ -26,7 +26,15 @@ Ordem: baixe um trecho de um lote em `libdrive.ethz.ch` (150 MB dão cerca de 10
 2. `tecidos.py` guarda o catálogo: número da peça, nome, preço, coleção, cor e estampa. Rode sozinho para refazer `acervo.json`.
 3. `acervo.py` veste cada peça nos dois corpos, sem trabalho manual: redução, folga, caimento, pesos, bainha e pintura. Cerca de 15 segundos por peça e corpo.
 4. `medir.py` reprova o que atravessa o corpo. Peça reprovada sai do catálogo.
-Só servem blusas, calças, bermudas e saias separadas. Vestido e macacão, que são boa parte do conjunto, pedem um tipo novo no banco: "peça inteira".
+Só servem blusas, calças, bermudas e saias separadas. Vestido e macacão do conjunto ainda não entram por aqui; os vestidos da loja vêm de `vestidos.py`.
+
+### Moda feminina
+- `vestidos.py` faz os vestidos e as blusas com decote (moldes CC0 do MakeHuman, vários de Margaret Toigo) e `calcados.py` os sapatos, modelados sobre o pé de cada corpo. Os dois geram sempre os corpos `m` e `f`. `feminino.json` é o catálogo que `lote.mjs` e `miniaturas.mjs` leem.
+- Vestido entra como parte de cima, com o código começando em `vestido-` e `extras.inteira = 1`. `corpo.js` esconde a parte de baixo, e a loja tira uma quando a pessoa escolhe a outra. O banco não mudou.
+- Salto: `extras.salto` é o ângulo do pé (radianos) e `extras.sola` quanto o corpo sobe. O `tick` e o `fixar` de `corpo.js` inclinam o pé e deixam os dedos no chão por cima de qualquer movimento. Quem mover os ossos por fora precisa passar por eles.
+- Bota: `extras.cano` é a altura do cano. Por baixo de calça comprida, `corpo.js` mostra só o que fica fora da barra.
+- Peça da coleção `feminino` abre no corpo 2 até a pessoa escolher o próprio corpo.
+- Sapato modelado a partir do pé em repouso, plano. A sola é fechada em tiras de lado a lado para dobrar junto com os dedos.
 
 ### Tecido que se mexe
 `pano_movel.py` entra antes do `leve.mjs`: grava em cada peça uma malha pequena (cerca de 600 pontos) e quanto cada ponto pode sair do lugar. `loja/pano.js` simula essa malha no aparelho (peso, balanço, dobra, corpo como obstáculo) e a placa de vídeo leva o movimento à roupa inteira. Não usa biblioteca de fora.

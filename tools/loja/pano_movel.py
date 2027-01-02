@@ -20,6 +20,7 @@ def prepara(f, corpo, saida):
   BT = corpo['T']; ds = np.array([BT.find_nearest(Vector(x), 1.)[3] for x in X]); y = X[:, 1]; cin = corpo['cin']; h = corpo['h']; s = lambda x, p, q: (lambda k: k * k * (3 - 2 * k))(np.clip((x - p) / (q - p), 0, 1))
   r = np.clip((ds - .016) * 1.5, 0, .10 if tipo == 'cima' else .12)
   if tipo == 'saia': r = np.maximum(r, s(cin - .02 * h - y, 0, .55 * h) * .34) * s(cin - .03 * h - y, 0, .12)
+  elif tipo == 'vestido': r = np.maximum(np.minimum(r, .03), s(cin - .02 * h - y, 0, .55 * h) * (.10 if 'sereia' in nome else .14 if 'frente-unica' in nome else .30)) * np.maximum(s(cin - .03 * h - y, 0, .12), .0)
   elif tipo == 'calca': r *= s(cin - .02 * h - y, 0, .15)
   else: r *= 1 - s(y, corpo['neck'] - .14 * h, corpo['neck'] - .08 * h) * (abs(X[:, 0]) < .16 * h)
   e = np.unique(np.sort(np.concatenate([C[:, [0, 1]], C[:, [1, 2]], C[:, [2, 0]]]), 1), axis=0); gr = np.bincount(e.ravel(), minlength=len(X))
@@ -28,7 +29,7 @@ def prepara(f, corpo, saida):
   for j, v in enumerate(V):
     L = CT.find_nearest_range(Vector(v), .035) or [CT.find_nearest(Vector(v))]; q, _, t, _ = min(L, key=lambda o: o[3] + .05 * np.abs(CW[o[2]] - DW[j]).sum() + .01 * (1 - np.array(o[1]) @ VN[j])); A0, B0, C0 = X[C[t]]; M = np.stack([B0 - A0, C0 - A0], 1); w = np.clip(np.linalg.lstsq(M, np.array(q) - A0, rcond=None)[0], 0, 1); w0 = max(0., 1 - w.sum()); z = np.array([w0, *w]); z /= z.sum(); IW[j] = [*C[t], int(round(z[0] * 255)) << 8 | min(255 - int(round(z[0] * 255)), int(round(z[1] * 255)))]
   try:
-    from tecidos import CATALOGO; est = CATALOGO[nome]['pano'] if nome in CATALOGO else ''
+    from tecidos import CATALOGO; est = CATALOGO[nome]['pano'] if nome in CATALOGO else ex.get('pano_tipo', '')
   except ImportError: est = ''
   cl = 'mole' if est in MOLE or nome.startswith(('camisa-linho', 'camiseta')) else 'firme' if est in FIRME or nome.startswith(('jaqueta', 'calca-jeans', 'calca-cargo')) else 'medio'
   N = normais(X, C); bi = np.concatenate([(X * 10000).round().astype('<i2').tobytes(), ]) if 0 else (X * 10000).round().astype('<i2').tobytes() + (N * 127).round().astype('i1').tobytes() + JJ.astype('u1').tobytes() + (WW * 255).round().astype('u1').tobytes() + (np.clip(r, 0, .5) * 500).round().astype('u1').tobytes() + (np.clip(ds, 0, .5) * 500).round().astype('u1').tobytes()
@@ -43,4 +44,4 @@ if __name__ == '__main__':
   pasta, saida, *so = sys.argv[1:]; os.makedirs(saida, exist_ok=True); CO = {s: le_corpo(pasta, s) for s in 'mf'}; [print(s, json.dumps(CO[s]['cap'])) for s in 'mf']
   for f in sorted(os.listdir(pasta)):
     n, s = f.rsplit('.', 2)[:2]
-    if n != 'corpo' and not n.startswith(('tenis', 'jaqueta-grafite')) and (not so or n in so): prepara(f'{pasta}/{f}', CO[s], f'{saida}/{f}')
+    if n != 'corpo' and not n.startswith(('tenis', 'scarpin', 'sandalia', 'rasteirinha', 'sapatilha', 'bota', 'jaqueta-grafite')) and (not so or n in so): prepara(f'{pasta}/{f}', CO[s], f'{saida}/{f}')
