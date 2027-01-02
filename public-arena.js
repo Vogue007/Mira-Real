@@ -16,8 +16,8 @@ let SV = null, svLoad = null; const LAST = 'nh_sv_match', was = v => { try { if 
 // Carteira de teste (Etapa 04): só com carteiraTeste no config.js do pacote de testes e com o servidor avisando. CT: public-wallet.js
 let CT = null, purse = false; const TESTE = !PAY && window.NH_CONFIG?.carteiraTeste, start = () => TESTE ? 0 : 10000;
 // Modo Extração: só é baixado quando o servidor das salas avisa (hello.extraction). X: public-extraction.js; option: a opção confirmada.
-let X = null, xLoad = null, option = null; const loadExtraction = () => xLoad ||= import('./public-extraction.js?v=3').then(m => X = m).catch(e => { xLoad = null; throw e; }), prompt = () => X && board?.mode === 'extracao' ? FQ.texts.pickExt() : FQ.texts.pick();
-const loadSurvival = () => svLoad ||= import('./public-survival.js?v=11').then(m => SV = m).catch(e => { svLoad = null; throw e; });
+let X = null, xLoad = null, option = null; const loadExtraction = () => xLoad ||= import('./public-extraction.js?v=4').then(m => X = m).catch(e => { xLoad = null; throw e; }), prompt = () => X && board?.mode === 'extracao' ? FQ.texts.pickExt() : FQ.texts.pick();
+const loadSurvival = () => svLoad ||= import('./public-survival.js?v=12').then(m => SV = m).catch(e => { svLoad = null; throw e; });
 const unit = () => real || fila && PAY ? 'NC' : fila ? 'NC de teste' : 'pontos', address = () => real ? REAL_SERVER : fila ? FILAS : SERVER;
 const DELAY = 150, KEY = 'nh_pub';
 // Uma conta, um aparelho por vez no Treino Online, quando o servidor confere a conta (hello.login). DEV: código desta página aberta; auto: a conexão voltou sozinha.
@@ -28,7 +28,7 @@ const REAL_ERRORS = { no_points: 'Seu saldo em NC não basta para esse desafio.'
 
 let ws = null, wanted = false, retry = 0, retryT = 0, listT = 0;
 let id = null, want = null, active = null, inGame = false, ending = false, clip = null, arenas = [];
-import { showResult, hideResult, clipButton, quiet } from './public-result.js?v=5';
+import { showResult, hideResult, clipButton, quiet } from './public-result.js?v=6';
 import * as REC from './public-clip.js?v=3';
 import { PLACES, placeOf } from './honor-maps.js?v=2';
 import * as COIN from './coin-fx.js?v=2'; // valor em verde sobre a cabeça e moedas da eliminação
