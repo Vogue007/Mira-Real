@@ -49,3 +49,8 @@
 #club .quem>*{flex:0 1 auto}#club .agora{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;border-left:3px solid var(--g);padding-left:10px}#club .agora b{font-size:18px}#club .agora span,#club .agora small,#club .filaDj span,#club .faixas span{color:var(--dim);font-size:13px}
 #club .filaDj,#club .faixas{display:grid;gap:6px}#club .filaDj div,#club .faixas div{display:flex;align-items:center;gap:10px}#club .filaDj b,#club .faixas b{flex:1;min-width:0}#club .faixas div{border-top:1px solid rgba(255,255,255,.1);padding-top:6px}#club .faixas button,#club .filaDj button{min-height:40px}#club input[type=search]{font:500 16px DM,sans-serif;color:var(--ink);background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 12px;width:100%}
 @media (max-width:1000px){#club .copoUi{bottom:calc(var(--sb) + 110px)}}@media (max-aspect-ratio:1/1){#club .copoUi{bottom:calc(var(--sb) + 198px)}#club .cardapio{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* roupa de alguém: preço, criador e compra */
+#club .pecaNh{display:flex;gap:12px;align-items:center}#club .pecaNh img{width:104px;height:120px;object-fit:contain;border-radius:10px;background:#3a2a1c}#club .pecaNh div{display:grid;gap:3px}#club .pecaNh b{font-size:20px;line-height:1.15}#club .pecaNh span{color:var(--dim);font-size:15px}#club .pecaNh strong{font-size:22px;color:#e2ae5b}#club .erroNh{color:#ffb59e;font-weight:700}
+#club .lookNh button{display:grid;gap:2px;justify-items:start;text-align:left;padding:8px;min-height:0;line-height:1.2;font-size:14px}#club .lookNh [aria-pressed=true]{border-color:#e2ae5b}
+@media (max-height:430px) and (min-aspect-ratio:1/1){#club .pecaNh img{width:76px;height:84px}#club .lookNh img{height:52px}}

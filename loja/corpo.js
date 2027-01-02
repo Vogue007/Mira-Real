@@ -19,7 +19,7 @@ function clipes(H, D, lista, ossos) {
     return [n, new THREE.AnimationClip(n, M / H.fps - (loop ? 1 / H.fps : 0), [new THREE.VectorKeyframeTrack(B[0].name + '.position', t, p), ...B.map((b, i) => new THREE.QuaternionKeyframeTrack(b.name + '.quaternion', t, r[i]))])];
   }));
 }
-export async function criarCorpo({ corpo = 'm', pele = 2, balanco = true, tecido = true, cache = new Map() } = {}) {
+export async function criarCorpo({ corpo = 'm', pele = 2, balanco = true, tecido = true, solto = false, cache = new Map() } = {}) {
   arquivos ||= Promise.all([bin('../club/assets/movimentos.bin'), bin('assets/andar.bin')]).catch(e => { arquivos = null; throw e; });
   const [g, [[H, D], [H2, D2]], tex] = await Promise.all([loader.loadAsync(at(`assets/corpos/corpo.${corpo}.glb`)), arquivos, new THREE.TextureLoader().loadAsync(at(`assets/corpos/pele.${corpo}.${pele}.webp`))]);
   const raiz = new THREE.Group(), m = g.scene, ossos = {}, slots = {}, desc = new Set(); raiz.add(m); let carne; m.updateMatrixWorld(true);
@@ -53,6 +53,6 @@ export async function criarCorpo({ corpo = 'm', pele = 2, balanco = true, tecido
     if (slot !== 'top') return; const y0 = x.geometry.boundingBox || (x.geometry.computeBoundingBox(), x.geometry.boundingBox), h = y0.max.y - y0.min.y; if (x.material.userData.vento) { x.material.userData.vento.value = vento.value; return; } const u = x.material.userData.vento = { value: vento.value }, lim = { value: new THREE.Vector2(y0.min.y, y0.min.y + h * .22) };
     x.material.onBeforeCompile = s => { s.uniforms.uVento = u; s.uniforms.uLim = lim; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform vec3 uVento;uniform vec2 uLim;').replace('#include <project_vertex>', 'float kB=1.-smoothstep(uLim.x,uLim.y,position.y);transformed+=uVento*kB*max(0.,dot(normalize(uVento+1e-6),normalize(transformedNormal*normalMatrix)));\n#include <project_vertex>'); };
   }
-  self.tocar('idle'); mixer.update(0); return self;
+  if (!solto) { self.tocar('idle'); mixer.update(0); } return self; // solto: quem chama cuida dos movimentos (o Club usa o misturador dele)
 }
 export const esvaziar = cache => { for (const p of cache.values()) p.then(f => f.scene.traverse(o => { if (o.isMesh) { o.geometry.dispose(); for (const t of Object.values(o.material)) if (t?.isTexture) t.dispose(); o.material.dispose(); } })).catch(() => {}); cache.clear(); };

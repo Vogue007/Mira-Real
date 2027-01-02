@@ -146,6 +146,7 @@ const $ = id => document.getElementById(id);
 const view = $('view');
 const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
 const sb = createClient(C.supabaseUrl, C.supabaseAnonKey, { auth: { persistSession: true, detectSessionInUrl: true, flowType: 'implicit' } });
+window.NHW ||= { token: async () => (await sb.auth.getSession()).data.session?.access_token || null }; // a prova 3D busca peças de jogadores no depósito privado
 
 // ---------------------------------------------------------------- utilidades
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -759,7 +760,7 @@ if (C.afiliados) document.querySelector('[data-t=indicacoes]').hidden = false;
 TABS.indicacoes = async () => {
   if (!C.afiliados) { view.innerHTML = '<p class="empty">O programa Indique e ganhe está desligado.</p>'; return; }
   const r = await rpc('adm_aff'); if (cur !== 'indicacoes') return;
-  const K = { cpa: 'Bônus de ativação', deposit: 'Depósitos', win: 'Vitórias privadas', ...(r.origins.nh_store ? { nh_store: 'NH Store' } : {}) }, m = c => nc(c / 100), d = v => v ? v.split('-').reverse().join('/') : '';
+  const K = { cpa: 'Bônus de ativação', deposit: 'Depósitos', win: 'Vitórias privadas', ...(r.origins.nh_store ? { nh_store: 'NH Store' } : {}), ...(r.origins.spend ? { buy10: '10% das compras', creator_sale: 'Vendas de criadores', spend: 'Recorrência de gastos' } : {}) }, m = c => nc(c / 100), d = v => v ? v.split('-').reverse().join('/') : '';
   const S = { reserved: 'Reservado', processing: 'Em processamento', paid: 'Pago', failed: 'Falhou', returned: 'Devolvido', cancelled: 'Cancelado' };
   view.innerHTML = `<p class="dim">${r.mode === 'test' ? '<b>Modo de teste: valores fictícios.</b>' : r.mode === 'off' ? '<b>Programa desligado.</b>' : r.config.manual_payouts ? '<b>Valendo. Saques pagos à mão pela equipe.</b>' : '<b>Valendo. Pedidos de saque ainda fechados.</b>'} Fuso: ${esc(r.config.tz || 'não definido')}. Política: ${esc(r.policy.name)}.</p>
   ${r.problems.length ? `<div class="warnc">⚠ A conferência achou ${r.problems.length} diferença(s): ${r.problems.map(p => esc(p.problem + ' ' + p.ref)).join(' · ')}</div>` : '<p class="dim">Conferência com o livro-caixa: tudo fecha.</p>'}
@@ -785,7 +786,7 @@ TABS.indicacoes = async () => {
 };
 
 // ---------------------------------------------------------------- NH Store (só onde o config.js tem "loja"; código em admin/loja.js)
-if (C.loja) { document.querySelector('[data-t=loja]').hidden = false; TABS.loja = async () => (await import('./loja.js?v=1')).loja({ view, rpc, esc, nc, dt, act, toast, render, ativo: () => cur === 'loja' }); }
+if (C.loja) { document.querySelector('[data-t=loja]').hidden = false; TABS.loja = async () => (await import('./loja.js?v=2')).loja({ view, rpc, esc, nc, dt, act, toast, render, ativo: () => cur === 'loja', criador: C.criador }); }
 
 // ---------------------------------------------------------------- Registro
 TABS.registro = async () => {

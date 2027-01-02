@@ -28,6 +28,6 @@ export async function abreClub({ char, onClose }) {
   const WS = window.WebSocket, F = window.fetch; window.NH_CONFIG = { ...window.NH_CONFIG, club: '/club-previa', clubTeste: true }; window.WebSocket = Tomada;
   window.fetch = (q, o) => { const u = String(q.url || q); if (u === '/club-teste/contas') return Promise.resolve(Response.json({ contas: CONTAS.map(c => ({ ...c, char: c.id === 'voce' ? char : '' })) })); if (u === '/club-teste/entrar') return Promise.resolve(Response.json({ token: JSON.parse(o.body).conta })); return F(q, o); };
   const para = simula(), T = [setInterval(() => { for (const r of club.rooms.values()) { const f = club.frame(r); if (f) club.cast(r, f); } }, 83), setInterval(() => club.tick(), 250)], fim = () => { T.forEach(clearInterval); para(); window.WebSocket = WS; window.fetch = F; };
-  try { const { openClub } = await import('../club/club.js?v=1'); return openClub({ char, onClose() { const v = club.people.get('voce'); if (v) club.leave(v); fim(); onClose(); } }); } catch (e) { fim(); throw e; }
+  try { const { openClub } = await import('../club/club.js?v=2'); return openClub({ char, onClose() { const v = club.people.get('voce'); if (v) club.leave(v); fim(); onClose(); } }); } catch (e) { fim(); throw e; }
 }
 export const _teste = { club, bar, caixa };
