@@ -558,15 +558,16 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 .nh .nkMsg{margin:6px 0 0;min-height:1.4em;font-size:13px;color:#aab6c8}.nh .nkMsg.nkOk{color:#3ddc84!important}.nh .nkMsg.nkBad{color:#ff8d8d!important}
 </style>
 <link rel="stylesheet" href="nh-lobby.css?v=15">
-<link rel="stylesheet" href="public-arena.css?v=16">
-<link rel="stylesheet" href="nh-screens.css?v=13">
+<link rel="stylesheet" href="public-arena.css?v=17">
+<link rel="stylesheet" href="nh-screens.css?v=14">
 <link rel="stylesheet" href="nh-modes.css?v=1">
-<link rel="stylesheet" href="nh-game.css?v=6">
+<link rel="stylesheet" href="nh-game.css?v=7">
 <link rel="stylesheet" href="nh-hud.css?v=5">
 <link rel="stylesheet" href="nh-wallet.css?v=2">
-<link rel="stylesheet" href="nh-fit.css?v=6">
+<link rel="stylesheet" href="nh-fit.css?v=7">
 <link rel="stylesheet" href="nh-season.css?v=2">
 <link rel="stylesheet" href="nh-home.css?v=1">
+<link rel="stylesheet" href="nh-rooms.css?v=1">
 </head>
 <body>
 <!-- VINHETA: vídeo de abertura, uma vez por abertura do app -->
@@ -812,13 +813,15 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 <div class="qmAct"><div class="qmInfo"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9"/><path d="M16 3.1a4 4 0 0 1 0 7.8"/></svg><span>Solo ou em equipe</span></div><button class="gold nhGo qmGo" id="qmCamera" type="button">Abrir modo câmera</button></div></section>
 <section class="qmPane" data-m="qmRefer" hidden><div class="qmArt"><img src="assets/modos/indique.webp" alt="" loading="lazy"></div><div class="qmCopy"><span class="qmBal"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg><span>Programa de afiliados</span></span><strong class="notr" data-q="qmRefer">Indique <span>e ganhe</span></strong><p>Estamos preparando esta novidade.</p></div>
 <div class="qmAct"><div class="qmInfo"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9"/><path d="M16 3.1a4 4 0 0 1 0 7.8"/></svg><span>Indicações diretas</span></div><p class="qmSoon" id="qmRefer">Em breve</p><button class="gold nhGo qmGo" id="qmReferGo" type="button" hidden>Abrir painel</button></div></section>
-</div></div></dialog><dialog id="qmPop" class="nhPop" aria-labelledby="qmPopT"><div class="pTop"><h2 id="qmPopT"></h2><button class="nhSq" id="qmPopX" type="button" aria-label="Fechar"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div><div class="pBody"></div></dialog><dialog id="camDlg" aria-labelledby="cmT">
-<div class="qmHead"><button class="qmClose" id="cmBack" type="button" aria-label="Voltar"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg></button><h2 id="cmT">Câmera do celular</h2></div>
-<div class="cmBody"><section class="cmCard cmFr"><div class="cmTx"><h3>Jogar com amigos</h3><p>Todos no mesmo lugar, cada um com seu celular. Sem valor em NC.</p></div>
-<div id="cmSize" role="radiogroup" aria-label="Participantes"><button type="button" class="notr" role="radio" data-n="1">1x1</button><button type="button" class="notr" role="radio" data-n="2">2x2</button><button type="button" class="notr" role="radio" data-n="3">3x3</button><button type="button" class="notr" role="radio" data-n="4">4x4</button><button type="button" class="notr" role="radio" data-n="5">5x5</button></div>
-<button class="gold" id="cmFriends" type="button">Criar sala</button></section>
-<section class="cmCard cmSolo"><div class="cmTx"><h3>Treino</h3><p>Jogue sozinho. Os alvos vão surgindo na tela: mire e atire.</p></div>
-<button class="gold" id="cmTrain" type="button">Começar treino</button></section></div></dialog><dialog id="signDlg" aria-labelledby="sgT"><div class="sgHead"><h2 id="sgT">Crie sua conta</h2><button id="sgX" type="button" aria-label="Fechar">×</button></div><p id="sgP"></p>
+</div></div></dialog><dialog id="qmPop" class="nhPop" aria-labelledby="qmPopT"><div class="pTop"><h2 id="qmPopT"></h2><button class="nhSq" id="qmPopX" type="button" aria-label="Fechar"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div><div class="pBody"></div></dialog><dialog id="camDlg" class="rm" aria-labelledby="cmT">
+<div class="rmHd"><button class="nhSq" id="cmBack" type="button" aria-label="Voltar aos modos"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg></button><div class="nhBrand"><img src="assets/logo.png" alt=""><h2 id="cmT">Câmera do celular</h2></div><span class="rmFree"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l9 3v6q0 7-9 11Q3 18 3 11V5z"/><path d="m8 12 3 3 5-6"/></svg><span>Sem uso de NC</span></span></div>
+<div class="cmBody"><section class="cmCard cmFr"><div class="rmTag"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9"/><path d="M16 3.1a4 4 0 0 1 0 7.8"/></svg><span>Multijogador local</span></div>
+<h3 class="notr" data-q="cmFriends"></h3><p>No mesmo lugar, cada um com seu celular.</p>
+<div id="cmSize" class="rmOps" role="radiogroup" aria-label="Jogadores por time"><button type="button" class="notr" role="radio" data-n="1">1x1</button><button type="button" class="notr" role="radio" data-n="2">2x2</button><button type="button" class="notr" role="radio" data-n="3">3x3</button><button type="button" class="notr" role="radio" data-n="4">4x4</button><button type="button" class="notr" role="radio" data-n="5">5x5</button></div>
+<button class="gold nhGo" id="cmFriends" type="button">Criar sala</button></section>
+<section class="cmCard cmSolo"><div class="cmAlvos" aria-hidden="true"><i></i><i></i><i></i></div><div class="rmTag"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 1v6m0 10v6M1 12h6m10 0h6"/></svg><span>Solo</span></div>
+<h3 class="notr" data-q="cmTrain"></h3><p>Jogue sozinho. Os alvos vão surgindo na tela: mire e atire.</p>
+<button class="gold nhGo" id="cmTrain" type="button">Começar treino</button></section></div></dialog><dialog id="signDlg" aria-labelledby="sgT"><div class="sgHead"><h2 id="sgT">Crie sua conta</h2><button id="sgX" type="button" aria-label="Fechar">×</button></div><p id="sgP"></p>
 <form id="sgForm" novalidate>
 <div id="sgNickBox"><label for="sgNick">Apelido</label><div class="field"><input id="sgNick" maxlength="12" placeholder="Ex.: Lobo" autocomplete="nickname" autocapitalize="words" spellcheck="false" aria-describedby="sgNickMsg"></div><p id="sgNickMsg" class="nkMsg" role="status"></p></div>
 <div id="sgCtcBox"><div class="sgRow"><div><label for="sgPais">País</label><div class="field"><select id="sgPais" class="notr" autocomplete="country"></select></div></div>
@@ -897,7 +900,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
   </div>
 </section>
 
-<script src="i18n.js?v=fit46"></script>
+<script src="i18n.js?v=fit47"></script>
 <script src="tutorials.js?v=1"></script>
 <script src="ar-calibration.js"></script>
 <script src="holo.js?v=2"></script>
@@ -1240,14 +1243,14 @@ $('bJoin').onclick=()=>{if(needAcc('bJoin'))return;readName();const code=$('join
 function lobbyErr(t){$('lobbyErr').textContent=t}
 /* Salas em modo Real (servidor próprio, NC da carteira): só onde o config.js tem salasReal. Código de 6 letras = Real, de 4 = Treino. */
 const SALAS=window.NH_CONFIG&&NH_CONFIG.salasReal||null;
-if(SALAS){const salas=fn=>import('./real-rooms.js?v=10').then(fn).catch(e=>{console.warn('salas',e);nhToast('Não consegui abrir as salas do modo Real. Verifique a internet.')}),free=$('bCreate').onclick,join=$('bJoin').onclick;
+if(SALAS){const salas=fn=>import('./real-rooms.js?v=11').then(fn).catch(e=>{console.warn('salas',e);nhToast('Não consegui abrir as salas do modo Real. Verifique a internet.')}),free=$('bCreate').onclick,join=$('bJoin').onclick;
   $('joinCode').maxLength=6;
   $('bCreate').onclick=()=>{if(!needAcc('bCreate'))salas(m=>m.choose(free))};
   $('bJoin').onclick=()=>{const c=$('joinCode').value.trim().toUpperCase();if(c.length===6){if(!needAcc('bJoin'))salas(m=>m.enter(c));return}if(c.length===4)return join();menuErr('Digite o código da sala: 4 ou 6 letras.')};
   try{const at=+sessionStorage.getItem('nh_sala');if(at&&Date.now()-at<6e5)whenAcc(()=>{if(!running)salas(m=>m.open())})}catch(e){}
   /* Desafio com NC: a arena aberta (se houver) ou o desafio privado, com convites */
   setTimeout(()=>{const b=$('qmReal'),arena=NH_CONFIG.arenaReal?b.onclick:null;b.hidden=false;b.textContent='Escolher desafio';document.querySelector('.qmPane[data-m=qmReal] p').textContent='Escolha o valor, o mapa e chame seu time: de 1x1 a 5x5.';document.querySelector('.qmPane[data-m=qmReal] .qmInfo span').textContent='De 1x1 a 5x5 · Conta verificada 18+';b.onclick=()=>{closeQuickModes();askSensors();if(!needAcc('qmReal'))salas(m=>m.gate(arena))}});
-  whenAcc(()=>import('./challenge-invites.js?v=5').then(m=>m.start(card=>salas(r=>r.accept(card)))).catch(e=>console.warn('convites',e)))}
+  whenAcc(()=>import('./challenge-invites.js?v=6').then(m=>m.start(card=>salas(r=>r.accept(card)))).catch(e=>console.warn('convites',e)))}
 // convite por link: .../#FX5L entra direto na sala (quem ainda não tem conta cria antes)
 let pendingJoin='';
 function autoJoin(){if(!pendingJoin||!prof)return;const c=pendingJoin;pendingJoin='';$('joinCode').value=c;setTimeout(()=>{if(!room.code&&!$('bJoin').disabled){openJoin();$('bJoin').click()}},150)}
@@ -1487,8 +1490,8 @@ function startQuickArena(){readName();solo=true;isHost=false;me.id='solo';const 
 
 const quickModeDlg=$('quickModeDlg'),qmOpts=[...quickModeDlg.querySelectorAll('.qmOpt')];
 let qmSel='';try{qmSel=localStorage.getItem('nh_mode')||''}catch(e){}
-const QM_T={qmCamera:[['Câmera','do celular'],['Phone','camera'],['Cámara','del celular']],qmReal:[['Desafio','com NC'],['NC','challenge'],['Desafío','con NC']],qmPublic:[['Treino','online'],['Online','training'],['Entrenamiento','online']],qmFilas:[['Arena','pública'],['Public','arena'],['Arena','pública']],qmRefer:[['Indique','e ganhe'],['Refer','and earn'],['Invita','y gana']]};
-function qmTitles(){for(const b of quickModeDlg.querySelectorAll('[data-q]')){const t=QM_T[b.dataset.q],[x,y]=t[['pt','en','es'].indexOf(window.NHI18N?.lang)]||t[0],c=document.createElement('span');c.textContent=y;b.replaceChildren(x+' ',c)}}
+const QM_T={qmCamera:[['Câmera','do celular'],['Phone','camera'],['Cámara','del celular']],qmReal:[['Desafio','com NC'],['NC','challenge'],['Desafío','con NC']],qmPublic:[['Treino','online'],['Online','training'],['Entrenamiento','online']],qmFilas:[['Arena','pública'],['Public','arena'],['Arena','pública']],qmRefer:[['Indique','e ganhe'],['Refer','and earn'],['Invita','y gana']],cmFriends:[['Jogar com','amigos'],['Play with','friends'],['Juega con','amigos']],cmTrain:[['Treino','de mira'],['Aim','training'],['Práctica','de puntería']]};
+function qmTitles(){for(const b of document.querySelectorAll('[data-q]')){const t=QM_T[b.dataset.q],[x,y]=t[['pt','en','es'].indexOf(window.NHI18N?.lang)]||t[0],c=document.createElement('span');c.textContent=y;b.replaceChildren(x+' ',c)}}
 addEventListener('nhlang',qmTitles);
 /* Mapa do treino: a mesma escolha da tela do Treino Online (nh_mapa em public-arena.js). Aqui só troca o cenário; quem diz quais mapas existem é o servidor, ao entrar. */
 const QM_MAPS=[['vale','Vale Verde','Mata, ruínas e riacho'],['morro','Morro do Sol','Vielas, lajes e ladeiras'],['industrial','Área Industrial','Galpões, contêineres e tanques']];
@@ -1526,10 +1529,10 @@ quickModeDlg.addEventListener('close',()=>{if(qmSwap){qmSwap=false;return}if(!qu
 quickModeDlg.addEventListener('click',e=>{if(e.target!==quickModeDlg)return;const r=quickModeDlg.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeQuickModes()});
 $('bQuick').onclick=()=>{if(!needAcc('bQuick'))openQuickModes()};
 $('qmClose').onclick=closeQuickModes;
-$('qmPublic').onclick=()=>{closeQuickModes();askSensors();if(typeof needAcc==='function'&&needAcc('qmPublic'))return;import('./public-arena.js?v=35').then(m=>m.open()).catch(e=>{console.warn('arena pública',e);nhToast('Não consegui abrir a arena pública. Verifique a internet.')})};
+$('qmPublic').onclick=()=>{closeQuickModes();askSensors();if(typeof needAcc==='function'&&needAcc('qmPublic'))return;import('./public-arena.js?v=36').then(m=>m.open()).catch(e=>{console.warn('arena pública',e);nhToast('Não consegui abrir a arena pública. Verifique a internet.')})};
 /* Desafio modo Real: só aparece onde o config.js tem arenaReal. O banco decide quem entra. */
 $('qmReal').hidden=!(window.NH_CONFIG&&NH_CONFIG.arenaReal);
-$('qmReal').onclick=()=>{closeQuickModes();askSensors();if(needAcc('qmReal'))return;import('./public-arena.js?v=35').then(m=>m.open(true)).catch(e=>{console.warn('modo real',e);nhToast('Não consegui abrir o Desafio modo Real. Verifique a internet.')})};
+$('qmReal').onclick=()=>{closeQuickModes();askSensors();if(needAcc('qmReal'))return;import('./public-arena.js?v=36').then(m=>m.open(true)).catch(e=>{console.warn('modo real',e);nhToast('Não consegui abrir o Desafio modo Real. Verifique a internet.')})};
 /* Arenas públicas: valendo NC da carteira onde o config.js tem arenasValendo; com arenaFilas, só créditos de teste. */
 /* Club 18+: só aparece onde o config.js tem club (endereço do servidor da sala). O 3D só é baixado no toque. */
 if(window.NH_CONFIG&&NH_CONFIG.club){const m=$('menu'),b=$('bClub');b.hidden=false;m.classList.add('comClub');const abrir=link=>{b.disabled=true;menuErr('Abrindo o Club…');import('./club/club.js?v=2').then(c=>{menuErr('');m.classList.remove('on');c.openClub({char:myChar(),link,conta:{id:()=>window.NHW&&NHW.user&&NHW.user.id,token:()=>NHW.token(),entrar:()=>openSign('','login'),verificar:()=>NHG.openWallet('wd')},onClose:()=>{m.classList.add('on');b.disabled=false;b.focus()}})}).catch(e=>{console.warn('club',e);b.disabled=false;menuErr('Não consegui abrir o Club. Verifique a internet.')})};b.onclick=()=>abrir(null);const l=/^#club=([\w.-]{20,60})$/.exec(location.hash);if(l){history.replaceState(null,'',location.pathname+location.search);setTimeout(()=>abrir(l[1]),0)}}
@@ -1554,7 +1557,7 @@ if(window.NH_CONFIG&&NH_CONFIG.loja){const b=$('bLoja');b.hidden=false;b.onclick
   if(location.hash==='#vitrine')afterIntro(()=>{const go=()=>{if(window.NHW&&NHW.ready){if(!needAcc('bLoja'))import('./affiliate.js?v=4').then(m=>m.open('vitrine'))}else setTimeout(go,150)};go()});
   else if(/[#?&](access_token|code|token_hash)=/.test(location.hash+location.search))try{const v=JSON.parse(localStorage.getItem('nh_loja_volta')||'null'),k=v&&['look','peca','colecao'].includes(v.k)&&/^[a-z0-9]+(-[a-z0-9]+)*$/.test(v.v)&&Date.now()-v.at<36e5;if(k){let n=0;const go=()=>{if(window.NHW&&NHW.user){localStorage.removeItem('nh_loja_volta');location.replace('loja/?'+(/^[A-Za-z0-9]{6}$/.test(v.c||'')?'c='+v.c+'&':'')+v.k+'='+v.v)}else if(n++<80)setTimeout(go,150)};go()}}catch(e){}}
 $('qmFilas').hidden=!FILAS_ON;
-$('qmFilas').onclick=()=>{closeQuickModes();askSensors();if(needAcc('qmFilas'))return;import('./public-arena.js?v=35').then(m=>m.open('filas')).catch(e=>{console.warn('salas públicas',e);nhToast('Não consegui abrir a arena pública. Verifique a internet.')})};
+$('qmFilas').onclick=()=>{closeQuickModes();askSensors();if(needAcc('qmFilas'))return;import('./public-arena.js?v=36').then(m=>m.open('filas')).catch(e=>{console.warn('salas públicas',e);nhToast('Não consegui abrir a arena pública. Verifique a internet.')})};
 /* Arena pública: a rede e a tela ficam em public-arena.js; aqui só o acesso ao jogo */
 window.NHG={openWallet:tab=>openWallet(tab),openModes:()=>openQuickModes(true),needAcc:act=>needAcc(act),
   openStore(need){openWallet('buy',need||10);nhToast('Faltam NC para o Desafio modo Real. Escolha quanto comprar.')}, // carrinho de NC, já com o que falta
@@ -1578,7 +1581,7 @@ window.NH_LITE=0;(()=>{let c=null,L=null;const get=k=>{try{return JSON.parse(loc
   L=get('nh_lite');if(L&&L.at>17983656e5&&Date.now()-L.at<12096e5)NH_LITE=L.n;c=get('nh_pub_run');if(!c)return;
   let here=false,gpu=false;try{here=!!sessionStorage.getItem('nh_pub');gpu=!!sessionStorage.getItem('nh_pub_gpu');sessionStorage.removeItem('nh_pub_gpu')}catch(e){}
   const back=()=>{try{localStorage.removeItem('nh_pub_run');if(Date.now()-c.at>12e5)return;NH_LITE=Math.min(2,NH_LITE+1);localStorage.setItem('nh_lite',JSON.stringify({n:NH_LITE,at:Date.now()}))}catch(e){}
-    afterIntro(()=>{if(!running&&$('menu').classList.contains('on'))import('./public-arena.js?v=35').then(m=>m.recover(c,gpu?'gpu':'crash')).catch(()=>{})})};
+    afterIntro(()=>{if(!running&&$('menu').classList.contains('on'))import('./public-arena.js?v=36').then(m=>m.recover(c,gpu?'gpu':'crash')).catch(()=>{})})};
   if(here)back();else setTimeout(()=>{const n=get('nh_pub_run');if(n&&n.at===c.at)back()},5000)})(); // sem a marca desta aba, pode ser outra aba jogando: a marca dela continua mudando
 /* Câmera do celular: com amigos (sala sem NC no servidor das salas) ou treino com alvos */
 let cmSize=1;try{cmSize=Math.min(5,Math.max(1,+localStorage.getItem('nh_cam_size')||1))}catch(e){}
@@ -1586,13 +1589,13 @@ const camDlg=$('camDlg'),cmBtns=[...$('cmSize').children];
 function cmPick(n,focus){cmSize=n;try{localStorage.setItem('nh_cam_size',n)}catch(e){}for(const b of cmBtns){const on=+b.dataset.n===n;b.setAttribute('aria-checked',on);b.tabIndex=on?0:-1;if(on&&focus)b.focus()}}
 $('cmSize').onclick=e=>{const b=e.target.closest('[data-n]');if(b)cmPick(+b.dataset.n)};
 $('cmSize').onkeydown=e=>{const d={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(!d)return;e.preventDefault();cmPick((cmSize-1+d+5)%5+1,true)};
-function openCamera(){if(camDlg.open||running)return;closeQuickModes();cmPick(cmSize);document.body.classList.add('nhLock');camDlg.showModal();cmPick(cmSize,true)}
+function openCamera(){if(camDlg.open||running)return;closeQuickModes();qmTitles();cmPick(cmSize);document.body.classList.add('nhLock');camDlg.showModal();cmPick(cmSize,true)}
 camDlg.addEventListener('close',()=>{if(!quickModeDlg.open)document.body.classList.remove('nhLock')});
 $('qmCamera').onclick=openCamera;
 $('cmBack').onclick=()=>{camDlg.close();openQuickModes()};
 $('cmTrain').onclick=()=>{if(running)return;camDlg.close();$('bSolo').click()};
 $('cmFriends').onclick=()=>{if(running)return;camDlg.close();askSensors();if(needAcc('cmFriends'))return;if(!SALAS)return $('bCreate').click();
-  import('./real-rooms.js?v=10').then(m=>m.playFriends(cmSize)).catch(e=>{console.warn('salas',e);nhToast('Não consegui abrir a sala. Verifique a internet.')})};
+  import('./real-rooms.js?v=11').then(m=>m.playFriends(cmSize)).catch(e=>{console.warn('salas',e);nhToast('Não consegui abrir a sala. Verifique a internet.')})};
 
 function quickKill(){const q=room.quick;if(!q||!running||q.done)return;q.kills++;if(room.players[0])room.players[0].kills=q.kills;status('ALVOS '+q.kills+' / '+q.goal,1500);
   if(q.kills>=q.goal){q.done=1;status('DESAFIO COMPLETO!',2000);setTimeout(()=>{if(running&&solo&&room.quick)endGame({win:0})},1600)}}

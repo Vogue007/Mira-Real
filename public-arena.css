@@ -1,43 +1,11 @@
 /* Arena pública: tela de escolha e placar na partida */
-#pub h1{margin:0;font:italic 700 clamp(30px,8vw,40px)/1.05 BC,sans-serif;text-transform:uppercase}
-#pub p{margin:0;color:var(--muted);line-height:1.4}
-#pub .pubBal{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 14px}
-#pub .pubBal strong{font:italic 700 26px BC,sans-serif;color:var(--gold);white-space:nowrap}
-#pubCards{display:grid;gap:10px}
-#pubCards .ficha{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 12px;padding:12px 14px}
-#pubCards b{font:italic 700 23px BC,sans-serif;color:#fff}
-#pubCards button{grid-row:1/3;grid-column:2;padding:0 20px;background:linear-gradient(135deg,#ffe39a,#ffca5c);color:#241900;border:0}
-#pubCards button:disabled{background:#26334a;color:#afbed0;cursor:default}
-/* escolha do mapa no Treino Online */
-#pubMaps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-#pubMaps button{position:relative;display:block;min-width:0;min-height:0;padding:0;border:2px solid #ffffff2e;border-radius:12px;overflow:hidden;background:#121317;color:#fff;text-align:left}
-#pubMaps button[aria-checked=true]{border-color:var(--gold);box-shadow:0 0 0 2px #ffca5c40}
-#pubMaps button:disabled{opacity:.6}
-#pubMaps img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
-#pubMaps span{display:grid;gap:2px;padding:7px 9px 9px}
-#pubMaps b{font:italic 700 18px/1 BC,sans-serif}#pubMaps small{font:400 12px/1.25 DM,sans-serif;letter-spacing:0;text-transform:none;color:var(--muted)}
-#pubMaps [aria-checked=true] b{color:var(--gold)}
-@media(orientation:landscape) and (max-height:480px){#pubMaps img{aspect-ratio:21/9}#pubMaps span{position:absolute;inset:auto 0 0;padding:20px 10px 7px;background:linear-gradient(transparent,#0b0c10eb)}#pubMaps small{color:#e6e2d8}}
-@media(max-width:480px){#pubMaps{gap:7px}#pubMaps small{display:none}#pubMaps b{font-size:15px}#pubMaps span{padding:6px 7px 8px}}
-/* nível dos NPCs no Treino Online */
-#pubNiv{display:flex;align-items:center;gap:4px;margin-left:auto;font:600 13px/1.2 DM,sans-serif;color:var(--muted)}
-#pubNiv span{margin-right:6px;white-space:nowrap}
-#pub #pubNiv button{flex:none;min-height:44px;margin:0;padding:0 13px;border:1px solid #ffffff2e;border-radius:10px;background:#121317;color:#e6e2d8;font:700 14px/1 DM,sans-serif;letter-spacing:0;text-transform:none}
-#pub #pubNiv button[aria-checked=true]{border-color:var(--gold);background:#3a2c08;color:#ffdc91}
-#pub #pubNiv button:disabled{opacity:.6}
-@media(max-width:640px){#pubNiv span{display:none}#pub:not(.filas) #pubChip{display:none}}
-@media(max-width:480px){#pubNiv{flex-wrap:wrap;width:100%;margin:0}#pub #pubNiv button{flex:1}}
-#pubMsg{min-height:1.4em;color:#fff!important;font-weight:700}
-#pub [hidden]{display:none!important}
 #pubHud{display:none}
 #game.public #pubHud{display:block;top:calc(46px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);padding:4px 12px;border-radius:8px;background:#0b1422b8;color:#ffdf8d;font:700 13px DM,sans-serif;white-space:nowrap}
 #pubMap{position:absolute;z-index:1;left:max(12px,env(safe-area-inset-left));top:calc(max(10px,env(safe-area-inset-top)) + 50px);width:clamp(92px,27vh,132px);aspect-ratio:1;border:2px solid #ffffff73;border-radius:10px;opacity:.88;pointer-events:none}
 #pubMap[hidden],#game.dead #pubMap{display:none}
-@media(orientation:landscape) and (min-width:560px){#pubCards{grid-template-columns:repeat(3,minmax(0,1fr))}#pubCards .ficha{grid-template-columns:1fr}#pubCards button{grid-row:auto;grid-column:auto;margin-top:6px}}
 #pubReplay{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:14px;background:#04080ef0}
 #pubReplay canvas{display:block;width:min(100%,calc((100dvh - 130px)*16/9));aspect-ratio:16/9;background:#000;border-radius:10px}
 #pubReplay div{display:flex;gap:10px}#pubReplay button{padding:0 20px}
-#pubNote{padding:10px 12px;border-radius:10px;background:#3a2c08;color:#ffdf8d!important}
 /* fim de rodada */
 #game.public.nonade #bNade{display:none!important}
 /* recarga de vida */
@@ -85,20 +53,6 @@
 .honorGfx{display:grid;gap:8px;padding:12px 14px;border:1px solid #ffffff1f;border-radius:14px;background:#0b142299}
 .honorGfx div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.honorGfx button{min-height:44px;padding:0 4px;font-size:14px;background:#1b2536;color:#dbe4f0;border:1px solid #ffffff24}
 .honorGfx button[aria-pressed=true]{background:linear-gradient(135deg,#ffe39a,#ffca5c);color:#241900;border-color:transparent}.honorGfx small{color:var(--muted)}
-/* Salas públicas automáticas */
-#pubCards.fila .ficha{border:1px solid #d9a44155;background:#0b0c10d9}
-#pubCards.fila .est{color:#fff!important;font-weight:700;font-variant-numeric:tabular-nums}
-#pubCards.fila .minha{grid-template-columns:minmax(0,1fr);gap:8px;padding:16px 14px;border:2px solid #ffca5c;background:linear-gradient(160deg,#2a1f08,#0b0c10 60%)}
-#pubCards.fila .minha h2{margin:0;font:italic 700 34px/1 BC,sans-serif;color:#ffdf8d}
-#pubCards.fila .minha .est{font-size:18px}
-#pubCards.fila .minha button{grid-row:auto;grid-column:auto;min-height:48px;background:#1b2536;color:#fff;border:1px solid #ffffff3d}
-#pubCards.fila .barra{position:relative;height:10px;border-radius:9px;background:#ffffff1f;overflow:hidden}
-#pubCards.fila .barra i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#d9a441,#ffe39a);transition:width .3s}
-#pubCards.fila .barra u{position:absolute;top:0;bottom:0;width:2px;background:#fff}
-#pubCards.fila .longa{display:grid;gap:8px;padding:10px;border-radius:10px;background:#3a2c08}
-#pubCards.fila details.ficha{display:block}#pubCards.fila summary{min-height:32px;cursor:pointer;color:#dbe4f0;font-weight:700}
-#pubCards.fila ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:4px;color:#dbe4f0}#pubCards.fila li b{display:inline-block;min-width:70px;font:700 15px DM,sans-serif;color:#ffdf8d}
-@media(orientation:landscape) and (min-width:560px){#pubCards.fila .minha{grid-template-columns:minmax(0,1fr) auto;gap:5px 16px;padding:12px 14px}#pubCards.fila .minha>*{grid-column:1}#pubCards.fila .minha>small{display:none}#pubCards.fila .minha>button{grid-column:2;grid-row:1/3;align-self:start;margin:0;padding:0 18px}#pubCards.fila .minha>.barra,#pubCards.fila .minha>.dica,#pubCards.fila .minha>.longa{grid-column:1/-1}#pubCards.fila .longa{grid-template-columns:1fr 1fr}#pubCards.fila .longa p{grid-column:1/-1}#pubCards.fila .minha,#pubCards.fila details.ficha{grid-column:1/-1}}
 /* Sobrevivência das arenas públicas de teste (Etapa 03) */
 #game.public.sv #pubHud{text-align:center}#pubHud b,#pubHud small{display:block}#pubHud small{font:600 11px/1.2 DM,sans-serif;color:#d5deea}
 #game.sv #honorHud{top:calc(92px + env(safe-area-inset-top))}
@@ -109,12 +63,3 @@
 #prVideo:disabled{opacity:.7}#pubResult.sv h1{font-size:clamp(30px,9vw,54px)}#pubResult .svSim{margin:0;font-size:13px;color:#ffdf8d}
 @media(orientation:landscape) and (min-width:560px){#pubResult.sv h1{font-size:clamp(28px,11dvh,52px)}#pubResult.sv .prPrize strong{font-size:clamp(34px,13dvh,60px)}#pubResult.sv .prActs{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}#pubResult.sv #prAgain{grid-column:1/-1}#pubResult.sv .prActs button{padding-inline:8px}}
 #pubResult.sv #prVideo:not(:disabled){border-color:#ffd76b;color:#ffd76b}
-/* Treino Online: onde há gente jogando agora, com entrada direta */
-#pubGente{flex:none;display:grid;gap:6px}#pubGente[hidden]{display:none}
-#pub #pubGente button{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;min-height:46px;margin:0;padding:5px 6px 5px 12px;border:1px solid #58d68d8c;border-radius:12px;background:#10251a;color:#fff;text-align:left;letter-spacing:0;text-transform:none}
-#pubGente span{display:grid;gap:2px;min-width:0}#pubGente b{font:700 14px/1.15 DM,sans-serif;color:#8ff0b5}
-#pubGente small{display:block;font:400 12px/1.2 DM,sans-serif;letter-spacing:0;text-transform:none;color:#e6e2d8}
-#pubGente em{flex:none;padding:10px 12px;border-radius:9px;background:#58d68d;color:#06210f;font:700 13px/1 DM,sans-serif;white-space:nowrap}
-#pub #pubGente button:disabled{opacity:.6}
-@media(orientation:landscape) and (min-width:560px){#pubGente{grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}}
-@media(orientation:landscape) and (max-width:1000px){#pubGente:has(>:nth-child(2)) em{padding:9px 8px;font-size:12px}#pubGente:has(>:nth-child(3)) em{padding:9px 11px;font-size:0}#pubGente:has(>:nth-child(3)) em::after{content:"\203a";font-size:20px;line-height:.8}}

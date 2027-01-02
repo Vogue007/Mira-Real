@@ -16,54 +16,7 @@ body.nhLock .screen{overflow:hidden}
 
 /* ===== Escolha como jogar: nh-modes.css ===== */
 
-/* ===== Treino Online e Arenas públicas: com o celular deitado tudo cabe na tela, sem rolar ===== */
-#pub.nh.on{display:flex}
-#pub.nh>main{flex:1;display:flex;flex-direction:column;max-width:none;width:100%;min-height:0;height:100%;margin:0;background:linear-gradient(150deg,#17140d,#0a0b0f 42%)}
-#pub.nh header{position:static;flex:none;gap:10px;width:auto;height:auto;min-height:50px;margin:0;padding:env(safe-area-inset-top) var(--r) 0 var(--l);background:#0e0d0b;border-bottom:1px solid var(--line)}
-#pub header .marca{display:none}#pub header .ajuda{flex:none;height:44px}
-#pub #pubBack{order:-1}
-#pub .pubHd{flex:1;min-width:0;display:flex;align-items:center;gap:2px 12px;padding:3px 0}
-#pub #pubT{margin:0;font-size:24px;line-height:1.05;letter-spacing:0;-webkit-text-stroke:0;white-space:nowrap}
-#pub #pubChip{padding:3px 9px;border-radius:6px;background:#1f5d78;color:#e7f8ff;font:700 12px/1.35 DM,sans-serif;white-space:nowrap}#pub #pubChip:empty{display:none}
-#pubCfg{width:min(520px,calc(100% - 32px))!important}#pubCfg .honorGfx{padding:0 0 14px;border:0;background:none}#pubCfg[open]{display:block}
-#pub .pubBal{flex:none;display:grid;justify-items:end;gap:0;padding:2px 0;border:0;background:none;box-shadow:none}
-#pub #pubBalP{font-size:12px;line-height:1.2;color:#a9dcf0;white-space:nowrap}
-#pub .pubBal strong{font:700 18px/1.15 DM,sans-serif;color:#fff}
-#pub .pg{flex:1;width:100%;max-width:1100px;min-height:0;margin:0 auto;padding:8px var(--r) max(10px,env(safe-area-inset-bottom)) var(--l);gap:8px;display:flex;flex-direction:column}
-#pub.filas #pubP{display:none}#pub #pubP{font-size:14px}#pub #pubNote{padding:6px 12px;font-size:13px}
-#pub #pubRow{flex:none;gap:4px 10px;flex-wrap:nowrap}#pub #pubMsg{font-size:14px;line-height:1.3;min-height:0}#pub #pubNpc{font-size:13px;line-height:1.3}#pub #pubRow>button{flex:none;min-height:44px;padding:0 14px;font-size:14px}#pub #pubResume{background:linear-gradient(105deg,#ffda79,#ffb636);color:#161308;border:0}
-#pub:not(.filas) #pubRow:has(>button:not([hidden])) #pubNpc{display:none}
-#pub #pubMaps{flex:1;min-height:56px;max-height:340px;grid-auto-rows:minmax(0,1fr)}#pub #pubMaps button{height:100%}#pub #pubMaps img{position:absolute;inset:0;height:100%;aspect-ratio:auto}#pub #pubMaps span{position:absolute;inset:auto 0 0;padding:20px 10px 6px;background:linear-gradient(transparent,#0b0c10eb)}#pub #pubMaps small{color:#e6e2d8}
-#pubCards:not(.fila){flex:none}#pubCards:not(.fila) .ficha{padding:7px 12px 10px;gap:2px;border-radius:12px}#pubCards:not(.fila) p{font-size:13px;line-height:1.25}#pubCards:not(.fila) button{min-height:44px}
-#pub #pubCards.fila{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
-#pubCards.fila .como{position:absolute;right:var(--r);top:8px;min-height:44px;margin:0;padding:0 14px;border:1px solid #ffffff3d;background:#1b2536;color:#fff;font-size:14px}#pubCards.fila.espera .como{display:none}#pub.filas #pubRow{min-height:44px;padding-right:140px}
-#pubCards.fila .comoD{margin:auto;width:min(620px,calc(100% - 32px));max-height:calc(100dvh - 20px);overflow:auto;padding:14px 18px;border:1px solid #d9a4418c;border-radius:14px;background:#11161f;color:#fff}#pubCards.fila .comoD::backdrop{background:#04080ec9}#pubCards.fila .comoD p{margin-bottom:7px;font-size:14px}#pubCards.fila .comoD .agora:empty{display:none}#pubCards.fila .comoD ul{grid-template-columns:1fr 1fr;margin:0 0 10px;font-size:14px}#pubCards.fila .comoD .gold{min-height:46px;font-size:20px}
-#pubCards.fila .cats{flex:1;min-height:0;max-height:440px;display:grid;gap:10px}
-#pubCards.fila .cat{--m:#e2925f;display:grid;align-content:start;gap:5px;min-width:0;padding:12px;border:1px solid color-mix(in srgb,var(--m) 45%,transparent);border-top:3px solid var(--m);border-radius:12px;background:#121317}
-#pubCards.fila .c20{--m:#a9bccd}#pubCards.fila .c50{--m:#f2bb48}
-#pubCards.fila .cat.on{outline:2px solid var(--m)}
-#pubCards.fila .cat{position:relative;overflow:hidden;isolation:isolate}
-#pubCards.fila .mapa{position:absolute;inset:0;z-index:-1}#pubCards.fila .mapa::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0d0e12b3,#0d0e1273 45%,transparent 80%),linear-gradient(#0d0e1266,#0d0e1240 25%,#0d0e12b3 60%,#0d0e12f2 85%)}
-#pubCards.fila .mapa img{display:block;width:100%;height:100%;object-fit:cover}
-#pubCards.fila .mapa span{position:absolute;z-index:1;inset:7px 12px auto auto;font:700 13px/1 DM,sans-serif;color:#fff;text-shadow:0 1px 3px #000}
-#pubCards.fila .ct{display:flex;align-items:center;gap:11px}
-#pubCards.fila .emb{width:44px;height:48px}
-#pubCards.fila .cat h2{margin:0;font:italic 700 25px/1 BC,sans-serif;color:var(--m)}
-#pubCards.fila .cat strong{font:700 15px/1.3 DM,sans-serif;color:#fff}
-#pubCards.fila .cat .nf{margin-top:3px;font-size:15px;font-weight:700;color:#fff;font-variant-numeric:tabular-nums}
-#pubCards.fila .cat .est{font-size:14px;font-weight:400;color:#e6e2d8!important;min-height:1.4em}
-#pubCards.fila .cat .barra{height:6px}#pubCards.fila .cat .barra i{transform:none;width:0;background:var(--m)}
-#pubCards.fila .cat .min small{display:block;margin-top:4px;font:400 12px/1.3 DM,sans-serif;letter-spacing:0;text-transform:none;color:var(--ink2)}
-#pubCards.fila .cat button{grid-row:auto;grid-column:auto;align-self:end;margin-top:4px;min-height:46px;padding:0 10px}
-@media (min-width:600px){#pubCards.fila .cats{grid-template-columns:repeat(3,minmax(0,1fr))}#pubCards.fila .cat{grid-template-rows:auto auto auto 1fr auto}#pubCards.fila .cat button{grid-row:5}#pubCards.fila .ct{padding-top:14px}}
-@media (orientation:landscape) and (max-height:480px){#pubCards.fila .cat{gap:3px;padding:8px 12px 10px}#pubCards.fila .emb{width:34px;height:38px}#pubCards.fila .cat .min small{display:none}#pubCards.fila .cat button{min-height:44px;margin:0}#pubCards.fila.espera .minha{padding:10px 20px!important}#pubCards.fila .minha h2{font-size:27px!important}}
-#pub #pubCards.fila.espera .minha{flex:1;min-height:0;max-height:440px}
-@media (orientation:portrait) and (max-width:599px){#pub.nh>main{height:auto}#pub .pg,#pub #pubMaps,#pub #pubCards.fila,#pubCards.fila .cats{flex:none;max-height:none}#pub .pubHd{flex-wrap:wrap}#pub #pubMaps{min-height:120px}#pub #pubRow{flex-wrap:wrap}}
-@media (max-width:480px){#pub.filas #pubT{font-size:21px}#pubCards.fila .cat{grid-template-columns:minmax(0,1fr) auto;column-gap:12px}#pubCards.fila .cat button{grid-column:2;grid-row:2/4;align-self:center;margin:0;padding:0 16px}#pubCards.fila .cat>:not(button){grid-column:1}#pubCards.fila .cat>:is(.est,.min,.mapa){grid-column:1/-1}}
-/* Cartões das arenas: a foto do mapa aparece limpa no alto e os dados ficam embaixo, sobre o fundo escuro. Vale para os dois modos. */
-#pub #pubCards.fila .cat .mapa{grid-area:auto!important}#pub #pubCards.fila .cat :is(h2,strong,.nf,.est){text-shadow:0 1px 3px #000}
-@media (min-width:600px){#pub #pubCards.fila .cat{grid-template-rows:1fr auto auto auto auto}#pub #pubCards.fila .cat .ct{align-self:end;padding-top:0}}
-@media (min-width:600px) and (min-height:560px){#pub #pubCards.fila .cat .mapa img{height:calc(100% - 140px)}#pub #pubCards.fila .cat .mapa::after{background:linear-gradient(#0d0e1299,transparent 46px),linear-gradient(to top,#121317 140px,#121317a6 205px,transparent 275px)}}
+/* ===== Treino Online e Arenas públicas: nh-rooms.css ===== */
 
 /* ===== Temporada: aba Skins (as outras três e o topo ficam em nh-season.css) ===== */
 /* skins: grade de cartas à esquerda, carta grande e ações à direita (skins-ui.js) */
@@ -112,7 +65,3 @@ body.nhLock .screen{overflow:hidden}
 #account .hubacc{margin:0 0 14px;font-size:13px;display:flex;align-items:center;gap:7px}#account .hubacc::before{content:"";width:8px;height:8px;border-radius:50%;background:#7d8aa0}#account .hubacc.on::before{background:#3ddc84}
 .nh button:focus-visible{outline:3px solid #84d7ff!important;outline-offset:2px}
 /* espera e confirmação das Arenas públicas em telas baixas */
-#pub.filas #pubRow:has(~#pubCards.espera){min-height:0;padding-right:0}
-#pubCards.fila .minha :is(.dica,.res){max-width:none!important}#pubCards.fila .minha .longa{width:100%;box-sizing:border-box;padding:6px 8px;grid-template-columns:minmax(0,1fr) auto auto;align-items:center}#pubCards.fila .minha .longa p{grid-column:auto;font-size:13px;line-height:1.25}#pubCards.fila .minha .longa button{min-height:44px;padding:0 12px;font-size:14px}
-@media (max-height:430px){#pubCards.fila .minha .mt{gap:4px}#pubCards.fila .minha .sair{min-height:44px;margin-top:2px}#pubCards.fila .minha:has(.longa:not([hidden])) .dica{display:none}#pub #pubNote:not([hidden])~#pubMaps small{display:none}}
-@media (max-height:350px){#pubCards.fila .minha .longa p,#pubCards.fila .minha .mt>small{display:none!important}#pubCards.fila .minha h2{font-size:24px!important}}
