@@ -129,6 +129,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:#1c2846}
       <button data-t="regras">Regras e preços</button>
       <button data-t="residuos">Resíduos</button>
       <button data-t="indicacoes" hidden>Indicações</button>
+      <button data-t="loja" hidden>NH Store</button>
       <button data-t="registro">Registro</button>
     </nav>
   </div></header>
@@ -145,6 +146,7 @@ const $ = id => document.getElementById(id);
 const view = $('view');
 const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
 const sb = createClient(C.supabaseUrl, C.supabaseAnonKey, { auth: { persistSession: true, detectSessionInUrl: true, flowType: 'implicit' } });
+window.NHW ||= { token: async () => (await sb.auth.getSession()).data.session?.access_token || null }; // a prova 3D busca peças de jogadores no depósito privado
 
 // ---------------------------------------------------------------- utilidades
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -179,7 +181,7 @@ const PROV = { stripe: 'Cartão', pix: 'Pix', usdt: 'USDT' };
 const MKIND = { duel: 'X1', team: 'Equipes', ffa: 'Todos contra todos' };
 const KEYT = { cpf: 'CPF', email: 'E-mail', phone: 'Celular', random: 'Aleatória', usdt_trc20: 'USDT TRC20' };
 const ACT = { indicacao_pagar: 'Pagamento de indicação iniciado', indicacao_saque: 'Saque de indicação atualizado', indicacao_estorno: 'Estorno de compra (indicações)', indicacao_revisao: 'Estorno de indicação decidido', indicacao_config: 'Configuração das indicações', saque_pago: 'Saque marcado como pago', saque_usdt_enviado: 'Saque USDT enviado à CoinPayments', saque_recusado: 'Saque recusado', verificacao_approved: 'Verificação aprovada', verificacao_rejected: 'Verificação recusada',
-  verificacao_submitted: 'Verificação reaberta', partida_resolvida: 'Partida resolvida', ajuste_saldo: 'Ajuste de saldo', configuracao: 'Regras alteradas', preco_item: 'Preço alterado', sala_real_decidir: 'Sala Real decidida', sala_real_fotos: 'Fotos de sala Real vistas' };
+  verificacao_submitted: 'Verificação reaberta', partida_resolvida: 'Partida resolvida', ajuste_saldo: 'Ajuste de saldo', loja_importar: 'NH Store: lote importado', loja_situacao: 'NH Store: situação da peça', loja_peca: 'NH Store: peça alterada', loja_look: 'NH Store: look alterado', loja_semana: 'NH Store: vitrine da semana', loja_config: 'NH Store: configuração', loja_estorno: 'NH Store: devolução', configuracao: 'Regras alteradas', preco_item: 'Preço alterado', sala_real_decidir: 'Sala Real decidida', sala_real_fotos: 'Fotos de sala Real vistas' };
 
 // ---------------------------------------------------------------- janela (em vez de alert/prompt)
 function ask({ title, html = '', fields = [], ok = 'Confirmar', danger = false, wide = false, noButtons = false }) {
@@ -758,7 +760,7 @@ if (C.afiliados) document.querySelector('[data-t=indicacoes]').hidden = false;
 TABS.indicacoes = async () => {
   if (!C.afiliados) { view.innerHTML = '<p class="empty">O programa Indique e ganhe está desligado.</p>'; return; }
   const r = await rpc('adm_aff'); if (cur !== 'indicacoes') return;
-  const K = { cpa: 'Bônus de ativação', deposit: 'Depósitos', win: 'Vitórias privadas' }, m = c => nc(c / 100), d = v => v ? v.split('-').reverse().join('/') : '';
+  const K = { cpa: 'Bônus de ativação', deposit: 'Depósitos', win: 'Vitórias privadas', ...(r.origins.nh_store ? { nh_store: 'NH Store' } : {}), ...(r.origins.spend ? { buy10: '10% das compras', creator_sale: 'Vendas de criadores', spend: 'Recorrência de gastos' } : {}) }, m = c => nc(c / 100), d = v => v ? v.split('-').reverse().join('/') : '';
   const S = { reserved: 'Reservado', processing: 'Em processamento', paid: 'Pago', failed: 'Falhou', returned: 'Devolvido', cancelled: 'Cancelado' };
   view.innerHTML = `<p class="dim">${r.mode === 'test' ? '<b>Modo de teste: valores fictícios.</b>' : r.mode === 'off' ? '<b>Programa desligado.</b>' : r.config.manual_payouts ? '<b>Valendo. Saques pagos à mão pela equipe.</b>' : '<b>Valendo. Pedidos de saque ainda fechados.</b>'} Fuso: ${esc(r.config.tz || 'não definido')}. Política: ${esc(r.policy.name)}.</p>
   ${r.problems.length ? `<div class="warnc">⚠ A conferência achou ${r.problems.length} diferença(s): ${r.problems.map(p => esc(p.problem + ' ' + p.ref)).join(' · ')}</div>` : '<p class="dim">Conferência com o livro-caixa: tudo fecha.</p>'}
@@ -782,6 +784,9 @@ TABS.indicacoes = async () => {
     if (ok) { toast('Decisão registrada'); render(); }
   });
 };
+
+// ---------------------------------------------------------------- NH Store (só onde o config.js tem "loja"; código em admin/loja.js)
+if (C.loja) { document.querySelector('[data-t=loja]').hidden = false; TABS.loja = async () => (await import('./loja.js?v=3')).loja({ view, rpc, esc, nc, dt, act, toast, render, ativo: () => cur === 'loja', criador: C.criador }); }
 
 // ---------------------------------------------------------------- Registro
 TABS.registro = async () => {

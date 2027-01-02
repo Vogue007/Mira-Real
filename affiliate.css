@@ -45,3 +45,4 @@
 @media(orientation:portrait),(max-width:649px){
 #aff header{flex-wrap:wrap;gap:0 8px;padding-top:max(8px,env(safe-area-inset-top))}#aff nav{order:3;width:100%;justify-content:space-between}#aff nav svg{display:none}#aff nav button{padding:0 4px;font-size:14px}
 #aff .pg{justify-content:flex-start}.afBody:has(>.afInvite),.afBody:has(>.afPanel+.afPanel),.afFriends{grid-template-columns:minmax(0,1fr)}.afInvite:before{height:42%}#aff .afKinds button{min-height:44px}.afPanel{gap:12px;padding:14px}}
+@media(orientation:portrait){#aff nav:has(:nth-child(5)){display:flex;justify-content:flex-start;overflow-x:auto;scrollbar-width:none}#aff nav:has(:nth-child(5)) button{flex:none;width:auto;padding:0 12px}}

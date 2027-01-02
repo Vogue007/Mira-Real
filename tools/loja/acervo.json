@@ -1,0 +1,562 @@
+{
+ "blusa-manga-asa-folhagem": {
+  "id": "rand_05H6WP8PJX",
+  "nome": "Blusa manga asa folhagem",
+  "preco": 3,
+  "col": "atelie-livre",
+  "colecao": "Ateliê Livre",
+  "slot": "top"
+ },
+ "top-assimetrico-dourado": {
+  "id": "rand_05V1M7JE75",
+  "nome": "Top assimétrico dourado",
+  "preco": 4,
+  "col": "atelie-livre",
+  "colecao": "Ateliê Livre",
+  "slot": "top"
+ },
+ "calca-alfaiataria-risca": {
+  "id": "rand_033UAN6C0K",
+  "nome": "Calça de alfaiataria risca de giz",
+  "preco": 3,
+  "col": "atelie-livre",
+  "colecao": "Ateliê Livre",
+  "slot": "bottom"
+ },
+ "blusa-sino-vinho": {
+  "id": "rand_081MV5EEY1",
+  "nome": "Blusa manga sino vinho",
+  "preco": 3,
+  "col": "atelie-livre",
+  "colecao": "Ateliê Livre",
+  "slot": "top"
+ },
+ "blusa-babado-noite": {
+  "id": "rand_0RQO95EAHS",
+  "nome": "Blusa babado noite",
+  "preco": 3,
+  "col": "atelie-livre",
+  "colecao": "Ateliê Livre",
+  "slot": "top"
+ },
+ "calca-sino-terra": {
+  "id": "rand_03LNDEDZ4V",
+  "nome": "Calça boca de sino terra",
+  "preco": 3,
+  "col": "atelie-livre",
+  "colecao": "Ateliê Livre",
+  "slot": "bottom"
+ },
+ "calca-recortes-marinho": {
+  "id": "rand_0UC03JF1K9",
+  "nome": "Calça de recortes marinho",
+  "preco": 3,
+  "col": "atelie-livre",
+  "colecao": "Ateliê Livre",
+  "slot": "bottom"
+ },
+ "saia-nesgas-rubi": {
+  "id": "rand_0FUK57R27A",
+  "nome": "Saia de nesgas rubi",
+  "preco": 3,
+  "col": "atelie-livre",
+  "colecao": "Ateliê Livre",
+  "slot": "bottom"
+ },
+ "saia-longa-nesgas-petroleo": {
+  "id": "rand_00272TLN77",
+  "nome": "Saia longa de gomos petróleo",
+  "preco": 3,
+  "col": "atelie-livre",
+  "colecao": "Ateliê Livre",
+  "slot": "bottom"
+ },
+ "saia-babados-por-do-sol": {
+  "id": "rand_0BIDM6TIAX",
+  "nome": "Saia de babados pôr do sol",
+  "preco": 3,
+  "col": "atelie-livre",
+  "colecao": "Ateliê Livre",
+  "slot": "bottom"
+ },
+ "camiseta-calcadao": {
+  "id": "rand_0BD7LUHV2Q",
+  "nome": "Camiseta calçadão",
+  "preco": 2,
+  "col": "carioca",
+  "colecao": "Carioca",
+  "slot": "top"
+ },
+ "regata-bicolor-marinho": {
+  "id": "rand_00YVGU3QQB",
+  "nome": "Regata bicolor marinho",
+  "preco": 2,
+  "col": "carioca",
+  "colecao": "Carioca",
+  "slot": "top"
+ },
+ "regata-hibisco": {
+  "id": "rand_0RZQHNS0CK",
+  "nome": "Regata hibisco",
+  "preco": 2,
+  "col": "carioca",
+  "colecao": "Carioca",
+  "slot": "top"
+ },
+ "bermuda-areia-vivo": {
+  "id": "rand_09PCZADAJH",
+  "nome": "Bermuda areia",
+  "preco": 2,
+  "col": "carioca",
+  "colecao": "Carioca",
+  "slot": "bottom"
+ },
+ "bermuda-hibisco": {
+  "id": "rand_0DTF8ROJZ9",
+  "nome": "Bermuda hibisco",
+  "preco": 2,
+  "col": "carioca",
+  "colecao": "Carioca",
+  "slot": "bottom"
+ },
+ "bermuda-longa-listrada": {
+  "id": "rand_0IAM44LEF5",
+  "nome": "Bermuda longa listrada",
+  "preco": 2,
+  "col": "carioca",
+  "colecao": "Carioca",
+  "slot": "bottom"
+ },
+ "saia-rodada-pois": {
+  "id": "rand_0B05FP4JN6",
+  "nome": "Saia rodada de bolinhas",
+  "preco": 2,
+  "col": "carioca",
+  "colecao": "Carioca",
+  "slot": "bottom"
+ },
+ "saia-evase-folhagem": {
+  "id": "rand_0VHYGTSSZX",
+  "nome": "Saia evasê folhagem",
+  "preco": 2,
+  "col": "carioca",
+  "colecao": "Carioca",
+  "slot": "bottom"
+ },
+ "saia-calcadao": {
+  "id": "rand_0P58K40V2E",
+  "nome": "Saia calçadão",
+  "preco": 2,
+  "col": "carioca",
+  "colecao": "Carioca",
+  "slot": "bottom"
+ },
+ "camiseta-nh-chumbo": {
+  "id": "rand_0LB0U8AY1Y",
+  "nome": "Camiseta NH manga média",
+  "preco": 2,
+  "col": "rua",
+  "colecao": "Rua",
+  "slot": "top"
+ },
+ "colete-preto-nh": {
+  "id": "rand_05QEDBMMEA",
+  "nome": "Colete preto NH",
+  "preco": 2,
+  "col": "rua",
+  "colecao": "Rua",
+  "slot": "top"
+ },
+ "regata-gola-alta-oliva": {
+  "id": "rand_100YJM10YC",
+  "nome": "Regata gola alta canelada",
+  "preco": 2,
+  "col": "rua",
+  "colecao": "Rua",
+  "slot": "top"
+ },
+ "blusa-cinturada-lilas": {
+  "id": "rand_0PZJ9VXRT1",
+  "nome": "Blusa cinturada lilás",
+  "preco": 3,
+  "col": "rua",
+  "colecao": "Rua",
+  "slot": "top"
+ },
+ "blusa-college": {
+  "id": "rand_02HUVIVTBC",
+  "nome": "Blusa college",
+  "preco": 3,
+  "col": "rua",
+  "colecao": "Rua",
+  "slot": "top"
+ },
+ "calca-jogger-camuflada": {
+  "id": "rand_0V8FSF2HX9",
+  "nome": "Jogger camuflada",
+  "preco": 3,
+  "col": "rua",
+  "colecao": "Rua",
+  "slot": "bottom"
+ },
+ "calca-reta-jeans": {
+  "id": "rand_0O7PLS46E4",
+  "nome": "Calça reta jeans",
+  "preco": 3,
+  "col": "rua",
+  "colecao": "Rua",
+  "slot": "bottom"
+ },
+ "calca-esportiva-faixa": {
+  "id": "rand_0VEAKWKP2H",
+  "nome": "Calça esportiva com faixa",
+  "preco": 2,
+  "col": "rua",
+  "colecao": "Rua",
+  "slot": "bottom"
+ },
+ "calca-jeans-clara": {
+  "id": "rand_0GAH8DYYH7",
+  "nome": "Calça larga jeans clara",
+  "preco": 3,
+  "col": "rua",
+  "colecao": "Rua",
+  "slot": "bottom"
+ },
+ "bermuda-tingida": {
+  "id": "rand_03S0N1NDOT",
+  "nome": "Bermuda tingida",
+  "preco": 2,
+  "col": "rua",
+  "colecao": "Rua",
+  "slot": "bottom"
+ },
+ "blusa-bufante-vichy": {
+  "id": "rand_01D0ITIS98",
+  "nome": "Blusa bufante vichy",
+  "preco": 3,
+  "col": "cidade",
+  "colecao": "Cidade",
+  "slot": "top"
+ },
+ "blusa-princesa-florzinha": {
+  "id": "rand_0R4163NLAA",
+  "nome": "Blusa manga princesa florida",
+  "preco": 3,
+  "col": "cidade",
+  "colecao": "Cidade",
+  "slot": "top"
+ },
+ "blusa-decote-mostarda": {
+  "id": "rand_0ZFJUADVCA",
+  "nome": "Blusa decote V mostarda",
+  "preco": 2,
+  "col": "cidade",
+  "colecao": "Cidade",
+  "slot": "top"
+ },
+ "regata-gola-xale": {
+  "id": "rand_038ROZC0KR",
+  "nome": "Regata gola xale",
+  "preco": 2,
+  "col": "cidade",
+  "colecao": "Cidade",
+  "slot": "top"
+ },
+ "camisa-solta-xadrez": {
+  "id": "rand_070KTTPZZR",
+  "nome": "Blusa solta xadrez",
+  "preco": 3,
+  "col": "cidade",
+  "colecao": "Cidade",
+  "slot": "top"
+ },
+ "saia-lapis-fenda": {
+  "id": "rand_0GD66BD9JE",
+  "nome": "Saia lápis com fenda",
+  "preco": 2,
+  "col": "cidade",
+  "colecao": "Cidade",
+  "slot": "bottom"
+ },
+ "saia-tubo-xadrez": {
+  "id": "rand_0H0SI2N1FL",
+  "nome": "Saia curta xadrez",
+  "preco": 2,
+  "col": "cidade",
+  "colecao": "Cidade",
+  "slot": "bottom"
+ },
+ "saia-barrado-listras": {
+  "id": "rand_06H0YQZTUN",
+  "nome": "Saia de barrado listrado",
+  "preco": 2,
+  "col": "cidade",
+  "colecao": "Cidade",
+  "slot": "bottom"
+ },
+ "saia-peplum-couro": {
+  "id": "rand_0LEE5H5N9U",
+  "nome": "Saia peplum preta",
+  "preco": 3,
+  "col": "cidade",
+  "colecao": "Cidade",
+  "slot": "bottom"
+ },
+ "saia-degrade-ceu": {
+  "id": "rand_0JVP1JTR35",
+  "nome": "Saia rodada degradê",
+  "preco": 2,
+  "col": "cidade",
+  "colecao": "Cidade",
+  "slot": "bottom"
+ },
+ "regata-gola-padre-oliva": {
+  "id": "rand_09BRZNB13T",
+  "nome": "Regata gola padre oliva",
+  "preco": 2,
+  "col": "cidade",
+  "colecao": "Cidade",
+  "slot": "top"
+ },
+ "colete-alongado-risca": {
+  "id": "rand_0KRX4GZ1PF",
+  "nome": "Colete alongado risca de giz",
+  "preco": 3,
+  "col": "cidade",
+  "colecao": "Cidade",
+  "slot": "top"
+ },
+ "blusa-canoa-petroleo": {
+  "id": "rand_0MBKM6ZVHD",
+  "nome": "Blusa manga larga petróleo",
+  "preco": 3,
+  "col": "atelie-livre",
+  "colecao": "Ateliê Livre",
+  "slot": "top"
+ },
+ "blusa-fofa-rosa": {
+  "id": "rand_0ZRV78AD1S",
+  "nome": "Blusa manga fofa rosa",
+  "preco": 2,
+  "col": "carioca",
+  "colecao": "Carioca",
+  "slot": "top"
+ },
+ "camiseta-tingida": {
+  "id": "rand_009F2UX7Q7",
+  "nome": "Camiseta tingida",
+  "preco": 2,
+  "col": "rua",
+  "colecao": "Rua",
+  "slot": "top"
+ },
+ "top-quadrado-jeans": {
+  "id": "rand_0GV5N1HBNA",
+  "nome": "Top quadrado jeans",
+  "preco": 2,
+  "col": "rua",
+  "colecao": "Rua",
+  "slot": "top"
+ },
+ "regata-solta-degrade": {
+  "id": "rand_064YZY8MB9",
+  "nome": "Regata solta degradê",
+  "preco": 2,
+  "col": "carioca",
+  "colecao": "Carioca",
+  "slot": "top"
+ },
+ "top-listras-finas": {
+  "id": "rand_088BEMTECK",
+  "nome": "Top de listras finas",
+  "preco": 2,
+  "col": "carioca",
+  "colecao": "Carioca",
+  "slot": "top"
+ },
+ "blusa-solta-hibisco": {
+  "id": "rand_0I3JWVNKOR",
+  "nome": "Blusa solta hibisco",
+  "preco": 3,
+  "col": "carioca",
+  "colecao": "Carioca",
+  "slot": "top"
+ },
+ "colete-camuflado": {
+  "id": "rand_0DCV7LDCQW",
+  "nome": "Colete camuflado",
+  "preco": 2,
+  "col": "rua",
+  "colecao": "Rua",
+  "slot": "top"
+ },
+ "top-gola-alta-prata": {
+  "id": "rand_0OMTNVZRXS",
+  "nome": "Top gola alta prata",
+  "preco": 4,
+  "col": "atelie-livre",
+  "colecao": "Ateliê Livre",
+  "slot": "top"
+ },
+ "regata-nh-branca": {
+  "id": "rand_0T071CSSTD",
+  "nome": "Regata NH branca",
+  "preco": 2,
+  "col": "rua",
+  "colecao": "Rua",
+  "slot": "top"
+ },
+ "blusa-um-ombro-vinho": {
+  "id": "rand_0UO396SQIC",
+  "nome": "Blusa de uma manga vinho",
+  "preco": 3,
+  "col": "atelie-livre",
+  "colecao": "Ateliê Livre",
+  "slot": "top"
+ },
+ "calca-curta-folhagem": {
+  "id": "rand_0HW1XDQZ81",
+  "nome": "Calça curta folhagem",
+  "preco": 3,
+  "col": "carioca",
+  "colecao": "Carioca",
+  "slot": "bottom"
+ },
+ "calca-curta-vinho": {
+  "id": "rand_0RHN7VGVTI",
+  "nome": "Calça curta vinho",
+  "preco": 2,
+  "col": "cidade",
+  "colecao": "Cidade",
+  "slot": "bottom"
+ },
+ "bermuda-ciclista-nh": {
+  "id": "rand_0S7BU5E9OT",
+  "nome": "Bermuda ciclista com faixa",
+  "preco": 2,
+  "col": "rua",
+  "colecao": "Rua",
+  "slot": "bottom"
+ },
+ "short-rodado-vichy": {
+  "id": "rand_09XAZHG0FO",
+  "nome": "Short rodado vichy",
+  "preco": 2,
+  "col": "carioca",
+  "colecao": "Carioca",
+  "slot": "bottom"
+ },
+ "bermuda-larga-listras": {
+  "id": "rand_0YXH4DAQ4G",
+  "nome": "Bermuda larga de listras",
+  "preco": 2,
+  "col": "rua",
+  "colecao": "Rua",
+  "slot": "bottom"
+ },
+ "saia-rodada-florzinha": {
+  "id": "rand_0XQUL9KF10",
+  "nome": "Saia rodada florida",
+  "preco": 2,
+  "col": "cidade",
+  "colecao": "Cidade",
+  "slot": "bottom"
+ },
+ "saia-pontas-oliva": {
+  "id": "rand_0KBRJXNO94",
+  "nome": "Saia de pontas oliva",
+  "preco": 3,
+  "col": "atelie-livre",
+  "colecao": "Ateliê Livre",
+  "slot": "bottom"
+ },
+ "saia-curta-recortes": {
+  "id": "rand_0PEUK2O9SL",
+  "nome": "Saia curta de recortes",
+  "preco": 2,
+  "col": "rua",
+  "colecao": "Rua",
+  "slot": "bottom"
+ },
+ "saia-midi-chamas": {
+  "id": "rand_0VM034LQHD",
+  "nome": "Saia midi chamas",
+  "preco": 3,
+  "col": "atelie-livre",
+  "colecao": "Ateliê Livre",
+  "slot": "bottom"
+ },
+ "saia-fenda-hibisco": {
+  "id": "rand_04IZ9D2TDR",
+  "nome": "Saia com fenda hibisco",
+  "preco": 2,
+  "col": "carioca",
+  "colecao": "Carioca",
+  "slot": "bottom"
+ },
+ "saia-reta-jeans": {
+  "id": "rand_0GR5JVJM1A",
+  "nome": "Saia reta jeans",
+  "preco": 3,
+  "col": "rua",
+  "colecao": "Rua",
+  "slot": "bottom"
+ },
+ "saia-justa-noite": {
+  "id": "rand_08FVRJHYW1",
+  "nome": "Saia justa noite",
+  "preco": 2,
+  "col": "atelie-livre",
+  "colecao": "Ateliê Livre",
+  "slot": "bottom"
+ },
+ "saia-linho-areia": {
+  "id": "rand_07NCQBD9U7",
+  "nome": "Saia de linho areia",
+  "preco": 2,
+  "col": "cidade",
+  "colecao": "Cidade",
+  "slot": "bottom"
+ },
+ "saia-midi-listrada": {
+  "id": "rand_10F26UO0D0",
+  "nome": "Saia midi listrada",
+  "preco": 2,
+  "col": "carioca",
+  "colecao": "Carioca",
+  "slot": "bottom"
+ },
+ "saia-curta-couro-vinho": {
+  "id": "rand_09G0GF4SV1",
+  "nome": "Saia curta couro vinho",
+  "preco": 3,
+  "col": "rua",
+  "colecao": "Rua",
+  "slot": "bottom"
+ },
+ "saia-babado-xadrez": {
+  "id": "rand_0ATB769JOR",
+  "nome": "Saia xadrez com babado",
+  "preco": 3,
+  "col": "cidade",
+  "colecao": "Cidade",
+  "slot": "bottom"
+ },
+ "saia-gomos-lilas": {
+  "id": "rand_022JCPBWO6",
+  "nome": "Saia de gomos lilás",
+  "preco": 2,
+  "col": "carioca",
+  "colecao": "Carioca",
+  "slot": "bottom"
+ },
+ "saia-pontas-dourada": {
+  "id": "rand_01QWX6A72G",
+  "nome": "Saia de pontas dourada",
+  "preco": 4,
+  "col": "atelie-livre",
+  "colecao": "Ateliê Livre",
+  "slot": "bottom"
+ }
+}

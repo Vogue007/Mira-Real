@@ -1,0 +1,5 @@
+// O avatar em uso da própria pessoa, para a City e o Club. Os modelos ficam num depósito privado: só a sessão da conta baixa.
+/** Baixa um modelo ("<pedido>/<versão>.glb") e devolve um endereço local para porAvatar(). */
+export async function baixaAvatar(W, caminho) { const C = window.NH_CONFIG, t = await W.token(), r = await fetch(`${C.supabaseUrl}/storage/v1/object/authenticated/avatar-modelos/${caminho}`, { headers: { apikey: C.supabaseAnonKey, authorization: 'Bearer ' + t } }); if (!r.ok) throw Error('Não consegui carregar o modelo.'); return URL.createObjectURL(await r.blob()); }
+/** Devolve null (avatar padrão) ou { item, variant, body, files }. Para vestir: porAvatar(corpo, await baixaAvatar(W, files[variant + '.glb'])); de longe, files[variant + '.longe.glb']. */
+export async function meuAvatar(W) { const h = await W.aff('avatar_home'), i = h.wear && h.items.find(x => x.id === h.wear.item); return i ? { item: i.id, variant: h.wear.variant, body: i.body, files: i.files } : null; }

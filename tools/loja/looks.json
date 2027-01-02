@@ -1,0 +1,171 @@
+{
+ "orla-dourada": {
+  "nome": "Orla Dourada",
+  "itens": [
+   "jaqueta-grafite-nh",
+   "calca-cargo-preta",
+   "tenis-dourado"
+  ]
+ },
+ "pista-rubra": {
+  "nome": "Pista Rubra",
+  "itens": [
+   "jaqueta-corrida-vermelha",
+   "calca-de-pista",
+   "tenis-vermelho"
+  ]
+ },
+ "brisa-da-baia": {
+  "nome": "Brisa da Baía",
+  "itens": [
+   "camisa-linho-branca",
+   "bermuda-verde",
+   "tenis-nautico"
+  ]
+ },
+ "passeio-no-calcadao": {
+  "nome": "Passeio no Calçadão",
+  "itens": [
+   "camiseta-calcadao",
+   "bermuda-areia-vivo",
+   "tenis-nautico"
+  ]
+ },
+ "rua-nh": {
+  "nome": "Rua NH",
+  "itens": [
+   "camiseta-nh-chumbo",
+   "calca-jogger-camuflada",
+   "tenis-dourado"
+  ]
+ },
+ "jardim-botanico": {
+  "nome": "Jardim Botânico",
+  "itens": [
+   "blusa-manga-asa-folhagem",
+   "calca-alfaiataria-risca",
+   "tenis-nautico"
+  ]
+ },
+ "centro-xadrez": {
+  "nome": "Centro Xadrez",
+  "itens": [
+   "camisa-solta-xadrez",
+   "saia-lapis-fenda",
+   "tenis-vermelho"
+  ]
+ },
+ "neon-nh": {
+  "nome": "Neon NH",
+  "itens": [
+   "jaqueta-neon-nh",
+   "calca-neon-nh",
+   "tenis-branco"
+  ]
+ },
+ "agasalho-noite": {
+  "nome": "Agasalho Noite",
+  "itens": [
+   "jaqueta-agasalho-preta",
+   "calca-agasalho-preta",
+   "tenis-branco"
+  ]
+ },
+ "caveira-limao": {
+  "nome": "Caveira Limão",
+  "itens": [
+   "moletom-caveira-limao",
+   "calca-couro-preta",
+   "tenis-limao"
+  ]
+ },
+ "noite-rubi": {
+  "nome": "Noite Rubi",
+  "itens": [
+   "vestido-frente-unica-rubi",
+   "scarpin-preto"
+  ]
+ },
+ "verao-hibisco": {
+  "nome": "Verão Hibisco",
+  "itens": [
+   "vestido-frente-unica-hibisco",
+   "rasteirinha-caramelo"
+  ]
+ },
+ "festa-dourada": {
+  "nome": "Festa Dourada",
+  "itens": [
+   "vestido-festa-dourado",
+   "sandalia-salto-dourada"
+  ]
+ },
+ "jardim-em-flor": {
+  "nome": "Jardim em Flor",
+  "itens": [
+   "vestido-coracao-florido",
+   "sandalia-plataforma-rosa"
+  ]
+ },
+ "bolinhas-retro": {
+  "nome": "Bolinhas Retrô",
+  "itens": [
+   "vestido-coracao-bolinhas",
+   "scarpin-vermelho"
+  ]
+ },
+ "gala-esmeralda": {
+  "nome": "Gala Esmeralda",
+  "itens": [
+   "vestido-sereia-esmeralda",
+   "sandalia-salto-dourada"
+  ]
+ },
+ "corselet-e-couro": {
+  "nome": "Corselet e Couro",
+  "itens": [
+   "corselet-preto",
+   "calca-couro-preta",
+   "scarpin-preto"
+  ]
+ },
+ "petroleo-a-noite": {
+  "nome": "Petróleo à Noite",
+  "itens": [
+   "top-frente-unica-petroleo",
+   "saia-justa-noite",
+   "sandalia-salto-preta"
+  ]
+ },
+ "fim-de-semana": {
+  "nome": "Fim de Semana",
+  "itens": [
+   "camiseta-decote-v-listrada",
+   "calca-reta-jeans",
+   "sapatilha-preta"
+  ]
+ },
+ "tarde-coral": {
+  "nome": "Tarde Coral",
+  "itens": [
+   "blusa-ombro-a-ombro-coral",
+   "saia-linho-areia",
+   "scarpin-nude"
+  ]
+ },
+ "cidade-a-noite": {
+  "nome": "Cidade à Noite",
+  "itens": [
+   "body-decote-v-preto",
+   "saia-midi-chamas",
+   "bota-longa-preta"
+  ]
+ },
+ "boho-branco": {
+  "nome": "Boho Branco",
+  "itens": [
+   "vestido-camadas-branco",
+   "bota-curta-caramelo"
+  ]
+ }
+}
