@@ -1501,7 +1501,7 @@ function startQuickArena(){readName();solo=true;isHost=false;me.id='solo';const 
 const quickModeDlg=$('quickModeDlg'),qmOpts=[...quickModeDlg.querySelectorAll('.qmOpt')];
 let qmSel='';try{qmSel=localStorage.getItem('nh_mode')||''}catch(e){}
 const QM_T={qmCamera:[['Câmera','do celular'],['Phone','camera'],['Cámara','del celular']],qmReal:[['Desafio','com NC'],['NC','challenge'],['Desafío','con NC']],qmPublic:[['Treino','online'],['Online','training'],['Entrenamiento','online']],qmFilas:[['Arena','pública'],['Public','arena'],['Arena','pública']],qmRefer:[['Indique','e ganhe'],['Refer','and earn'],['Invita','y gana']],cmFriends:[['Jogar com','amigos'],['Play with','friends'],['Juega con','amigos']],cmTrain:[['Treino','de mira'],['Aim','training'],['Práctica','de puntería']]};
-function qmTitles(){for(const b of document.querySelectorAll('[data-q]')){const t=QM_T[b.dataset.q],[x,y]=t[['pt','en','es'].indexOf(window.NHI18N?.lang)]||t[0],c=document.createElement('span');c.textContent=y;b.replaceChildren(x+' ',c)}}
+function qmTitles(){for(const b of document.querySelectorAll('#quickModeDlg [data-q],#camDlg [data-q]')){const t=QM_T[b.dataset.q];if(!t)continue;const [x,y]=t[['pt','en','es'].indexOf(window.NHI18N?.lang)]||t[0],c=document.createElement('span');c.textContent=y;b.replaceChildren(x+' ',c)}}
 addEventListener('nhlang',qmTitles);
 /* Mapa do treino: a mesma escolha da tela do Treino Online (nh_mapa em public-arena.js). Aqui só troca o cenário; quem diz quais mapas existem é o servidor, ao entrar. */
 const QM_MAPS=[['vale','Vale Verde','Mata, ruínas e riacho'],['morro','Morro do Sol','Vielas, lajes e ladeiras'],['industrial','Área Industrial','Galpões, contêineres e tanques']];
