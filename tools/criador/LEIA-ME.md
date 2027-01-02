@@ -75,4 +75,7 @@ Decidido pelo dono em 02/01/2027: NH Store e lojas no site oficial, com NC de ve
 1. Cópia do banco. Ensaio de cada arquivo com `rollback` no lugar do `commit`, depois a instalação, nesta ordem: `20270101220000_nh_store`, `20270102000000_nh_avatar` (fica desligado; as lojas usam a função da prova de idade), `20270104000000_nh_criador`. City e consumo do Club ficam de fora. Tudo nasce desligado.
 2. Página (`loja` e `criador` em `config.js`, `city` falso, sem `avatar`) e cache novo no `sw.js`.
 3. Ligar a loja e as vendas, conferir `aff_audit()`, `store_audit()` e `criador_confere()` vazios.
-4. Programa da fila no servidor (`servidor/Dockerfile`), com a chave do Meshy nos segredos e um teto baixo em `total_day`. Só depois ligar o ateliê (`on_`), com uma criação de verdade conferida.
+4. Programa da fila no servidor. Ele não usa a chave mestra do banco: instale `20270105000000_nh_criador_fila.sql`, crie a conta técnica com `servidor/conta.sql` (só o hash da senha) e guarde `FILA_EMAIL`, `FILA_SENHA`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `CRIADOR_MESHY=sim` e `MESHY_API_KEY` num arquivo com permissão 600 fora do repositório. Essa conta só alcança a fila das roupas e os dois depósitos de arquivos.
+5. Uma criação de verdade com `servidor/ensaio.mjs` (20 créditos). Só depois ligar o ateliê (`on_`), com teto baixo em `total_day`.
+
+Para desfazer o banco, rode `desfazer_nh_criador_fila.sql` antes de `desfazer_nh_criador.sql`.
