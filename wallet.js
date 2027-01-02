@@ -100,7 +100,7 @@ W.verify = async (email, token) => {
 };
 W.logout = async () => { await sb.auth.signOut(); };
 W.daily = async () => { W.info = await rpc('claim_daily'); emit(); return W.info; };
-W.history = () => rpc('history', { p_limit: 30 });
+W.history = () => rpc('history', { p_limit: 100 });
 W.buy = async (item, key, room) => { const r = await rpc('buy_item', { p_item: item, p_key: key, p_room: room || null }); if (W.info) { W.info.balance = r.balance; if (r.promo != null) W.info.promo = r.promo; } emit(); return r; };
 W.prices = async () => { const { data } = await sb.from('items').select('code,name,price').eq('active', true); return Object.fromEntries((data || []).map(i => [i.code, Number(i.price)])); };
 const after = async p => { const r = await p; W.refresh(); return r; };
