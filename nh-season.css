@@ -171,3 +171,7 @@
   .tmLoad{grid-template-columns:1fr;grid-template-rows:auto 200px 200px;}.tmLoad i:last-child{display:none}#tmDlg .cds{gap:10px}
 }
 @media (prefers-reduced-motion:reduce){.tmHolo .in,.tmHolo .pic{transform:none!important}.tmM .pic{transform:scale(1.04)!important}#prog .ptabs button::after,.tmHolo .foil{transition:none}}
+
+.nh #nhToast.sr{opacity:0}
+/* moedas mágicas (coin-magic.js): por cima de tudo, sem fundo e sem segurar toques */
+#coinMagic{position:fixed;inset:0;z-index:89;width:100vw;height:100vh;height:100dvh;pointer-events:none}
