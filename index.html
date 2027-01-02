@@ -562,7 +562,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 <link rel="stylesheet" href="nh-screens.css?v=14">
 <link rel="stylesheet" href="nh-modes.css?v=1">
 <link rel="stylesheet" href="nh-game.css?v=8">
-<link rel="stylesheet" href="nh-hud.css?v=5">
+<link rel="stylesheet" href="nh-hud.css?v=6">
 <link rel="stylesheet" href="nh-wallet.css?v=2">
 <link rel="stylesheet" href="nh-fit.css?v=8">
 <link rel="stylesheet" href="nh-season.css?v=2">
@@ -865,9 +865,10 @@ label{font-weight:600;color:var(--dim);font-size:14px}
   <button class="ctl" id="bFire" aria-label="Atirar"><span class="cx">FOGO</span></button>
   <button class="ctl" id="bJump" aria-label="Pular"><span class="cx">PULAR</span></button>
   <button class="ctl" id="bStance" aria-label="Abaixar, deitar ou levantar"><span class="cx">ABAIXAR</span></button>
+  <button class="ctl" id="bView" aria-label="Trocar visão"><span class="cx">VISÃO</span></button>
   <button class="ctl" id="bShop" aria-label="Loja"><span class="cx">LOJA</span></button>
   <div id="shop"><button id="buyMag">+1 carregador <b id="buyMagP"></b></button><button id="buyNade">+1 granada <b id="buyNadeP"></b></button></div>
-  <div id="pausem"><div class="card"><h2>Pausado</h2><p class="sub">A partida continua para os outros.</p><button class="main" id="bResume">Voltar</button><button id="bClipTgl" type="button">Gravar clipe: ligado</button><button id="nhFeedbackPause" type="button" aria-haspopup="dialog" aria-controls="nhFeedbackDialog">Áudio e vibração</button><button id="nhControlsPause" type="button" aria-haspopup="dialog" aria-controls="nhControlsDialog">Personalizar controles</button><button id="nhSensitivityPause" type="button" aria-haspopup="dialog" aria-controls="nhSensitivityDialog">Sensibilidade da mira</button><button id="bQuit">Sair da partida</button></div></div>
+  <div id="pausem"><div class="card"><h2>Pausado</h2><p class="sub">A partida continua para os outros.</p><button class="main" id="bResume">Voltar</button><button id="bViewTgl" type="button">Visão: primeira pessoa</button><button id="bClipTgl" type="button">Gravar clipe: ligado</button><button id="nhFeedbackPause" type="button" aria-haspopup="dialog" aria-controls="nhFeedbackDialog">Áudio e vibração</button><button id="nhControlsPause" type="button" aria-haspopup="dialog" aria-controls="nhControlsDialog">Personalizar controles</button><button id="nhSensitivityPause" type="button" aria-haspopup="dialog" aria-controls="nhSensitivityDialog">Sensibilidade da mira</button><button id="bQuit">Sair da partida</button></div></div>
   <div id="loading"><span id="loadTxt">Carregando…</span><span class="sub" id="loadSub"></span><p id="loadTip" class="notr" hidden><b></b><span></span></p><button id="trainingExit" type="button" style="display:none">Voltar ao menu</button></div>
 </section>
 
@@ -909,7 +910,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
   </div>
 </section>
 
-<script src="i18n.js?v=fit48"></script>
+<script src="i18n.js?v=fit49"></script>
 <script src="tutorials.js?v=1"></script>
 <script src="ar-calibration.js"></script>
 <script src="holo.js?v=2"></script>
@@ -919,7 +920,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 <script src="coin-magic.js?v=1"></script>
 <script src="clip.js?v=4"></script>
 <script src="config.js"></script>
-<script src="nh-hud.js?v=4"></script>
+<script src="nh-hud.js?v=5"></script>
 <script src="countries.js"></script>
 <script src="assets/vendor/qrcode.js"></script>
 <script src="nh-wallet.js?v=1"></script>
@@ -1628,13 +1629,13 @@ async function startGame(){
   $('loading').style.display='flex';delete $('loading').dataset.fail;hideTips();
   if(arena){ // Arena 3D: sem câmera e sem detector de pessoas
     $('loadTxt').textContent='Carregando a arena…';$('loadSub').textContent='Na primeira vez pode levar alguns segundos.';
-    import('./loading-tips.js?v=1').then(m=>{TIPS=m;if(running&&generation===gameGeneration&&$('loading').style.display!=='none'&&!$('loading').dataset.fail)m.start({run:!pubLink||pubLink.canRun,slide:!pubLink||pubLink.canSlide,nade:!pubLink||pubLink.canNade!==false,...pubLink?.tips})}).catch(()=>{});
-    try{await load3D();if(!running||generation!==gameGeneration)return;if(solo)requireTrainingArsenal();import('./sound3d.js?v=1').then(m=>{m.load();if(audio(true)&&fxBus)m.prepare(ac,fxBus)}).catch(e=>console.warn('som 3D',e));await import('./arena.js?v=40');if(pubLink)await pubLink.prepare();else if(!solo){RM=await roomMaps();if(!running||generation!==gameGeneration)return;await RM.prepare(okMap(room.map),k=>{$('loadSub').textContent=Math.round(k*100)+'%'})}if(!running||generation!==gameGeneration)return;
+    import('./loading-tips.js?v=2').then(m=>{TIPS=m;if(running&&generation===gameGeneration&&$('loading').style.display!=='none'&&!$('loading').dataset.fail)m.start({run:!pubLink||pubLink.canRun,slide:!pubLink||pubLink.canSlide,nade:!pubLink||pubLink.canNade!==false,...pubLink?.tips})}).catch(()=>{});
+    try{await load3D();if(!running||generation!==gameGeneration)return;if(solo)requireTrainingArsenal();import('./sound3d.js?v=1').then(m=>{m.load();if(audio(true)&&fxBus)m.prepare(ac,fxBus)}).catch(e=>console.warn('som 3D',e));await import('./arena.js?v=41');if(pubLink)await pubLink.prepare();else if(!solo){RM=await roomMaps();if(!running||generation!==gameGeneration)return;await RM.prepare(okMap(room.map),k=>{$('loadSub').textContent=Math.round(k*100)+'%'})}if(!running||generation!==gameGeneration)return;
       await ARENA.start({me,link:pubLink,field:!solo&&!pubLink?RM.hooks(()=>room,me.id):null,room:()=>room,solo,pub:m=>net&&net.pub('s',m),isFoe:id=>{const a=room.players.find(p=>p.id===me.id),b=room.players.find(p=>p.id===id);return solo||!a||!b||a.team!==b.team},
         isAlive:id=>id===me.id?myAlive():!!(room.players.find(p=>p.id===id)||{}).alive,zoom,aiming:()=>aiming,wp:()=>wp,setWp:setWeapon,sensitivity:()=>nhArenaSensitivity(aiming,WEAPONS[wp].zoom),
-        botAcc:room.botAcc||1,setFiring:on=>{firing=on;fireHeld=false;if(on)tryFire()},setAim:on=>{if(on!==aiming)setAim(on)},sound:sndAt,groan:groanAt,touchLoot,botHit});if(pubLink&&pubLink.ready)await pubLink.ready()}
+        botAcc:room.botAcc||1,setFiring:on=>{firing=on;fireHeld=false;if(on)tryFire()},setAim:on=>{if(on!==aiming)setAim(on)},sound:sndAt,groan:groanAt,touchLoot,botHit,changeView});if(pubLink&&pubLink.ready)await pubLink.ready()}
     catch(e){if(!running||generation!==gameGeneration)return;console.warn(e);$('loading').dataset.fail=1;hideTips();if(solo||pubLink)$('trainingExit').style.display='';$('loadTxt').textContent='Não consegui abrir a arena 3D.';$('loadSub').textContent='Verifique a internet e tente de novo.';return}
-    if(!running||generation!==gameGeneration){if(!running)ARENA.stop();return}trainingLoading=false; // acabou enquanto o mapa ainda abria
+    if(!running||generation!==gameGeneration){if(!running)ARENA.stop();return}trainingLoading=false;drawView(); // acabou enquanto o mapa ainda abria
     if(!solo&&!pubLink)RM.begin(room,Date.now()-hostSkew-room.startAt,{id:me.id,host:isHost,send:sendHost,all:broadcast});
     nhSyncAmbience();$('loading').style.display='none';hideTips();
     if(solo&&room.quick){feed('Desafio: derrube '+room.quick.goal+' robôs');setTimeout(()=>running&&solo&&feed('Ande com o dedo esquerdo, mire com o direito'),2500)}
@@ -1770,7 +1771,10 @@ function setWeapon(k){if(!WEAPONS[k]||k===wp&&running)return;wp=k;try{localStora
   if(running){drawVM();equipSnd()}
   nhReloadToken++;reloading=false;$('bReload').classList.remove('on');lastShot=performance.now()-WEAPONS[k].rate+400; // 0,4 s para sacar
   if(aiming)setAim(true);drawWbar();drawAmmo();drawPick();if(running)status(WEAPONS[k].name,700)}
-function setAim(on){aiming=on;const v=$('vm');v.classList.toggle('ads',on&&wp!=='sniper');v.classList.toggle('hide',on&&wp==='sniper');$('bAim').classList.toggle('on',on);video.style.transform=on?`scale(${zoom()})`:'';$('scope').classList.toggle('on',on&&wp==='sniper');$('cross').style.display=on?'none':''} // mirando: some a mira branca do centro (volta ao tirar a mira)
+/* Primeira ou terceira pessoa na Arena 3D: botão na partida, menu de pausa ou tecla V. Quem guarda a escolha é o arena.js */
+function drawView(){const t=!!window.ARENA?.third,b=$('bViewTgl');$('bView').dataset.v=t?3:1;b.hidden=!isArena();b.textContent='Visão: '+(t?'terceira':'primeira')+' pessoa'}
+function changeView(){if(!running||trainingLoading||!window.ARENA?.on)return;const t=ARENA.setView(!ARENA.third);drawView();setAim(aiming);status(t?'Terceira pessoa':'Primeira pessoa',900)}
+function setAim(on){aiming=on;const v=$('vm');v.classList.toggle('ads',on&&wp!=='sniper');v.classList.toggle('hide',on&&wp==='sniper');$('bAim').classList.toggle('on',on);video.style.transform=on?`scale(${zoom()})`:'';$('scope').classList.toggle('on',on&&wp==='sniper');$('cross').style.display=on&&!(wp!=='sniper'&&window.ARENA?.on&&ARENA.third)?'none':''} // mirando: some a mira branca do centro (volta ao tirar a mira)
 /* granada: voa até a mira e explode; atinge quem estiver perto do centro da tela */
 function throwNade(){
   if(trainingLoading)return;
@@ -1940,7 +1944,7 @@ $('trainingExit').onclick=leave;
 $('vm3').addEventListener('webglcontextlost',()=>{if(solo&&running)trainingFailure();else if(pubLink&&running)pubLink.lost()});
 let vm3Loading=null;
 function load3D(){if(window.VM3?.ready)return Promise.resolve();if(vm3Loading)return vm3Loading;
-  vm3Loading=import('./vm3d.js?v=21').then(()=>{try{VM3.setSkin(localStorage.getItem('nh_skin')||null)}catch(e){}return window.VM3.start($('vm3'))}).then(()=>{$('vm').style.visibility='hidden';window.VM3.setWeapon(wp);VM3.setArms(armsCfg());flushBoxes()})
+  vm3Loading=import('./vm3d.js?v=22').then(()=>{try{VM3.setSkin(localStorage.getItem('nh_skin')||null)}catch(e){}return window.VM3.start($('vm3'))}).then(()=>{$('vm').style.visibility='hidden';window.VM3.setWeapon(wp);VM3.setArms(armsCfg());flushBoxes()})
   .catch(e=>{console.warn('3D indisponível',e);vm3Loading=null;throw e});return vm3Loading}
 function askSensors(){try{const a=[window.DeviceOrientationEvent,window.DeviceMotionEvent];for(const E of a)if(E&&E.requestPermission)E.requestPermission().catch(()=>{})}catch(e){}}
 ['bCreate','bJoin','bSolo','bArena'].forEach(id=>$(id).addEventListener('click',askSensors));
@@ -2259,11 +2263,12 @@ const NH_CTL_ITEMS={
   bHeal:{label:'Recarregar vida',short:'VIDA',size:60,anchor:['right',190,'bottom',150],land:{anchor:['right',168,'bottom',135]}},
   bTalk:{label:'Falar',short:'FALAR',size:64,anchor:['left',26,'bottom',128],arena:{size:56,anchor:['left',14,'top',64]},land:{size:52,anchor:['left',32,'top',52]}},
   bJump:{label:'Pular',short:'PULAR',size:60,anchor:['right',34,'bottom',228],land:{size:57,anchor:['right',34,'bottom',206]}},
-  bStance:{label:'Abaixar',short:'ABAIXAR',size:66,anchor:['right',222,'bottom',40],land:{size:60,anchor:['right',199,'bottom',39]}}
+  bStance:{label:'Abaixar',short:'ABAIXAR',size:66,anchor:['right',222,'bottom',40],land:{size:60,anchor:['right',199,'bottom',39]}},
+  bView:{label:'Trocar visão',short:'VISÃO',size:48,anchor:['right',110,'bottom',236],land:{size:46,anchor:['right',106,'bottom',206]}}
 };
 const NH_CTL_SLOTS=['arena-landscape','arena-portrait','camera-landscape','camera-portrait'];
 const NH_CTL_DEFAULT={size:100,opacity:100,x:null,y:null};
-function nhCtlIds(mode){return Object.keys(NH_CTL_ITEMS).filter(id=>mode==='arena'||(id!=='bJump'&&id!=='bStance'&&id!=='bHeal'))}
+function nhCtlIds(mode){return Object.keys(NH_CTL_ITEMS).filter(id=>mode==='arena'||(id!=='bJump'&&id!=='bStance'&&id!=='bHeal'&&id!=='bView'))}
 function nhCtlClamp(n,min,max){return Math.max(min,Math.min(max,n))}
 function nhCtlNormalize(value){
   const out={};if(!value||typeof value!=='object')return out;
@@ -2408,7 +2413,8 @@ $('bNade').addEventListener('pointerdown',e=>{e.preventDefault();audio();throwNa
 $('bAim').addEventListener('pointerdown',e=>{e.preventDefault();setAim(!aiming)});
 $('bReload').addEventListener('pointerdown',e=>{e.preventDefault();reload()});
 $('bTalk').addEventListener('pointerdown',e=>{e.preventDefault();talk(true)});['pointerup','pointercancel','pointerleave'].forEach(x=>$('bTalk').addEventListener(x,()=>talk(false)));
-$('bPause').onclick=()=>$('pausem').classList.add('on');
+$('bView').addEventListener('pointerdown',e=>{e.preventDefault();changeView()});$('bViewTgl').onclick=changeView;
+$('bPause').onclick=()=>{drawView();$('pausem').classList.add('on')};
 $('bResume').onclick=()=>$('pausem').classList.remove('on');
 $('bQuit').onclick=leave;
 addEventListener('keydown',e=>{if(!running||trainingLoading||document.querySelector('dialog[open]')||e.ctrlKey||e.altKey||e.metaKey||$('pausem').classList.contains('on')||e.target.closest?.('input,textarea,select'))return;if(e.code==='Space'&&!e.repeat&&!(window.ARENA&&ARENA.on)){firing=true;fireHeld=false;tryFire()}const c=e.key.toLowerCase();if(c==='r')reload();if(c==='a'&&!(window.ARENA&&ARENA.on))setAim(!aiming);if(c==='g')throwNade();

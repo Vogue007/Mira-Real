@@ -21,6 +21,7 @@ window.NHUD = (() => {
     aim: [0, 0, 84, 84, 'M42 8.4a33.6 33.6 0 1 1 0 67.2a33.6 33.6 0 1 1 0-67.2zM42 12a30 30 0 1 0 0 60a30 30 0 1 0 0-60zM40 0h4v8.5h-4zM40 11.9h4v15.7h-4zM40 75.5h4v8.5h-4zM40 56.4h4v15.7h-4zM0 40h8.5v4H0zM11.9 40h15.7v4H11.9zM75.5 40h8.5v4h-8.5zM56.4 40h15.7v4H56.4z'],
     prone: [0, 0, 84, 34, 'M60 6a7 7 0 1 1 0 14a7 7 0 1 1 0-14zM2 26l20-6l24-2l8 5l14-1l-1 5l-15 2l-9-3l-18 4l-21 3zM62 21h22v3H62z'],
     slide: [0, 0, 84, 50, 'M22 4a7.5 7.5 0 1 1 0 15a7.5 7.5 0 1 1 0-15zM12 22l12-2l11 9l17 0l18-9l4 5l-19 12l-22 1l-16-5l-9 4zM40 14h18v3H40zM46 6h22v3H46zM4 43h76v3H4z'],
+    view: [0, 0, 60, 48, 'M14 2a7 7 0 1 1 0 14a7 7 0 1 1 0-14zM6 19h16a5 5 0 0 1 5 5v13h-5v11H6V37H1V24a5 5 0 0 1 5-5zM33 19h15v5l10-6v22l-10-6v5H33z'],
     talk: [0, 0, 44, 60, 'M22 0a10 10 0 0 1 10 10v18a10 10 0 0 1-20 0V10A10 10 0 0 1 22 0zM4 24h4v5a14 14 0 0 0 28 0v-5h4v5a18 18 0 0 1-16 18v7h9v4H11v-4h9v-7A18 18 0 0 1 4 29z'],
     shop: [0, 0, 60, 54, 'M0 0h11l3 9h46l-7 27H20l1 5h31v5H17L8 5H0zM22 47a4 4 0 1 1 0 8a4 4 0 1 1 0-8zM47 47a4 4 0 1 1 0 8a4 4 0 1 1 0-8z']
   };
@@ -36,7 +37,7 @@ window.NHUD = (() => {
     put('bFire', icon('bullet') + ring(arc(45, 198, 266) + arc(45, 18, 86), '<circle cx="50" cy="50" r="45"/>'));
     put('bJump', icon('jump') + ring(arc(44, 290, 318)));
     put('bStance', icon('stance', 'kneel') + icon('prone', 'prone') + icon('slide', 'slide'));
-    for (const [id, k] of [['bAim', 'aim'], ['bReload', 'reload'], ['bTalk', 'talk'], ['bShop', 'shop']]) put(id, icon(k));
+    for (const [id, k] of [['bAim', 'aim'], ['bReload', 'reload'], ['bTalk', 'talk'], ['bView', 'view'], ['bShop', 'shop']]) put(id, icon(k));
     $('ammow')?.insertAdjacentHTML('afterbegin', '<span id="wicon"></span>'); $('reserve')?.insertAdjacentHTML('beforebegin', icon('mag', 'magi'));
   }
   const text = (el, t) => { if (el && el.textContent !== t) el.textContent = t; };

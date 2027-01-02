@@ -3,6 +3,9 @@
 // Cada linha: [português, inglês, espanhol]. Começando com '=' só troca quando é o texto inteiro do elemento.
 (function () {
 const D = [
+// Primeira ou terceira pessoa (arena.js)
+["=Trocar visão", "Switch view", "Cambiar vista"], ["=VISÃO", "VIEW", "VISTA"], ["=Primeira pessoa", "First person", "Primera persona"], ["=Terceira pessoa", "Third person", "Tercera persona"],
+["=Visão: primeira pessoa", "View: first person", "Vista: primera persona"], ["=Visão: terceira pessoa", "View: third person", "Vista: tercera persona"],
 // Central de equipamento (nh-gear.js)
 ["=Central de", "Equipment", "Central de"], ["=Equipamento", "Center", "Equipo"], ["=Arsenal virtual", "Virtual arsenal", "Arsenal virtual"], ["=Tiro muito rápido", "Very fast fire", "Disparo muy rápido"],
 ["=Skin", "Skin", "Skin"], ["=Girar arma", "Spin weapon", "Girar arma"], ["=Parar giro", "Stop spinning", "Detener giro"], ["=Pausar caminhada", "Pause walk", "Pausar caminata"], ["=Continuar caminhada", "Resume walk", "Reanudar caminata"],

@@ -78,7 +78,7 @@
 #game.hd #hpfill{top:0;bottom:0;right:auto;height:100%!important;width:var(--nh-hp,100%);transition:width .2s,background .2s;border-radius:0;box-shadow:none}
 #game.hd #mag{display:none}
 /* na câmera não se pula, não se abaixa e não há kit de vida */
-#game:not(.arena) :is(#bJump,#bStance,#bHeal){display:none!important}
+#game:not(.arena) :is(#bJump,#bStance,#bHeal,#bView){display:none!important}
 #game.hd #hpbar::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(25% - 1.1*var(--u)),#161718 calc(25% - 1.1*var(--u)) 25%)}
 #game.hd #hpw[data-nh-damage]{--rim:#ff898d}#game.hd.healing #hpw{--rim:#7dffb6}
 
@@ -101,7 +101,7 @@
 #game.hd .ctl:not(#bPause)>*{grid-area:1/1}
 #game.hd .ctl:not(#bPause):active,#game.hd .ctl.on:not(#bPause){border-color:var(--yel);background:radial-gradient(circle at 50% 35%,#4b3b12f2,#1d1706f2)}
 #game.hd .hring{display:block;position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:var(--yel);stroke-width:3.4;pointer-events:none}#game.hd .hring circle{stroke:#ffffff24;stroke-width:1.2}
-#game.hd #bJump .hring{stroke-width:3}
+#game.hd #bJump .hring{stroke-width:3}#game.hd #bView[data-v="3"]{border-color:var(--yel)}#game.hd #bView[data-v="3"] .hi{color:var(--yel)}
 #game.hd #bFire .hi{transform:translate(calc(-.5*var(--u)),calc(.7*var(--u)))}
 #game.hd #bStance :is(.prone,.slide){display:none}#game.hd #bStance[data-st="3"] .kneel{display:none}#game.hd #bStance[data-st="3"] .slide{display:block}#game.hd #bStance[data-st="2"] .kneel{display:none}#game.hd #bStance[data-st="2"] .prone{display:block}
 #game.hd .ctl#bNade{background:#17181a url(assets/hud/granada.webp) center/calc(100% + 1px) no-repeat}
@@ -111,7 +111,7 @@
 #game.hd .ctl:is(#bNade,#bHeal)>b::before,#game.hd .ctl:is(#bNade,#bHeal)>b::after{content:"";position:absolute;z-index:-1;inset:0;clip-path:var(--p);background:#77787a}#game.hd .ctl:is(#bNade,#bHeal)>b::after{inset:calc(.8*var(--u));background:#17181a}
 #game.hd .ctl#bNade>b{color:#f5c21f}
 #game.hd #bReload{overflow:visible}#game.hd #bReload.on::after{left:22%;right:22%;bottom:9%;height:calc(2.4*var(--u));background:var(--yel)}
-#game.hd:not(.canheal) #bHeal,#game.hd.nonade #bNade,#game.hd.dead :is(#bHeal,#bJump,#bStance){display:none!important}
+#game.hd:not(.canheal) #bHeal,#game.hd.nonade #bNade,#game.hd.dead :is(#bHeal,#bJump,#bStance,#bView){display:none!important}
 #game.hd #bShop:not(.on){display:none}
 
 @media (orientation:landscape){
@@ -122,6 +122,7 @@
   #game.hd .ctl#bNade{right:calc(99*var(--u) + var(--R));bottom:calc(135*var(--u))}
   #game.hd .ctl#bHeal{right:calc(168*var(--u) + var(--R));bottom:calc(135*var(--u))}
   #game.hd .ctl#bJump{--d:57;right:calc(34*var(--u) + var(--R));bottom:calc(206*var(--u))}
+  #game.hd .ctl#bView{--d:46;right:calc(106*var(--u) + var(--R));bottom:calc(206*var(--u))}
   /* só nas salas entre amigos: falar e loja, no lugar do minimapa */
   #game.hd .ctl#bTalk{--d:52;left:calc(32*var(--u) + var(--L));top:calc(52*var(--u));bottom:auto;right:auto}
   #game.hd .ctl#bShop{--d:52;left:calc(94*var(--u) + var(--L));top:calc(52*var(--u));right:auto;bottom:auto}
@@ -141,7 +142,7 @@
   #game.hd:not(.arena) #pot.on{left:auto;right:12px;top:calc(max(10px,env(safe-area-inset-top)) + 152px);max-width:calc(100vw - 180px)}
   #game.hd #hpw{left:10px;bottom:10px;width:130px}#game.hd #ammow{left:auto;right:10px;bottom:10px;min-width:0;transform:none}#game.hd #ammow :is(#wicon,#wname){display:none}
   #game.hd .ctl#bFire{--d:92;right:26px;bottom:56px}#game.hd .ctl#bReload{right:134px;bottom:56px}#game.hd .ctl#bStance{right:206px;bottom:56px}
-  #game.hd .ctl#bAim{right:34px;bottom:160px}#game.hd .ctl#bNade{right:106px;bottom:160px}#game.hd .ctl#bHeal{right:178px;bottom:160px}#game.hd .ctl#bJump{right:34px;bottom:232px}
+  #game.hd .ctl#bAim{right:34px;bottom:160px}#game.hd .ctl#bNade{right:106px;bottom:160px}#game.hd .ctl#bHeal{right:178px;bottom:160px}#game.hd .ctl#bJump{right:34px;bottom:232px}#game.hd .ctl#bView{--d:48;right:110px;bottom:236px}
   #game.hd .ctl#bTalk{left:14px;top:110px;right:auto;bottom:auto}#game.hd .ctl#bShop{left:86px;top:110px;right:auto;bottom:auto}
 }
 #game.hd #ammotxt::after{transform:translateY(calc(-1*var(--u)))}

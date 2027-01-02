@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/meshopt_decoder.module.js';
 import { MAPS, MAP_KEYS, boxGeo } from './maps.js?v=14';
-import * as PEERPAINT from './peer-paint.js?v=1';
+import * as PEERPAINT from './peer-paint.js?v=2';
 import { prepare as prepareLight, detail } from './light-models.js?v=2';
 import { FX } from './combat-fx.js?v=1';
 import { HEAL } from './heal-fx.js?v=1';
@@ -494,7 +494,7 @@ function release() { input.joy = input.look = input.fireLook = null; input.keys 
 function onLock() { input.locked = document.pointerLockElement === pad; }
 // Fora da partida ou digitando num campo, a tecla é do campo.
 function onKey(e) { const d = e.type === 'keydown'; const k = e.code; if (d && (!on || document.querySelector('dialog[open]') || e.target.closest?.('input,textarea,select'))) return; if (/^(Key[WASDQE]|Arrow(Up|Down|Left|Right)|ShiftLeft)$/.test(k)) { input.keys[k] = d; e.preventDefault(); if (d && k !== 'ShiftLeft') grabOnWalk(e); }
-  if (on && d && !e.repeat) { if (k === 'Space') { jump(); e.preventDefault(); } if (k === 'KeyC') stance(); } }
+  if (on && d && !e.repeat) { if (k === 'Space') { jump(); e.preventDefault(); } if (k === 'KeyC') stance(); if (k === 'KeyV' && inPlay()) ctx.changeView?.(); } }
 // Jogando de fato: vivo e sem menu, pausa ou aviso por cima do jogo.
 function inPlay() { return on && ctx.isAlive(myId()) && !document.querySelector('dialog[open]') && document.elementFromPoint(innerWidth / 2, innerHeight / 2) === pad; }
 // Roda do mouse ou dois dedos no touchpad: próxima arma ou a anterior. O touchpad manda dezenas de eventos por gesto (e continua
@@ -762,10 +762,13 @@ function samplePeer(P, t) {
   return s[s.length - 1];
 }
 // Quem está inteiro atrás de pedra, parede ou tronco não precisa ser desenhado: confere umas 7 vezes por segundo, com folga nos lados.
+// Em terceira pessoa a câmera fica atrás e acima do jogador e veria por cima do muro: adversário que os olhos do personagem
+// não alcançam não aparece, para ninguém levar vantagem escolhendo essa visão.
+const ASIDE = [[0, 1.6], [0, .5], [1.1, 1.1], [-1.1, 1.1], [0, 2.1]], BEHIND = [[0, 1.6], [0, .9], [0, .25], [.6, 1.1], [-.6, 1.1], [0, 1.95]];
 function covered(P, id, S, dist) {
-  if (dist < 10 || !ctx.isAlive(id)) return P.cov = false; const now = performance.now(); if (now < (P.covT || 0)) return P.cov; P.covT = now + 120 + Math.random() * 60;
+  const near = view.now; if (dist < (near ? 2 : 10) || !ctx.isAlive(id)) return P.cov = false; const now = performance.now(); if (now < (P.covT || 0)) return P.cov; P.covT = now + (near ? 60 : 120 + Math.random() * 60);
   const o = [me.x, me.eye, me.z], sx = (S.z - me.z) / dist, sz = -(S.x - me.x) / dist, h = S.h || 0;
-  return P.cov = ![[0, 1.6], [0, .5], [1.1, 1.1], [-1.1, 1.1], [0, 2.1]].some(([k, y]) => { const d = [S.x + sx * k - o[0], h + y - o[1], S.z + sz * k - o[2]], L = Math.hypot(...d); return rayMap(o, d.map(v => v / L), L).t >= L - .6; });
+  return P.cov = !(near ? BEHIND : ASIDE).some(([k, y]) => { const d = [S.x + sx * k - o[0], h + y - o[1], S.z + sz * k - o[2]], L = Math.hypot(...d); return rayMap(o, d.map(v => v / L), L).t >= L - .6; });
 }
 // No relevo, a sombra e o anel acompanham a ladeira; quem está deitado também.
 const _up = new THREE.Vector3(0, 1, 0), _n = new THREE.Vector3(), _q1 = new THREE.Quaternion();
@@ -789,6 +792,7 @@ function stepPeers(dt) {
       const zoom = ctx.zoom() || 1, far = dist / zoom, n = P.det === 0 ? (far > 9 ? 1 : 0) : far < 7 ? 0 : P.det === 2 ? (far < 30 ? 1 : 2) : far > 34 ? 2 : 1;
       if (n !== P.det || A.gun !== P.detGun) { P.det = n; P.detGun = A.gun; detail(A.model, n); detail(A.gun, Math.max(1, n)); }
       P.lag = (P.lag || 0) + dt; if (ctx.isAlive(id) && (!A.root.visible || P.lag < (far > 45 ? .1 : far > 20 ? .045 : 0))) continue; }
+    else if (!(ctx.solo)) show(A, !(view.now && covered(P, id, S, dist)));
     const step = ctx.link ? Math.min(.2, P.lag) : dt; P.lag = 0; poseAvatar(A, ctx.isAlive(id) ? S.st | 0 : 0); A.up.rotation.x = S.q * .7; A.aimQ = S.q; if (!A.legs && !A.bones) A.gunAt.rotation.x = S.q; A.paint = PEERPAINT.of(P.name); setAvatarGun(A, WKEYS[S.w] || 'pistol');
     const alive = ctx.isAlive(id);
     if (!alive) { if (!charDie(A, step)) { P.fall = Math.min(1, P.fall + dt * 2.5); A.root.rotation.x = -P.fall * Math.PI / 2; } A.tag.visible = false; }
@@ -797,15 +801,16 @@ function stepPeers(dt) {
 }
 // Salto correndo, salto de obstáculo e deslize: saem da altura, da postura e do caminho que já chegam pela rede.
 function peerMove(P, A, S, px, pz, ph, dist, dt, alive) {
+  const say = P.self ? () => {} : ctx.sound; // os sons do próprio jogador já tocam no movimento dele
   const h = S.h || 0, vy = P.vy = (h - ph) / Math.max(dt, 1e-3), M = A.move; if (!alive) { A.move = null; P.air = 0; P.st3 = false; return; }
-  if ((S.st | 0) === 3) { if (!P.st3) { P.st3 = true; P.air = 0; startMove(A, 'slide', 1.18); if (dist < 16) ctx.sound('slide', .4 * (1 - dist / 16), [S.x, h + .3, S.z], 'pe' + P.key); } return; }
+  if ((S.st | 0) === 3) { if (!P.st3) { P.st3 = true; P.air = 0; startMove(A, 'slide', 1.18); if (dist < 16) say('slide', .4 * (1 - dist / 16), [S.x, h + .3, S.z], 'pe' + P.key); } return; }
   if (P.st3) { P.st3 = false; if (M?.clip === 'slide') A.move = null; }
   if (P.air) {
     P.air += dt; const gap = h - groundAt(S.x, S.z, h); P.low = gap < .05 && Math.abs(vy) < 1.5 ? (P.low || 0) + dt : 0;
-    if (P.low > (Math.abs(h - P.g0) < .4 ? .05 : .28) || P.air > 2) { P.air = 0; A.move = null; if (dist < 14) ctx.sound('queda', .5 * (1 - dist / 14), [S.x, h + .3, S.z], 'pe' + P.key); } return;
+    if (P.low > (Math.abs(h - P.g0) < .4 ? .05 : .28) || P.air > 2) { P.air = 0; A.move = null; if (dist < 14) say('queda', .5 * (1 - dist / 14), [S.x, h + .3, S.z], 'pe' + P.key); } return;
   }
   if (vy < 1.5 || dist > 70 || (S.st | 0) !== 0 || h - groundAt(S.x, S.z, h) < .12) return;
-  P.air = dt; P.low = 0; P.g0 = groundAt(S.x, S.z, h); if (dist < 14) ctx.sound('pulo', .5 * (1 - dist / 14), [S.x, h + .3, S.z], 'pe' + P.key); const dx = S.x - px, dz = S.z - pz; if (Math.hypot(dx, dz) / Math.max(dt, 1e-3) < 2.5) return; // salto parado: só a pose de sempre
+  P.air = dt; P.low = 0; P.g0 = groundAt(S.x, S.z, h); if (dist < 14) say('pulo', .5 * (1 - dist / 14), [S.x, h + .3, S.z], 'pe' + P.key); const dx = S.x - px, dz = S.z - pz; if (Math.hypot(dx, dz) / Math.max(dt, 1e-3) < 2.5) return; // salto parado: só a pose de sempre
   obstacle(S.x, h - .15, S.z, dx, dz) ? startMove(A, 'vault_obstacle', .85, .72) : startMove(A, 'run_jump', .72, .6);
 }
 // passos dos outros jogadores: mais baixos agachado e deitado, somem com a distância
@@ -827,7 +832,7 @@ function healAt(id) {
   if (id === myId()) return ctx.isAlive(id) ? { x: me.x, y: me.y, z: me.z, seen: true } : null;
   const P = peers.get(id); return P && P.cur && ctx.isAlive(id) ? { x: P.cur.x, y: P.cur.y || 0, z: P.cur.z, seen: P.A.root.visible } : null;
 }
-function heal(id, on2, ok) { if (!on) return; if (!on2) return HEAL.stop(id, ok); if (id === myId() || peers.has(id)) HEAL.start(fxRoot, id, id === myId()); }
+function heal(id, on2, ok) { if (!on) return; if (!on2) return HEAL.stop(id, ok); if (id === myId() || peers.has(id)) HEAL.start(fxRoot, id, id === myId() && !view.now); }
 function onRemoteNade(d) {
   const id = String(d.i || ''); if (id === myId() || !Array.isArray(d.o) || !Array.isArray(d.v)) return;
   addNade(d.o.map(Number), d.v.map(Number), Math.min(4000, +d.f || NADE_FUSE), null);
@@ -843,6 +848,51 @@ function stepLoot(dt) {
   for (const [id, r] of loots) { if (!V.animLoot(r, dt)) { scene.remove(r); loots.delete(id); continue; }
     if (r.userData.grab < 0 && ctx.isAlive(myId()) && Math.hypot(r.position.x - me.x, r.position.z - me.z) < 1.2) {
       const now = performance.now(); if (!lootAsk[id] || now - lootAsk[id] > 1500) { lootAsk[id] = now; ctx.touchLoot(id); } } }
+}
+
+// ================= Primeira ou terceira pessoa =================
+// A escolha fica guardada no aparelho. Em terceira pessoa a câmera vai para trás do ombro direito; a mira continua no centro da tela
+// e o tiro continua saindo dos olhos do personagem, que é o que o servidor confere.
+const SHOULDER = { side: .5, up: .14, back: 2.3, aim: 1.45, gap: .2 }, view = { third: false, now: false, back: 0, side: 0, from: null, stop: null };
+try { view.third = localStorage.getItem('nh_view') === '3'; } catch (_) {}
+let self = null; // o próprio personagem, só para a tela deste jogador
+function setView(third) { view.third = !!third; view.back = 0; try { localStorage.setItem('nh_view', third ? '3' : '1'); } catch (_) {} if (on && third) PEERPAINT.own(); return view.third; }
+const lookDir = (yaw, pitch) => [-Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), -Math.cos(yaw) * Math.cos(pitch)];
+// Direção do tiro. Em terceira pessoa: acha o que está no centro da tela e aponta dos olhos até lá. far: distância até esse ponto.
+function aimFrom(yaw, pitch) {
+  const o = [me.x, me.eye, me.z], d = lookDir(yaw, pitch); if (!view.now || !view.from) return { o, d };
+  const { wall, best } = castHit(view.from, d), to = T => { const v = view.from.map((q, i) => q + d[i] * T - o[i]), L = Math.hypot(...v); return { o, d: v.map(q => q / L), far: L }; };
+  if (best) return { ...to(Math.max(1.2, best.t + .12)), far: 0 };
+  // Mirando no fundo, a linha dos olhos pode cruzar alguém que está ao lado da mira: aí ela aponta para a mira na distância dessa pessoa, e o tiro passa ao lado.
+  const A = to(Math.max(1.2, Math.min(wall.t, 200))), h = castHit(o, A.d).best; if (!h) return A;
+  return to(Math.max(1.2, (h.x - view.from[0]) * d[0] + (o[1] + A.d[1] * h.t - view.from[1]) * d[1] + (h.z - view.from[2]) * d[2]));
+}
+function backCam(dt, alive) {
+  const yaw = cam.rotation.y, pitch = cam.rotation.x, d = lookDir(yaw, pitch), R = [Math.cos(yaw), 0, -Math.sin(yaw)], aim = ctx.aiming(), g = SHOULDER.gap;
+  const head = [me.x, me.y + (alive ? me.eyeH : EYE) + SHOULDER.up, me.z], side = Math.max(0, Math.min(SHOULDER.side, rayMap(head, R, SHOULDER.side + g).t - g));
+  const from = view.from = head.map((v, i) => v + R[i] * side), want = alive ? aim ? SHOULDER.aim : SHOULDER.back : 3; let room = want;
+  for (const k of [0, -g, g]) { const v = [0, 1, 2].map(i => -d[i] * (want + g) + R[i] * k), L = Math.hypot(...v), t = rayMap(from, v.map(q => q / L), L).t; if (t < L) room = Math.min(room, Math.max(0, t - g)); } // parede atrás: a câmera chega perto
+  view.back = room < view.back ? room : view.back + (room - view.back) * Math.min(1, dt * 9);
+  const shake = [cam.position.x - me.x, cam.position.z - me.z]; cam.position.set(from[0] - d[0] * view.back + shake[0], from[1] - d[1] * view.back, from[2] - d[2] * view.back + shake[1]); cam.rotation.z = 0;
+}
+function dropSelf() { if (!self) return; const A = self.A; A.root.parent?.remove(A.root); A.model?.traverse(o => { if (o.isSkinnedMesh) o.skeleton.dispose(); }); A.tag.material.map?.dispose(); A.tag.material.dispose(); self = null; }
+function makeSelf() {
+  const p = roomPlayers().find(q => q.id === myId()) || ctx.me, char = CHAR_MODELS[p.char] ? p.char : Object.keys(CHAR_MODELS)[0]; if (self) return;
+  const A = makeAvatar({ name: '', color: p.color || '#fff', skin: p.skin, char }, false); A.tag.visible = false; A.root.traverse(o => { if (o.isMesh) o.castShadow = false; }); // a sombra do mapa é fixa
+  self = { A, self: true, key: 'eu', speed: 0, fall: 0, x: me.x, z: me.z, y: me.y }; A.paint = PEERPAINT.mine(); setAvatarGun(A, ctx.wp());
+}
+function stepSelf(dt, alive) {
+  if (!view.now) { if (self) show(self.A, false); return; }
+  if (!self) makeSelf();
+  const P = self, A = P.A, S = { x: me.x, z: me.z, h: me.y, st: alive ? me.st : 0, y: me.yaw }, far = Math.hypot(me.x - P.x, me.z - P.z) > 3, load = V.reloading; // load: de 1 a 0 durante a recarga
+  if (far) { P.air = 0; A.move = null; } else if (A.mixer) peerMove(P, A, S, P.x, P.z, P.y, 0, dt, alive);
+  P.x = me.x; P.z = me.z; P.y = me.y; P.speed += (Math.hypot(me.vx, me.vz) - P.speed) * Math.min(1, dt * 10);
+  A.root.position.set(S.x, S.h, S.z); A.root.rotation.y = S.y; if (WORLD) tilt(A, S);
+  const q = Math.max(-1.45, Math.min(1.45, me.pitch + me.kick * 1.5 - (load > 0 ? Math.sin(Math.PI * load) * .55 : 0))); // recarregando: a arma abaixa e volta
+  poseAvatar(A, S.st); A.up.rotation.x = q * .7; A.aimQ = q; if (!A.legs && !A.bones) A.gunAt.rotation.x = q; A.paint = PEERPAINT.mine(); setAvatarGun(A, ctx.wp());
+  show(A, view.back > .55); // encostado na parede a câmera fica sobre o ombro, sem o corpo na frente
+  if (!alive) { if (!charDie(A, dt)) { P.fall = Math.min(1, P.fall + dt * 2.5); A.root.rotation.x = -P.fall * Math.PI / 2; } }
+  else { P.fall = 0; A.root.rotation.x = 0; charRevive(A); walkAnim(A, P.speed / (SPEED * STANCE[S.st].sp), dt); }
 }
 
 // ================= Quadro =================
@@ -892,11 +942,13 @@ function update(dt) {
   me.eye = me.y + me.eyeH - me.deadT * (me.eyeH - .3);
   // coice volta aos poucos
   me.kick *= Math.pow(.002, dt); me.kickYaw *= Math.pow(.002, dt); me.shake = Math.max(0, me.shake - dt * 1.6);
-  const sh = me.shake * me.shake * .06;
+  const sh = me.shake * me.shake * .06; view.now = view.third && !(ctx.aiming() && ctx.wp() === 'sniper'); V.setThird(view.now); // a luneta é sempre pelos olhos
   window.S3D?.listen(me.x, me.eye, me.z, me.yaw, me.pitch); // os sons ficam no lugar quando a cabeça vira
   cam.position.set(me.x, me.eye + (me.air || me.st === 3 ? 0 : Math.abs(Math.sin(me.bob)) * .035 * Math.min(1, speed / SPEED)) + (Math.random() - .5) * sh, me.z);
   cam.rotation.set(me.pitch + me.kick + (Math.random() - .5) * sh, me.yaw + me.kickYaw + (Math.random() - .5) * sh, me.deadT * .5 + me.tilt);
+  if (view.now) backCam(dt, alive);
   const z = ctx.zoom() || 1; cam.aspect = innerWidth / innerHeight; cam.fov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(baseFov() + me.runK * 6) / 2) / z)); cam.updateProjectionMatrix();
+  stepSelf(dt, alive);
   // rede: meu estado
   const now = performance.now(); sendT -= dt;
   const st = { t: 's', i: myId(), p: [+me.x.toFixed(2), +me.z.toFixed(2)], y: +me.yaw.toFixed(2), q: +me.pitch.toFixed(2), w: Math.max(0, WKEYS.indexOf(ctx.wp())), v: +me.y.toFixed(2), s: me.st };
@@ -928,8 +980,7 @@ function aimRay(w, aiming) {
   const sp = SPREAD[w] || SPREAD.pistol, moving = Math.min(1, Math.hypot(me.vx, me.vz) / SPEED);
   const s = ((aiming ? sp[1] : sp[0]) + moving * (aiming ? .004 : .012)) * [1, .75, .55][me.st] + (me.air ? .03 : 0);
   const yaw = me.yaw + me.kickYaw + (Math.random() - .5) * 2 * s, pitch = me.pitch + me.kick + (Math.random() - .5) * 2 * s;
-  const d = [-Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), -Math.cos(yaw) * Math.cos(pitch)];
-  return { o: [me.x, me.eye, me.z], d };
+  return aimFrom(yaw, pitch);
 }
 function castHit(o, d) {
   const wall = rayMap(o, d); let best = null;
@@ -944,8 +995,9 @@ function fire(w, aiming, W) {
   me.kick += KICK[w] * (aiming ? .6 : 1); me.kickYaw += (Math.random() - .5) * KICK[w] * .6;
   const T = best ? best.t : Math.min(wall.t, 200), e = o.map((v, i) => v + d[i] * T);
   // risco da bala saindo da arma (um pouco abaixo e à direita do olho)
-  const rx = Math.cos(me.yaw), rz = -Math.sin(me.yaw), muzzle = new THREE.Vector3(me.x + rx * .14 - Math.sin(me.yaw) * .5, me.eye - .12, me.z + rz * .14 - Math.cos(me.yaw) * .5);
-  if (!aiming || w !== 'sniper') tracer(muzzle, new THREE.Vector3(...e));
+  const rx = Math.cos(me.yaw), rz = -Math.sin(me.yaw), own = view.now && self?.A.root.visible && muzzleOf(self.A), muzzle = own || new THREE.Vector3(me.x + rx * .14 - Math.sin(me.yaw) * .5, me.eye - .12, me.z + rz * .14 - Math.cos(me.yaw) * .5);
+  if (own) { tracer(own, new THREE.Vector3(...e), .1); if (!FX.play('muzzle', own, new THREE.Vector3(...d))) sprite('spark', own, new THREE.Vector3(0, .3, 0), .06, .3, .08, 0xffd27a); }
+  else if (!aiming || w !== 'sniper') tracer(muzzle, new THREE.Vector3(...e));
   let n = null;
   if (best) impact(e, [0, 0, 0], true);
   else if (wall.box) { n = boxNormal(wall.box, e); impact(e, n, false); }
@@ -974,8 +1026,9 @@ function throwNade(n, cb) {
   if (!ctx.solo) ctx.pub({ t: 'n', i: myId(), o: o.map(q => +q.toFixed(2)), v: v.map(q => +q.toFixed(2)), f: NADE_FUSE });
 }
 function aimLock() { // a mira está sobre um inimigo?
-  if (!on) return false; const o = [me.x, me.eye, me.z], d = [-Math.sin(me.yaw) * Math.cos(me.pitch), Math.sin(me.pitch), -Math.cos(me.yaw) * Math.cos(me.pitch)];
-  return !!castHit(o, d).best;
+  if (!on) return false; const { o, d, far } = aimFrom(me.yaw, me.pitch), h = castHit(o, d);
+  view.stop = far && !h.best && h.wall.t < far - .6 ? o.map((v, i) => v + d[i] * h.wall.t) : null; // a câmera vê por cima da cobertura, mas a bala bate nela
+  return !!h.best;
 }
 
 // ================= Conferência no dono da sala (anti-trapaça) =================
@@ -1028,6 +1081,7 @@ function draw2d(g) {
     const vx = h.x - me.x, vz = h.z - me.z, f = -Math.sin(me.yaw) * vx - Math.cos(me.yaw) * vz, rr = Math.cos(me.yaw) * vx - Math.sin(me.yaw) * vz;
     g.save(); g.translate(W / 2, H / 2); g.rotate(Math.atan2(rr, f)); // 0 = à frente (topo da tela), gira no sentido horário g.strokeStyle = `rgba(255,50,60,${.85 * (1 - k)})`; g.lineWidth = 10; g.lineCap = 'round';
     g.beginPath(); g.arc(0, 0, Math.min(W, H) * .28, -Math.PI / 2 - .35, -Math.PI / 2 + .35); g.stroke(); g.restore(); }
+  if (view.now && view.stop && ctx.isAlive(myId())) { _v.set(...view.stop).project(cam); if (_v.z < 1) { const x = (_v.x + 1) / 2 * W, y = (1 - _v.y) / 2 * H; g.save(); g.lineCap = 'round'; for (const [w, c] of [[5, 'rgba(0,0,0,.6)'], [2.5, '#ff5a5f']]) { g.lineWidth = w; g.strokeStyle = c; g.beginPath(); g.moveTo(x - 6, y - 6); g.lineTo(x + 6, y + 6); g.moveTo(x + 6, y - 6); g.lineTo(x - 6, y + 6); g.stroke(); } g.restore(); } }
   // caixa de munição fora da tela: seta indicando
   let near = null, nd = 1e9; for (const r of loots.values()) { if (r.userData.grab >= 0) continue; const d = Math.hypot(r.position.x - me.x, r.position.z - me.z); if (d < nd) { nd = d; near = r; } }
   if (near) { _v.set(near.position.x, near.position.y + .6, near.position.z).project(cam); const behind = _v.z > 1, onS = !behind && Math.abs(_v.x) < .92 && Math.abs(_v.y) < .92;
@@ -1044,7 +1098,7 @@ function place(x, y, z, yaw) { Object.assign(me, { x, y, z, vx: 0, vy: 0, vz: 0,
 function nudge(dx, dz) { const p = { x: me.x + dx, z: me.z + dz }; collide(p, RAD, me.y, bodyH(me.st)); me.x = p.x; me.z = p.z; }
 
 // Troca a qualidade gráfica sem sair da partida: a cena é montada de novo no mesmo lugar.
-function remake() { const old = SCENES[MAPKEY]; for (const P of peers.values()) scene.remove(P.A.root); if (warmed) scene.remove(warmed); clearWorldFX(); delete SCENES[MAPKEY]; useMap(MAPKEY); const keep = [...fxRoot.children]; sceneFor(MAPKEY); for (const o of keep) fxRoot.add(o); for (const o of loots.values()) scene.add(o); MAP.dispose?.(old); const r = V.renderer; r.shadowMap.needsUpdate = true; r.setPixelRatio(Math.min(MAP.sharp || 1.5, devicePixelRatio)); resetPace(0); }
+function remake() { const old = SCENES[MAPKEY]; if (self) scene.remove(self.A.root); for (const P of peers.values()) scene.remove(P.A.root); if (warmed) scene.remove(warmed); clearWorldFX(); delete SCENES[MAPKEY]; useMap(MAPKEY); const keep = [...fxRoot.children]; sceneFor(MAPKEY); for (const o of keep) fxRoot.add(o); for (const o of loots.values()) scene.add(o); MAP.dispose?.(old); const r = V.renderer; r.shadowMap.needsUpdate = true; r.setPixelRatio(Math.min(MAP.sharp || 1.5, devicePixelRatio)); resetPace(0); }
 
 // ================= Início e fim =================
 // Arena pública: desenha uma vez, ainda na tela de carregamento, tudo o que pode aparecer (personagens, armas, granada, caixa e efeitos).
@@ -1081,14 +1135,14 @@ async function start(c) {
   for (const [id, P] of peers) dropPeer(id, P); hist.clear(); clearLoot(); clearDummies();
   for (const N of nadesLive) N.m && fxRoot.remove(N.m); nadesLive.length = 0;
   clearWorldFX();hurtArc=[];
-  sceneFor(MAPKEY);
+  dropSelf(); sceneFor(MAPKEY);
   input.joy = input.look = input.fireLook = null; input.keys = {}; input.dx = input.dy = 0;
   const players = roomPlayers(), mine = players.find(p => p.id === myId());
   const sp = ctx.solo ? { x: SPAWN_A[0][0], z: SPAWN_A[0][1], yaw: yawTo(SPAWN_A[0][0], SPAWN_A[0][1]) } : spawnFor(mine || players[0], players);
   Object.assign(me, { x: sp.x, z: sp.z, y: WORLD ? groundAt(sp.x, sp.z, 20) : 0, vy: 0, st: 0, eyeH: EYE, air: false, yaw: sp.yaw, pitch: 0, vx: 0, vz: 0, kick: 0, kickYaw: 0, shake: 0, deadT: 0, eye: EYE, run: false, runK: 0, foot: 0 }); stanceUI();
   for (const p of players) if (p.id !== myId()) peer(p.id);
   if (ctx.solo) makeDummies();
-  lastSent = null; sendT = 0; pushHist(myId(), me.x, me.z);
+  lastSent = null; sendT = 0; pushHist(myId(), me.x, me.z); view.back = 0; if (view.third) { makeSelf(); await PEERPAINT.own(); }
   await PEERPAINT.settle(2500); // as skins de quem já está na arena chegam ainda na tela de carregamento
   if (ctx.link || ctx.field) await warm();
   resetPace(lite); V.setGyro(false); V.setWorld(render); on = true; window.S3D?.walls((o, d, L) => rayMap(o, d, L).t);
@@ -1096,7 +1150,7 @@ async function start(c) {
 }
 function clearWorldFX(){FX.clear();HEAL.clear();for(const P of parts){P.s.parent?.remove(P.s);P.s.material.dispose()}parts.length=0;for(const T of tracers){T.m.parent?.remove(T.m);T.m.geometry.dispose();T.m.material.dispose()}tracers.length=0;for(const o of decals){o.parent?.remove(o);o.geometry.dispose();o.material.dispose()}decals=[];}
 function stop() {
-  if (!on) return; clearWorldFX(); on = false; V.setWorld(null); V.setGyro(true); V.walk(0);
+  if (!on) return; clearWorldFX(); on = false; view.now = false; V.setThird(false); V.setWorld(null); V.setGyro(true); V.walk(0);
   const r = V.renderer; if (r) { r.shadowMap.enabled = false; r.setPixelRatio(Math.min(2, devicePixelRatio)); }
   if (document.pointerLockElement) try { document.exitPointerLock(); } catch (_) {}
   input.keys = {}; input.joy = input.look = input.fireLook = null;
@@ -1107,7 +1161,7 @@ function onNet(d) { if (!on || !d) return; if (d.t === 's') onState(d); else if 
 // ctx.link: partida decidida pelo servidor (public-arena.js, real-rooms.js). ctx.field: sala entre amigos num mapa de 330 m (room-maps.js).
 window.ARENA = {
   start, stop, onNet, fire, throwNade, aimLock, draw2d, release, hurtFrom, respawn, place, nudge, heal, remake, forget(k) { delete SCENES[k]; }, get cam() { return cam; }, get world() { return WORLD; }, get me() { return me; },
-  checkShot, checkNade, near, posOf, jump, stance, get stanceNow() { return me.st; }, addLoot, removeLoot, clearLoot,
+  checkShot, checkNade, near, posOf, jump, stance, setView, get third() { return view.third; }, get stanceNow() { return me.st; }, addLoot, removeLoot, clearLoot,
   get on() { return on; }, MAPS: MAP_KEYS, get map() { return MAPKEY; }, CHARS: Object.keys(CHARS), loadChars,
   _debug: { me, peers, hist, get BOXES() { return BOXES; }, get SOLID() { return SOLID; }, get SPAWN_F() { return SPAWN_F; }, get SPAWN_A() { return SPAWN_A; }, get PATROL() { return PATROL; }, rayMap, rayPlayer, collide, dummies, pose: poseAvatar, set botsOff(v) { botsOff = !!v; } },
 };
