@@ -4,8 +4,11 @@ import { criarCorpo } from '../loja/corpo.js?v=2';
 import { aparencia, comDancas } from './aparencia.js?v=1';
 const EM_CIMA = /^(Spine|Neck|Head|LeftShoulder|LeftArm|LeftForeArm|LeftHand|RightShoulder|RightArm|RightForeArm|RightHand)/, V = () => new THREE.Vector3();
 
+async function comAvatar(c, av) { const [{ porAvatar }, { baixaAvatar }] = await Promise.all([import('../avatar/corpo.js?v=1'), import('../avatar/meu.js?v=1')]), u = await baixaAvatar(window.NHW, av.files[av.variant + '.glb']); try { const r = await porAvatar(c, u); if (r?.tom != null) await c.pele(r.tom); } finally { URL.revokeObjectURL(u); } }
+
 export async function criarPedestre({ eu, scene, glow, leve = false, cache = new Map() }) {
-  const c = await criarCorpo({ corpo: eu.body, pele: eu.skin, balanco: !leve, cache, tecido: leve ? false : undefined }); try { await Promise.all([comDancas(c), aparencia(c, eu.look || {}, { leve }), ...Object.entries(eu.veste || {}).map(([s, u]) => c.vestir(s, u))]); } catch (e) { c.descartar(); throw e; }
+  const av = eu.avatar, inteiro = av?.variant === 'inteiro', visto = l => av ? { ...l, hair: '', beard: '', tats: inteiro ? [] : l.tats } : l; // com avatar, cabelo e barba são os dele; o de corpo inteiro também traz a roupa
+  const c = await criarCorpo({ corpo: eu.body, pele: eu.skin, balanco: !leve, cache, tecido: leve ? false : undefined }); try { await Promise.all([comDancas(c), aparencia(c, visto(eu.look || {}), { leve }), ...Object.entries(inteiro ? {} : eu.veste || {}).map(([s, u]) => c.vestir(s, u))]); if (av) await comAvatar(c, av); } catch (e) { c.descartar(); throw e; }
   const root = new THREE.Group(), holder = new THREE.Group(), m = c.raiz.children[0]; holder.rotation.y = Math.PI; holder.add(c.raiz); root.add(holder);
   // metros por segundo de cada passo: o quanto o pé vai e volta
   const pe = c.ossos.RightFoot, passo = {}; for (const [k, n] of [['walk', 2], ['run', 3]]) { if (!c.clips[k]) continue; const z = []; for (let i = 0; i < 12; i++) { c.fixar(k, i / 12); z.push(pe.getWorldPosition(V()).z); } passo[k] = (Math.max(...z) - Math.min(...z)) * n / c.clips[k].duration; }
@@ -20,7 +23,7 @@ export async function criarPedestre({ eu, scene, glow, leve = false, cache = new
     speed(k, s) { if (ac[k] && passo[k]) ac[k].timeScale = THREE.MathUtils.clamp(s / passo[k], .6, 1.9); },
     tempo(k) { return ac[k]?.time || 0; }, poe(k, t) { if (ac[k]) ac[k].time = t; },
     tick(dt) { mx.update(dt); c.tick(dt); if (self.busy > 0 && (self.busy -= dt) <= 0) self.stop(); holder.position.y += (self.lift - holder.position.y) * Math.min(1, dt * 9); root.updateMatrixWorld(true); manchas[0].position.set(0, .012, 0); pes.forEach((f, i) => { f.getWorldPosition(v); root.worldToLocal(v); manchas[i + 1].position.set(v.x, .014, v.z - .08); manchas[i + 1].visible = v.y < .32; }); },
-    headPos(o) { return c.ossos.Head.getWorldPosition(o); }, visual: l => aparencia(c, l, { leve }), vestir: (s, u) => c.vestir(s, u), pele: i => c.pele(i),
+    headPos(o) { return c.ossos.Head.getWorldPosition(o); }, visual: l => aparencia(c, visto(l), { leve }), vestir: (s, u) => c.vestir(s, u), pele: i => c.pele(i),
     remove() { mx.stopAllAction(); mx.uncacheRoot(m); c.descartar(); root.removeFromParent(); sm.dispose(); sg.dispose(); } };
   return self;
 }

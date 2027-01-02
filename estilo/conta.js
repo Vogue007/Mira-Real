@@ -7,9 +7,10 @@ export const nc = c => (c / 100).toLocaleString('pt-BR', { minimumFractionDigits
 export async function abreConta() {
   const logado = !!W()?.user, C = { on: false, buy: false, test: true, balance: null, items: {}, logado, saved: [], loja: null, eu: { body: 'm', skin: 2, ...local.le(), look: { ...VISUAL }, lugar: {}, veste: {}, pecas: [] } };
   C.recarrega = async () => {
-    if (!W()?.aff) return C; const [c, l] = await Promise.all([rpc('city_catalog').catch(() => null), window.NH_CONFIG?.loja ? rpc('store_catalog').catch(() => null) : null]);
+    if (!W()?.aff) return C; if (C.padrao) { Object.assign(C.eu, C.padrao); C.padrao = null; } C.eu.avatar = null; const [c, l, a] = await Promise.all([rpc('city_catalog').catch(() => null), window.NH_CONFIG?.loja ? rpc('store_catalog').catch(() => null) : null, window.NH_CONFIG?.avatar && logado ? import('../avatar/meu.js?v=1').then(m => m.meuAvatar(W())).catch(e => { console.warn('avatar', e); return null; }) : null]);
     if (c?.on) { C.on = true; C.buy = c.buy; C.test = c.test !== false; C.balance = c.balance; C.items = Object.fromEntries(c.items.map(i => [i.code, i])); C.saved = c.saved || []; if (c.look) C.eu.look = { ...VISUAL, ...c.look }; C.eu.lugar = c.place || {}; }
-    if (l?.on) { C.loja = l; const w = l.wear; if (w) { C.eu.body = w.body; C.eu.skin = w.skin; C.eu.pecas = w.items; } C.eu.veste = C.roupas(C.eu.body); } return C; };
+    if (l?.on) { C.loja = l; const w = l.wear; if (w) { C.eu.body = w.body; C.eu.skin = w.skin; C.eu.pecas = w.items; } C.eu.veste = C.roupas(C.eu.body); }
+    if (a) { C.padrao = { body: C.eu.body, skin: C.eu.skin, veste: C.eu.veste }; C.eu.avatar = a; C.eu.body = a.body; C.eu.veste = C.roupas(a.body); } return C; }; // avatar do Avatar Studio: o visual padrão fica guardado e volta quando ele é tirado
   C.roupas = body => { const r = {}; for (const k of C.eu.pecas) { const p = C.loja?.products.find(x => x.code === k); if (p?.models[body]) r[p.slot] = at(p.models[body]); } return r; };
   C.meu = code => !!C.items[code]?.owned; C.falta = codes => [...new Set(codes)].filter(c => c && C.items[c] && !C.items[c].owned);
   C.orcar = codes => rpc('city_quote', { p_items: codes });

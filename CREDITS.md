@@ -55,7 +55,7 @@ Club 18+ (pasta `club/`):
 - Texturas de madeira, couro, concreto e metal, céu e plantas: **Poly Haven** (https://polyhaven.com), licença CC0: wood_planks, black_painted_planks, oak_wood_planks, brown_leather, brushed_concrete_03, box_profile_metal_sheet, the_sky_is_on_fire, pachira_aquatica_01, anthurium_botany_01. O mármore preto foi gerado por código.
 - DJ, atendente, frequentadores e movimentos capturados: **Microsoft Rocketbox Avatar Library**, Copyright (c) 2020 Microsoft, licença MIT (texto em licenses/microsoft-rocketbox.txt), via `codepawl/rocketbox-*-glb` no Hugging Face. Alterações: malhas e texturas reduzidas, movimentos adaptados aos operadores do jogo.
 - `club/vendor/mediasoup-client.js` (voz): **mediasoup-client**, licença ISC (texto em licenses/mediasoup-client.txt).
-- Salão, luz pré-calculada e a música `set-teste.mp3` foram feitos para o jogo (veja `tools/club`).
+- Salão, luz pré-calculada e a música `set-teste.mp3` foram feitos para o jogo (veja `tools/club`). As outras quatro músicas do Club (`orla`, `baile`, `bossa` e `neon`) também foram geradas por código para o jogo, em `tools/club/faixas.py`, sem amostras de terceiros.
 
 NeewHonor City (pasta `city/`, feita com `tools/city`):
 - Prédios, praça, fonte, móveis, palmeiras, ipês, mar, calçada portuguesa e luz pré-calculada: modelados por código neste projeto. Emblema, logotipo e artes da marca: enviados pelo dono do projeto.
