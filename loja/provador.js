@@ -1,6 +1,6 @@
 // Cena do provador: o interior da loja, o corpo de prova e a câmera. Uma peça só é baixada quando a pessoa a veste.
 import * as THREE from 'three';
-import { criarCorpo, esvaziar } from './corpo.js?v=2';
+import { criarCorpo, esvaziar } from './corpo.js?v=3';
 const at = p => new URL(p, import.meta.url).href;
 export async function abrirProvador(onde, { eu, leve = false }) {
   const R = new THREE.WebGLRenderer({ antialias: !leve, powerPreference: 'high-performance' }); R.setPixelRatio(Math.min(devicePixelRatio, leve ? 1.25 : 2)); R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.12; R.shadowMap.enabled = !leve; R.shadowMap.type = THREE.PCFSoftShadowMap; onde.prepend(R.domElement);

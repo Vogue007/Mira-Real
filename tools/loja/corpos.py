@@ -5,10 +5,17 @@ A, SAIDA = sys.argv[1:3]; os.makedirs(SAIDA, exist_ok=True); L = 1024
 CABELO = {'m': sys.argv[3] if len(sys.argv) > 3 else 'hair_short04', 'f': 'hair_ponytail01'}; SEXO = {'m': 'male', 'f': 'female'}
 def alisa(c):  # tronco liso por baixo da roupa
   B = Peca(c.V.copy(), np.concatenate([c.F[:, [0, 1, 2]], c.F[:, [0, 2, 3]]]), c.UV, c.F[:, :3], c.W); k = c.W[:, [OSSOS.index(o) for o in ('Spine', 'Spine1', 'Spine2', 'Hips')]].sum(1); k = np.clip((k - .6) / .3, 0, 1)[:, None]; c.V = c.V + (B.media(c.V, 34, .5) - c.V) * k
+def busto(c, V0):  # no corpo feminino a ponta do busto fica lisa, como por baixo de um top: a curva de quem está em volta cobre o meio
+  us = np.zeros(len(c.V), bool); us[np.unique(c.F)] = True; q = lambda P: np.c_[np.ones(len(P)), P, P ** 2, P[:, :1] * P[:, 1:]]
+  for L in 'LR':
+    d = np.linalg.norm(V0 - c.fim[f'breast.{L}____tail'], axis=1); m = us & (d > .034) & (d < .075) & (c.V[:, 2] > .05); o = c.V[us & (d < .02)].mean(0); k = np.linalg.lstsq(q((c.V[m] - o)[:, :2]), c.V[m][:, 2], rcond=None)[0]; z = q((c.V - o)[:, :2]) @ k; w = np.clip((.055 - d) / .025, 0, 1); c.V[:, 2] += (z - c.V[:, 2]) * w * w * (3 - 2 * w)
 for s in 'mf':
-  c = Corpo(A, s); alisa(c); J = {n: c.J[i] for i, n in enumerate(OSSOS)}; h = c.V[np.unique(c.F)][:, 1].max() / 1.757
+  c = Corpo(A, s); V0 = c.V.copy(); alisa(c); s == 'f' and busto(c, V0); J = {n: c.J[i] for i, n in enumerate(OSSOS)}; h = c.V[np.unique(c.F)][:, 1].max() / 1.757
   B = Peca(c.V, np.concatenate([c.F[:, [0, 1, 2]], c.F[:, [0, 2, 3]]]), c.UV, np.concatenate([c.FU[:, [0, 1, 2]], c.FU[:, [0, 2, 3]]]), c.W); P, N, M, G = mapa(B, L); q = lambda *n: c.W[:, [i for i, o in enumerate(OSSOS) if o.replace('Left', '').replace('Right', '') in n]].sum(1); B.V = np.stack([q('Arm', 'ForeArm', 'Hand'), q('UpLeg', 'Leg'), q('Neck', 'Head')], 1); K = mapa(B, L)[0]; B.V = c.V; x, y, z = abs(P[..., 0]), P[..., 1], P[..., 2]; nk = J['Neck'][1]
   ang = np.clip(x / (.095 * h), 0, 1); dec = nk - .02 * h - np.where(z > J['Neck'][2], .085, .05) * h * np.sqrt(1 - ang ** 2); rp = M & (K[..., 0] < .42) & (K[..., 2] < .5) & (y < np.where(x < .095 * h, dec, 9)) & (y > J['LeftLeg'][1] + .20 * h)
+  if s == 'f':  # faixa (estreita nas costas) e short: o colo e as costas ficam livres para os decotes
+    py = c.fim['breast.L____tail'][1]; k = np.clip((z + .015 * h) / (.085 * h), 0, 1); k = k * k * (3 - 2 * k); alto = py + (-.072 + .110 * k - .012 * np.cos(np.clip(x / (.1 * h), 0, 2) * math.pi) * k) * h; baixo = py + (-.102 + .024 * k) * h
+    rp = (rp & (y < J['Hips'][1] + .091 * h)) | (M & (y < alto) & (y > baixo) & (K[..., 0] < .42))
   cos = abs(y - (J['Hips'][1] + .075 * h)) < .016 * h; borda = ruido(P, 1200, 1) - .5; tec = np.where(cos[..., None], .035, np.array([.012, .0125, .015])) * (1 + .4 * borda[..., None]); sk = lambda e: imagem(f'{A}/textures/skin_young_{e}_{SEXO[s]}.jpg', L) ** 2.2
   ca, asi, af = sk('caucasian'), sk('asian'), sk('african'); tons = [ca * .74, asi * .62 + af * .05, asi * .34 + af * .5, af * .85 + asi * .06, af * .55]
   for i, t in enumerate(tons):

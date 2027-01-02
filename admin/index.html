@@ -785,7 +785,7 @@ TABS.indicacoes = async () => {
 };
 
 // ---------------------------------------------------------------- NH Store (só onde o config.js tem "loja"; código em admin/loja.js)
-if (C.loja) { document.querySelector('[data-t=loja]').hidden = false; TABS.loja = async () => (await import('./loja.js?v=1')).loja({ view, rpc, esc, nc, dt, act, toast, render, ativo: () => cur === 'loja' }); }
+if (C.loja) { document.querySelector('[data-t=loja]').hidden = false; TABS.loja = async () => (await import('./loja.js?v=2')).loja({ view, rpc, esc, nc, dt, act, toast, render, ativo: () => cur === 'loja' }); }
 
 // ---------------------------------------------------------------- Registro
 TABS.registro = async () => {
