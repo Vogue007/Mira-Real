@@ -23,8 +23,9 @@ export function provedorTeste({ pasta, ritmo = 1500, falhar = {} } = {}) {
     async apagar(id) { tarefas.delete(id); } };
 }
 
+// Modelo escolhido pelo dono em 02/01/2027, comparando os dois com a mesma foto: o meshy-t2.5 não deixa o rosto parecido. Custo: 35 créditos por criação (20 malha, 10 textura, 5 ossos).
 /** Meshy, API v2 (docs.meshy.ai/api/v2, conferida em 01/01/2027; a v1 deixa de funcionar em 15/03/2027). DESLIGADO por padrão: só existe com AVATAR_MESHY=sim e MESHY_API_KEY no ambiente do servidor. */
-export function provedorMeshy({ chave, buscar = fetch, base = 'https://api.meshy.ai/openapi/v2', modelo = 'meshy-t2.5', textura = 'meshy-n1', prazo = 30000 } = {}) {
+export function provedorMeshy({ chave, buscar = fetch, base = 'https://api.meshy.ai/openapi/v2', modelo = 'meshy-7.5', textura = 'meshy-7', prazo = 30000 } = {}) {
   if (!chave) throw Error('sem MESHY_API_KEY'); const so = n => (r => Number.isFinite(r) && r > 0 ? r : null)(Number(n));
   async function api(metodo, rota, corpo) {
     let r; try { r = await buscar(base + rota, { method: metodo, signal: AbortSignal.timeout(prazo), redirect: 'error', headers: { authorization: 'Bearer ' + chave, ...(corpo ? { 'content-type': 'application/json' } : {}) }, body: corpo && JSON.stringify(corpo) }); } catch { throw new ErroProvedor('rede'); }
@@ -37,7 +38,7 @@ export function provedorMeshy({ chave, buscar = fetch, base = 'https://api.meshy
   const cria = async (rota, corpo) => { const { d, espera } = await api('POST', rota, corpo); if (!d?.id) throw new ErroProvedor('resposta', { final: true }); return { id: d.id, espera: espera || 5 }; };
   return { nome: 'meshy', fotoPorEndereco: true,
     // foto: endereço assinado, curto e privado. O nome do arquivo nele permite achar a tarefa depois de uma queda
-    criar: (p, foto) => cria('/image-to-3d', { image_url: foto, ai_model: modelo, target_polycount: 15000, pose_mode: 'a-pose', should_texture: true, texture_model: textura, target_formats: ['glb'], moderation: true }),
+    criar: (p, foto) => cria('/image-to-3d', { image_url: foto, ai_model: modelo, should_remesh: true, topology: 'triangle', target_polycount: 80000, pose_mode: 'a-pose', should_texture: true, texture_model: textura, texture_resolution: '4k', target_formats: ['glb'], moderation: true }),
     modelo: ve, ossos: ve, esqueleto: id => cria('/rigging', { input_task_id: id, animation_type: 'biped', skeleton_template: 'mixamo', height_meters: 1.75 }),
     async baixar(id) { const { saida } = await ve(id), u = saida?.rigged_character_glb_url; if (!/^https:\/\//.test(u || '')) throw new ErroProvedor('resposta', { final: true }); let r; try { r = await buscar(u, { signal: AbortSignal.timeout(90000) }); } catch { throw new ErroProvedor('rede'); } if (!r.ok) throw new ErroProvedor('rede'); if (Number(r.headers.get('content-length')) > 60e6) throw new ErroProvedor('pesado', { final: true }); return Buffer.from(await r.arrayBuffer()); },
     async achar(etapa, pista) { const { d } = await api('GET', `/tasks?type=${etapa === 'modelo' ? 'image-to-3d' : 'rig'}&page_size=100`); return d?.data?.find(t => etapa === 'modelo' ? pista.foto && String(t.input?.image_url || '').includes(pista.foto) : t.input?.input_task_id === pista.modelo)?.id || null; },
