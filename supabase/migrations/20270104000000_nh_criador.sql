@@ -117,7 +117,7 @@ select pg_temp.troca('store_buy(text,text,text[],text,text)','perform post_tx(''
 create function public.criador_antes(p_user uuid, p_look text, p_items text[], p_total bigint) returns void language plpgsql security definer set search_path = public, pg_temp as $$
 declare a text[] := array(select distinct 'wallet:'||p.creator from store_lines(p_user,p_look,p_items) x join store_products p on p.code = x.product where p.creator is not null);
 begin
-  if cardinality(a) = 0 then return; end if;
+  perform criador_maior(p_user); if cardinality(a) = 0 then return; end if; -- com dinheiro real, qualquer compra de roupa pede a verificação
   if not (select sell_on from criador_config where id = 1) then raise exception 'a venda de peças de jogadores está fechada agora'; end if;
   if (select real_money from settings where id = 1) and store_cents(withdrawable(p_user)) < p_total then raise exception 'peça de jogador só pode ser paga com NeewCoin comprado, não com bônus'; end if; -- bônus não vira saldo sacável de outra pessoa
   perform 1 from balances where account = any(a||('wallet:'||p_user)) order by account for update;
@@ -204,7 +204,7 @@ create constraint trigger criador_sales_fim after insert or update of refunded_a
 create function public.criador_aberto() returns criador_config language plpgsql stable security definer set search_path = public, pg_temp as $$
 declare c criador_config; begin select * into c from criador_config where id = 1; if not c.on_ then raise exception 'a criação de roupas ainda não está aberta'; end if; return c; end $$;
 create function public.criador_maior(p_user uuid) returns void language plpgsql stable security definer set search_path = public, pg_temp as $$ begin
-  if (select real_money from settings where id = 1) and avatar_adult(p_user) <> 'ok' then raise exception 'com NeewCoin de verdade, criar e vender roupas exige a verificação de 18 anos'; end if; end $$;
+  if (select real_money from settings where id = 1) and avatar_adult(p_user) <> 'ok' then raise exception 'com NeewCoin de verdade, comprar, criar e vender roupas exige a verificação de 18 anos'; end if; end $$;
 create function public.criador_loja_abrir(p_key text, p_name text, p_price bigint) returns jsonb language plpgsql security definer set search_path = public, pg_temp as $$
 declare u uuid := uid_or_fail(); c criador_config; n text := btrim(regexp_replace(coalesce(p_name,''),'\s+',' ','g')); s criador_shops;
 begin

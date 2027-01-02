@@ -1549,6 +1549,7 @@ if(window.NH_CONFIG&&NH_CONFIG.afiliados){$('qmRefer').style.display='none';$('q
 $('qmReferGo').onclick=()=>{closeQuickModes();if(needAcc('qmReferGo'))return;import('./affiliate.js?v=4').then(m=>m.open()).catch(e=>{console.warn('indicações',e);nhToast('Não consegui abrir. Verifique a internet.')})};
 /* NH Store: só aparece onde o config.js tem loja. Quem saiu da loja para entrar na conta pelo link do e-mail volta ao mesmo look. */
 if(window.NH_CONFIG&&NH_CONFIG.loja){const b=$('bLoja');b.hidden=false;b.onclick=()=>{location.href='loja/'};
+  if(location.hash==='#verificar')afterIntro(()=>{const go=()=>{if(window.NHW&&NHW.ready){if(!needAcc('bLoja'))openWallet('wd')}else setTimeout(go,150)};go()});
   if(location.hash==='#vitrine')afterIntro(()=>{const go=()=>{if(window.NHW&&NHW.ready){if(!needAcc('bLoja'))import('./affiliate.js?v=4').then(m=>m.open('vitrine'))}else setTimeout(go,150)};go()});
   else if(/[#?&](access_token|code|token_hash)=/.test(location.hash+location.search))try{const v=JSON.parse(localStorage.getItem('nh_loja_volta')||'null'),k=v&&['look','peca','colecao'].includes(v.k)&&/^[a-z0-9]+(-[a-z0-9]+)*$/.test(v.v)&&Date.now()-v.at<36e5;if(k){let n=0;const go=()=>{if(window.NHW&&NHW.user){localStorage.removeItem('nh_loja_volta');location.replace('loja/?'+(/^[A-Za-z0-9]{6}$/.test(v.c||'')?'c='+v.c+'&':'')+v.k+'='+v.v)}else if(n++<80)setTimeout(go,150)};go()}}catch(e){}}
 $('qmFilas').hidden=!FILAS_ON;

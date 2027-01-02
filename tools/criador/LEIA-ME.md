@@ -70,7 +70,9 @@ Precisa de `@electric-sql/pglite`, `sharp` e `three@0.170.0` (`MODULOS=<pasta>/x
 
 ## Para publicar, quando for aprovado
 
-1. Página primeiro, banco depois: uma página de indicações antiga não conhece as linhas novas. Subir o cache do `sw.js`.
-2. Aplicar NH Store e depois esta migração, tudo desligado.
-3. Instalar `servidor/` com a chave do Meshy nos segredos e um teto em `total_day`.
-4. Com dinheiro real, comissões só ligam com a aprovação comercial marcada, e criar ou vender exige a verificação de 18 anos.
+Decidido pelo dono em 02/01/2027: NH Store e lojas no site oficial, com NC de verdade e exigência de 18 anos; City e Avatar escondidos.
+
+1. Cópia do banco. Ensaio de cada arquivo com `rollback` no lugar do `commit`, depois a instalação, nesta ordem: `20270101220000_nh_store`, `20270102000000_nh_avatar` (fica desligado; as lojas usam a função da prova de idade), `20270104000000_nh_criador`. City e consumo do Club ficam de fora. Tudo nasce desligado.
+2. Página (`loja` e `criador` em `config.js`, `city` falso, sem `avatar`) e cache novo no `sw.js`.
+3. Ligar a loja e as vendas, conferir `aff_audit()`, `store_audit()` e `criador_confere()` vazios.
+4. Programa da fila no servidor (`servidor/Dockerfile`), com a chave do Meshy nos segredos e um teto baixo em `total_day`. Só depois ligar o ateliê (`on_`), com uma criação de verdade conferida.
