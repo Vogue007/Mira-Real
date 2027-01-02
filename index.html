@@ -557,17 +557,18 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 .nh .field[class*=nk]::after{flex:none;font-weight:700;font-size:18px}.nh .field.nkOk::after{content:'✓';color:#3ddc84}.nh .field.nkBad::after{content:'✕';color:#ff5d5d}
 .nh .nkMsg{margin:6px 0 0;min-height:1.4em;font-size:13px;color:#aab6c8}.nh .nkMsg.nkOk{color:#3ddc84!important}.nh .nkMsg.nkBad{color:#ff8d8d!important}
 </style>
-<link rel="stylesheet" href="nh-lobby.css?v=15">
+<link rel="stylesheet" href="nh-lobby.css?v=16">
 <link rel="stylesheet" href="public-arena.css?v=17">
 <link rel="stylesheet" href="nh-screens.css?v=14">
 <link rel="stylesheet" href="nh-modes.css?v=1">
-<link rel="stylesheet" href="nh-game.css?v=7">
+<link rel="stylesheet" href="nh-game.css?v=8">
 <link rel="stylesheet" href="nh-hud.css?v=5">
 <link rel="stylesheet" href="nh-wallet.css?v=2">
-<link rel="stylesheet" href="nh-fit.css?v=7">
+<link rel="stylesheet" href="nh-fit.css?v=8">
 <link rel="stylesheet" href="nh-season.css?v=2">
 <link rel="stylesheet" href="nh-home.css?v=1">
 <link rel="stylesheet" href="nh-rooms.css?v=1">
+<link rel="stylesheet" href="nh-gear.css?v=1">
 </head>
 <body>
 <!-- VINHETA: vídeo de abertura, uma vez por abertura do app -->
@@ -659,10 +660,18 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 <!-- ENTRAR COM CÓDIGO -->
 <dialog id="joinDlg" class="nh" aria-labelledby="joinT"><div class="jdH"><h2 id="joinT">Entrar com código</h2><button id="joinX" type="button" aria-label="Fechar">×</button></div>
 <form id="joinForm" novalidate><div class="field"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3 5 21"/><path d="m19 3-4 18"/><path d="M3 9h19"/><path d="M2 15h19"/></svg><input id="joinCode" maxlength="4" pattern="[A-Za-z0-9]{4}|[A-Za-z0-9]{6}" required aria-label="Código da sala" aria-describedby="menuErr" placeholder="Código da sala" autocapitalize="characters" spellcheck="false" autocomplete="off" enterkeyhint="go"></div><button id="bJoin">Entrar <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button><div id="menuErr" role="alert"></div></form></dialog>
+<!-- CENTRAL DE EQUIPAMENTO: desenho em nh-gear.css, funções em nh-gear.js -->
 <dialog id="nhInspect" aria-labelledby="nhInsHeading">
-<div class="nh-ins-head"><h2 id="nhInsHeading">Central de equipamento</h2><button id="nhInspectClose" type="button" aria-label="Fechar">×</button></div>
-<div class="nh-tabs" role="group" aria-label="Categoria"><button type="button" data-nh-mode="weapon" aria-pressed="true">Arsenal</button><button type="button" data-nh-mode="character" aria-pressed="false">Operadores</button></div>
-<div class="nh-ins-grid"><div><div class="nh-view"><canvas id="nhInspectCanvas" aria-label="Prévia 3D do equipamento. Arraste para girar."></canvas><img id="nhModelFallback" alt="Prévia do personagem" hidden><div id="nhWeaponFallback" aria-hidden="true" hidden></div><p id="nhViewStatus" class="nh-view-status" role="status"></p></div><p id="nhGestureHint" class="nh-gesture" hidden>Arraste para girar</p></div><div><h3 id="nhInspectTitle"></h3><p id="nhInspectDetail" class="nh-detail"></p><div id="nhChoices" class="nh-picks" role="group" aria-label="Selecionar equipamento"></div><div class="nh-apply"><button id="nhEquip" type="button">Equipar</button><button id="nhSkins" type="button">Skins</button></div><p id="nhEquipStatus" role="status"></p></div></div>
+<div class="geHd"><img src="assets/logo.png" alt=""><h2 id="nhInsHeading"><span>Central de</span> <em>Equipamento</em></h2>
+<div class="geTabs" role="group" aria-label="Categoria"><button type="button" data-nh-mode="weapon" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 1v6m0 10v6M1 12h6m10 0h6"/></svg><span>Arsenal</span></button><button type="button" data-nh-mode="character" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="5"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Operadores</span></button></div>
+<button id="nhInspectClose" class="geSq" type="button" aria-label="Fechar"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div>
+<div class="geRoom"><div id="geStage"><i class="geGround" aria-hidden="true"></i><img id="nhModelFallback" alt="" hidden><canvas id="nhInspectCanvas" role="img" aria-label="Prévia 3D do equipamento. Arraste para girar."></canvas>
+<div class="geTools"><button id="gePlay" class="geSq" type="button" hidden></button><button id="geBig" class="geSq" type="button" aria-label="Ampliar" title="Ampliar"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H3v5m13-5h5v5M8 21H3v-5m13 5h5v-5"/></svg></button></div>
+<p id="nhViewStatus" role="status"></p><p id="nhGestureHint" hidden><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h20M6 8l-4 4 4 4m12-8 4 4-4 4"/></svg><span>Arraste para girar</span></p><p id="nhEquipStatus" role="status"></p></div>
+<div class="geCtl"><div class="geMeta"><p class="geOver"><span id="geSerie"></span> <span id="geNum" class="notr"></span></p><div class="geArr"><button id="gePrev" class="geSq" type="button" aria-label="Anterior"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></button><button id="geNext" class="geSq" type="button" aria-label="Próximo"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button></div></div>
+<div class="geName" aria-live="polite"><h3 id="nhInspectTitle"></h3><p><span id="nhInspectDetail"></span><span id="geSkin" hidden><span>Skin</span> <span id="geSkinN"></span></span></p></div>
+<div id="nhChoices" role="group" aria-label="Selecionar equipamento"></div><p id="geNote" hidden>Crie seu perfil para salvar o personagem.</p>
+<div class="geAct"><button id="nhEquip" type="button">Equipar</button><button id="nhSkins" type="button"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 17a4 4 0 0 1-8 0V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2zM11 7l3-3 6 6-9 9M7 21h12a2 2 0 0 0 2-2v-4a2 2 0 0 0-2-2M7 17h.01"/></svg><span>Skins</span></button></div></div></div>
 </dialog>
 <dialog id="nhFeedbackDialog" aria-labelledby="nhFeedbackTitle">
   <div class="nh-settings-head"><h2 id="nhFeedbackTitle">Áudio e vibração</h2><button id="nhFeedbackClose" type="button" aria-label="Fechar">×</button></div>
@@ -900,7 +909,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
   </div>
 </section>
 
-<script src="i18n.js?v=fit47"></script>
+<script src="i18n.js?v=fit48"></script>
 <script src="tutorials.js?v=1"></script>
 <script src="ar-calibration.js"></script>
 <script src="holo.js?v=2"></script>
@@ -2732,7 +2741,7 @@ async function wagerEnd(m){$('endPrize').textContent='';const w=room.wager,W=NW(
 // Bridge de apresentação: usa o perfil, equipamento e skins existentes.
 window.NHLobbyBridge = {
   characters: () => CHARS.map(([key,name,file]) => ({key,name,file,detail:CHCARD[key].sub})),
-  weapons: () => Object.entries(WEAPONS).map(([key,w]) => ({key,name:w.name,detail:w.info+' · Equipamento virtual'})),
+  weapons: () => Object.entries(WEAPONS).map(([key,w]) => ({key,name:w.name,detail:w.info})),
   character: () => myChar(), weapon: () => wp, hasProfile: () => !!prof,
   skin: () => { try { return localStorage.getItem('nh_skin') || null; } catch (e) { return null; } },
   equipCharacter: key => { if(prof){prof.char=okChar(key);saveProf();} },
@@ -2742,5 +2751,5 @@ window.NHLobbyBridge = {
 };
 }
 </script>
-<script type="module" src="nh-lobby.js?v=16"></script>
+<script type="module" src="nh-lobby.js?v=17"></script>
 </body>

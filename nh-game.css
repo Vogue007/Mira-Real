@@ -119,19 +119,9 @@
 @media (orientation:portrait) and (max-width:560px){#cart.nh header{flex-wrap:wrap;gap:0}#cart.nh nav{flex-basis:100%}#cart.nh nav button{min-height:46px;font-size:14px;padding:0 6px}}
 #pubEntry .peA:has(>:nth-child(3)){grid-template-columns:minmax(0,1fr) auto auto}#pubRow .ctStrip button{min-width:max-content;white-space:nowrap}
 @media (max-width:420px){#pubEntry .peA:has(>:nth-child(3)){grid-template-columns:1fr}}
-/* Arsenal: a peça vista e a equipada nunca se confundem */
-#nhInspect{border-radius:0;border-color:#d9a4418c;background:#0b0f16;clip-path:polygon(16px 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%,0 16px)}
-#nhInspect .nh-view{border-radius:0}#nhInspect #nhEquip:disabled{opacity:1;border-color:#51d3a4;background:#0f2a22;color:#8ff0cd}
-#nhInspect .nh-picks button[data-equipped=true]{border-color:#51d3a4}
+
 #lobby .players h2 #total{margin-left:8px}
-#nhEquipStatus{margin:6px 0 0;font:600 13px/1.35 DM,sans-serif;color:#dfe5ec}
-@media (orientation:landscape) and (max-height:520px){
-  #nhInspect{padding:8px 14px}#nhInspect .nh-ins-head{margin-bottom:4px}#nhInspect .nh-ins-head h2{font-size:24px}
-  #nhInspect #nhInspectClose{width:44px;padding:0;font-size:20px}
-  #nhInspect .nh-tabs{margin-bottom:8px}#nhInspect .nh-view{height:max(140px,calc(100dvh - 176px))}#nhInspect h3{margin:0;font-size:23px}
-  #nhInspect .nh-detail{margin:0 0 6px;font-size:12px}#nhInspect .nh-picks{grid-template-columns:repeat(3,minmax(0,1fr))}#nhInspect .nh-picks button{min-height:44px;padding:4px 2px;font-size:12px;letter-spacing:0;overflow-wrap:normal}
-  #nhInspect .nh-apply{position:sticky;bottom:-8px;margin-top:8px;padding:2px 0 4px;background:#0b0f16}
-}
+
 /* Perfil deitado: a faixa dos operadores fica baixa e o formulário já aparece */
 @media (orientation:landscape) and (max-height:520px){
   #account{--alto:112px}#account .art{top:0;height:128px;opacity:.75}#account .art video.banner{object-position:50% 22%}

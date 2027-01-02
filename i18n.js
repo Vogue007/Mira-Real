@@ -3,6 +3,13 @@
 // Cada linha: [português, inglês, espanhol]. Começando com '=' só troca quando é o texto inteiro do elemento.
 (function () {
 const D = [
+// Central de equipamento (nh-gear.js)
+["=Central de", "Equipment", "Central de"], ["=Equipamento", "Center", "Equipo"], ["=Arsenal virtual", "Virtual arsenal", "Arsenal virtual"], ["=Tiro muito rápido", "Very fast fire", "Disparo muy rápido"],
+["=Skin", "Skin", "Skin"], ["=Girar arma", "Spin weapon", "Girar arma"], ["=Parar giro", "Stop spinning", "Detener giro"], ["=Pausar caminhada", "Pause walk", "Pausar caminata"], ["=Continuar caminhada", "Resume walk", "Reanudar caminata"],
+["=Ampliar", "Enlarge", "Ampliar"], ["=Reduzir", "Shrink", "Reducir"], [", em uso", ", in use", ", en uso"], ["=Selecionar equipamento", "Choose equipment", "Elegir equipo"],
+["=Não deu para equipar. O equipamento anterior continua em uso.", "Could not equip it. Your previous gear is still in use.", "No se pudo equipar. El equipo anterior sigue en uso."],
+["=Caminhada ainda não disponível para este operador.", "Walk not available for this operator yet.", "La caminata aún no está disponible para este operador."], ["=Modelo 3D indisponível. Você ainda pode selecionar o equipamento.", "3D model unavailable. You can still choose the gear.", "Modelo 3D no disponible. Aún puedes elegir el equipo."], ["=Carregando modelo 3D…", "Loading 3D model…", "Cargando modelo 3D…"], ["=Prévia 3D do equipamento. Arraste para girar.", "3D preview. Drag to rotate.", "Vista previa 3D. Arrastra para girar."],
+["=Crie seu perfil para salvar o personagem.", "Create your profile to save the operator.", "Crea tu perfil para guardar el personaje."],
 // Telas das salas (nh-rooms.css)
 ["=Voltar aos modos", "Back to modes", "Volver a los modos"],
 ["=Sem uso de NC", "No NC used", "Sin uso de NC"],
