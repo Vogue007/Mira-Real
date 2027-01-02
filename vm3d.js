@@ -125,7 +125,7 @@ function setWeapon(k, instant) {
   const G = GUNS[k]; // no espaço local da arma o cano aponta para -X
   cur.add(flash); flash.position.set(cur.userData.muzzleZ - 0.025, G.my, 0);
   cur.add(flashLight); flashLight.position.set(cur.userData.muzzleZ - 0.02, G.my, 0);
-  setupLaser(k);
+  setupLaser(k); setupHolo(k);
   anim.swap = instant ? 1 : 0; anim.recoil=0;anim.reload=0;anim.flashT=0;flash.visible=false;flashLight.intensity=0;
 }
 
@@ -200,7 +200,7 @@ function loop(now) {
   const F=FX_STYLE[st.wp],fade=anim.flashT/F.life;
   flash.visible=anim.flashT>0&&!st.hidden;flashLight.intensity=flash.visible&&!reduceFX()?2.8*fade:0;if(flash.userData.off)flash.visible=false;
   if(flash.visible){const k=F.flash*(.62+.38*fade);flash.scale.set(k,k,1);flash.material.opacity=reduceFX()?.36:.8*fade;}
-  fxStep(dt); tracerStep(dt); laserStep(); lootStep(dt); holesStep(dt);
+  fxStep(dt); tracerStep(dt); laserStep(); holoStep(); lootStep(dt); holesStep(dt);
   renderer.autoClear = false; renderer.clear();
   if (world) { try { world(dt, now); } catch (e) { console.warn('arena', e); } renderer.clearDepth(); }
   else if (lootRender()) renderer.clearDepth();
@@ -536,6 +536,36 @@ function laserStep() {
   laser.beam.quaternion.setFromUnitVectors(Y, d.normalize());
   // ponto vermelho no centro da janela da mira; a câmera da arma só enxerga até 10 m, por isso ele fica a 9
   laser.dot.position.copy(_b).multiplyScalar(9 / _b.length()); const k = 0.12; laser.dot.scale.set(k, k, 1);
+}
+
+// ================= Retículo holográfico (carabina) =================
+// Anel com ponto vermelho dentro da janela da mira. Como numa mira holográfica real, ele fica "no infinito":
+// é calculado pela direção do olhar, então marca para onde vai o tiro mesmo com a arma balançando, e a moldura da janela o recorta.
+const HOLO = { x: 0.0445, w: 0.036, h: 0.026 }; // plano logo à frente do vidro de trás, no espaço da arma
+let holo = null;
+function setupHolo(k) {
+  if (!holo) {
+    holo = new THREE.Mesh(new THREE.PlaneGeometry(HOLO.w, HOLO.h), new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, toneMapped: false, uniforms: { k: { value: 0 }, axis: { value: new THREE.Vector2() } },
+      vertexShader: 'varying vec3 v;void main(){vec4 p=modelViewMatrix*vec4(position,1.);v=p.xyz;gl_Position=projectionMatrix*p;}',
+      fragmentShader: `uniform float k;uniform vec2 axis;varying vec3 v;
+        void main(){
+          vec2 p=(v.xy/-v.z-axis)*1000.;float r=length(p),w=max(fwidth(p.x),.5); // milésimos de radiano; w = um ponto da tela
+          vec2 q=abs(p);float a=min(q.x,q.y),b=max(q.x,q.y);
+          float ring=abs(r-28.)-1.9,tick=max(a-1.9,abs(b-32.5)-4.5),dot=r-4.2,d=min(min(ring,tick),dot);
+          float line=1.-smoothstep(-.5*w,.6*w,d),glow=.38*exp(-max(d,0.)/3.2);
+          gl_FragColor=vec4(mix(vec3(1.,.05,.03),vec3(1.,.3,.22),line*.5),max(line,glow)*k);
+        }` }));
+    holo.rotation.y = Math.PI / 2; holo.renderOrder = 5; holo.frustumCulled = false; // virado para o olho
+  }
+  holo.removeFromParent();
+  if (k === 'carbine') { const G = GUNS[k]; holo.position.set(HOLO.x, G.sight, -G.sightX); cur.add(holo); holo.visible = true; }
+}
+function holoStep() {
+  if (!holo || st.wp !== 'carbine') return;
+  const a = THREE.MathUtils.clamp((anim.adsK - .5) / .4, 0, 1) * (1 - anim.hideK); holo.visible = a > .01; if (!holo.visible) return;
+  cur.getWorldQuaternion(_q); _b.set(-1, 0, 0).applyQuaternion(_q); // zerado no centro da tela, com um resto do coice
+  holo.material.uniforms.k.value = a; holo.material.uniforms.axis.value.set(_b.x / -_b.z, _b.y / -_b.z).multiplyScalar(.15);
 }
 
 // ================= Mundo AR: caixa de munição no chão onde o oponente caiu =================
