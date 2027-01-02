@@ -565,7 +565,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 <link rel="stylesheet" href="nh-hud.css?v=5">
 <link rel="stylesheet" href="nh-wallet.css?v=2">
 <link rel="stylesheet" href="nh-fit.css?v=6">
-<link rel="stylesheet" href="nh-season.css?v=1">
+<link rel="stylesheet" href="nh-season.css?v=2">
 <link rel="stylesheet" href="nh-home.css?v=1">
 </head>
 <body>
@@ -904,6 +904,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 <script src="skins-catalog.js"></script>
 <script src="skins-ui.js?v=3"></script>
 <script src="season-ui.js?v=1"></script>
+<script src="coin-magic.js?v=1"></script>
 <script src="clip.js?v=4"></script>
 <script src="config.js"></script>
 <script src="nh-hud.js?v=4"></script>
@@ -1124,7 +1125,7 @@ $('joinCode').addEventListener('paste',e=>{const t=(e.clipboardData?.getData('te
 /* janela e aviso no estilo das telas */
 function nhModal(t,txt,cta='Entendi',yes=null){const d=$('nhDlg');d.querySelector('h2').textContent=t;d.querySelector('p').textContent=txt;$('nhOk').textContent=cta;$('nhClose').hidden=!yes;
   $('nhOk').onclick=()=>{d.close();yes&&yes()};$('nhClose').onclick=()=>d.close();d.showModal()}
-let toastT=0;function nhToast(t){$('nhToast').textContent=t;clearTimeout(toastT);toastT=setTimeout(()=>$('nhToast').textContent='',3000)}
+let toastT=0;function nhToast(t){$('nhToast').classList.remove('sr');$('nhToast').textContent=t;clearTimeout(toastT);toastT=setTimeout(()=>$('nhToast').textContent='',3000)}
 /* ajuda, ajustes e tutoriais em vídeo (botão ?) */
 const TUTS=window.NH_TUTS||[]; // lista em tutorials.js
 const TUT_L=['pt','en','es'];let tutI=-1,tutLang=null,tutAt=0;const tutL=()=>tutLang||window.NHI18N?.lang||'pt',tutT=a=>a[TUT_L.indexOf(window.NHI18N?.lang)]||a[0],tutSrc=(k,x)=>`assets/tutoriais/${tutL()}/${k}.${x}?v=1`;
@@ -2565,10 +2566,12 @@ async function drawRank(box,W,live){const d=await W.board(progScope);if(!live())
   SEASONUI.rank(box,d,{scope:progScope,char:myChar(),photo:prof&&prof.photo||''});
   box.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{if(progScope===b.dataset.s)return;progScope=b.dataset.s;progPos.rank=0;progShown=null;drawProg()});
   const how=box.querySelector('[data-a=how]'),ct=box.querySelector('[data-a=city]');if(how)how.onclick=SEASONUI.how;if(ct)ct.onclick=()=>{keepProg();openAcc(true)}}
+// moedas azuis ao pegar NX (o aviso escrito fica só para o leitor de tela); só depois do sim do servidor e só se a Temporada ainda estiver aberta
+function nxMagic(from,v){if($('prog').classList.contains('on'))$('nhToast').classList.add('sr'),COINMAGIC.play(from,'+'+Number(v).toLocaleString(window.NHI18N?NHI18N.locale:'pt-BR',{maximumFractionDigits:2})+' NX',v)}
 async function drawMiss(box,W,live){const [m,t]=await Promise.all([W.missions(),tournHtml(W)]);if(!live())return;
   SEASONUI.miss(box,m,t);
   bindTourn(box,W);
-  box.querySelectorAll('[data-m]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{await W.missionClaim(b.dataset.m);nhToast('Prêmio recebido');drawProg();progDot()}catch(e){nhToast(e.message);b.disabled=false}})}
+  box.querySelectorAll('[data-m]').forEach(b=>b.onclick=async()=>{b.disabled=true;const from=COINMAGIC.at(b.closest('.tmM'));try{await W.missionClaim(b.dataset.m);nhToast('Prêmio recebido');const x=m.find(x=>String(x.id)===b.dataset.m);if(x)nxMagic(from,x.reward);drawProg();progDot()}catch(e){nhToast(e.message);b.disabled=false}})}
 /* torneios com prêmio fixo pago pela casa */
 const RND=(r,last)=>r===last?'Final':r===last-1?'Semifinal':r===last-2?'Quartas':'Rodada '+r;
 async function tournHtml(W){let list=[];try{list=await W.tournList()}catch(e){return SEASONUI.tournBox('<p>'+esc(e.message)+'</p>')}
@@ -2585,7 +2588,7 @@ const rwTxt=r=>r.skin?({skin_camo:'Skin Camuflada',skin_neon:'Skin Neon',skin_go
 async function drawPass(box,W,live){const d=await W.passInfo();if(!live())return;if(!d.season){box.innerHTML=SEASONUI.notice('Sem temporada ativa','<p>A próxima temporada começa em breve.</p>','ticket');return}
   const stones=d.levels.filter(l=>l.premium.skin||l.free.skin);SEASONUI.pass(box,d,{nc,openSkin:goSkin});
   const bb=$('bPassBuy');if(bb)bb.onclick=()=>nhModal('Passe premium','O passe custa '+nc(d.price)+' NC da sua carteira e vale até o fim da temporada.\n\nComprar não entrega os prêmios na hora: cada um depende de subir de nível no passe jogando partidas online.\n\n'+stones.filter(l=>l.premium.skin).map(l=>'Nível '+l.level+': '+rwTxt(l.premium)).join('\n')+'\n\nSeu nível do passe agora: '+d.level+'.','Comprar',async()=>{if(bb.disabled)return;bb.disabled=true;try{await W.passBuy();nhToast('Passe premium ativo');drawProg()}catch(e){bb.disabled=false;nhModal('Não deu certo',e.message)}});
-  box.querySelectorAll('[data-l]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{await W.passClaim(+b.dataset.l,b.dataset.tr);nhToast('Prêmio recebido');drawProg()}catch(e){nhToast(e.message);b.disabled=false}})}
+  box.querySelectorAll('[data-l]').forEach(b=>b.onclick=async()=>{b.disabled=true;const from=COINMAGIC.at(b);try{await W.passClaim(+b.dataset.l,b.dataset.tr);nhToast('Prêmio recebido');const l=d.levels.find(l=>l.level===+b.dataset.l),r=l&&l[b.dataset.tr];if(r&&!r.skin)nxMagic(from,r.promo);drawProg()}catch(e){nhToast(e.message);b.disabled=false}})}
 let skKeep=false;
 /* aba Skins: a tela fica em skins-ui.js; aqui ficam equipar e comprar, sempre com a resposta do servidor */
 async function drawSkins(box,W){const d=await W.skins();if(progTab!=='skin')return;const keep=skKeep;skKeep=false;const again=()=>{skKeep=true;return drawProg()};
