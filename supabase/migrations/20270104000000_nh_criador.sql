@@ -27,7 +27,8 @@ create table public.criador_config(
   per_day int not null default 10 check (per_day between 1 and 100),
   total_day int not null default 50 check (total_day between 1 and 5000), -- teto do dia para todos: limita o gasto com o provedor
   max_minutes int not null default 30 check (max_minutes between 5 and 240),
-  terms text not null default 'criador-1');
+  terms text not null default 'criador-1',
+  grupo uuid not null default gen_random_uuid());              -- embaralha o código que junta, no extrato, as comissões da mesma compra
 insert into public.criador_config default values;
 create table public.criador_shops(
   user_id uuid primary key references auth.users, key text not null, name text not null check (char_length(name) between 3 and 30), name_key text not null unique,
@@ -68,6 +69,7 @@ create table public.gastos(
   source text primary key, user_id uuid not null references auth.users, what text not null, cents bigint not null, back_cents bigint not null default 0 check (back_cents >= 0),
   mode text not null, open boolean not null default false,     -- open: reserva ainda sem cobrança final
   fee_cents bigint not null default 0, fee text not null default 'none' check (fee in ('none','pending','done','undo','undone','review')),
+  blocks text[] not null default '{}',                         -- blocos de 50 NC que esta compra completou
   todo boolean not null default true, tries int not null default 0, note text, at timestamptz not null default now());
 create index on public.gastos(user_id, at desc);
 create index on public.gastos(at) where todo;
@@ -94,6 +96,14 @@ declare d text := pg_get_functiondef(('public.'||f)::regprocedure); begin
   if (length(d) - length(replace(d,de,''))) / length(de) <> 1 then raise exception 'Lojas dos jogadores: % mudou, confira este trecho: %', f, left(de,80); end if; execute replace(d,de,para); end $$;
 alter table public.aff_commissions drop constraint aff_commissions_kind_check, add constraint aff_commissions_kind_check check (kind in ('cpa','deposit','win','nh_store','buy10','creator_sale','spend'));
 select pg_temp.troca('aff_home()','''win'',''nh_store'']','''win'',''nh_store'',''buy10'',''creator_sale'',''spend'']'), pg_temp.troca('adm_aff()','''win'',''nh_store'']','''win'',''nh_store'',''buy10'',''creator_sale'',''spend'']');
+-- extrato: código da compra que deu a comissão, igual para as linhas da mesma compra do mesmo indicado. É embaralhado: não mostra pedido nem pessoa
+create function public.criador_ordem(c public.aff_commissions) returns text language sql stable security definer set search_path = public, pg_temp as $$
+  select substr(encode(sha256(convert_to(k.grupo||':'||c.referred||':'||x.o,'UTF8')),'hex'),1,16) from criador_config k, lateral (select case c.kind when 'buy10' then c.source
+    when 'nh_store' then (select 'store:'||order_id from store_order_items where 'store:'||id = c.source) when 'creator_sale' then (select 'store:'||order_id from criador_sales where 'venda:'||item_id = c.source)
+    when 'spend' then (select g.source from gastos g where g.user_id = c.referred and c.source = any(g.blocks) limit 1) end o) x where x.o is not null $$;
+select pg_temp.troca('aff_statement(text,integer)','upper(left(c.id::text,8)) ref, p.pay_on pay_on','upper(left(c.id::text,8)) ref, p.pay_on pay_on, criador_ordem(c) "order"'),
+  pg_temp.troca('aff_statement(text,integer)','upper(left(a.commission_id::text,8)), null','upper(left(a.commission_id::text,8)), null, null'), pg_temp.troca('aff_statement(text,integer)','upper(left(p.id::text,8)), p.pay_on from','upper(left(p.id::text,8)), p.pay_on, null from'),
+  pg_temp.troca('aff_home()','''hold_days'',r.hold_days)','''hold_days'',r.hold_days,''store'',(select jsonb_build_object(''fee_bps'',k.fee_bps,''block'',k.block_cents,''reward'',k.block_reward_cents) from criador_config k where k.commission_on and (m <> ''real'' or k.commission_approved_at is not null)))');
 -- compra: o comprador paga à loja como antes; antes do débito confere e trava, depois a parte do criador sai da loja para a carteira dele, num lançamento à parte
 select pg_temp.troca('store_buy(text,text,text[],text,text)','perform post_tx(''store'',','perform criador_antes(u,p_look,p_items,total); perform post_tx(''store'','),
   pg_temp.troca('store_buy(text,text,text[],text,text)','perform store_settle(oid);','perform criador_venda(oid); perform store_settle(oid);'),
@@ -160,7 +170,7 @@ create trigger gastos_le after insert on public.ledger_entries for each row exec
 
 -- Lança o que falta e desfaz o que voltou, com as funções do programa. Repetir não lança de novo: cada linha tem origem única no extrato.
 create function public.gastos_acerta_ja(p_user uuid) returns void language plpgsql security definer set search_path = public, pg_temp as $$
-declare c criador_config; ref uuid; m text := aff_mode(); g gastos; s criador_sales; k record; total bigint; due int; n int; gen int; id_ uuid; res text;
+declare c criador_config; ref uuid; m text := aff_mode(); g gastos; s criador_sales; k record; src text; total bigint; due int; n int; gen int; id_ uuid; res text;
 begin
   select * into c from criador_config where id = 1; select referrer into ref from referrals where referred = p_user;
   if ref is null then update gastos set todo = false where user_id = p_user and todo; return; end if; perform aff_lock(array[ref,p_user]); if not aff_join(p_user) then return; end if;
@@ -174,9 +184,10 @@ begin
     total := greatest(0, coalesce((select sum(cents - back_cents) from gastos where user_id = p_user and not open and mode = m),0)); due := total / c.block_cents;
     for k in select id from aff_commissions where kind = 'spend' and referred = p_user and mode = m and status <> 'reversed' and split_part(source,':',2)::int > due order by split_part(source,':',2)::int desc loop perform aff_reverse(k.id,'compra estornada'); end loop;
     update aff_adjustments a set state = 'cancelled', note = 'a condição voltou a ser cumprida', decided_at = now() from aff_commissions x where x.id = a.commission_id and x.kind = 'spend' and x.referred = p_user and x.mode = m and split_part(x.source,':',2)::int <= due and a.state in ('review','absorbed');
+    select case when count(*) = 1 then min(source) end into src from gastos where user_id = p_user and todo and not open; -- várias compras acertadas juntas: não dá para dizer qual completou o bloco
     for n in 1..due loop
       if exists(select 1 from aff_commissions where kind = 'spend' and referred = p_user and mode = m and status <> 'reversed' and source like 'spend:'||n||':%') then continue; end if;
-      gen := (select count(*) from aff_commissions where kind = 'spend' and referred = p_user and source like 'spend:'||n||':%'); perform aff_grant('spend',p_user,'spend:'||n||':'||gen,c.block_reward_cents,null,m); end loop;
+      gen := (select count(*) from aff_commissions where kind = 'spend' and referred = p_user and source like 'spend:'||n||':%'); perform aff_grant('spend',p_user,'spend:'||n||':'||gen,c.block_reward_cents,null,m); update gastos set blocks = blocks || ('spend:'||n||':'||gen) where source = src; end loop;
   end if;
   update gastos set todo = false, note = null where user_id = p_user and todo and not open;
 end $$;
@@ -364,7 +375,7 @@ create function public.criador_confere() returns table(problem text, ref text, e
   union all select 'comissão parada', item_id::text, 0, tries from criador_sales where tries >= 3 and fee in ('pending','undo') $$;
 create function public.adm_criador() returns jsonb language plpgsql security definer set search_path = public, pg_temp as $$
 begin
-  perform admin_guard(); return jsonb_build_object('config',(select to_jsonb(c) from criador_config c),'problems',(select coalesce(jsonb_agg(to_jsonb(a)),'[]') from criador_confere() a),
+  perform admin_guard(); return jsonb_build_object('config',(select to_jsonb(c) - 'grupo' from criador_config c),'problems',(select coalesce(jsonb_agg(to_jsonb(a)),'[]') from criador_confere() a),
     'shops',(select coalesce(jsonb_agg(jsonb_build_object('id',s.user_id,'nick',n.nick,'name',s.name,'credits',s.credits,'active',s.active,'refunded',s.refunded_at,'at',s.opened_at,'pieces',(select count(*) from store_products where creator = s.user_id and gone_at is null)) order by s.opened_at desc),'[]') from criador_shops s left join profiles n on n.id = s.user_id),
     'pieces',(select coalesce(jsonb_agg(x.j order by x.k, x.at),'[]') from (select case when p.review = 'pending' then 0 when r.n > 0 then 1 else 2 end k, p.created_at at, criador_peca(p) || jsonb_build_object('fit',p.fit,'models_info',p.models,'order',o.id,'credit',o.credit,'refunded',o.refunded_at,'reports',(select coalesce(jsonb_agg(why),'[]') from criador_reports where product = p.code and closed_at is null)) j
         from store_products p left join criador_orders o on o.product = p.code, lateral (select count(*) n from criador_reports where product = p.code and closed_at is null) r where p.creator is not null and p.gone_at is null order by 1, 2 limit 200) x),

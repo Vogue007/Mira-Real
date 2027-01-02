@@ -26,6 +26,7 @@ Leituras nossas, a confirmar com o dono do projeto: entrada de partida não cont
 ## Onde está cada coisa
 
 - `supabase/migrations/20270104000000_nh_criador.sql`: tabelas, regras, permissões e depósitos privados. Desfazer: `desfazer_nh_criador.sql`.
+- Para a tela do Indique e Ganhe: cada linha de `aff_statement` traz `order`, um código embaralhado igual para as comissões da mesma compra (vazio quando não dá para saber), e `aff_home` traz `policy.store` (`fee_bps`, `block`, `reward`) enquanto as comissões das lojas estão ligadas.
 - `servidor/`: fila, provedor de teste, provedor Meshy e `vestir.mjs`, que ajusta a roupa aos corpos, prende nos ossos e prepara o tecido.
 - `moldes/`: moldes do provedor de teste, feitos por `moldes.mjs` a partir de peças da NH Store.
 - `loja/criador.js` (ateliê), `loja/arquivos.js` (arquivos privados), `admin/criador.js` (equipe), `club/club.js` e `club/people.js` (roupa no Club e compra no toque).
