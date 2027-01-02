@@ -8,5 +8,6 @@ assert.ok(!/localStorage|sessionStorage/.test(read('avatar/avatar.js')),'saldo e
 assert.ok(!/avatar\/(avatar|palco|corpo|embed)\.js/.test(read('arena.js')),'arena.js não carrega o estúdio');
 assert.deepEqual(read('index.html').match(/const avatar=.*?avatar\/(avatar|palco|corpo|embed)\.js'\)/g),["const avatar=NH_CONFIG.avatar?async x=>{if(!window.nhAvatar)await import('./avatar/embed.js')"],'no lobby, o estúdio só carrega pela porta da City, no toque e com a chave ligada');
 const sql=read('supabase/migrations/20270102000000_nh_avatar.sql');assert.match(sql,/on_ boolean not null default false/);assert.match(sql,/photo_on boolean not null default false/);
+const s2=read('supabase/migrations/20270107000000_nh_avatar_tentativas.sql');assert.match(s2,/price_cents = 2500, per_day = 2;/);assert.match(s2,/tries_total int not null default 4/);assert.ok(!/set on_ = true/.test(s2),'a mudança não liga o estúdio');
 const p=read('tools/avatar/servidor/iniciar.mjs');assert.match(p,/E\.AVATAR_MESHY === 'sim' && E\.MESHY_API_KEY/);
 console.log('avatar ok');
