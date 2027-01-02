@@ -15,7 +15,7 @@ export function createHero({ renderer, loader, base, environment, gltf }) {
   const scene = new THREE.Scene(); scene.environment = environment; scene.environmentIntensity = .34;
   const sun = (c, i, x, y, z) => { const l = new THREE.DirectionalLight(c, i); l.position.set(x, y, z); scene.add(l); return l; };
   scene.add(new THREE.HemisphereLight(0xb9cdf5, 0x2a2018, .5));
-  sun(0xffdcb8, 1.55, .9, 1.5, 2.6); // rosto
+  const key = sun(0xffdcb8, 1.55, .9, 1.5, 2.6); // rosto
   sun(0x5f8fff, .8, -2.8, .5, .5); // preenchimento azul
   sun(0xffe9d2, .95, .4, -1.8, 2); // de baixo: mostra as mãos e a arma
   const rims = [sun(0xffa040, 4.6, 2.1, 1.5, -2.3), sun(0xff9a3d, 3.2, -2.2, 1.7, -2.1)]; // contraluz âmbar dos dois lados
@@ -62,6 +62,15 @@ export function createHero({ renderer, loader, base, environment, gltf }) {
       if (P && P.gun) P.gun.removeFromParent(); if (P) P.char.root.visible = false;
       if (g) PAINT.apply(g.g, gun, g.paint); if (g && c.B) c.root.add(g.g);
       if (!P || P.char !== c) { start = 0; entered = false; } P = { char: c, gun: g && c.B ? g.g : null, wp: gun }; c.root.visible = true; return { thumb: g ? thumb(g.g) : '' };
+    },
+    // O mesmo operador, parado e com a arma, para as telas de resultado. g: contexto 2D de quem pede; rim: cor do contorno; light: força da luz do rosto
+    figure(g, { w, h, vis, face, rim, light, time }) {
+      if (!P) return false; const { char, gun, wp } = P, L = LOOK[char.key] || LOOK.atlas, was = [...rims, key].map(l => [l, l.color.getHex(), l.intensity]);
+      try {
+        for (const l of rims) { l.color.setHex(rim); l.intensity = 4.2; } key.intensity *= light; char.root.rotation.y = Math.PI + .2; char.root.position.set(0, 0, 0); if (char.B) pose(char.B, char.root, gun, wp, time, 0, .2);
+        cam.aspect = w / h; cam.position.set(0, L.face - (.5 - face) * vis, vis / 2 / Math.tan(cam.fov * Math.PI / 360)); cam.rotation.set(0, 0, 0); cam.updateProjectionMatrix();
+        renderer.setSize(w, h, false); renderer.render(scene, cam); g.drawImage(renderer.domElement, 0, 0, w, h); return true;
+      } finally { for (const [l, c, i] of was) { l.color.setHex(c); l.intensity = i; } }
     },
     frame(canvas, time, still, portrait) {
       if (!P || !canvas.clientWidth || !canvas.clientHeight) return; const { char, gun, wp } = P, L = LOOK[char.key] || LOOK.atlas;

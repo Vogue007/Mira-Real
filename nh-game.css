@@ -61,28 +61,7 @@
 
 #pubHold>div{padding:20px 26px;border:1px solid #d9a4418c;background:#10151df2;clip-path:polygon(16px 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%,0 16px)}
 
-/* ===== Resultado ===== */
-#pubResult.sv{background:linear-gradient(90deg,#080d1459,#080d14f2 46%),url(assets/modos/obelisco.webp) 22% 42%/cover #080d14}
-#pubResult.sv.win{background-image:linear-gradient(90deg,#5a3a0040,#080d14eb 48%),url(assets/modos/obelisco.webp)}
-#pubResult.sv.lose{background-image:linear-gradient(90deg,#12060ab8,#080d14f5 46%),url(assets/modos/obelisco.webp)}
-#pubResult.sv .prRays{display:none}
-/* onda dourada, uma vez só; um toque pula */
-#pubResult.sv.win:before,#pubResult.sv.win:after{content:"";position:absolute;left:19%;top:62%;width:60vmax;aspect-ratio:1;margin:-30vmax;border-radius:50%;border:5px solid #ffd76b;box-shadow:0 0 44px #ffc557,inset 0 0 44px #ffc55788;opacity:0;pointer-events:none;animation:onda 1.5s .2s ease-out both}
-#pubResult.sv.win:after{animation-delay:.55s}
-@keyframes onda{from{scale:.05;opacity:1}to{scale:1.7;opacity:0}}
-#pubResult.still,#pubResult.still *,#pubResult.still:before,#pubResult.still:after{animation:none!important}
-#pubResult.sv.win .prHero img{filter:drop-shadow(0 0 22px #ffca5c99)}
-#pubResult.sv h1{text-shadow:none}#pubResult.sv.safe h1{color:#8ff0cb}
-.prPlace{margin:0;font:700 13px DM,sans-serif;color:#e6ebf1}
-#pubResult.sv #prSub{font-size:16px;font-weight:700;color:#fff}
-#pubResult.sv dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 14px;width:min(100%,520px)}
-#pubResult.sv dl div{display:flex;flex-direction:column-reverse;padding:4px 0;border-top:1px solid #ffffff24}
-#pubResult.sv dd{font-size:17px;font-variant-numeric:tabular-nums}#pubResult.sv dt{color:#b7c3d2}
-@media (orientation:landscape) and (min-width:560px){
-  #pubResult.sv .prBody{gap:5px;padding:8px 16px}#pubResult.sv h1{font-size:clamp(28px,10.5dvh,56px)}
-  #pubResult.sv .prPrize{display:flex;align-items:baseline;gap:0 9px}#pubResult.sv .prActs{display:flex;flex-wrap:wrap}#pubResult.sv .prActs>*{flex:1 1 120px}#pubResult.sv #prAgain{flex-basis:100%}#pubResult.sv .prPrize span{font-size:15px;color:#e6ebf1}#pubResult.sv .prPrize strong{font-size:clamp(30px,10dvh,54px)}#pubResult.sv #prUnit{font:700 15px DM,sans-serif;letter-spacing:0;text-transform:none;color:#e6ebf1}
-}
-@media (prefers-reduced-motion:reduce){#pubResult.sv.win:before,#pubResult.sv.win:after{display:none}.arco .cheio{transition:none}}
+@media (prefers-reduced-motion:reduce){.arco .cheio{transition:none}}
 
 /* ===== Pausa: a mesma pedra escura, tudo à vista no celular deitado ===== */
 #game #pausem{z-index:30;background:#080d14d9}
@@ -127,7 +106,3 @@
   #account{--alto:112px}#account .art{top:0;height:128px;opacity:.75}#account .art video.banner{object-position:50% 22%}
   #account .intro{height:112px;padding:0 0 10px}#account h1{font-size:34px}
 }
-/* Cancelada não é vitória nem derrota; e as quatro ações do eliminado cabem numa linha */
-#pubResult.sv.off h1{color:#e6ebf1}
-@media (orientation:landscape) and (max-height:520px){#pubResult.sv .prActs:has(>:nth-child(4))>*{flex:1 1 90px;min-width:0;padding-inline:6px;font-size:13px}#pubResult.sv .prActs:has(>:nth-child(4))>#prAgain{flex-basis:100%;font-size:20px}}
-@media (orientation:landscape) and (max-height:520px){#pubResult.sv.off #prSub{font-size:14px;line-height:1.3;text-wrap:balance}}

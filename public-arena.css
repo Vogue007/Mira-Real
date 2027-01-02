@@ -17,25 +17,7 @@
 #game.healing #hpbar{box-shadow:0 0 14px #5cf2a0}#game.healing #hptxt{color:#8dffc4}
 @keyframes healGlow{from{opacity:.55}}
 @media(prefers-reduced-motion:reduce){#game.healing #healGlow{animation:none}}
-#pubResult{position:fixed;inset:0;z-index:40;display:grid;grid-template-rows:minmax(0,1fr) auto;overflow:hidden auto;background:radial-gradient(circle at 50% 28%,#3b2c10,#0a101b 68%);color:#fff;animation:prIn .35s both}
-#pubResult.lose{background:radial-gradient(circle at 50% 28%,#3a1018,#090c14 68%)}#pubResult.safe{background:radial-gradient(circle at 50% 28%,#123047,#0a101b 68%)}
-#pubResult>canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
-.prRays{position:absolute;left:50%;top:26%;width:170vmax;height:170vmax;margin:-85vmax;background:repeating-conic-gradient(#ffca5c24 0 8deg,transparent 8deg 20deg);-webkit-mask:radial-gradient(circle,#000 5%,transparent 52%);mask:radial-gradient(circle,#000 5%,transparent 52%);animation:prSpin 50s linear infinite}
-#pubResult:not(.win) .prRays{display:none}
-.prHero{position:relative;min-height:170px;display:flex;justify-content:center;align-items:flex-end;overflow:hidden}
-.prHero img{height:100%;max-height:44dvh;object-fit:contain;object-position:bottom;filter:drop-shadow(0 0 26px #ffca5c66);animation:prRise .7s .1s cubic-bezier(.2,1.3,.4,1) both}
-.lose .prHero img{filter:grayscale(1) brightness(.6) drop-shadow(0 0 20px #ff3b4e55);animation:prFall 1s .1s both}
-.prBody{position:relative;z-index:4;display:grid;gap:10px;justify-items:center;align-content:center;text-align:center;padding:14px 18px max(18px,env(safe-area-inset-bottom));background:linear-gradient(transparent,#090f19 22%)}
-#pubResult h1{margin:0;font:italic 700 clamp(44px,13vw,76px)/.95 BC,sans-serif;text-transform:uppercase;color:#ffd76b;text-shadow:0 3px 0 #5a3a00;animation:prStamp .55s .15s cubic-bezier(.2,1.5,.4,1) both}
-#pubResult.lose h1{color:#ff6472;text-shadow:0 3px 0 #3d0710}#pubResult.safe h1{color:#8fdcff;text-shadow:0 3px 0 #0b2c40;font-size:clamp(34px,10vw,58px)}
-#pubResult #prSub{color:#d5deea}
-.prPrize{display:grid;gap:2px}.prPrize span,.prPrize small{font-size:13px;color:#afbed0}.prPrize strong{font:italic 700 clamp(46px,14vw,70px)/1 BC,sans-serif;color:#fff;font-variant-numeric:tabular-nums}
-#pubResult dl{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 20px;margin:0}#pubResult dl div{display:grid}#pubResult dt{font-size:12px;color:#afbed0}#pubResult dd{margin:0;font:700 18px DM,sans-serif}
-.prActs{display:grid;gap:8px;width:min(100%,380px)}.prActs button{min-height:46px}#prClip:disabled{opacity:.7}#pubReplay video{display:block;width:min(100%,calc((100dvh - 130px)*2.16));max-height:calc(100dvh - 130px);background:#000;object-fit:contain}
-#prAgain:disabled{filter:grayscale(1);opacity:.6}
-@media(orientation:landscape) and (min-width:560px){#pubResult{grid-template:minmax(0,1fr)/minmax(0,38fr) minmax(0,62fr);padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}.prRays{left:20%;top:50%}.prHero img{max-height:100dvh;height:96dvh}.prBody{background:none;gap:6px;padding:8px 18px}#pubResult h1{font-size:clamp(38px,15dvh,72px)}#pubResult.safe h1{font-size:clamp(30px,11dvh,54px)}.prPrize strong{font-size:clamp(38px,15dvh,66px)}.prActs{width:min(100%,520px);grid-template-columns:1fr 1fr}#prAgain{grid-column:1/-1;min-height:48px}}
-@keyframes prIn{from{opacity:0}}@keyframes prSpin{to{rotate:360deg}}@keyframes prStamp{from{opacity:0;scale:2.2}}@keyframes prRise{from{opacity:0;translate:0 60px}}@keyframes prFall{from{opacity:0;translate:0 -30px;rotate:4deg}}
-#pubResult [hidden]{display:none!important}
+#pubReplay video{display:block;width:min(100%,calc((100dvh - 130px)*2.16));max-height:calc(100dvh - 130px);background:#000;object-fit:contain}
 /* Campo de Honra */
 #honorHud{position:absolute;z-index:2;top:calc(78px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);pointer-events:none}
 #honorHud .chip{display:flex;align-items:center;gap:8px;padding:5px 12px 5px 9px;border:1px solid #d9a44180;border-radius:999px;background:#0b0c10c4;color:#fff;font:700 13px DM,sans-serif;white-space:nowrap}
@@ -60,6 +42,3 @@
 #pubHold>div{display:grid;justify-items:center;gap:8px;max-width:460px;text-align:center}#pubHold h2{margin:0;font:700 clamp(24px,6vw,34px)/1.1 BC,sans-serif;color:#ffd76b}#pubHold p{margin:0;font:500 15px/1.4 DM,sans-serif;color:#d5deea}#pubHold strong{font:700 30px/1 DM,sans-serif;font-variant-numeric:tabular-nums}#pubHold.go strong{font-size:64px}
 #pubHold i{width:34px;height:34px;border-radius:50%;border:3px solid #ffffff30;border-top-color:#ffd76b;animation:phSpin 1s linear infinite}#pubHold.go i{display:none}#pubHold button{min-height:44px;padding:0 20px;width:auto}#pubHold [hidden]{display:none}
 @keyframes phSpin{to{transform:rotate(1turn)}}@media(prefers-reduced-motion:reduce){#pubHold i{animation:none}}
-#prVideo:disabled{opacity:.7}#pubResult.sv h1{font-size:clamp(30px,9vw,54px)}#pubResult .svSim{margin:0;font-size:13px;color:#ffdf8d}
-@media(orientation:landscape) and (min-width:560px){#pubResult.sv h1{font-size:clamp(28px,11dvh,52px)}#pubResult.sv .prPrize strong{font-size:clamp(34px,13dvh,60px)}#pubResult.sv .prActs{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}#pubResult.sv #prAgain{grid-column:1/-1}#pubResult.sv .prActs button{padding-inline:8px}}
-#pubResult.sv #prVideo:not(:disabled){border-color:#ffd76b;color:#ffd76b}
