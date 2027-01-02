@@ -13,6 +13,8 @@ window.NH_CONFIG = {
   loja: true,
   // Lojas dos jogadores: criar peça, vender e comprar tocando na roupa no Club. Chaves no banco (painel > NH Store > Lojas dos jogadores). Apagar esta linha esconde.
   criador: true,
+  // Personagens prontos: aba "Personagens" na Central de equipamento. Catálogo, preços e venda ficam no banco (tools/personagens/LEIA-ME.md). Apagar esta linha esconde a aba.
+  personagens: true,
   // NeewHonor City: bairro 3D para passear. true mostra o botão "Explorar cidade" no lobby e false esconde tudo.
   city: true,
   // Indique e ganhe: comissões por indicado. Regras, saldos e saques ficam no banco (aff_config). Apagar esta linha volta para "Em breve".

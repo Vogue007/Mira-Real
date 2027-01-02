@@ -7,12 +7,12 @@ import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/
 import { MeshoptDecoder } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/meshopt_decoder.module.js';
 import { MAPS, MAP_KEYS, boxGeo } from './maps.js?v=14';
 import * as PEERPAINT from './peer-paint.js?v=2';
-import * as LOOK from './look.js?v=1';
+import * as LOOK from './look.js?v=2';
 import { mobile } from './slim-textures.js?v=1';
 import { prepare as prepareLight, detail } from './light-models.js?v=2';
 import { FX } from './combat-fx.js?v=1';
 import { HEAL } from './heal-fx.js?v=1';
-import { PRONE_LIFT } from './prone-ground.js?v=2';
+import { PRONE_LIFT } from './prone-ground.js?v=3';
 import * as SkeletonUtils from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/utils/SkeletonUtils.js';
 
 const V = window.VM3;
@@ -182,7 +182,7 @@ function loadLook(look, calm) {
   const job = (async () => {
     const woman = look.body === 'f', lend = CHAR_MODELS[woman ? 'luna' : 'raven'] || Object.values(CHAR_MODELS).find(c => c.rigged && !c.look); if (!lend) return null;
     const B = await LOOK.dress(look); await V.slim({ scene: B.scene }); const anims = await LOOK.moves(B, { scene: SkeletonUtils.clone(lend.scene), anims: lend.anims }, calm);
-    B.scene.traverse(o => { if (o.isMesh) o.castShadow = true; }); const C = { scene: B.scene, anims, scale: B.scale, y0: 0, rigged: true, look, lift: LOOK_LIFT[look.body], drop: B.drop };
+    B.scene.traverse(o => { if (o.isMesh) o.castShadow = true; }); const C = { scene: B.scene, anims, scale: B.scale, y0: B.y0 || 0, rigged: true, look, lift: LOOK_LIFT[look.body], drop: B.drop };
     const parts = []; B.scene.traverse(o => { if (o.isMesh) parts.push(o); }); for (const o of parts) { await prepareLight(o); if (calm) await new Promise(ok => setTimeout(ok, 30)); }
     CHAR_MODELS[k] = C; try { await readyLook(k, calm); } catch (e) { console.warn('preparo do look', e); } return C;
   })();

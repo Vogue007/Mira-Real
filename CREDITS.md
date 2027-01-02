@@ -87,3 +87,7 @@ NH Store (pasta `loja/`):
 ## Sons das telas de resultado
 
 `assets/sfx/vitoria.mp3` e `assets/sfx/derrota.mp3` vieram no pacote de desenho "NeewHonor Resultados", enviado pelo dono do jogo em 2027-01-02.
+
+## Personagens prontos
+
+`models/chars/` leo, ryo, hana, vex, dante, valentina, kito, zuri e tox, e seus retratos em `assets/equip/`: modelos feitos no Meshy e enviados pelo dono do jogo em 2027-01-02, que declarou ser o autor dos nove. Alterações: malha e texturas reduzidas, esqueleto e os movimentos dos operadores (`tools/personagens/`).

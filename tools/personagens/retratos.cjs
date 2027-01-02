@@ -1,0 +1,19 @@
+// Retratos dos cartões do catálogo (assets/equip/<código>.webp, 248 x 360), fotografados dos próprios modelos. Uso: node retratos.cjs <pasta do three 0.170.0> [código...]  (precisa de playwright e python3 com Pillow)
+const http = require('http'), fs = require('fs'), path = require('path'), { execFileSync } = require('child_process'), { chromium } = require('playwright'), R = path.join(__dirname, '../..'), T = process.argv[2], so = process.argv.slice(3), L = require('./lista.json').filter(p => !so.length || so.includes(p.code));
+const html = `<body style="margin:0;background:transparent"><script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script><script type="module">
+import * as T from 'three'; import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'; import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'; import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+const r = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); r.setSize(496, 720); r.setClearColor(0, 0); r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = 1.1; document.body.append(r.domElement); const env = new T.PMREMGenerator(r).fromScene(new RoomEnvironment(), .04).texture;
+window.foto = async (code, sobe = 0, fecha = 1) => { const g = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync('/site/models/chars/' + code + '.glb'), m = g.scene, s = new T.Scene(); s.environment = env; s.environmentIntensity = .5; s.add(m);
+  for (const [c, i, ...p] of [[0xffe6cc, 2.2, 1, 2.4, 3], [0xffa040, 5, 2.2, 1.8, -2.2], [0x6f9dff, 3.5, -2.4, 1.6, -1.6], [0x8fb0ff, .7, -2, 1, 2]]) { const l = new T.DirectionalLight(c, i); l.position.set(...p); s.add(l); }
+  m.rotation.y = -.38; m.updateMatrixWorld(true); const b = new T.Box3().setFromObject(m), k = 1.78 / (b.max.y - b.min.y); m.scale.setScalar(k); m.position.y = -b.min.y * k; m.traverse(o => { o.frustumCulled = false; }); m.updateMatrixWorld(true);
+  const h = m.getObjectByName('mixamorigHead').getWorldPosition(new T.Vector3()), c = new T.PerspectiveCamera(20, 496 / 720, .1, 20), alt = .7 * fecha; c.position.set(h.x, h.y - .07 + sobe, h.z + alt / 2 / Math.tan(Math.PI / 18)); c.lookAt(h.x, h.y - .07 + sobe, h.z); r.render(s, c); return r.domElement.toDataURL(); };
+document.title = 'ok';</script>`;
+(async () => {
+  const s = http.createServer((q, a) => { if (q.url === '/') { a.setHeader('content-type', 'text/html'); return a.end(html); } const u = q.url.split('?')[0], f = u.startsWith('/three/') ? path.join(T, u.slice(7)) : path.join(R, u.slice(6)); if (!fs.existsSync(f)) { a.statusCode = 404; return a.end(); } a.setHeader('content-type', f.endsWith('js') ? 'text/javascript' : 'model/gltf-binary'); fs.createReadStream(f).pipe(a); }); await new Promise(f => s.listen(0, f));
+  const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), p = await b.newPage(); p.on('pageerror', e => console.log(e.message)); await p.goto(`http://localhost:${s.address().port}/`); await p.waitForFunction("document.title==='ok'");
+  for (const x of L) { const d = await p.evaluate(([c, r]) => foto(c, ...r), [x.code, x.retrato || []]); fs.writeFileSync(`/tmp/r-${x.code}.png`, Buffer.from(d.split(',')[1], 'base64'));
+    execFileSync('python3', ['-c', `from PIL import Image,ImageFilter
+i=Image.open('/tmp/r-${x.code}.png').convert('RGBA');w,h=i.size;f=Image.new('RGBA',(w,h));px=Image.linear_gradient('L').resize((w,h))
+f=Image.composite(Image.new('RGBA',(w,h),(20,26,38,255)),Image.new('RGBA',(w,h),(74,62,58,255)),px);f.alpha_composite(i);f.convert('RGB').resize((248,360),1).filter(ImageFilter.UnsharpMask(1,60,2)).save('${R}/assets/equip/${x.code}.webp',quality=84,method=6)`]); }
+  await b.close(); s.close(); console.log(L.length + ' retratos');
+})();
