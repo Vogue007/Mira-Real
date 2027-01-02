@@ -2417,7 +2417,10 @@ addEventListener('keyup',e=>{if(e.code==='Space'){firing=false;fireHeld=false}})
 addEventListener('contextmenu',e=>e.preventDefault());
 // impede o zoom do navegador com toque duplo ou pinça (iPhone ignora user-scalable=no)
 for(const ev of['gesturestart','gesturechange','dblclick'])document.addEventListener(ev,e=>e.preventDefault(),{passive:false});
-let lastTouch=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-lastTouch<350&&!/INPUT|TEXTAREA/.test(e.target.tagName))e.preventDefault();lastTouch=n},{passive:false});
+/* Fora da partida, toque rápido em outro botão vale. Só é barrado o toque duplo no mesmo lugar (não aciona duas vezes nem cai na tela que acabou de abrir), contado do último toque aceito: insistir no botão sempre funciona. */
+let lastTouch=0,lastTap={at:0,x:0,y:0};document.addEventListener('touchend',e=>{const n=Date.now(),near=n-lastTouch<350,t=e.changedTouches[0],b=!running&&e.target.closest?.('button,a,label,select,summary,[role="button"]');lastTouch=n;
+  if(/INPUT|TEXTAREA/.test(e.target.tagName))return;
+  if(b?n-lastTap.at<350&&Math.hypot(t.clientX-lastTap.x,t.clientY-lastTap.y)<40:near)e.preventDefault();else lastTap={at:n,x:t.clientX,y:t.clientY}},{passive:false});
 document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
 
 /* fim */
@@ -2487,8 +2490,8 @@ $('bMenu').onclick=leave;
 let swReg=null,installEv=null;
 if('serviceWorker' in navigator&&location.protocol==='https:'){
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>swReg=r).catch(e=>console.warn('sw',e));
-  /* versão nova publicada com o jogo aberto: recarrega sozinho, só no menu e sem nada aberto */
-  let fresh=false,had=!!navigator.serviceWorker.controller;const swap=()=>{if(fresh&&!running&&!room.code&&!document.hidden&&!window.nhIntroActive&&$('menu').classList.contains('on')&&!document.querySelector('dialog[open]')){fresh=false;location.reload()}};
+  /* versão nova publicada com o jogo aberto: recarrega sozinho, só no menu, sem nada aberto e 20 s depois do último toque (antes recarregava em cima de quem ia jogar) */
+  let fresh=false,had=!!navigator.serviceWorker.controller,usedAt=-1e9;for(const t of['pointerdown','keydown'])addEventListener(t,()=>usedAt=performance.now(),{capture:true,passive:true});const swap=()=>{if(fresh&&performance.now()-usedAt>2e4&&!running&&!room.code&&!document.hidden&&!window.nhIntroActive&&$('menu').classList.contains('on')&&!document.querySelector('dialog[open]')){fresh=false;location.reload()}};
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had){fresh=true;swap()}had=true});setInterval(swap,3000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&swReg)swReg.update().catch(()=>{})});
 }
