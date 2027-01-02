@@ -1,6 +1,6 @@
 // Catálogo de personagens: a lista, o arquivo, o retrato, o banco e a página falam dos mesmos nove, e a tela só compra pelo banco.
 const assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path'), root = path.join(__dirname, '..'), read = f => fs.readFileSync(path.join(root, f), 'utf8');
-const L = JSON.parse(read('tools/personagens/lista.json')), page = read('personagens.js'), sql = read('supabase/migrations/20270110000000_nh_personagens.sql'), lift = read('prone-ground.js'), i18n = read('i18n.js'), look = read('look.js'), gear = read('nh-gear.js');
+const L = JSON.parse(read('tools/personagens/lista.json')), page = read('personagens.js'), sql = read('supabase/migrations/20270111000000_nh_personagens.sql'), lift = read('prone-ground.js'), i18n = read('i18n.js'), look = read('look.js'), gear = read('nh-gear.js');
 assert.equal(new Set(L.map(p => p.code)).size, 9); assert.equal(page.match(/^ {2}[a-z]+: \['/gm).length, 9);
 const MOVES = ['Walking', 'Running', 'Prone_Idle', 'Cautious_Crouch_Walk_Forward_inplace', 'Squat_Stance', 'Death_Shot', 'Run_Jump', 'Vault_Obstacle', 'Slide'];
 for (const p of L) {

@@ -5,7 +5,7 @@ Aba "Personagens" na Central de equipamento: nove personagens vestidos, 35 NC ca
 ## Colocar no ar (nesta ordem)
 
 1. Publicar a página. Sem o banco, a aba não aparece.
-2. Aplicar `supabase/migrations/20270110000000_nh_personagens.sql` no banco. Nasce tudo desligado.
+2. Aplicar `supabase/migrations/20270111000000_nh_personagens.sql` no banco. Nasce tudo desligado.
 3. No painel do SQL: `update persona_config set catalog_on = true, buy_on = true;` (ou `select adm_persona_config(true, true)` com a conta de admin).
 4. Depois das primeiras vendas, conferir: `select * from persona_audit();` deve vir vazio.
 

@@ -17,6 +17,8 @@ window.NH_CONFIG = {
   personagens: true,
   // NeewHonor City: bairro 3D para passear. true mostra o botão "Explorar cidade" no lobby e false esconde tudo.
   city: true,
+  // NH Avatar Studio: avatar 3D a partir de uma foto, em /avatar/. true abre para todos; 'teste' esconde o botão, mas /avatar/ funciona. Preço e limites ficam no banco (avatar_config). Apagar esta linha fecha o estúdio.
+  avatar: 'teste',
   // Indique e ganhe: comissões por indicado. Regras, saldos e saques ficam no banco (aff_config). Apagar esta linha volta para "Em breve".
   afiliados: true
 };

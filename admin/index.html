@@ -120,6 +120,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:#1c2846}
       <button data-t="saques">Saques<span class="pill" id="pSaques" hidden></span></button>
       <button data-t="kyc">Verificações<span class="pill" id="pKyc" hidden></span></button>
       <button data-t="jogadores">Jogadores</button>
+      <button data-t="enviar">Enviar NC</button>
       <button data-t="depositos">Depósitos</button>
       <button data-t="partidas">Partidas<span class="pill" id="pPartidas" hidden></span></button>
       <button data-t="contestacoes">Contestações<span class="pill" id="pCont" hidden></span></button>
@@ -181,7 +182,7 @@ const PROV = { stripe: 'Cartão', pix: 'Pix', usdt: 'USDT' };
 const MKIND = { duel: 'X1', team: 'Equipes', ffa: 'Todos contra todos' };
 const KEYT = { cpf: 'CPF', email: 'E-mail', phone: 'Celular', random: 'Aleatória', usdt_trc20: 'USDT TRC20' };
 const ACT = { indicacao_pagar: 'Pagamento de indicação iniciado', indicacao_saque: 'Saque de indicação atualizado', indicacao_estorno: 'Estorno de compra (indicações)', indicacao_revisao: 'Estorno de indicação decidido', indicacao_config: 'Configuração das indicações', saque_pago: 'Saque marcado como pago', saque_usdt_enviado: 'Saque USDT enviado à CoinPayments', saque_recusado: 'Saque recusado', verificacao_approved: 'Verificação aprovada', verificacao_rejected: 'Verificação recusada',
-  verificacao_submitted: 'Verificação reaberta', partida_resolvida: 'Partida resolvida', ajuste_saldo: 'Ajuste de saldo', loja_importar: 'NH Store: lote importado', loja_situacao: 'NH Store: situação da peça', loja_peca: 'NH Store: peça alterada', loja_look: 'NH Store: look alterado', loja_semana: 'NH Store: vitrine da semana', loja_config: 'NH Store: configuração', loja_estorno: 'NH Store: devolução', configuracao: 'Regras alteradas', preco_item: 'Preço alterado', sala_real_decidir: 'Sala Real decidida', sala_real_fotos: 'Fotos de sala Real vistas' };
+  verificacao_submitted: 'Verificação reaberta', partida_resolvida: 'Partida resolvida', ajuste_saldo: 'Ajuste de saldo', envio_nc: 'NC enviado a jogador', senha_cadastrada: 'Senha de segurança cadastrada', senha_trocada: 'Senha de segurança trocada', senha_refeita: 'Senha de segurança refeita (envios parados 24 h)', senha_errada: 'Senha de segurança errada', loja_importar: 'NH Store: lote importado', loja_situacao: 'NH Store: situação da peça', loja_peca: 'NH Store: peça alterada', loja_look: 'NH Store: look alterado', loja_semana: 'NH Store: vitrine da semana', loja_config: 'NH Store: configuração', loja_estorno: 'NH Store: devolução', configuracao: 'Regras alteradas', preco_item: 'Preço alterado', sala_real_decidir: 'Sala Real decidida', sala_real_fotos: 'Fotos de sala Real vistas' };
 
 // ---------------------------------------------------------------- janela (em vez de alert/prompt)
 function ask({ title, html = '', fields = [], ok = 'Confirmar', danger = false, wide = false, noButtons = false }) {
@@ -480,7 +481,7 @@ async function openUser(id) {
         ${c ? `<h3>Contato</h3><dl class="kv"><dt>País</dt><dd>${esc(c.country)}</dd><dt>Cidade</dt><dd>${esc(c.city)}</dd><dt>Telefone</dt><dd class="copy">${esc(c.phone)}</dd></dl>` : ''}
         <dl class="kv"><dt>Criado</dt><dd>${dt(u.created_at)}</dd><dt>Último login</dt><dd>${dt(u.last_sign_in_at)}</dd><dt>ID</dt><dd class="copy">${esc(u.id)}</dd></dl></div>
     </div>
-    <div class="acts"><button class="main" id="uAdj">Ajustar saldo</button><button id="uNick">Trocar apelido</button></div>
+    <div class="acts"><button class="main" id="uSend">Enviar NC</button><button id="uAdj">Retirar saldo</button><button id="uNick">Trocar apelido</button></div>
     <h3>Extrato</h3><div class="scroll"><table><tr><th>Quando</th><th>O quê</th><th class="n">Valor</th></tr>
       ${u.history.map(h => `<tr><td>${dt(h.created_at)}</td><td>${esc(KIND[h.kind] || h.kind)}${h.meta?.name ? ': ' + esc(h.meta.name) : h.meta?.code ? ' · sala ' + esc(h.meta.code) : ''}${h.meta?.note ? ' · ' + esc(h.meta.note) : ''}</td><td class="n ${+h.amount < 0 ? 'err' : 'okc'}">${+h.amount > 0 ? '+' : ''}${num(h.amount)}</td></tr>`).join('') || '<tr><td colspan=3 class="dim">Sem movimentos</td></tr>'}</table></div>
     <h3>Depósitos</h3><div class="scroll"><table><tr><th>Quando</th><th>Meio</th><th>Status</th><th class="n">NC</th><th class="n">Cobrado</th></tr>
@@ -497,15 +498,19 @@ async function openUser(id) {
       v => rpc('adm_nick_set', { p_user: u.id, p_nick: v.nick }));
     if (r) { toast('Apelido trocado: ' + r.nick); openUser(u.id); }
   };
+  $('uSend').onclick = () => { sendTo = u.email; go('enviar'); };
   $('uAdj').onclick = async () => {
-    const r = await act({ title: 'Ajustar saldo', ok: 'Aplicar ajuste',
-      html: `<p class="dim" style="margin:0">${esc(u.email)} · saldo atual ${nc(u.balance)}. Use número negativo para tirar moedas. Fica registrado.</p>`,
-      fields: [{ name: 'amount', label: 'Valor em NC (ex.: 10 ou -5)', inputmode: 'decimal' }, { name: 'note', label: 'Motivo', type: 'textarea', placeholder: 'Ex.: reembolso de partida com falha' },
-        { name: 'wd', label: 'Pode ser sacado (sem marcar, entra como bônus)', type: 'check' }] },
-      v => { const a = Number(String(v.amount).replace(',', '.')); if (!a) throw new Error('Digite um valor'); return rpc('adm_adjust', { p_user: u.id, p_amount: a, p_note: v.note, p_withdrawable: v.wd }); });
-    if (r) { toast('Saldo ajustado: ' + nc(r.balance)); openUser(u.id); }
+    const r = await act({ title: 'Retirar saldo', ok: 'Retirar', danger: true,
+      html: `<p class="dim" style="margin:0">${esc(u.email)} · saldo atual ${nc(u.balance)}. Para colocar NC, use Enviar NC. Fica registrado.</p>`,
+      fields: [{ name: 'amount', label: 'Quanto tirar, em NC (ex.: 5)', inputmode: 'decimal' }, { name: 'note', label: 'Motivo (o jogador pode ver)', type: 'textarea', placeholder: 'Ex.: NC enviado por engano' }] },
+      v => { const a = Number(String(v.amount).replace(',', '.')); if (!(a > 0)) throw new Error('Digite um valor maior que zero'); return rpc('adm_adjust', { p_user: u.id, p_amount: -a, p_note: v.note, p_withdrawable: true }); });
+    if (r) { toast('Saldo retirado. Ficou ' + nc(r.balance)); openUser(u.id); }
   };
 }
+
+// ---------------------------------------------------------------- Enviar NC (código em admin/enviar.js)
+let sendTo = '';
+TABS.enviar = async () => { const email = sendTo; sendTo = ''; await (await import('./enviar.js?v=1')).enviar({ view, rpc, sb, me, esc, nc, dt, act, toast, render, openUser, email, ativo: () => cur === 'enviar' }); };
 
 // ---------------------------------------------------------------- Depósitos
 let depStatus = 'all';

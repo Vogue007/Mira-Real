@@ -87,3 +87,10 @@ A cota da Resend é a mesma dos códigos de login.
 
 `20270108000000_account_settings.sql` cria a tabela `account_settings` (foto, botões, sensibilidade e números do perfil) e as funções `settings_get` e `settings_set`.
 Aplique antes de publicar a página. Sem ela, o jogo segue guardando no aparelho. Desfazer: `drop function settings_get(), settings_set(jsonb); drop table account_settings;`
+
+
+## Enviar NC a um jogador (admin)
+
+`20270110000000_admin_send.sql` cria a senha de segurança do admin e o envio por e-mail (aba "Enviar NC"). Aplique antes de publicar a página: depois dela, o ajuste antigo só tira NC.
+A senha fica só como resumo bcrypt; 5 erros travam por 15 min; refazer sem saber a antiga para os envios por 24 h. Teste: `tools/admin/enviar.test.cjs`.
+Desfazer: `drop function adm_send(uuid,uuid,text,numeric,boolean,text,text), adm_send_find(text), adm_send_info(), adm_pass_set(text,text), admin_pass_check(uuid,text), admin_person(); drop table admin_pass;` e recriar `adm_adjust` como em `20261218000400_admin.sql`.
