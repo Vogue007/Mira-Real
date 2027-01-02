@@ -19,7 +19,7 @@ let escolheu = false, cat = null, P = {}, cena = null, filtro = 'looks', eu = { 
 const dono = p => p.state === 'owned', preco = p => dono(p) ? 'Já tenho' : p.state === 'out' ? 'Fora de coleção' : nc(p.price), foto = (src, alt = '') => { const i = el('img'); i.alt = alt; i.loading = 'lazy'; i.decoding = 'async'; return miniatura(i, src); };
 // Lojas dos jogadores: só existem com criador: true no config.js e com a chave ligada no banco
 let lojas = [], temAtelie = false; const deJogador = () => lojas.flatMap(l => l.items), aVenda = c => cat.products.some(p => p.code === c) || deJogador().some(p => p.code === c);
-async function carrega() { cat = await rpc('store_catalog'); if (cat.on && CFG.criador) { lojas = await rpc('criador_lojas').catch(() => []) || []; temAtelie = !W.user || await import('./criador.js?v=1').then(c => c.lerCasa(rpc)).then(c => c.on).catch(() => false); } $('criar').hidden = !(CFG.criador && cat.on && temAtelie); if (cat.on) { P = { ...P, ...Object.fromEntries([...deJogador(), ...cat.products].map(p => [p.code, p])) }; if (cat.wear && !carrega.feito) { eu = { body: cat.wear.body, skin: cat.wear.skin }; carrega.feito = 1; escolheu = true; } } $('teste').hidden = !cat.test; }
+async function carrega() { cat = await rpc('store_catalog'); if (cat.on && CFG.criador) { lojas = await rpc('criador_lojas').catch(() => []) || []; temAtelie = !!W.user && await import('./criador.js?v=1').then(c => c.lerCasa(rpc)).then(c => c.on).catch(() => false); } $('criar').hidden = !(CFG.criador && cat.on && temAtelie); if (cat.on) { P = { ...P, ...Object.fromEntries([...deJogador(), ...cat.products].map(p => [p.code, p])) }; if (cat.wear && !carrega.feito) { eu = { body: cat.wear.body, skin: cat.wear.skin }; carrega.feito = 1; escolheu = true; } } $('teste').hidden = !cat.test; }
 
 function conta() { const on = !!W.user; $('entrar').hidden = on; $('minhas').hidden = !on; $('saldo').hidden = !(on && W.info); if (W.info) $('saldo').textContent = nc(Math.round(W.balance() * 100)); }
 function meio(t, p, ...b) { fecha(); tela = 'meio'; const d = el('div', 'meio'); d.append(el('h1', '', t), el('p', '', p), ...b); palco.replaceChildren(d); }
@@ -124,7 +124,7 @@ $('entrar').onclick = () => entrar(); $('minhas').onclick = minhas; $('marca').o
 $('sair').onclick = e => { if (DENTRO) { e.preventDefault(); parent.postMessage({ nhLoja: 'fechar' }, location.origin); } };
 addEventListener('nhw', () => { conta(); const id = W.user?.id || null; if (cat && id !== comeco.id) { comeco.id = id; meuCodigo = null; recarrega().catch(() => { }); } });
 async function comeco() {
-  if (!W?.configured) return meio('Loja indisponível', 'A conta do jogo não está ligada nesta página.'); for (let i = 0; i < 80 && !W.ready; i++) await new Promise(r => setTimeout(r, 100)); conta(); comeco.id = W.user?.id || null;
+  if (!W?.configured) return meio('Loja indisponível', 'A conta do jogo não está ligada nesta página.'); palco.replaceChildren(el('div', 'meio', 'Abrindo a loja…')); for (let i = 0; i < 80 && !W.ready; i++) await new Promise(r => setTimeout(r, 100)); conta(); comeco.id = W.user?.id || null;
   try { await carrega(); } catch (e) { return meio('Não consegui abrir a loja', e.message, bt('Tentar de novo', comeco, 'go')); }
   if (!cat.on) return meio('A NH Store abre em breve', 'As roupas ainda estão sendo preparadas.');
   if (!destino) return vitrine();
