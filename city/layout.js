@@ -15,7 +15,7 @@ export const LUGARES = [
   L('avatar', 'Avatar Studio', [-33, 9, 62], [0, 7.4], [0, 9.6], [-5.3, 5.3, -5.3, 5.3, 0], { acao: 'Conhecer o estúdio', texto: 'Personalização do seu operador.' }),
   L('arena', 'NH Arena', [-39, -22, 24], [0, 9.9], [0, 15.4], [-8.8, 8.8, -4, 8.5, 1.05], { acao: 'Escolher partida', texto: 'As partidas do jogo, com as mesmas regras e salas do lobby.' }),
   L('arsenal', 'Arsenal', [-12.8, -19.2, -50], [0, .1], [0, 1.9], [-4.5, 4.5, -7.5, 0, 0], { acao: 'Abrir meu arsenal', texto: 'As armas e skins que já são suas.' }),
-  L('motors', 'NH Motors', [41.5, 31, 90], [5.75, .1], [5.75, 1.7], [-6.9, 6.9, -10.4, 0, 0], { acao: 'Ver veículos', texto: 'Mostruário de carros e motos.' }),
+  L('motors', 'NH Motors', [41.5, 31, 90], [5.75, .1], [5.75, 1.7], [-6.9, 6.9, -10.4, 0, 0], { acao: 'Ver veículos', texto: 'Vitrine de carros e motos. Pista em breve.' }),
   L('residence', 'NH Residence', [39.5, 12, 90], [1.5, -.6], [1.5, 6.6], null, { acao: 'Visitar o apartamento', texto: 'O endereço dos jogadores na orla.' }),
   L('club', 'Club 18+', [18, -12, -30], [0, 1.1], [0, 4.4], null, { acao: 'Entrar no Club', texto: 'Só para maiores de 18 anos, com a verificação de idade aprovada.' }),
   { id: 'praca', nome: 'Praça central', volta: [0, 13.2, 0], texto: 'A fonte com o emblema.' }, { id: 'marina', nome: 'Marina', volta: [46.2, -11.4, -60 * rad], texto: 'Píer com vista para o Pão de Açúcar.' },

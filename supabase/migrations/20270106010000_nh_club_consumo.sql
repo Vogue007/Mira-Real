@@ -8,7 +8,7 @@ create table public.club_nx_orders(id uuid primary key default gen_random_uuid()
 create index club_nx_orders_abertos on public.club_nx_orders(user_id) where state = 'held';
 do $$ declare t text; begin foreach t in array array['club_nx_config','club_nx_menu','club_nx_orders'] loop execute format('alter table public.%I enable row level security', t); execute format('revoke all on public.%I from public, anon, authenticated', t); end loop; end $$;
 insert into public.club_nx_menu(code,name,price) values ('bar_cafezinho','Cafezinho',2),('bar_agua','Água de coco',2),('bar_guarana','Guaraná com laranja',3),('bar_mate','Mate com limão',3),('bar_maracuja','Soda de maracujá',4),('bar_hibisco','Taça de hibisco',5),('bar_honor','Honor Gold',6),('bar_noite','Noite Carioca',6),
-  ('dj_set','Set de teste',5),('dj_orla','Orla às Seis',5),('dj_baile','Baile da Praça',5),('dj_bossa','Bossa do Calçadão',5),('dj_neon','Neon na Lapa',5);
+  ('dj_set','Set da casa',10),('dj_orla','Orla às Seis',10),('dj_baile','Baile da Praça',10),('dj_bossa','Bossa do Calçadão',10),('dj_neon','Neon na Lapa',10);
 
 create function public.club_nx_close(p_id uuid, p_ok boolean) returns text language plpgsql security definer set search_path = public, pg_temp as $$
 declare o club_nx_orders;
