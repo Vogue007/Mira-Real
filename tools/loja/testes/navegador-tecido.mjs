@@ -1,0 +1,11 @@
+// Tecido que se mexe: veste cada peça do lote nos dois corpos, anda, corre, dança e senta, e confere que o pano não explode, respeita o limite e quanto tempo gasta.
+// Uso: MODULOS=<pasta>/x.js THREE=<pasta>/node_modules/three/ node navegador-tecido.mjs
+import { abre } from '../pw.mjs'; import fs from 'node:fs'; import assert from 'node:assert/strict'; const L = JSON.parse(fs.readFileSync(new URL('../../../loja/assets/lote.json', import.meta.url))), { p, u, fim } = await abre({ width: 200, height: 300 }), erros = []; p.on('pageerror', e => erros.push(e.message));
+await p.route('**/__v', r => r.fulfill({ contentType: 'text/html', body: '<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>' })); await p.goto(u + '/__v'); let com = 0, pior = ['', 0], maior = ['', 0]; const ruins = [];
+for (const s of 'mf') {
+  await p.evaluate(async s => { const { criarCorpo } = await import('/loja/corpo.js?v=4'); window.C = await criarCorpo({ corpo: s }); }, s);
+  for (const x of L) { const r = await p.evaluate(async ([slot, f]) => { for (const k of ['top', 'bottom', 'shoes']) await C.vestir(k, null); await C.vestir(slot, '/loja/' + f); const n = C.slots[slot].pano; if (!n) return null; C.tecido = 2; let m = 0, t = 0, q = 0; for (const a of ['idle', 'walk', 'run', 'dance1', 'sit']) { C.tocar(a); for (let i = 0; i < 100; i++) { const z = performance.now(); C.tick(1 / 60); t += performance.now() - z; q++; if (i % 10 === 0) m = Math.max(m, n.maior); if (Number.isNaN(n.maior)) return { ruim: 1 }; } } return { m, ms: t / q, pontos: n.pontos }; }, [x.slot, x.models[s].file]);
+    if (!r) continue; com++; if (r.ruim || !(r.m < .36)) ruins.push(x.code + '.' + s); if (r.ms > pior[1]) pior = [x.code + '.' + s, r.ms]; if (r.m > maior[1]) maior = [x.code + '.' + s, r.m]; }
+  await p.evaluate(async () => { const c = C; c.tecido = 0; for (let i = 0; i < 40; i++) c.tick(1 / 60); const z = Object.values(c.slots).map(s => s.pano?.maior || 0); if (z.some(v => v > 1e-3)) throw Error('não desligou'); c.descartar(); });
+}
+await fim(); assert.deepEqual(ruins, []); assert.deepEqual(erros, []); console.log(`tecido: ${com} peças com movimento, maior saída ${(maior[1] * 100).toFixed(0)} cm (${maior[0]}), mais pesada ${pior[1].toFixed(2)} ms por quadro (${pior[0]})`);

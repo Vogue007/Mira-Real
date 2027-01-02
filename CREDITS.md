@@ -55,4 +55,31 @@ Club 18+ (pasta `club/`):
 - Texturas de madeira, couro, concreto e metal, céu e plantas: **Poly Haven** (https://polyhaven.com), licença CC0: wood_planks, black_painted_planks, oak_wood_planks, brown_leather, brushed_concrete_03, box_profile_metal_sheet, the_sky_is_on_fire, pachira_aquatica_01, anthurium_botany_01. O mármore preto foi gerado por código.
 - DJ, atendente, frequentadores e movimentos capturados: **Microsoft Rocketbox Avatar Library**, Copyright (c) 2020 Microsoft, licença MIT (texto em licenses/microsoft-rocketbox.txt), via `codepawl/rocketbox-*-glb` no Hugging Face. Alterações: malhas e texturas reduzidas, movimentos adaptados aos operadores do jogo.
 - `club/vendor/mediasoup-client.js` (voz): **mediasoup-client**, licença ISC (texto em licenses/mediasoup-client.txt).
-- Salão, luz pré-calculada e a música `set-teste.mp3` foram feitos para o jogo (veja `tools/club`).
+- Salão, luz pré-calculada e a música `set-teste.mp3` foram feitos para o jogo (veja `tools/club`). As outras quatro músicas do Club (`orla`, `baile`, `bossa` e `neon`) também foram geradas por código para o jogo, em `tools/club/faixas.py`, sem amostras de terceiros.
+
+NeewHonor City (pasta `city/`, feita com `tools/city`):
+- Prédios, praça, fonte, móveis, palmeiras, ipês, mar, calçada portuguesa e luz pré-calculada: modelados por código neste projeto. Emblema, logotipo e artes da marca: enviados pelo dono do projeto.
+- Dois manequins, carro, moto, iate e poltrona de tatuagem: gerados no **Meshy** (https://www.meshy.ai) com a conta do dono do projeto em 01/01/2027, a partir de descrições e de recortes das imagens de referência dele. Uso conforme o plano da conta.
+- Cadeira de barbeiro (BarberShopChair_01), texturas de paralelepípedo, granito, reboco, concreto, telha, deck e rocha e o céu (the_sky_is_on_fire): **Poly Haven** (https://polyhaven.com), CC0.
+- Bicicleta: **"Bicycle ^^"** por pot4tochip, CC BY 4.0, https://sketchfab.com/3d-models/467c6873188044ee85066fa3cea957f5. Capacete: **"motorcycle helmet classic"** por zeleniy89, CC BY 4.0, https://sketchfab.com/3d-models/a4d4ef2f17c843828cf24d538a9edbd3. Os dois via `codepawl/objaverse-clean-glb`; malhas reduzidas e cores trocadas.
+- Pessoas do cenário e movimento de andar (`city/assets/gente`, `andar.bin`): **Microsoft Rocketbox**, Copyright (c) 2020 Microsoft, MIT (licenses/microsoft-rocketbox.txt); malhas e texturas reduzidas.
+- Cupê, bugue e scooter do NH Motors (`city/assets/veiculos`): desenhos originais, sem marca real, gerados no **Meshy** com a conta do dono do projeto em 01/01/2027 (`tools/city/veiculos.mjs`).
+
+NH Barber, NH Ink e NH Dance (pasta `estilo/`, feita com `tools/estilo`):
+- Cabelos em malha: **MakeHuman** e comunidade MakeHuman, CC0 1.0, pelo pacote `ara3d-data` 1.4.0. Cortes rentes, barbas, cores, encaixe e redução feitos neste projeto.
+- Parte dos desenhos de tatuagem usa ícones de **game-icons.net** (Lorc, Delapouite e colaboradores), CC BY 3.0, https://creativecommons.org/licenses/by/3.0/, redesenhados com textura de tinta, cores e composição; a lista está em `tools/estilo/desenhos.py`. Os demais foram feitos por código neste projeto.
+- Danças novas (`dancas.bin`): movimentos da biblioteca do **Meshy**, com a conta do dono do projeto em 01/01/2027, adaptados aos corpos do jogo.
+
+NH Store (pasta `loja/`):
+- Corpos, cabelos e moldes das outras peças: **MakeHuman** (http://www.makehumancommunity.org), licença CC0 1.0, por Data Collection AB, Joel Palmius e Jonas Hauquier. Corte, folga, pintura, pesos e redução feitos neste projeto (`tools/loja`). A autoria de cada peça também está no painel e em `loja/assets/lote.json`.
+- Moldes dos vestidos e de parte das blusas com decote: **Margaret Toigo**, para o MakeHuman Community, licença CC0 1.0. Corte, decote, folga, caimento, tecidos e estampas feitos neste projeto (`tools/loja/vestidos.py`). Os sapatos femininos foram modelados pela NH (`tools/loja/calcados.py`).
+- Movimentos de dança e sentar: os mesmos do Club (Microsoft Rocketbox, MIT).
+- Fachada, provador e miniaturas: feitos no projeto a partir da arte da marca enviada pelo dono.
+- Moldes das peças cujo `source_id` começa com `garmentcodedata:` em `loja/assets/lote.json`: **GarmentCodeData** v2, por Maria Korosteleva, Timur Levent Kesdogan, Fabian Kemper, Stephan Wenninger, Jasmin Koller, Yuhan Zhang, Mario Botsch e Olga Sorkine-Hornung (ETH Zurich), https://doi.org/10.3929/ethz-b-000690432, licença CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Alterações: ajuste aos dois corpos da NH, malha reduzida, novo caimento, bainha, pesos no esqueleto do jogo, cores e estampas próprias. A loja mostra esse crédito em cada peça. O simulador NvidiaWarp-GarmentCode não foi usado.
+- Estampas (folhagem, hibisco, neon NH e demais): desenhadas por código neste projeto (`tools/loja/tecidos.py`, `tools/loja/roupas.py`).
+
+## NH Avatar Studio
+
+- Quatro modelos de exemplo do ambiente de teste (Rafael, Bianca, Caio e Lia) e suas miniaturas: **Microsoft Rocketbox Avatar Library**, Copyright (c) 2020 Microsoft, licença MIT (texto em licenses/microsoft-rocketbox.txt). Alterações: ossos renomeados, malha e texturas reduzidas.
+- Estúdio, guitarra, copo, paisagem e anéis: feitos por código para o jogo. Jaquetas da prateleira: peças da NH Store.
+- `city/assets/casa/` (apartamento da NH Residence): poltrona, mesa de centro, aparador, luminárias, vasos, mesinha e plantas do **Poly Haven**, licença CC0 (modern_coffee_table_01, mid_century_lounge_chair, modern_wooden_cabinet, modern_ceiling_lamp_01, side_table_01, ceramic_vase_01 e 03, potted_plant_01, 02 e 04, pachira_aquatica_01). Sala, sofá, tapete e luz foram feitos para o jogo (`tools/city/apartamento.py`).
