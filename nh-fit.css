@@ -128,40 +128,6 @@
   #account .gold{min-height:48px;font-size:20px}#account .priv{font-size:12px}
 }
 
-/* ===== Resultado das salas de treino ===== */
-@media (orientation:landscape){
-  #end{padding:max(8px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
-  #end .card{max-width:1000px;gap:10px 12px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-  #end .card>*{grid-row:auto}
-  #end .nh-result-hero{grid-column:1/-1;order:0;grid-template-columns:auto auto minmax(0,1fr);justify-items:start;align-items:center;gap:2px 14px;padding:8px 16px}
-  #end .nh-result-hero #endT{font-size:clamp(30px,5vw,48px);white-space:nowrap}#end .nh-result-hero #endSub{text-align:left}
-  #end .nh-result-performance{order:1;grid-row:auto}#end .nh-result-board{order:1;grid-row:auto}#end #endPrize{order:2}#end #contestBox{order:3}#end .nh-result-actions{order:5;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}#end .nh-result-actions #nhRetryQuick{grid-column:auto}
-  #end #endPrize:empty{display:none}#end #endPrize:not(:empty){padding:7px 12px;font-size:14px}
-  #end .nh-result-board .score:has(>:nth-child(5)){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
-  /* clipe: uma terceira coluna, com o placar no meio */
-  #end .card:has(#clipBox:not([hidden])){grid-template-columns:minmax(0,.75fr) minmax(0,1.5fr) minmax(0,.95fr)}#end #clipBox:not([hidden]){order:1;grid-column:3;grid-row:2;padding:8px}#end .card:has(#clipBox:not([hidden])) .nh-result-board{grid-column:2;grid-row:2}#end .card:has(#clipBox:not([hidden])) .nh-result-performance{grid-column:1;grid-row:2}
-  #end .card:has(#clipBox:not([hidden])) .nh-result-stats{grid-template-columns:repeat(2,minmax(0,1fr))}#end #clipBox button{overflow-wrap:normal;font-size:11.5px;letter-spacing:-.3px;padding:4px 1px}
-  #end #clipBox video{max-height:min(26dvh,200px);object-fit:contain}
-  #end #contestBox:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:6px 10px}#end #contestBox>:is(#cForm,#cErr){grid-column:1/-1;margin:0}#end #contestBox p{margin:0}#end #cErr:empty{display:none}
-  #end #cClipL{display:flex;align-items:center;gap:8px;min-height:44px}#end #cClip{width:20px;height:20px;min-height:0;flex:none;margin:0}
-  #end .card:has(#cForm:not([hidden])) :is(.nh-result-performance,.nh-result-board,#clipBox,#endPrize){display:none}
-}
-@media (orientation:landscape) and (max-height:480px){
-  #end .card{gap:7px 10px}#end .nh-result-logo{width:32px;height:34px}#end .nh-result-hero{padding:4px 14px}#end .nh-result-hero #endT{font-size:32px}#end .nh-result-hero #endSub{font-size:13px;line-height:1.3}
-  #end :is(.nh-result-performance,.nh-result-board){padding:8px 10px}#end :is(.nh-result-performance,.nh-result-board) h2{margin:0 0 6px;font-size:14px}
-  #end .nh-result-stats>div{padding:6px 4px;gap:2px}#end .nh-result-stats dd{font-size:24px}
-  #end .nh-score-row{padding:3px 8px;gap:7px;min-height:30px}#end .nh-score-kills{display:flex;align-items:baseline;gap:4px}#end .nh-score-kills b{font-size:19px}#end .nh-score-name{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#end .nh-score-person{display:flex;gap:6px;align-items:baseline}
-  #end #endPrize:not(:empty){padding:3px 12px}#end .card{gap:6px 10px}
-  #end .card:has(#clipBox:not([hidden])) .nh-result-stats{grid-template-columns:minmax(0,1fr);gap:4px}#end .card:has(#clipBox:not([hidden])) .nh-result-stats>div{flex-direction:row;justify-content:space-between;align-items:center;padding:1px 9px;min-height:27px}#end .card:has(#clipBox:not([hidden])) .nh-result-stats dd{font-size:19px}#end .card:has(#clipBox:not([hidden])) .nh-result-performance h2{display:none}#end #clipBox:not([hidden]) video{max-height:22dvh}
-  #end #cNote{height:64px}#end #cForm{grid-template-columns:auto minmax(0,1fr);align-items:center}#end #cNote{grid-column:1/-1}
-  /* mais de quatro jogadores: linhas baixas em duas colunas */
-  #end .card:has(#score>:nth-child(5)) .nh-result-board h2{display:none}#end #score:has(>:nth-child(5)) .nh-score-row{min-height:25px;padding:0 7px;grid-template-columns:auto minmax(0,1fr) auto auto;gap:6px}#end #score:has(>:nth-child(5)) .nh-score-row .dot{width:9px;height:9px}#end #score:has(>:nth-child(5)) .nh-score-kills small{display:none}#end #score:has(>:nth-child(5)) .nh-score-person small{display:none}#end #score:has(>:nth-child(5)) .nh-score-hp{font-size:11px}
-  /* confirmação da partida e botões na mesma linha */
-  #end .card:has(#contestBox:not([hidden]) #cForm[hidden]):not(:has(#clipBox:not([hidden]))) #contestBox{grid-column:1}#end .card:has(#contestBox:not([hidden]) #cForm[hidden]):not(:has(#clipBox:not([hidden]))) .nh-result-actions{grid-column:2}
-  #end .card:has(#contestBox:not([hidden]) #cForm[hidden]):has(#clipBox:not([hidden])) #contestBox{grid-column:1/3}#end .card:has(#contestBox:not([hidden]) #cForm[hidden]):has(#clipBox:not([hidden])) .nh-result-actions{grid-column:3}
-  #end #contestBox .vbadge{font-size:12px;line-height:1.25}
-}
-
 /* ===== Sala de treino: jogadores à esquerda, opções em abas à direita ===== */
 #lobby .convite{flex-wrap:wrap}#lobby .lbFim{display:grid;gap:8px}
 #lbTabs button.falta:after{content:"";position:absolute;top:7px;right:4px;width:8px;height:8px;border-radius:50%;background:#ff5a4f}
@@ -205,15 +171,6 @@
 }
 @media (orientation:landscape) and (max-height:480px){#lobby #worldInfo,#lobby #charCard{display:none}#lobby #charHero .ci{grid-template-columns:auto 1fr;gap:2px 10px;align-items:baseline;font-size:13px}#lobby #charHero .ci b{font-size:24px}#lobby #charHero #chTxt{grid-column:1/-1}#lobby #charBox>h2{display:none}#lobby #cpick{grid-template-columns:repeat(5,minmax(44px,calc((100dvh - 200px)*.62)));justify-content:center;padding-top:6px}#nhControlsDialog .nh-ctl-preview{font-size:6px;letter-spacing:-.2px;overflow-wrap:normal}#account #colors span{font-size:10px;letter-spacing:-.2px}}
 @media (orientation:landscape) and (min-height:600px){#lobby main>.pg{padding-top:20px;padding-bottom:20px}#lobby main>header{top:20px}#lobby .lobby{height:min(100%,600px);flex:none}#lobby .lobby[data-v=jogo] .lbD{gap:16px}}
-
-/* ===== Resultado das arenas e das salas: os raios do fundo não podem criar rolagem ===== */
-#pubResult{overflow:hidden}
-@media (orientation:landscape){#pubResult .prBody{min-height:0;max-height:100dvh;overflow:hidden auto;scrollbar-width:none}}
-@media (orientation:landscape) and (max-height:400px){
-  #pubResult:not(.sv) .prBody{gap:4px;padding:6px 16px}#pubResult:not(.sv) h1{font-size:40px;padding-top:2px}#pubResult:not(.sv) #prSub{margin:0;font-size:13px;line-height:1.3}
-  #pubResult:not(.sv) .prPrize{display:flex;align-items:baseline;gap:9px}#pubResult:not(.sv) .prPrize strong{font-size:42px}
-  #pubResult:not(.sv) .prActs{display:flex;flex-wrap:wrap;width:min(100%,460px)}#pubResult:not(.sv) .prActs>*{flex:1 1 120px}#pubResult:not(.sv) #prAgain{flex:1 1 100%;min-height:48px;font-size:20px}
-}
 
 #mapSheet #mpickSolo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}#mapSheet #mpickSolo button{display:grid;gap:5px;padding:0 0 6px;overflow:hidden;min-width:0}#mapSheet #mpickSolo img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover}
 

@@ -20,7 +20,5 @@
 #pubEntry .peX{margin:0!important;font-size:15px!important;line-height:1.45;color:#fff!important}
 #pubEntry.ext .peB{align-content:start}
 /* resultado de quem extraiu */
-#pubResult.sv.ext{background-image:linear-gradient(90deg,#3a290040,#080d14f0 48%),url(assets/modos/obelisco.webp)}
-#pubResult.sv.ext h1{color:#ffd76b;font-size:clamp(28px,9.4dvh,50px)}
 /* celular pequeno deitado: três colunas também abaixo de 600 px, sem rolagem */
 @media (orientation:landscape) and (max-width:599px){#pubEntry .peX{font-size:13px!important;line-height:1.35}}

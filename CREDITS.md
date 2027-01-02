@@ -83,3 +83,7 @@ NH Store (pasta `loja/`):
 - Quatro modelos de exemplo do ambiente de teste (Rafael, Bianca, Caio e Lia) e suas miniaturas: **Microsoft Rocketbox Avatar Library**, Copyright (c) 2020 Microsoft, licença MIT (texto em licenses/microsoft-rocketbox.txt). Alterações: ossos renomeados, malha e texturas reduzidas.
 - Estúdio, guitarra, copo, paisagem e anéis: feitos por código para o jogo. Jaquetas da prateleira: peças da NH Store.
 - `city/assets/casa/` (apartamento da NH Residence): poltrona, mesa de centro, aparador, luminárias, vasos, mesinha e plantas do **Poly Haven**, licença CC0 (modern_coffee_table_01, mid_century_lounge_chair, modern_wooden_cabinet, modern_ceiling_lamp_01, side_table_01, ceramic_vase_01 e 03, potted_plant_01, 02 e 04, pachira_aquatica_01). Sala, sofá, tapete e luz foram feitos para o jogo (`tools/city/apartamento.py`).
+
+## Sons das telas de resultado
+
+`assets/sfx/vitoria.mp3` e `assets/sfx/derrota.mp3` vieram no pacote de desenho "NeewHonor Resultados", enviado pelo dono do jogo em 2027-01-02.

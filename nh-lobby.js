@@ -1,7 +1,7 @@
 /* Presentation only: existing licensed game assets, no combat, network or payment changes. */
 const api = window.NHLobbyBridge;
 const $ = id => document.getElementById(id);
-import { createHero } from './lobby-hero.js?v=2';
+import { createHero } from './lobby-hero.js?v=3';
 import { createGear } from './nh-gear.js?v=1';
 import { clone } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/utils/SkeletonUtils.js';
 const menu = $('menu'), modes = $('quickModeDlg'), art = menu.querySelector('.art');
@@ -33,6 +33,8 @@ function refreshHero(){
   getStage().then(s=>s.set(char,gun,skin,()=>asked!==id)).then(r=>{if(!r||asked!==id)return;shown=id;asked='';thumb(r.thumb);fallback(false);art.classList.add('nh-stage-ready');wake()})
     .catch(e=>{console.warn('operador do lobby',e);if(asked!==id)return;asked='';shown='';art.classList.remove('nh-stage-ready');fallback(true)});
 }
+// telas de resultado (result-stage.js): só quando o operador em uso já está carregado aqui; nunca baixa nada
+window.NHFigure={ready:file=>!!stage&&!!shown&&!asked&&api.characters().find(c=>c.key===shown.split('|')[0])?.file===file,draw:(g,o)=>stage.figure(g,o)};
 const gear=createGear({api,getStudio,character,drop:key=>studio?.files.delete(key),base,reduced,onClose:refreshHero});
 $('nhArsenalBtn').onclick=()=>gear.show('weapon');$('nhOperatorTag').onclick=()=>gear.show('character');
 new MutationObserver(refreshHero).observe(menu,{attributes:true,attributeFilter:['class']});document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshHero()});document.addEventListener('nh:intro-done',refreshHero);addEventListener('nhskin',refreshHero);modes.addEventListener('close',refreshHero);for(const e of ['resize','orientationchange'])addEventListener(e,()=>{if(active()&&shown)wake()});reduced.addEventListener('change',refreshHero);refreshHero();
