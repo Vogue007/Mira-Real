@@ -309,7 +309,7 @@
    },
    "f": {
     "file": "assets/pecas/jaqueta-corrida-vermelha.f.glb",
-    "sha256": "a178560e075c448e136cf16dba596f257c021d621e5080dc0c183effbd120c8b",
+    "sha256": "430022e641a6135f9fc6b69fc183d44377ac3ca81dea47ec04c64269ba575ed5",
     "tris": 10290,
     "bytes": 196660
    }
@@ -542,7 +542,7 @@
    },
    "f": {
     "file": "assets/pecas/camisa-linho-branca.f.glb",
-    "sha256": "e6c0de800dc66a1466fdf4f798975b2d49b08015d9dbd6c1690d745a4894a064",
+    "sha256": "5998a273151847812e6f1e6de632295729a11c38753b942329924377cdea6d46",
     "tris": 3708,
     "bytes": 144520
    }
@@ -775,7 +775,7 @@
    },
    "f": {
     "file": "assets/pecas/camiseta-oversized-preta.f.glb",
-    "sha256": "d40d64e6bf5d3dfeaed3b3e7742334fb78667f0fbbf325f084711a3ef7e67a3c",
+    "sha256": "e43c0ad06fd710268fa0aee9f911dfc96666c7a74d584116b9c579e1f3730f09",
     "tris": 6224,
     "bytes": 124792
    }
@@ -858,7 +858,7 @@
    },
    "f": {
     "file": "assets/pecas/moletom-areia.f.glb",
-    "sha256": "ad4ce1fbb962e00bae4588e412a41700e5a979361a853046a5831041ee4fdf49",
+    "sha256": "ca5d16edbbae57843850726e05f4f9aab46d39616e11c41b2fd17a375dbdee18",
     "tris": 10666,
     "bytes": 224140
    }
@@ -1016,7 +1016,7 @@
    },
    "f": {
     "file": "assets/pecas/jaqueta-neon-nh.f.glb",
-    "sha256": "10a4c0306fd27b1325eb16e21062c07232cf000e5106128704f80a3689c33df9",
+    "sha256": "2b2ec7129d6345b966f9f90959f478115cfa6c9baa93290d0c3c61ad42291884",
     "tris": 11276,
     "bytes": 259064
    }
@@ -1249,7 +1249,7 @@
    },
    "f": {
     "file": "assets/pecas/jaqueta-agasalho-preta.f.glb",
-    "sha256": "5b2857de77aa650653fe14f3d29d3e5eb3e17be5e2101525db1ea110c06d5774",
+    "sha256": "8a14a9b4c5e969d22138d213b1ed5cb952b044d099a394e936028caa0bbedb83",
     "tris": 10290,
     "bytes": 164576
    }
@@ -1407,7 +1407,7 @@
    },
    "f": {
     "file": "assets/pecas/moletom-caveira-limao.f.glb",
-    "sha256": "30f7cba96c3a93faa509e28d36dfbee2ffe6bfab69de15083d215307f0671e05",
+    "sha256": "d079c6584eb27814f524325b212e1c4e87ab262e83199731e6753c2d24b06509",
     "tris": 10666,
     "bytes": 226544
    }
@@ -1490,7 +1490,7 @@
    },
    "f": {
     "file": "assets/pecas/jaqueta-xadrez-menta.f.glb",
-    "sha256": "988b9a6bfd554a74d74af20748605997c4d46f802dc3da4f69bf02c80af2cbd3",
+    "sha256": "65a511dcd74b3ea01ec77cb9415ccb129aac13684c5257c99d0a86923ec9c298",
     "tris": 10290,
     "bytes": 255688
    }
@@ -1647,6 +1647,2304 @@
   }
  },
  {
+  "sku": "FEM-01",
+  "code": "vestido-frente-unica-rubi",
+  "name": "Vestido frente única rubi",
+  "slot": "top",
+  "price_cents": 500,
+  "collection": "feminino",
+  "collection_name": "Feminino",
+  "thumb": "assets/miniaturas/vestido-frente-unica-rubi.webp",
+  "source_id": "nh-fabrica:vestido-frente-unica-rubi",
+  "source_url": "http://www.makehumancommunity.org",
+  "author": "Margaret Toigo, MakeHuman (molde) e NeewHonor",
+  "license": "CC0 1.0",
+  "changes": "Molde toigo_halter_dress_midi: corte, folga e bainha refeitos, ajuste aos dois corpos, caimento, pintura própria da NH, pesos no esqueleto do jogo, redução e compactação.",
+  "fit": {
+   "f": {
+    "walk": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "run": {
+     "ok": true,
+     "pele_fora_pct": 0.13,
+     "p90_mm": 19.4
+    },
+    "dance": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "sit": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    }
+   },
+   "m": {
+    "walk": {
+     "ok": true,
+     "pele_fora_pct": 0.04,
+     "p90_mm": 1.7
+    },
+    "run": {
+     "ok": true,
+     "pele_fora_pct": 0.74,
+     "p90_mm": 12.3
+    },
+    "dance": {
+     "ok": true,
+     "pele_fora_pct": 0.2,
+     "p90_mm": 3.1
+    },
+    "sit": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    }
+   }
+  },
+  "models": {
+   "m": {
+    "file": "assets/pecas/vestido-frente-unica-rubi.m.glb",
+    "sha256": "465d64c3f58836f2852ae13bab96649c36e5a3ce4de40c248b9f135145c305c2",
+    "tris": 5696,
+    "bytes": 117444
+   },
+   "f": {
+    "file": "assets/pecas/vestido-frente-unica-rubi.f.glb",
+    "sha256": "7e37bdf5f00c75bb6c03f7f04b585227e1b46f6c8d6353f3c1532f9c136eaa56",
+    "tris": 5696,
+    "bytes": 117708
+   }
+  }
+ },
+ {
+  "sku": "FEM-02",
+  "code": "vestido-frente-unica-hibisco",
+  "name": "Vestido frente única hibisco",
+  "slot": "top",
+  "price_cents": 500,
+  "collection": "feminino",
+  "collection_name": "Feminino",
+  "thumb": "assets/miniaturas/vestido-frente-unica-hibisco.webp",
+  "source_id": "nh-fabrica:vestido-frente-unica-hibisco",
+  "source_url": "http://www.makehumancommunity.org",
+  "author": "Margaret Toigo, MakeHuman (molde) e NeewHonor",
+  "license": "CC0 1.0",
+  "changes": "Molde toigo_halter_dress_midi: corte, folga e bainha refeitos, ajuste aos dois corpos, caimento, pintura própria da NH, pesos no esqueleto do jogo, redução e compactação.",
+  "fit": {
+   "f": {
+    "walk": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "run": {
+     "ok": true,
+     "pele_fora_pct": 0.13,
+     "p90_mm": 19.4
+    },
+    "dance": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "sit": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    }
+   },
+   "m": {
+    "walk": {
+     "ok": true,
+     "pele_fora_pct": 0.04,
+     "p90_mm": 1.7
+    },
+    "run": {
+     "ok": true,
+     "pele_fora_pct": 0.74,
+     "p90_mm": 12.3
+    },
+    "dance": {
+     "ok": true,
+     "pele_fora_pct": 0.2,
+     "p90_mm": 3.1
+    },
+    "sit": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    }
+   }
+  },
+  "models": {
+   "m": {
+    "file": "assets/pecas/vestido-frente-unica-hibisco.m.glb",
+    "sha256": "4f7aeedfc8e11ce4a9beda5079582165420f889a1cd779ed2f1b358528c6c5a4",
+    "tris": 5696,
+    "bytes": 276428
+   },
+   "f": {
+    "file": "assets/pecas/vestido-frente-unica-hibisco.f.glb",
+    "sha256": "c59adbc515c33ee1237a39ba79c7d787de1e875a5c3e716e84fa29a6786fcc40",
+    "tris": 5696,
+    "bytes": 269608
+   }
+  }
+ },
+ {
+  "sku": "FEM-03",
+  "code": "vestido-recortes-preto",
+  "name": "Vestido preto com recortes",
+  "slot": "top",
+  "price_cents": 400,
+  "collection": "feminino",
+  "collection_name": "Feminino",
+  "thumb": "assets/miniaturas/vestido-recortes-preto.webp",
+  "source_id": "nh-fabrica:vestido-recortes-preto",
+  "source_url": "http://www.makehumancommunity.org",
+  "author": "Margaret Toigo, MakeHuman (molde) e NeewHonor",
+  "license": "CC0 1.0",
+  "changes": "Molde toigo_cut_out_dress: corte, folga e bainha refeitos, ajuste aos dois corpos, caimento, pintura própria da NH, pesos no esqueleto do jogo, redução e compactação.",
+  "fit": {
+   "m": {
+    "walk": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "run": {
+     "ok": true,
+     "pele_fora_pct": 1.66,
+     "p90_mm": 8.4
+    },
+    "dance": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "sit": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    }
+   },
+   "f": {
+    "walk": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "run": {
+     "ok": true,
+     "pele_fora_pct": 0.05,
+     "p90_mm": 2
+    },
+    "dance": {
+     "ok": true,
+     "pele_fora_pct": 0.11,
+     "p90_mm": 5.4
+    },
+    "sit": {
+     "ok": true,
+     "pele_fora_pct": 0.08,
+     "p90_mm": 9.9
+    }
+   }
+  },
+  "models": {
+   "m": {
+    "file": "assets/pecas/vestido-recortes-preto.m.glb",
+    "sha256": "fc2502084070ac7221c354c17bb14a43f4b240eeee8075db106f036fbf5c5130",
+    "tris": 6772,
+    "bytes": 330432
+   },
+   "f": {
+    "file": "assets/pecas/vestido-recortes-preto.f.glb",
+    "sha256": "80ec4a012036bc28add52c7fb72d2f93e4b2f9b3be4eb316c783d505b8fafaef",
+    "tris": 6772,
+    "bytes": 325608
+   }
+  }
+ },
+ {
+  "sku": "FEM-04",
+  "code": "vestido-festa-dourado",
+  "name": "Vestido de festa dourado",
+  "slot": "top",
+  "price_cents": 600,
+  "collection": "feminino",
+  "collection_name": "Feminino",
+  "thumb": "assets/miniaturas/vestido-festa-dourado.webp",
+  "source_id": "nh-fabrica:vestido-festa-dourado",
+  "source_url": "http://www.makehumancommunity.org",
+  "author": "Margaret Toigo, MakeHuman (molde) e NeewHonor",
+  "license": "CC0 1.0",
+  "changes": "Molde toigo_cut_out_dress: corte, folga e bainha refeitos, ajuste aos dois corpos, caimento, pintura própria da NH, pesos no esqueleto do jogo, redução e compactação.",
+  "fit": {
+   "m": {
+    "walk": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "run": {
+     "ok": true,
+     "pele_fora_pct": 1.66,
+     "p90_mm": 8.4
+    },
+    "dance": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "sit": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    }
+   },
+   "f": {
+    "walk": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "run": {
+     "ok": true,
+     "pele_fora_pct": 0.05,
+     "p90_mm": 2
+    },
+    "dance": {
+     "ok": true,
+     "pele_fora_pct": 0.11,
+     "p90_mm": 5.4
+    },
+    "sit": {
+     "ok": true,
+     "pele_fora_pct": 0.08,
+     "p90_mm": 9.9
+    }
+   }
+  },
+  "models": {
+   "m": {
+    "file": "assets/pecas/vestido-festa-dourado.m.glb",
+    "sha256": "747e6e3b4bd80274fcdf6d21cea4a4afda4aab2621dcfb52eb447aee26cf9f39",
+    "tris": 6772,
+    "bytes": 474864
+   },
+   "f": {
+    "file": "assets/pecas/vestido-festa-dourado.f.glb",
+    "sha256": "000b94384f73ebdfe243518a2e1575433b83a9248956beaf9cac05f597f2a4e1",
+    "tris": 6772,
+    "bytes": 470520
+   }
+  }
+ },
+ {
+  "sku": "FEM-05",
+  "code": "vestido-coracao-florido",
+  "name": "Vestido decote coração florido",
+  "slot": "top",
+  "price_cents": 500,
+  "collection": "feminino",
+  "collection_name": "Feminino",
+  "thumb": "assets/miniaturas/vestido-coracao-florido.webp",
+  "source_id": "nh-fabrica:vestido-coracao-florido",
+  "source_url": "http://www.makehumancommunity.org",
+  "author": "Margaret Toigo, MakeHuman (molde) e NeewHonor",
+  "license": "CC0 1.0",
+  "changes": "Molde toigo_bodice_dress_with_lace_ruffle_skirt: corte, folga e bainha refeitos, ajuste aos dois corpos, caimento, pintura própria da NH, pesos no esqueleto do jogo, redução e compactação.",
+  "fit": {
+   "f": {
+    "walk": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "run": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "dance": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "sit": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    }
+   },
+   "m": {
+    "walk": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "run": {
+     "ok": true,
+     "pele_fora_pct": 0.06,
+     "p90_mm": 1.6
+    },
+    "dance": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "sit": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    }
+   }
+  },
+  "models": {
+   "m": {
+    "file": "assets/pecas/vestido-coracao-florido.m.glb",
+    "sha256": "0f70f96592b7b276db5a9f7fae3b346cb52b857f7632f785a6e0552198eb6450",
+    "tris": 8706,
+    "bytes": 225540
+   },
+   "f": {
+    "file": "assets/pecas/vestido-coracao-florido.f.glb",
+    "sha256": "5d0f3339b7746b1a4ef9f77b411858c009287802cfcc90dabe57935041274560",
+    "tris": 8696,
+    "bytes": 218252
+   }
+  }
+ },
+ {
+  "sku": "FEM-06",
+  "code": "vestido-coracao-bolinhas",
+  "name": "Vestido decote coração de bolinhas",
+  "slot": "top",
+  "price_cents": 500,
+  "collection": "feminino",
+  "collection_name": "Feminino",
+  "thumb": "assets/miniaturas/vestido-coracao-bolinhas.webp",
+  "source_id": "nh-fabrica:vestido-coracao-bolinhas",
+  "source_url": "http://www.makehumancommunity.org",
+  "author": "Margaret Toigo, MakeHuman (molde) e NeewHonor",
+  "license": "CC0 1.0",
+  "changes": "Molde toigo_bodice_dress_with_lace_ruffle_skirt: corte, folga e bainha refeitos, ajuste aos dois corpos, caimento, pintura própria da NH, pesos no esqueleto do jogo, redução e compactação.",
+  "fit": {
+   "m": {
+    "walk": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "run": {
+     "ok": true,
+     "pele_fora_pct": 0.06,
+     "p90_mm": 1.6
+    },
+    "dance": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "sit": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    }
+   },
+   "f": {
+    "walk": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "run": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "dance": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "sit": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    }
+   }
+  },
+  "models": {
+   "m": {
+    "file": "assets/pecas/vestido-coracao-bolinhas.m.glb",
+    "sha256": "7b8a07c71aeec4429c980a31a059274a04d5e39c20c6adfd30f9e329367dd33c",
+    "tris": 8706,
+    "bytes": 211472
+   },
+   "f": {
+    "file": "assets/pecas/vestido-coracao-bolinhas.f.glb",
+    "sha256": "f89eb08c60e2085da54dc4d353670852099c9ba26a1cb25ea53f4ab255a33c46",
+    "tris": 8696,
+    "bytes": 208544
+   }
+  }
+ },
+ {
+  "sku": "FEM-07",
+  "code": "vestido-ombro-folhagem",
+  "name": "Vestido ombro a ombro folhagem",
+  "slot": "top",
+  "price_cents": 500,
+  "collection": "feminino",
+  "collection_name": "Feminino",
+  "thumb": "assets/miniaturas/vestido-ombro-folhagem.webp",
+  "source_id": "nh-fabrica:vestido-ombro-folhagem",
+  "source_url": "http://www.makehumancommunity.org",
+  "author": "Margaret Toigo, MakeHuman (molde) e NeewHonor",
+  "license": "CC0 1.0",
+  "changes": "Molde toigo_strapless_ruffle_top_dress: corte, folga e bainha refeitos, ajuste aos dois corpos, caimento, pintura própria da NH, pesos no esqueleto do jogo, redução e compactação.",
+  "fit": {
+   "f": {
+    "walk": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "run": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "dance": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "sit": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    }
+   },
+   "m": {
+    "walk": {
+     "ok": true,
+     "pele_fora_pct": 0.17,
+     "p90_mm": 10.3
+    },
+    "run": {
+     "ok": true,
+     "pele_fora_pct": 0.11,
+     "p90_mm": 11.8
+    },
+    "dance": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "sit": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    }
+   }
+  },
+  "models": {
+   "m": {
+    "file": "assets/pecas/vestido-ombro-folhagem.m.glb",
+    "sha256": "787ff844a1c9512e109a42e595980cfa00eb1b4ec1403b5cb75060db578786f4",
+    "tris": 9044,
+    "bytes": 237768
+   },
+   "f": {
+    "file": "assets/pecas/vestido-ombro-folhagem.f.glb",
+    "sha256": "9d2affe84992452bee4319be2cebf6dd5a756afe51ef5a5b19c340a26e6c5a81",
+    "tris": 9005,
+    "bytes": 230824
+   }
+  }
+ },
+ {
+  "sku": "FEM-08",
+  "code": "vestido-camadas-branco",
+  "name": "Vestido branco de camadas",
+  "slot": "top",
+  "price_cents": 600,
+  "collection": "feminino",
+  "collection_name": "Feminino",
+  "thumb": "assets/miniaturas/vestido-camadas-branco.webp",
+  "source_id": "nh-fabrica:vestido-camadas-branco",
+  "source_url": "http://www.makehumancommunity.org",
+  "author": "Margaret Toigo, MakeHuman (molde) e NeewHonor",
+  "license": "CC0 1.0",
+  "changes": "Molde toigo_dress_with_tiered_skirt: corte, folga e bainha refeitos, ajuste aos dois corpos, caimento, pintura própria da NH, pesos no esqueleto do jogo, redução e compactação.",
+  "fit": {
+   "f": {
+    "walk": {
+     "ok": true,
+     "pele_fora_pct": 0.03,
+     "p90_mm": 26.7
+    },
+    "run": {
+     "ok": true,
+     "pele_fora_pct": 0.38,
+     "p90_mm": 17.7
+    },
+    "dance": {
+     "ok": true,
+     "pele_fora_pct": 0.03,
+     "p90_mm": 3
+    },
+    "sit": {
+     "ok": true,
+     "pele_fora_pct": 0.19,
+     "p90_mm": 18.5
+    }
+   },
+   "m": {
+    "walk": {
+     "ok": true,
+     "pele_fora_pct": 0.32,
+     "p90_mm": 10.2
+    },
+    "run": {
+     "ok": true,
+     "pele_fora_pct": 0.54,
+     "p90_mm": 11.7
+    },
+    "dance": {
+     "ok": true,
+     "pele_fora_pct": 0.29,
+     "p90_mm": 5
+    },
+    "sit": {
+     "ok": true,
+     "pele_fora_pct": 0.21,
+     "p90_mm": 13.4
+    }
+   }
+  },
+  "models": {
+   "m": {
+    "file": "assets/pecas/vestido-camadas-branco.m.glb",
+    "sha256": "e5763fb576a462993a12ebde48b513de632b0b23b4358e68600d0286955bcd71",
+    "tris": 8927,
+    "bytes": 309736
+   },
+   "f": {
+    "file": "assets/pecas/vestido-camadas-branco.f.glb",
+    "sha256": "15205c97466bd8cb34c0383c6bc703b3252e91e62bfeed71c6eb3afb55b281b3",
+    "tris": 8861,
+    "bytes": 306048
+   }
+  }
+ },
+ {
+  "sku": "FEM-09",
+  "code": "vestido-sereia-esmeralda",
+  "name": "Vestido longo esmeralda",
+  "slot": "top",
+  "price_cents": 700,
+  "collection": "feminino",
+  "collection_name": "Feminino",
+  "thumb": "assets/miniaturas/vestido-sereia-esmeralda.webp",
+  "source_id": "nh-fabrica:vestido-sereia-esmeralda",
+  "source_url": "http://www.makehumancommunity.org",
+  "author": "Margaret Toigo, MakeHuman (molde) e NeewHonor",
+  "license": "CC0 1.0",
+  "changes": "Molde toigo_halter_dress_with_fluted_skirt: corte, folga e bainha refeitos, ajuste aos dois corpos, caimento, pintura própria da NH, pesos no esqueleto do jogo, redução e compactação.",
+  "fit": {
+   "m": {
+    "walk": {
+     "ok": true,
+     "pele_fora_pct": 0.03,
+     "p90_mm": 1.7
+    },
+    "run": {
+     "ok": true,
+     "pele_fora_pct": 0.51,
+     "p90_mm": 7.6
+    },
+    "dance": {
+     "ok": true,
+     "pele_fora_pct": 0.16,
+     "p90_mm": 3.1
+    },
+    "sit": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    }
+   },
+   "f": {
+    "walk": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "run": {
+     "ok": true,
+     "pele_fora_pct": 0.05,
+     "p90_mm": 6.3
+    },
+    "dance": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "sit": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    }
+   }
+  },
+  "models": {
+   "m": {
+    "file": "assets/pecas/vestido-sereia-esmeralda.m.glb",
+    "sha256": "76f0a5a26c9a15d9f40fda9f83ea1ace8c53fd4a74db1f0fcfc56809672b2c3b",
+    "tris": 6944,
+    "bytes": 133508
+   },
+   "f": {
+    "file": "assets/pecas/vestido-sereia-esmeralda.f.glb",
+    "sha256": "2dc9ba54d7e1029f44761af5c5dd86359456e278b8fba8b514d8a0ab1cd4145e",
+    "tris": 6944,
+    "bytes": 134600
+   }
+  }
+ },
+ {
+  "sku": "FEM-10",
+  "code": "vestido-sereia-noite",
+  "name": "Vestido longo noite",
+  "slot": "top",
+  "price_cents": 700,
+  "collection": "feminino",
+  "collection_name": "Feminino",
+  "thumb": "assets/miniaturas/vestido-sereia-noite.webp",
+  "source_id": "nh-fabrica:vestido-sereia-noite",
+  "source_url": "http://www.makehumancommunity.org",
+  "author": "Margaret Toigo, MakeHuman (molde) e NeewHonor",
+  "license": "CC0 1.0",
+  "changes": "Molde toigo_halter_dress_with_fluted_skirt: corte, folga e bainha refeitos, ajuste aos dois corpos, caimento, pintura própria da NH, pesos no esqueleto do jogo, redução e compactação.",
+  "fit": {
+   "m": {
+    "walk": {
+     "ok": true,
+     "pele_fora_pct": 0.03,
+     "p90_mm": 1.7
+    },
+    "run": {
+     "ok": true,
+     "pele_fora_pct": 0.51,
+     "p90_mm": 7.6
+    },
+    "dance": {
+     "ok": true,
+     "pele_fora_pct": 0.16,
+     "p90_mm": 3.1
+    },
+    "sit": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    }
+   },
+   "f": {
+    "walk": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "run": {
+     "ok": true,
+     "pele_fora_pct": 0.05,
+     "p90_mm": 6.3
+    },
+    "dance": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "sit": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    }
+   }
+  },
+  "models": {
+   "m": {
+    "file": "assets/pecas/vestido-sereia-noite.m.glb",
+    "sha256": "00cb7fc4b4010c2ae1a972b7b3bc6704dfed427585df5655ae57e42211758a5f",
+    "tris": 6944,
+    "bytes": 295520
+   },
+   "f": {
+    "file": "assets/pecas/vestido-sereia-noite.f.glb",
+    "sha256": "5a01788cfe4d33124a4be9753811d2e3265a855591e2e5fbf40dc3f4bf181d96",
+    "tris": 6944,
+    "bytes": 290888
+   }
+  }
+ },
+ {
+  "sku": "FEM-11",
+  "code": "corselet-preto",
+  "name": "Corselet preto",
+  "slot": "top",
+  "price_cents": 300,
+  "collection": "feminino",
+  "collection_name": "Feminino",
+  "thumb": "assets/miniaturas/corselet-preto.webp",
+  "source_id": "nh-fabrica:corselet-preto",
+  "source_url": "http://www.makehumancommunity.org",
+  "author": "Margaret Toigo, MakeHuman (molde) e NeewHonor",
+  "license": "CC0 1.0",
+  "changes": "Molde toigo_bodice_dress_with_lace_ruffle_skirt: corte, folga e bainha refeitos, ajuste aos dois corpos, caimento, pintura própria da NH, pesos no esqueleto do jogo, redução e compactação.",
+  "fit": {
+   "f": {
+    "walk": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0,
+     "calca_fora_pct": 0
+    },
+    "run": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0,
+     "calca_fora_pct": 0
+    },
+    "dance": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0,
+     "calca_fora_pct": 0
+    },
+    "sit": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0,
+     "calca_fora_pct": 0
+    }
+   },
+   "m": {
+    "walk": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0,
+     "calca_fora_pct": 0
+    },
+    "run": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0,
+     "calca_fora_pct": 0
+    },
+    "dance": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0,
+     "calca_fora_pct": 0
+    },
+    "sit": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0,
+     "calca_fora_pct": 0
+    }
+   }
+  },
+  "models": {
+   "m": {
+    "file": "assets/pecas/corselet-preto.m.glb",
+    "sha256": "083d085543ed64a9aa18fbe4c80a9630db459ef04f88b8bff0d3a023ef9e5439",
+    "tris": 4718,
+    "bytes": 112820
+   },
+   "f": {
+    "file": "assets/pecas/corselet-preto.f.glb",
+    "sha256": "2b83f1242a34892cd6b63e42cc5f2569400bdbcf17abc70a8345367950d9ad78",
+    "tris": 4692,
+    "bytes": 111748
+   }
+  }
+ },
+ {
+  "sku": "FEM-12",
+  "code": "corselet-rosa",
+  "name": "Corselet rosa",
+  "slot": "top",
+  "price_cents": 300,
+  "collection": "feminino",
+  "collection_name": "Feminino",
+  "thumb": "assets/miniaturas/corselet-rosa.webp",
+  "source_id": "nh-fabrica:corselet-rosa",
+  "source_url": "http://www.makehumancommunity.org",
+  "author": "Margaret Toigo, MakeHuman (molde) e NeewHonor",
+  "license": "CC0 1.0",
+  "changes": "Molde toigo_bodice_dress_with_lace_ruffle_skirt: corte, folga e bainha refeitos, ajuste aos dois corpos, caimento, pintura própria da NH, pesos no esqueleto do jogo, redução e compactação.",
+  "fit": {
+   "m": {
+    "walk": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0,
+     "calca_fora_pct": 0
+    },
+    "run": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0,
+     "calca_fora_pct": 0
+    },
+    "dance": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0,
+     "calca_fora_pct": 0
+    },
+    "sit": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0,
+     "calca_fora_pct": 0
+    }
+   },
+   "f": {
+    "walk": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0,
+     "calca_fora_pct": 0
+    },
+    "run": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0,
+     "calca_fora_pct": 0
+    },
+    "dance": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0,
+     "calca_fora_pct": 0
+    },
+    "sit": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0,
+     "calca_fora_pct": 0
+    }
+   }
+  },
+  "models": {
+   "m": {
+    "file": "assets/pecas/corselet-rosa.m.glb",
+    "sha256": "690af3bc462e3c3bd8c33ac8e101e0855c11aa33c8e2743a9a6d5c3d7de3e793",
+    "tris": 4718,
+    "bytes": 97716
+   },
+   "f": {
+    "file": "assets/pecas/corselet-rosa.f.glb",
+    "sha256": "7a7059c5967448661479d4efc4509d06809b347f1546a1dd7889700e4a4a7c65",
+    "tris": 4692,
+    "bytes": 97360
+   }
+  }
+ },
+ {
+  "sku": "FEM-13",
+  "code": "blusa-ombro-a-ombro-coral",
+  "name": "Blusa ombro a ombro coral",
+  "slot": "top",
+  "price_cents": 300,
+  "collection": "feminino",
+  "collection_name": "Feminino",
+  "thumb": "assets/miniaturas/blusa-ombro-a-ombro-coral.webp",
+  "source_id": "nh-fabrica:blusa-ombro-a-ombro-coral",
+  "source_url": "http://www.makehumancommunity.org",
+  "author": "Margaret Toigo, MakeHuman (molde) e NeewHonor",
+  "license": "CC0 1.0",
+  "changes": "Molde toigo_strapless_ruffle_top_dress: corte, folga e bainha refeitos, ajuste aos dois corpos, caimento, pintura própria da NH, pesos no esqueleto do jogo, redução e compactação.",
+  "fit": {
+   "f": {
+    "walk": {
+     "ok": true,
+     "pele_fora_pct": 0.19,
+     "p90_mm": 16.4,
+     "calca_fora_pct": 0
+    },
+    "run": {
+     "ok": true,
+     "pele_fora_pct": 0.14,
+     "p90_mm": 29,
+     "calca_fora_pct": 0
+    },
+    "dance": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0,
+     "calca_fora_pct": 0
+    },
+    "sit": {
+     "ok": true,
+     "pele_fora_pct": 0.14,
+     "p90_mm": 21,
+     "calca_fora_pct": 0
+    }
+   },
+   "m": {
+    "walk": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0,
+     "calca_fora_pct": 0
+    },
+    "run": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0,
+     "calca_fora_pct": 0
+    },
+    "dance": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0,
+     "calca_fora_pct": 0
+    },
+    "sit": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0,
+     "calca_fora_pct": 0
+    }
+   }
+  },
+  "models": {
+   "m": {
+    "file": "assets/pecas/blusa-ombro-a-ombro-coral.m.glb",
+    "sha256": "67d060ad91958f0400d54c11581c11cd084abd34050eb65b04f427bc10f7f73f",
+    "tris": 6620,
+    "bytes": 146292
+   },
+   "f": {
+    "file": "assets/pecas/blusa-ombro-a-ombro-coral.f.glb",
+    "sha256": "9fdddb62617819e114ff72d5e6312c03fc7ac46498f47f0c788f3f66e11adadd",
+    "tris": 6453,
+    "bytes": 145472
+   }
+  }
+ },
+ {
+  "sku": "FEM-14",
+  "code": "top-frente-unica-petroleo",
+  "name": "Top frente única petróleo",
+  "slot": "top",
+  "price_cents": 300,
+  "collection": "feminino",
+  "collection_name": "Feminino",
+  "thumb": "assets/miniaturas/top-frente-unica-petroleo.webp",
+  "source_id": "nh-fabrica:top-frente-unica-petroleo",
+  "source_url": "http://www.makehumancommunity.org",
+  "author": "Margaret Toigo, MakeHuman (molde) e NeewHonor",
+  "license": "CC0 1.0",
+  "changes": "Molde toigo_halter_dress_midi: corte, folga e bainha refeitos, ajuste aos dois corpos, caimento, pintura própria da NH, pesos no esqueleto do jogo, redução e compactação.",
+  "fit": {
+   "f": {
+    "walk": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0,
+     "calca_fora_pct": 0
+    },
+    "run": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0,
+     "calca_fora_pct": 0
+    },
+    "dance": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0,
+     "calca_fora_pct": 0
+    },
+    "sit": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0,
+     "calca_fora_pct": 0
+    }
+   },
+   "m": {
+    "walk": {
+     "ok": true,
+     "pele_fora_pct": 0.04,
+     "p90_mm": 1.7,
+     "calca_fora_pct": 0
+    },
+    "run": {
+     "ok": true,
+     "pele_fora_pct": 0.58,
+     "p90_mm": 7.7,
+     "calca_fora_pct": 0
+    },
+    "dance": {
+     "ok": true,
+     "pele_fora_pct": 0.18,
+     "p90_mm": 3.1,
+     "calca_fora_pct": 0
+    },
+    "sit": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0,
+     "calca_fora_pct": 0
+    }
+   }
+  },
+  "models": {
+   "m": {
+    "file": "assets/pecas/top-frente-unica-petroleo.m.glb",
+    "sha256": "da2da436e653bada3c98623d374f746c76f351bdba74d7ade7fedf7d25b992b4",
+    "tris": 2418,
+    "bytes": 73712
+   },
+   "f": {
+    "file": "assets/pecas/top-frente-unica-petroleo.f.glb",
+    "sha256": "735d7a55e6a770e5a938a20581783184365a64bdb468c6391e4cb4d09ca57092",
+    "tris": 2464,
+    "bytes": 74704
+   }
+  }
+ },
+ {
+  "sku": "FEM-15",
+  "code": "body-decote-v-preto",
+  "name": "Blusa decote V manga longa",
+  "slot": "top",
+  "price_cents": 300,
+  "collection": "feminino",
+  "collection_name": "Feminino",
+  "thumb": "assets/miniaturas/body-decote-v-preto.webp",
+  "source_id": "nh-fabrica:body-decote-v-preto",
+  "source_url": "http://www.makehumancommunity.org",
+  "author": "Margaret Toigo, MakeHuman (molde) e NeewHonor",
+  "license": "CC0 1.0",
+  "changes": "Molde toigo_cut_out_dress: corte, folga e bainha refeitos, ajuste aos dois corpos, caimento, pintura própria da NH, pesos no esqueleto do jogo, redução e compactação.",
+  "fit": {
+   "m": {
+    "walk": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "run": {
+     "ok": true,
+     "pele_fora_pct": 1.3,
+     "p90_mm": 7.5
+    },
+    "dance": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "sit": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    }
+   },
+   "f": {
+    "walk": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "run": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "dance": {
+     "ok": true,
+     "pele_fora_pct": 0.14,
+     "p90_mm": 5.4
+    },
+    "sit": {
+     "ok": true,
+     "pele_fora_pct": 0.1,
+     "p90_mm": 9.9
+    }
+   }
+  },
+  "models": {
+   "m": {
+    "file": "assets/pecas/body-decote-v-preto.m.glb",
+    "sha256": "67c076097e18edf8492431231c85f9fb725330cfd61a6715109b68509bc66d09",
+    "tris": 4196,
+    "bytes": 202928
+   },
+   "f": {
+    "file": "assets/pecas/body-decote-v-preto.f.glb",
+    "sha256": "0fc52ecdb1c430fd8635a95e3b182c24f7bb55a08276ec938c1f26826d51a6a2",
+    "tris": 4702,
+    "bytes": 211568
+   }
+  }
+ },
+ {
+  "sku": "FEM-16",
+  "code": "camiseta-decote-v-branca",
+  "name": "Camiseta decote V branca",
+  "slot": "top",
+  "price_cents": 200,
+  "collection": "feminino",
+  "collection_name": "Feminino",
+  "thumb": "assets/miniaturas/camiseta-decote-v-branca.webp",
+  "source_id": "nh-fabrica:camiseta-decote-v-branca",
+  "source_url": "http://www.makehumancommunity.org",
+  "author": "MakeHuman (molde) e NeewHonor",
+  "license": "CC0 1.0",
+  "changes": "Molde female_casualsuit02: corte, folga e bainha refeitos, ajuste aos dois corpos, caimento, pintura própria da NH, pesos no esqueleto do jogo, redução e compactação.",
+  "fit": {
+   "m": {
+    "walk": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0,
+     "calca_fora_pct": 0
+    },
+    "run": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0,
+     "calca_fora_pct": 0
+    },
+    "dance": {
+     "ok": true,
+     "pele_fora_pct": 0.03,
+     "p90_mm": 2.9,
+     "calca_fora_pct": 0
+    },
+    "sit": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0,
+     "calca_fora_pct": 0
+    }
+   },
+   "f": {
+    "walk": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0,
+     "calca_fora_pct": 0
+    },
+    "run": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0,
+     "calca_fora_pct": 0
+    },
+    "dance": {
+     "ok": true,
+     "pele_fora_pct": 0.02,
+     "p90_mm": 4.6,
+     "calca_fora_pct": 0
+    },
+    "sit": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0,
+     "calca_fora_pct": 0
+    }
+   }
+  },
+  "models": {
+   "m": {
+    "file": "assets/pecas/camiseta-decote-v-branca.m.glb",
+    "sha256": "8f048593de40fd31f8150d36adb278f408ffe1566314561d0d8ec632d17b0749",
+    "tris": 3145,
+    "bytes": 264468
+   },
+   "f": {
+    "file": "assets/pecas/camiseta-decote-v-branca.f.glb",
+    "sha256": "9ed9eaa43edeeb7387177e1fc5718c54df686efbfeff031d543af2da54671f7c",
+    "tris": 3252,
+    "bytes": 267452
+   }
+  }
+ },
+ {
+  "sku": "FEM-17",
+  "code": "camiseta-decote-v-listrada",
+  "name": "Camiseta decote V listrada",
+  "slot": "top",
+  "price_cents": 200,
+  "collection": "feminino",
+  "collection_name": "Feminino",
+  "thumb": "assets/miniaturas/camiseta-decote-v-listrada.webp",
+  "source_id": "nh-fabrica:camiseta-decote-v-listrada",
+  "source_url": "http://www.makehumancommunity.org",
+  "author": "MakeHuman (molde) e NeewHonor",
+  "license": "CC0 1.0",
+  "changes": "Molde female_casualsuit02: corte, folga e bainha refeitos, ajuste aos dois corpos, caimento, pintura própria da NH, pesos no esqueleto do jogo, redução e compactação.",
+  "fit": {
+   "f": {
+    "walk": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0,
+     "calca_fora_pct": 0
+    },
+    "run": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0,
+     "calca_fora_pct": 0
+    },
+    "dance": {
+     "ok": true,
+     "pele_fora_pct": 0.02,
+     "p90_mm": 4.6,
+     "calca_fora_pct": 0
+    },
+    "sit": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0,
+     "calca_fora_pct": 0
+    }
+   },
+   "m": {
+    "walk": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0,
+     "calca_fora_pct": 0
+    },
+    "run": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0,
+     "calca_fora_pct": 0
+    },
+    "dance": {
+     "ok": true,
+     "pele_fora_pct": 0.03,
+     "p90_mm": 2.9,
+     "calca_fora_pct": 0
+    },
+    "sit": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0,
+     "calca_fora_pct": 0
+    }
+   }
+  },
+  "models": {
+   "m": {
+    "file": "assets/pecas/camiseta-decote-v-listrada.m.glb",
+    "sha256": "0865ac013bac3bc9158b3717e596a06541bdc8a0ab4d35b0d1cdbf8d9d8e1ff7",
+    "tris": 3145,
+    "bytes": 177412
+   },
+   "f": {
+    "file": "assets/pecas/camiseta-decote-v-listrada.f.glb",
+    "sha256": "db6ae84c31c8d9bf0640db3036f1c5f5fd1b0b8fb668011122d9b6c648dc61ff",
+    "tris": 3252,
+    "bytes": 167652
+   }
+  }
+ },
+ {
+  "sku": "FEM-18",
+  "code": "scarpin-preto",
+  "name": "Scarpin preto",
+  "slot": "shoes",
+  "price_cents": 300,
+  "collection": "feminino",
+  "collection_name": "Feminino",
+  "thumb": "assets/miniaturas/scarpin-preto.webp",
+  "source_id": "nh-fabrica:scarpin-preto",
+  "source_url": "http://www.makehumancommunity.org",
+  "author": "NeewHonor",
+  "license": "CC0 1.0",
+  "changes": "Modelado pela NH sobre o pé dos dois corpos (MakeHuman, CC0): forma, sola, salto, tiras e pintura próprios, pesos no esqueleto do jogo e compactação.",
+  "fit": {
+   "m": {
+    "walk": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "run": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "dance": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "sit": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    }
+   },
+   "f": {
+    "walk": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "run": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "dance": {
+     "ok": true,
+     "pele_fora_pct": 0.02,
+     "p90_mm": 7.4
+    },
+    "sit": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    }
+   }
+  },
+  "models": {
+   "m": {
+    "file": "assets/pecas/scarpin-preto.m.glb",
+    "sha256": "93074066b6c16e5531648d4354a4f90a5e1ab9ababb55cc5703f00c2168284ab",
+    "tris": 7828,
+    "bytes": 68044
+   },
+   "f": {
+    "file": "assets/pecas/scarpin-preto.f.glb",
+    "sha256": "21aa315e10edbd6ae46d8a564a6f862335cebbe472c2ff5962b8750f93a000e2",
+    "tris": 7756,
+    "bytes": 67560
+   }
+  }
+ },
+ {
+  "sku": "FEM-19",
+  "code": "scarpin-vermelho",
+  "name": "Scarpin vermelho",
+  "slot": "shoes",
+  "price_cents": 300,
+  "collection": "feminino",
+  "collection_name": "Feminino",
+  "thumb": "assets/miniaturas/scarpin-vermelho.webp",
+  "source_id": "nh-fabrica:scarpin-vermelho",
+  "source_url": "http://www.makehumancommunity.org",
+  "author": "NeewHonor",
+  "license": "CC0 1.0",
+  "changes": "Modelado pela NH sobre o pé dos dois corpos (MakeHuman, CC0): forma, sola, salto, tiras e pintura próprios, pesos no esqueleto do jogo e compactação.",
+  "fit": {
+   "f": {
+    "walk": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "run": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "dance": {
+     "ok": true,
+     "pele_fora_pct": 0.02,
+     "p90_mm": 7.4
+    },
+    "sit": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    }
+   },
+   "m": {
+    "walk": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "run": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "dance": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "sit": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    }
+   }
+  },
+  "models": {
+   "m": {
+    "file": "assets/pecas/scarpin-vermelho.m.glb",
+    "sha256": "83ba4eeade4b2946886788d4fb990b71cd8cb5ddab96c66ce0491cfdc4d0f52e",
+    "tris": 7828,
+    "bytes": 71020
+   },
+   "f": {
+    "file": "assets/pecas/scarpin-vermelho.f.glb",
+    "sha256": "0078823ba7608469c177a4ea750cceb49e45ce1f2f010baffab0baeab89a394c",
+    "tris": 7756,
+    "bytes": 70388
+   }
+  }
+ },
+ {
+  "sku": "FEM-20",
+  "code": "scarpin-nude",
+  "name": "Scarpin nude",
+  "slot": "shoes",
+  "price_cents": 300,
+  "collection": "feminino",
+  "collection_name": "Feminino",
+  "thumb": "assets/miniaturas/scarpin-nude.webp",
+  "source_id": "nh-fabrica:scarpin-nude",
+  "source_url": "http://www.makehumancommunity.org",
+  "author": "NeewHonor",
+  "license": "CC0 1.0",
+  "changes": "Modelado pela NH sobre o pé dos dois corpos (MakeHuman, CC0): forma, sola, salto, tiras e pintura próprios, pesos no esqueleto do jogo e compactação.",
+  "fit": {
+   "f": {
+    "walk": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "run": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "dance": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "sit": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    }
+   },
+   "m": {
+    "walk": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "run": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "dance": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "sit": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    }
+   }
+  },
+  "models": {
+   "m": {
+    "file": "assets/pecas/scarpin-nude.m.glb",
+    "sha256": "5a38ed41ea00821cf9068c23315f38ec348a1b42c1f38b9792c2f7ce331eeeee",
+    "tris": 7828,
+    "bytes": 91776
+   },
+   "f": {
+    "file": "assets/pecas/scarpin-nude.f.glb",
+    "sha256": "feef54d5295d2bfc4872fe0d70a0a09d2242ed84904e24f527e89d712e7dc76e",
+    "tris": 7756,
+    "bytes": 91224
+   }
+  }
+ },
+ {
+  "sku": "FEM-21",
+  "code": "sandalia-salto-dourada",
+  "name": "Sandália de salto dourada",
+  "slot": "shoes",
+  "price_cents": 400,
+  "collection": "feminino",
+  "collection_name": "Feminino",
+  "thumb": "assets/miniaturas/sandalia-salto-dourada.webp",
+  "source_id": "nh-fabrica:sandalia-salto-dourada",
+  "source_url": "http://www.makehumancommunity.org",
+  "author": "NeewHonor",
+  "license": "CC0 1.0",
+  "changes": "Modelado pela NH sobre o pé dos dois corpos (MakeHuman, CC0): forma, sola, salto, tiras e pintura próprios, pesos no esqueleto do jogo e compactação.",
+  "fit": {
+   "m": {
+    "walk": {
+     "ok": true,
+     "pele_fora_pct": 0.07,
+     "p90_mm": 2.3
+    },
+    "run": {
+     "ok": true,
+     "pele_fora_pct": 0.15,
+     "p90_mm": 2.7
+    },
+    "dance": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "sit": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    }
+   },
+   "f": {
+    "walk": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "run": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "dance": {
+     "ok": true,
+     "pele_fora_pct": 0.05,
+     "p90_mm": 7.6
+    },
+    "sit": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    }
+   }
+  },
+  "models": {
+   "m": {
+    "file": "assets/pecas/sandalia-salto-dourada.m.glb",
+    "sha256": "d13209d05315f74727b854e8ce4d57f298d9cdc61e6822205641bef5721cf94d",
+    "tris": 9698,
+    "bytes": 92432
+   },
+   "f": {
+    "file": "assets/pecas/sandalia-salto-dourada.f.glb",
+    "sha256": "1a0248069b4e028d4003c6a349f425b83ed93541a46ab0e130c6918eefe3dc05",
+    "tris": 9256,
+    "bytes": 89488
+   }
+  }
+ },
+ {
+  "sku": "FEM-22",
+  "code": "sandalia-salto-preta",
+  "name": "Sandália de salto preta",
+  "slot": "shoes",
+  "price_cents": 300,
+  "collection": "feminino",
+  "collection_name": "Feminino",
+  "thumb": "assets/miniaturas/sandalia-salto-preta.webp",
+  "source_id": "nh-fabrica:sandalia-salto-preta",
+  "source_url": "http://www.makehumancommunity.org",
+  "author": "NeewHonor",
+  "license": "CC0 1.0",
+  "changes": "Modelado pela NH sobre o pé dos dois corpos (MakeHuman, CC0): forma, sola, salto, tiras e pintura próprios, pesos no esqueleto do jogo e compactação.",
+  "fit": {
+   "m": {
+    "walk": {
+     "ok": true,
+     "pele_fora_pct": 0.02,
+     "p90_mm": 2.4
+    },
+    "run": {
+     "ok": true,
+     "pele_fora_pct": 0.18,
+     "p90_mm": 3.1
+    },
+    "dance": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "sit": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    }
+   },
+   "f": {
+    "walk": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "run": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "dance": {
+     "ok": true,
+     "pele_fora_pct": 0.02,
+     "p90_mm": 6.3
+    },
+    "sit": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    }
+   }
+  },
+  "models": {
+   "m": {
+    "file": "assets/pecas/sandalia-salto-preta.m.glb",
+    "sha256": "ec17f095c21996a6cd2e4f6029fcc55749f3165e2251cf4fd9971da4efd442a3",
+    "tris": 10530,
+    "bytes": 100420
+   },
+   "f": {
+    "file": "assets/pecas/sandalia-salto-preta.f.glb",
+    "sha256": "6faf8035962dbe66179269612b6f459cd7df69e90cdbbde3cb4d0841ad2c1d50",
+    "tris": 10620,
+    "bytes": 102092
+   }
+  }
+ },
+ {
+  "sku": "FEM-23",
+  "code": "sandalia-plataforma-rosa",
+  "name": "Sandália plataforma rosa",
+  "slot": "shoes",
+  "price_cents": 300,
+  "collection": "feminino",
+  "collection_name": "Feminino",
+  "thumb": "assets/miniaturas/sandalia-plataforma-rosa.webp",
+  "source_id": "nh-fabrica:sandalia-plataforma-rosa",
+  "source_url": "http://www.makehumancommunity.org",
+  "author": "NeewHonor",
+  "license": "CC0 1.0",
+  "changes": "Modelado pela NH sobre o pé dos dois corpos (MakeHuman, CC0): forma, sola, salto, tiras e pintura próprios, pesos no esqueleto do jogo e compactação.",
+  "fit": {
+   "f": {
+    "walk": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "run": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "dance": {
+     "ok": true,
+     "pele_fora_pct": 0.02,
+     "p90_mm": 5.3
+    },
+    "sit": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    }
+   },
+   "m": {
+    "walk": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "run": {
+     "ok": true,
+     "pele_fora_pct": 0.14,
+     "p90_mm": 3
+    },
+    "dance": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "sit": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    }
+   }
+  },
+  "models": {
+   "m": {
+    "file": "assets/pecas/sandalia-plataforma-rosa.m.glb",
+    "sha256": "27cca978ba18d77ebe0e95450a60a65f9ceb2501176a78f8bf03b9bb90f6e4a2",
+    "tris": 10066,
+    "bytes": 101328
+   },
+   "f": {
+    "file": "assets/pecas/sandalia-plataforma-rosa.f.glb",
+    "sha256": "b966c94c1b295cd391ff87480f6504b8308a70c58daa1d840da7a387400f92f9",
+    "tris": 9538,
+    "bytes": 98268
+   }
+  }
+ },
+ {
+  "sku": "FEM-24",
+  "code": "rasteirinha-caramelo",
+  "name": "Rasteirinha caramelo",
+  "slot": "shoes",
+  "price_cents": 200,
+  "collection": "feminino",
+  "collection_name": "Feminino",
+  "thumb": "assets/miniaturas/rasteirinha-caramelo.webp",
+  "source_id": "nh-fabrica:rasteirinha-caramelo",
+  "source_url": "http://www.makehumancommunity.org",
+  "author": "NeewHonor",
+  "license": "CC0 1.0",
+  "changes": "Modelado pela NH sobre o pé dos dois corpos (MakeHuman, CC0): forma, sola, salto, tiras e pintura próprios, pesos no esqueleto do jogo e compactação.",
+  "fit": {
+   "m": {
+    "walk": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "run": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "dance": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "sit": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    }
+   },
+   "f": {
+    "walk": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "run": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "dance": {
+     "ok": true,
+     "pele_fora_pct": 0.01,
+     "p90_mm": 1.6
+    },
+    "sit": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    }
+   }
+  },
+  "models": {
+   "m": {
+    "file": "assets/pecas/rasteirinha-caramelo.m.glb",
+    "sha256": "5468372ed1055c85393794cdbace92125e319c8a49ae5b248c6acccce57119ea",
+    "tris": 9756,
+    "bytes": 95036
+   },
+   "f": {
+    "file": "assets/pecas/rasteirinha-caramelo.f.glb",
+    "sha256": "94552e9248a9c8a35832a90e8b2685f31d48b5e5cb474a881904eaa47a4a207e",
+    "tris": 9516,
+    "bytes": 94396
+   }
+  }
+ },
+ {
+  "sku": "FEM-25",
+  "code": "sapatilha-rosa",
+  "name": "Sapatilha rosa",
+  "slot": "shoes",
+  "price_cents": 200,
+  "collection": "feminino",
+  "collection_name": "Feminino",
+  "thumb": "assets/miniaturas/sapatilha-rosa.webp",
+  "source_id": "nh-fabrica:sapatilha-rosa",
+  "source_url": "http://www.makehumancommunity.org",
+  "author": "NeewHonor",
+  "license": "CC0 1.0",
+  "changes": "Modelado pela NH sobre o pé dos dois corpos (MakeHuman, CC0): forma, sola, salto, tiras e pintura próprios, pesos no esqueleto do jogo e compactação.",
+  "fit": {
+   "f": {
+    "walk": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "run": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "dance": {
+     "ok": true,
+     "pele_fora_pct": 0.02,
+     "p90_mm": 1.9
+    },
+    "sit": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    }
+   },
+   "m": {
+    "walk": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "run": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "dance": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "sit": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    }
+   }
+  },
+  "models": {
+   "m": {
+    "file": "assets/pecas/sapatilha-rosa.m.glb",
+    "sha256": "8ea6b547675ba44b9679ad5b808e3c710578453a5d6e98bb2c04af2cbffb1554",
+    "tris": 6600,
+    "bytes": 86172
+   },
+   "f": {
+    "file": "assets/pecas/sapatilha-rosa.f.glb",
+    "sha256": "16c210e720dcf70a62a5b44c11a40b369a789cdb7b3f0d3cb3ee3084215cdae7",
+    "tris": 6528,
+    "bytes": 85752
+   }
+  }
+ },
+ {
+  "sku": "FEM-26",
+  "code": "sapatilha-preta",
+  "name": "Sapatilha preta",
+  "slot": "shoes",
+  "price_cents": 200,
+  "collection": "feminino",
+  "collection_name": "Feminino",
+  "thumb": "assets/miniaturas/sapatilha-preta.webp",
+  "source_id": "nh-fabrica:sapatilha-preta",
+  "source_url": "http://www.makehumancommunity.org",
+  "author": "NeewHonor",
+  "license": "CC0 1.0",
+  "changes": "Modelado pela NH sobre o pé dos dois corpos (MakeHuman, CC0): forma, sola, salto, tiras e pintura próprios, pesos no esqueleto do jogo e compactação.",
+  "fit": {
+   "f": {
+    "walk": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "run": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "dance": {
+     "ok": true,
+     "pele_fora_pct": 0.02,
+     "p90_mm": 1.9
+    },
+    "sit": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    }
+   },
+   "m": {
+    "walk": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "run": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "dance": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "sit": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    }
+   }
+  },
+  "models": {
+   "m": {
+    "file": "assets/pecas/sapatilha-preta.m.glb",
+    "sha256": "1f651b159e75fd342c9d284ed90a8b8bc333f63b01635a28c45db9ba93964ae8",
+    "tris": 6600,
+    "bytes": 65316
+   },
+   "f": {
+    "file": "assets/pecas/sapatilha-preta.f.glb",
+    "sha256": "1384ee9c824d02e0d6624e89034fde73977079f75193c5ae52d3a979fa5d17a7",
+    "tris": 6528,
+    "bytes": 65024
+   }
+  }
+ },
+ {
+  "sku": "FEM-27",
+  "code": "bota-curta-preta",
+  "name": "Bota curta preta",
+  "slot": "shoes",
+  "price_cents": 400,
+  "collection": "feminino",
+  "collection_name": "Feminino",
+  "thumb": "assets/miniaturas/bota-curta-preta.webp",
+  "source_id": "nh-fabrica:bota-curta-preta",
+  "source_url": "http://www.makehumancommunity.org",
+  "author": "NeewHonor",
+  "license": "CC0 1.0",
+  "changes": "Modelado pela NH sobre o pé dos dois corpos (MakeHuman, CC0): forma, sola, salto, tiras e pintura próprios, pesos no esqueleto do jogo e compactação.",
+  "fit": {
+   "m": {
+    "walk": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "run": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "dance": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "sit": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    }
+   },
+   "f": {
+    "walk": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "run": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "dance": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "sit": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    }
+   }
+  },
+  "models": {
+   "m": {
+    "file": "assets/pecas/bota-curta-preta.m.glb",
+    "sha256": "d306078a9a0c40fbffc095fef8456b5faef70388a6cf7f538e61536bd815f247",
+    "tris": 9712,
+    "bytes": 123180
+   },
+   "f": {
+    "file": "assets/pecas/bota-curta-preta.f.glb",
+    "sha256": "d337592769d54015de4780e98d33bfadc79a1b1393a107ae9ee3cef04e5ff987",
+    "tris": 9712,
+    "bytes": 122700
+   }
+  }
+ },
+ {
+  "sku": "FEM-28",
+  "code": "bota-curta-caramelo",
+  "name": "Bota curta caramelo",
+  "slot": "shoes",
+  "price_cents": 400,
+  "collection": "feminino",
+  "collection_name": "Feminino",
+  "thumb": "assets/miniaturas/bota-curta-caramelo.webp",
+  "source_id": "nh-fabrica:bota-curta-caramelo",
+  "source_url": "http://www.makehumancommunity.org",
+  "author": "NeewHonor",
+  "license": "CC0 1.0",
+  "changes": "Modelado pela NH sobre o pé dos dois corpos (MakeHuman, CC0): forma, sola, salto, tiras e pintura próprios, pesos no esqueleto do jogo e compactação.",
+  "fit": {
+   "m": {
+    "walk": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "run": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "dance": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "sit": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    }
+   },
+   "f": {
+    "walk": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "run": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "dance": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "sit": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    }
+   }
+  },
+  "models": {
+   "m": {
+    "file": "assets/pecas/bota-curta-caramelo.m.glb",
+    "sha256": "f5b15988e16681d802ed6d26ec8315df5904a8e09a362bae3a5532bf3061d32e",
+    "tris": 9712,
+    "bytes": 128172
+   },
+   "f": {
+    "file": "assets/pecas/bota-curta-caramelo.f.glb",
+    "sha256": "79eb1e2f9e18712d5c510cd57e09041dc24d7707e47d98a5ddec54107fb2ba5c",
+    "tris": 9712,
+    "bytes": 127772
+   }
+  }
+ },
+ {
+  "sku": "FEM-29",
+  "code": "bota-longa-preta",
+  "name": "Bota longa preta",
+  "slot": "shoes",
+  "price_cents": 500,
+  "collection": "feminino",
+  "collection_name": "Feminino",
+  "thumb": "assets/miniaturas/bota-longa-preta.webp",
+  "source_id": "nh-fabrica:bota-longa-preta",
+  "source_url": "http://www.makehumancommunity.org",
+  "author": "NeewHonor",
+  "license": "CC0 1.0",
+  "changes": "Modelado pela NH sobre o pé dos dois corpos (MakeHuman, CC0): forma, sola, salto, tiras e pintura próprios, pesos no esqueleto do jogo e compactação.",
+  "fit": {
+   "f": {
+    "walk": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "run": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "dance": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "sit": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    }
+   },
+   "m": {
+    "walk": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "run": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "dance": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "sit": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    }
+   }
+  },
+  "models": {
+   "m": {
+    "file": "assets/pecas/bota-longa-preta.m.glb",
+    "sha256": "bd88e0695a53d4582b8980835682b967662a6cc62752479d1e8d99d9d81c2e8c",
+    "tris": 11292,
+    "bytes": 102712
+   },
+   "f": {
+    "file": "assets/pecas/bota-longa-preta.f.glb",
+    "sha256": "9cd57b78a9148275560ed3c55258d99e5af99e9800674568c70092ae7b79c078",
+    "tris": 11132,
+    "bytes": 102936
+   }
+  }
+ },
+ {
+  "sku": "FEM-30",
+  "code": "bota-longa-branca",
+  "name": "Bota longa branca",
+  "slot": "shoes",
+  "price_cents": 500,
+  "collection": "feminino",
+  "collection_name": "Feminino",
+  "thumb": "assets/miniaturas/bota-longa-branca.webp",
+  "source_id": "nh-fabrica:bota-longa-branca",
+  "source_url": "http://www.makehumancommunity.org",
+  "author": "NeewHonor",
+  "license": "CC0 1.0",
+  "changes": "Modelado pela NH sobre o pé dos dois corpos (MakeHuman, CC0): forma, sola, salto, tiras e pintura próprios, pesos no esqueleto do jogo e compactação.",
+  "fit": {
+   "m": {
+    "walk": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "run": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "dance": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "sit": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    }
+   },
+   "f": {
+    "walk": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "run": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "dance": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    },
+    "sit": {
+     "ok": true,
+     "pele_fora_pct": 0,
+     "p90_mm": 0
+    }
+   }
+  },
+  "models": {
+   "m": {
+    "file": "assets/pecas/bota-longa-branca.m.glb",
+    "sha256": "9d866f3b95c494cd40fca4bc3068985feaf5d3a50b6bc8604514cf9b59ec90b3",
+    "tris": 11292,
+    "bytes": 111336
+   },
+   "f": {
+    "file": "assets/pecas/bota-longa-branca.f.glb",
+    "sha256": "4d1d86fc119a9ca43eef7a289afd9db1413d29aae00648b4ccd0b45152de2ca9",
+    "tris": 11132,
+    "bytes": 110936
+   }
+  }
+ },
+ {
   "sku": "ACERVO-01",
   "code": "blusa-manga-asa-folhagem",
   "name": "Blusa manga asa folhagem",
@@ -1723,7 +4021,7 @@
    },
    "f": {
     "file": "assets/pecas/blusa-manga-asa-folhagem.f.glb",
-    "sha256": "876bc94dfc5e6e6255050fe1a4adfdedd5b69071a3272e4efcba9047ff5af509",
+    "sha256": "b875276402e92448aec3cbb3c312b8e9cda9da868a89be8dc571a8e21659ad77",
     "tris": 8035,
     "bytes": 219756
    }
@@ -1798,7 +4096,7 @@
    },
    "f": {
     "file": "assets/pecas/top-assimetrico-dourado.f.glb",
-    "sha256": "f41b0dba9a2ac812e1e7c8644158cb1987938daca7c712cc1d00971b2c8bc9da",
+    "sha256": "2443f099044482fb14e15f01d00ffe07758d217c357be1a2ef72d84692253aa3",
     "tris": 8571,
     "bytes": 353996
    }
@@ -1964,7 +4262,7 @@
    },
    "f": {
     "file": "assets/pecas/blusa-sino-vinho.f.glb",
-    "sha256": "13820e84fa2e1dba2090c557e02348a4b8cd74fc4ed06f41a3b9fba8ac26132d",
+    "sha256": "5b8e7c7842ff07935ab90a246f29f5fba2431e22cf9a6a9a788fffca80f818c7",
     "tris": 8235,
     "bytes": 165720
    }
@@ -2047,7 +4345,7 @@
    },
    "f": {
     "file": "assets/pecas/blusa-babado-noite.f.glb",
-    "sha256": "423c75405af37c98c15e46a6b9d6ee533c38632801fd4ad99b84b7c8ed4e72d6",
+    "sha256": "1f43619af971f26880f68d0fa5a7edfb093d19a04d8cc0482818ce538add5ef3",
     "tris": 8099,
     "bytes": 198960
    }
@@ -2545,7 +4843,7 @@
    },
    "f": {
     "file": "assets/pecas/camiseta-calcadao.f.glb",
-    "sha256": "4c3656a23d57c386c950d15429c03f1bfe04c02936cde91034f49e08ef38027e",
+    "sha256": "df6154c7224899686b3a5a4501600afd2f6f4cb165a8d99e46ed67b475260b0f",
     "tris": 8336,
     "bytes": 216972
    }
@@ -2628,7 +4926,7 @@
    },
    "f": {
     "file": "assets/pecas/regata-bicolor-marinho.f.glb",
-    "sha256": "f6323f5307c3134bcda402edd5dda14991765dd4b19fb7a1b01ea0939a40074d",
+    "sha256": "0a857a04e2b19d218f0bf9b002befe5c4ad7ebaac9f9a569cde79ca29907571f",
     "tris": 8176,
     "bytes": 247908
    }
@@ -2711,7 +5009,7 @@
    },
    "f": {
     "file": "assets/pecas/regata-hibisco.f.glb",
-    "sha256": "7f546b91c11202101e4a51bedc39bded6b119bc8cb6c4b9b9193eb02a9cee2ce",
+    "sha256": "21ede4d7c7365b591ee845a2ea4b8a145e7710cc458e4e2a2def69c1e3e0743b",
     "tris": 8795,
     "bytes": 233760
    }
@@ -3292,7 +5590,7 @@
    },
    "f": {
     "file": "assets/pecas/camiseta-nh-chumbo.f.glb",
-    "sha256": "d69cb3a116991b6fe80fa947b0f29f4029d5ed9d0e5411fc40b8045a38f6e4b4",
+    "sha256": "518d548b31db95a959366d038eb387e0f9d6625026a53ca70b7c7e3d338e4a5b",
     "tris": 8120,
     "bytes": 219264
    }
@@ -3375,7 +5673,7 @@
    },
    "f": {
     "file": "assets/pecas/colete-preto-nh.f.glb",
-    "sha256": "0292ce2b6525ac77e2ea685172c754a57183362a18b4998f003b785d0f8afc6a",
+    "sha256": "c6139ecc1dc75122952f3bad16648d5f2cb5783afe5a65cdea0da9dd5806a6aa",
     "tris": 8771,
     "bytes": 231632
    }
@@ -3450,7 +5748,7 @@
    },
    "f": {
     "file": "assets/pecas/regata-gola-alta-oliva.f.glb",
-    "sha256": "a1dbb686cfd0ca64a59be4d31d0d56cea3569763c1db9cf1fd779b4053dace27",
+    "sha256": "2e9b16dfefe83eef0414eed83063451e69865d5e94cd45270c561d21f3d430e6",
     "tris": 8555,
     "bytes": 300660
    }
@@ -3533,7 +5831,7 @@
    },
    "f": {
     "file": "assets/pecas/blusa-cinturada-lilas.f.glb",
-    "sha256": "5477454d0718718808ce148ff1705bf5426bd72e084b8c20857cbf7e37d92988",
+    "sha256": "bb39adb5164213e86a0f69d962d67fdf014655822fde5f4632b9ef301d941230",
     "tris": 8104,
     "bytes": 251760
    }
@@ -3616,7 +5914,7 @@
    },
    "f": {
     "file": "assets/pecas/blusa-college.f.glb",
-    "sha256": "4f15a2350b62a7ae408d2a4a5eaccb4cbaa1196adc9d6b7ac609ed61c1d94354",
+    "sha256": "c6141a5aab16801e860e957e8c4b5e924027b09fc3217b5a3b07becf2a35f222",
     "tris": 8064,
     "bytes": 226032
    }
@@ -4114,7 +6412,7 @@
    },
    "f": {
     "file": "assets/pecas/blusa-bufante-vichy.f.glb",
-    "sha256": "f47e5a74231e2d91c57c7943b8cee61fd3c4d997ccb8443ee1648d49b26eada2",
+    "sha256": "1c747d00ebc6f4265104012b1ab02f37061239a0d4212629240cabef66562595",
     "tris": 8120,
     "bytes": 273400
    }
@@ -4197,7 +6495,7 @@
    },
    "f": {
     "file": "assets/pecas/blusa-princesa-florzinha.f.glb",
-    "sha256": "05093cfafa957d2dcc025a5e7a20914016fa00d7d5b85a272061391d5d5c24e8",
+    "sha256": "36f663ec62c5e5b89008a33e64e30a5c6537b62d1b195da16f0dc1eeae80dbcd",
     "tris": 8200,
     "bytes": 221976
    }
@@ -4280,7 +6578,7 @@
    },
    "f": {
     "file": "assets/pecas/blusa-decote-mostarda.f.glb",
-    "sha256": "0cf2305f52080c7712ef7d894ee88b2b380afef7aa0bcf586ad0cc6fd23c1b81",
+    "sha256": "5764531c5a96ca5fe1aeba7bbdc37bc1af8a3ece7943466608569ed421164718",
     "tris": 8152,
     "bytes": 219372
    }
@@ -4363,7 +6661,7 @@
    },
    "f": {
     "file": "assets/pecas/regata-gola-xale.f.glb",
-    "sha256": "41ee30286536ebdab3602bac2121f6a302f4b140bebdb853ff44bcfad9baf62a",
+    "sha256": "f7950106f98c9b4fb27d09feab3b2214f229d0e4190873fe833c44254bed9cdf",
     "tris": 8563,
     "bytes": 351928
    }
@@ -4446,7 +6744,7 @@
    },
    "f": {
     "file": "assets/pecas/camisa-solta-xadrez.f.glb",
-    "sha256": "7a40d5311e1a47e71d48958883718795691d08c589719fb4640b074d838db139",
+    "sha256": "0e854b409c5718a4572769b8abaa9d04ef363b3fd4187e0808357c978b46e614",
     "tris": 8347,
     "bytes": 247636
    }
@@ -4936,7 +7234,7 @@
    },
    "f": {
     "file": "assets/pecas/regata-gola-padre-oliva.f.glb",
-    "sha256": "27f6967efaa92fcd7703762a60ca493bb9d90526b6b58f21ab9021a1e19198d4",
+    "sha256": "b100f53da6fb2fcc634272c8770db6cd220c16c01b5e7f447b8df46fc58819e3",
     "tris": 8552,
     "bytes": 248304
    }
@@ -5019,7 +7317,7 @@
    },
    "f": {
     "file": "assets/pecas/colete-alongado-risca.f.glb",
-    "sha256": "3a87388e21c046b64032510a3cb89c18cee31b8584c0480a5360e2cde300f9b5",
+    "sha256": "134eb68f7ba990eb86c2df9770f194b23346a8cf6357a3c960bf9d32385f6209",
     "tris": 8659,
     "bytes": 203204
    }
@@ -5094,7 +7392,7 @@
    },
    "f": {
     "file": "assets/pecas/blusa-canoa-petroleo.f.glb",
-    "sha256": "749cd34bbe4c31e1515d9902b8959742cb33fe8748ece38cbfc282298f104d33",
+    "sha256": "e8e1c45fca01ae7e82a7a3b3205dc1d2bf17e1d0c81c51fff245f02f93c9033a",
     "tris": 8152,
     "bytes": 167048
    }
@@ -5169,7 +7467,7 @@
    },
    "f": {
     "file": "assets/pecas/blusa-fofa-rosa.f.glb",
-    "sha256": "e64f035301f885c8dd6be8f103524bf4832d3683aa16df3f3eb8a11797b222a9",
+    "sha256": "bfe689668ec760f38492970502572183fd3974cf1b22c2c01c90b935d589bc9f",
     "tris": 8152,
     "bytes": 222424
    }
@@ -5252,7 +7550,7 @@
    },
    "f": {
     "file": "assets/pecas/camiseta-tingida.f.glb",
-    "sha256": "7f48e75fb00c7a3cf8d207b8de6780f9b43d659859ba8326699429bd0c7fe46f",
+    "sha256": "f7e46d7c463498c850aa831181794096cb6f0d622273d5fb33c16010f7e76a6e",
     "tris": 8299,
     "bytes": 210672
    }
@@ -5327,7 +7625,7 @@
    },
    "f": {
     "file": "assets/pecas/top-quadrado-jeans.f.glb",
-    "sha256": "3f2e09203dc7dc85c857a74fd01c07a5674dd57c23b5febd2ec0e65e8c170387",
+    "sha256": "056d5d90d44080aae661e0722b7d24fd7b34260b2ff0ad33ca6492f9890a241d",
     "tris": 8346,
     "bytes": 338048
    }
@@ -5410,7 +7708,7 @@
    },
    "f": {
     "file": "assets/pecas/regata-solta-degrade.f.glb",
-    "sha256": "5c22631c888c783ddedf338393b1571f07b83f358233d1a91c2a13853a0b729b",
+    "sha256": "9024948988a3cbae8484eac08e4d400c771eeae7dfb2e44bbf69832a04975dae",
     "tris": 8560,
     "bytes": 279308
    }
@@ -5485,7 +7783,7 @@
    },
    "f": {
     "file": "assets/pecas/top-listras-finas.f.glb",
-    "sha256": "252ff58adcbf40a448fd32d9ec774bf375625f0d73cbc5c2f02a7fa8e0fe4d5f",
+    "sha256": "5526e74afeefde0f20488abdf71a99c5488fe6d50dc46d0a60e2643650cc2758",
     "tris": 8074,
     "bytes": 304340
    }
@@ -5568,7 +7866,7 @@
    },
    "f": {
     "file": "assets/pecas/blusa-solta-hibisco.f.glb",
-    "sha256": "3e5c1a24641f6277d6842b6649e887c1d14eb558d3bd1d95e7bbd73a89c9397d",
+    "sha256": "bee33a2e8cd39955b3a88a6f902b4ff5a8cdefa67d5d8d9d5efb07a0a7bd975e",
     "tris": 8211,
     "bytes": 244876
    }
@@ -5651,7 +7949,7 @@
    },
    "f": {
     "file": "assets/pecas/colete-camuflado.f.glb",
-    "sha256": "6809e326e14edd60b1d653a4f30bc29bef000dfa30c870d62ecc1cf8260727b8",
+    "sha256": "fc7760c978fd659be0340d0552f3cf78bb2defb4ba2d687b0623fcfe4e789342",
     "tris": 8864,
     "bytes": 238840
    }
@@ -5726,7 +8024,7 @@
    },
    "f": {
     "file": "assets/pecas/top-gola-alta-prata.f.glb",
-    "sha256": "b4ebec14d9b46d2034f9d75ded61dbc42527fb1f2aa6e4803309ca627d5a6bb8",
+    "sha256": "812065feb16744652fa240d06f921bb6222394f9bb49dde622d599fd6068f756",
     "tris": 8959,
     "bytes": 323920
    }
@@ -5809,7 +8107,7 @@
    },
    "f": {
     "file": "assets/pecas/regata-nh-branca.f.glb",
-    "sha256": "9a661614be940b45cfe88b2825f8084054dd5726119784197aa8189e8a1af5e3",
+    "sha256": "ec5e160ccd84b17754afb77d4b8099d2bed32b2da96fbcd4e1d7cc0f9454b7bf",
     "tris": 8840,
     "bytes": 435084
    }
@@ -5884,7 +8182,7 @@
    },
    "f": {
     "file": "assets/pecas/blusa-um-ombro-vinho.f.glb",
-    "sha256": "2323d007dd45b8d3ac83c96b37963724b8587bca3e296273643806d82d1ddf3e",
+    "sha256": "5dcbad44f805e7418645cbf2259527ea6b6337b4ada694e7879d0fb88dea846f",
     "tris": 8464,
     "bytes": 161836
    }

@@ -40,6 +40,8 @@ Leituras nossas, a confirmar com o dono do projeto: entrada de partida não cont
 
 ## Meshy
 
+O Meshy é chamado **uma vez por peça**, na criação. O modelo pronto fica em `criador-pecas` e todas as vendas usam esse arquivo; vender não cria pedido. Se a resposta do Meshy se perder, a fila procura a tarefa; se não achar, devolve o valor à pessoa e não pede outra. Só pede de novo quando o Meshy recusou o pedido sem criar nada. Preço: 2 NC por criação (`gen_cents`), decidido pelo dono em 02/01/2027.
+
 Custo medido em 02/01/2027: **20 créditos por peça** (`meshy-smart-topology-latest` com textura `meshy-n1`). Seis peças de teste, 120 dos 200 créditos autorizados. As seis passaram no encaixe nos dois corpos.
 
 Ainda não testado: a chamada pela API direta. As seis peças vieram pelo conector, então os nomes dos campos em `provedorMeshy` precisam ser conferidos com a documentação na primeira chamada.

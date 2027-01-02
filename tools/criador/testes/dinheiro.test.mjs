@@ -18,7 +18,7 @@ const gasta = (u, nc) => sql(`select post_tx('buy','skin:${id()}','${u}',null,'[
 before(() => {
   boss = pessoa(0); sql(`update auth.users set email_confirmed_at=now(), email='chefe-criador@x.test' where id='${boss}'; insert into admin_emails values('chefe-criador@x.test') on conflict do nothing; grant usage on schema storage to authenticated; grant select, insert on storage.objects to authenticated, anon`);
   assert.equal(sql('select on_ or sell_on or commission_on from criador_config'), 'f'); const a = pessoa(), b = indicado(a); fails(() => abre(b), /ainda não está aberta/); gasta(b, 60); assert.deepEqual(com(a), {}); // desligado, nada conta
-  adm('select adm_store_config(true,true,true)'); cfg({ on_: true }); fails(() => pede(b), /ainda não tem preço/); cfg({ gen_cents: 200, sell_on: true, commission_on: true, per_day: 50, total_day: 5000 });
+  adm('select adm_store_config(true,true,true)'); assert.equal(sql('select gen_cents from criador_config'), '200'); cfg({ on_: true, gen_cents: null }); fails(() => pede(b), /ainda não tem preço/); cfg({ gen_cents: 200, sell_on: true, commission_on: true, per_day: 50, total_day: 5000 });
 });
 afterEach(() => { assert.equal(sql('select * from aff_audit() union all select * from store_audit() union all select * from criador_confere()'), ''); assert.equal(num('select count(*) from (select tx_id from ledger_entries group by 1 having sum(amount)<>0) x'), 0); assert.equal(sql(`select string_agg(account,',') from balances where account like 'wallet:%' and amount<0`), ''); });
 

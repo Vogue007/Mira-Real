@@ -8,7 +8,7 @@ const BOM = { ok: true }, FIT = { walk: BOM, run: BOM, dance: BOM, sit: BOM };
 
 /** Provedor de teste: nada sai do computador e nenhum crédito é gasto. Pinta a imagem da pessoa num molde nosso do tipo escolhido. */
 export function provedorTeste({ ritmo = 1200, falhar = {} } = {}) {
-  const T = new Map(); let n = 0; const quebra = o => { const f = falhar[o]; if (!f || (f.vezes != null && f.vezes-- <= 0)) return; throw new ErroProvedor(f.codigo, f); };
+  const T = new Map(); let n = 0; const quebra = o => { const f = falhar[o]; if (!f || (f.vezes != null && f.vezes-- <= 0)) return; throw Object.assign(new ErroProvedor(f.codigo, f), { recusado: f.recusado }); };
   return { nome: 'teste', falhar,
     async criar(p, foto) { quebra('criar'); const id = `teste-${Date.now()}-${++n}`; T.set(id, { em: Date.now(), foto, pedido: p.id }); return { id, espera: ritmo / 1000 }; },
     async modelo(id) { quebra('modelo'); const t = T.get(id); if (!t) throw new ErroProvedor('tarefa_sumiu', { final: true }); const p = Math.min(1, (Date.now() - t.em) / (ritmo * 3)); return { pronto: p >= 1, progresso: Math.round(p * 100), espera: ritmo / 1000 }; },
@@ -25,7 +25,7 @@ export function provedorMeshy({ chave, buscar = fetch, base = 'https://api.meshy
   async function api(metodo, rota, corpo) {
     let r; try { r = await buscar(base + rota, { method: metodo, signal: AbortSignal.timeout(prazo), redirect: 'error', headers: { authorization: 'Bearer ' + chave, ...(corpo ? { 'content-type': 'application/json' } : {}) }, body: corpo && JSON.stringify(corpo) }); } catch { throw new ErroProvedor('rede'); }
     const espera = so(r.headers.get('retry-after')), d = await r.json().catch(() => null); if (r.ok) return { d, espera }; const c = String(d?.code || d?.error?.code || '').slice(0, 40);
-    if (r.status === 404 && metodo === 'DELETE') return { d: null }; if (r.status === 429 || r.status >= 500) throw new ErroProvedor('ocupado', { espera: espera || 30 }); if (r.status === 409) throw new ErroProvedor('em_andamento', { espera: 60 });
+    if (r.status === 404 && metodo === 'DELETE') return { d: null }; if (r.status === 429 || r.status === 409) throw Object.assign(new ErroProvedor(r.status === 429 ? 'ocupado' : 'em_andamento', { espera: espera || (r.status === 429 ? 30 : 60) }), { recusado: true }); /* recusado: nada foi criado, pode pedir de novo */ if (r.status >= 500) throw new ErroProvedor('ocupado', { espera: espera || 30 });
     if (/^moderation/.test(c)) throw new ErroProvedor('imagem_recusada', { final: true }); if ([401, 402, 403].includes(r.status)) throw new ErroProvedor('conta_do_provedor', { final: true }); throw new ErroProvedor('pedido_invalido', { final: true }); }
   const ve = async id => { const { d, espera } = await api('GET', '/tasks/' + encodeURIComponent(id)); if (d.status === 'FAILED' || d.status === 'CANCELED') throw new ErroProvedor(/moderation|refused/.test(String(d.task_error?.code || d.task_error?.type || '')) ? 'imagem_recusada' : 'provedor_falhou', { final: true }); return { pronto: d.status === 'SUCCEEDED', progresso: d.progress || 0, espera: espera || 5, saida: d.output }; };
   return { nome: 'meshy', fotoPorEndereco: true,

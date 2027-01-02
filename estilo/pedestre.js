@@ -1,6 +1,6 @@
 // "Meu personagem" na cidade: o corpo comum da NH Store, vestido e com o visual da pessoa, no mesmo formato de corpo que a cidade já usa para os operadores (club/people.js).
 import * as THREE from 'three';
-import { criarCorpo } from '../loja/corpo.js?v=2';
+import { criarCorpo } from '../loja/corpo.js?v=4';
 import { aparencia, comDancas } from './aparencia.js?v=1';
 const EM_CIMA = /^(Spine|Neck|Head|LeftShoulder|LeftArm|LeftForeArm|LeftHand|RightShoulder|RightArm|RightForeArm|RightHand)/, V = () => new THREE.Vector3();
 
@@ -22,7 +22,7 @@ export async function criarPedestre({ eu, scene, glow, leve = false, cache = new
     stop() { if (!over) return; over.fadeOut(.25); over = null; self.busy = 0; if (!self.upper && cur) ac[cur].reset().fadeIn(.25).play(); },
     speed(k, s) { if (ac[k] && passo[k]) ac[k].timeScale = THREE.MathUtils.clamp(s / passo[k], .6, 1.9); },
     tempo(k) { return ac[k]?.time || 0; }, poe(k, t) { if (ac[k]) ac[k].time = t; },
-    tick(dt) { mx.update(dt); c.tick(dt); if (self.busy > 0 && (self.busy -= dt) <= 0) self.stop(); holder.position.y += (self.lift - holder.position.y) * Math.min(1, dt * 9); root.updateMatrixWorld(true); manchas[0].position.set(0, .012, 0); pes.forEach((f, i) => { f.getWorldPosition(v); root.worldToLocal(v); manchas[i + 1].position.set(v.x, .014, v.z - .08); manchas[i + 1].visible = v.y < .32; }); },
+    tick(dt) { c.tick(dt, d => mx.update(d)); if (self.busy > 0 && (self.busy -= dt) <= 0) self.stop(); holder.position.y += (self.lift - holder.position.y) * Math.min(1, dt * 9); root.updateMatrixWorld(true); manchas[0].position.set(0, .012, 0); pes.forEach((f, i) => { f.getWorldPosition(v); root.worldToLocal(v); manchas[i + 1].position.set(v.x, .014, v.z - .08); manchas[i + 1].visible = v.y < .32; }); },
     headPos(o) { return c.ossos.Head.getWorldPosition(o); }, visual: l => aparencia(c, visto(l), { leve }), vestir: (s, u) => c.vestir(s, u), pele: i => c.pele(i),
     remove() { mx.stopAllAction(); mx.uncacheRoot(m); c.descartar(); root.removeFromParent(); sm.dispose(); sg.dispose(); } };
   return self;

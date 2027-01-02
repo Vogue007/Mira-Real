@@ -1,5 +1,5 @@
 -- Lojas dos jogadores: gerar peça a partir de imagem, abrir loja, vender com margem, e as comissões novas do Indique e Ganhe.
--- Nasce DESLIGADO (criador_config: on_, sell_on, commission_on) e sem preço de geração. Instalar não cobra, não chama serviço externo e não lança comissão.
+-- Nasce DESLIGADO (criador_config: on_, sell_on, commission_on). Instalar não cobra, não chama serviço externo e não lança comissão.
 -- Venda de peça de jogador: a NeewHonor fica com o que o criador pagou para gerar (cost_cents), em cada cópia; o resto é do criador, na hora.
 -- Comissões, cada uma numa linha própria do extrato e todas cumulativas:
 --   buy10         10% do que o indicado paga para abrir loja e para gerar peça (a da roupa oficial continua sendo 'nh_store')
@@ -18,7 +18,7 @@ create table public.criador_config(
   provider text not null default 'teste' check (provider in ('teste','meshy')),
   shop_cents bigint not null default 5000 check (shop_cents between 1 and 100000),
   shop_credits int not null default 3 check (shop_credits between 0 and 20),
-  gen_cents bigint check (gen_cents between 1 and 50000),      -- vazio: ainda sem preço, ninguém gera
+  gen_cents bigint default 200 check (gen_cents between 1 and 50000), -- 2 NC por criação, decidido em 02/01/2027. Vazio: sem preço, ninguém gera
   fee_bps int not null default 1000 check (fee_bps between 0 and 3000),
   fee_on text[] not null default '{loja,peca}' check (fee_on <@ array['loja','peca','city','avatar','item']), -- compras que dão os 10%. A roupa oficial tem a taxa dela
   block_cents bigint not null default 5000 check (block_cents >= 100),

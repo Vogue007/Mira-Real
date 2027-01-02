@@ -1,6 +1,6 @@
 // Cena do estúdio: pavilhão curvo de vidro na orla, pedestal com anéis de varredura, parede ripada e espelho. Só existe enquanto o estúdio está aberto.
 import * as THREE from 'three';
-import { criarCorpo, esvaziar } from '../loja/corpo.js?v=2';
+import { criarCorpo, esvaziar } from '../loja/corpo.js?v=4';
 import { porAvatar, tirarAvatar } from './corpo.js?v=1';
 import { criaCopo, criaGuitarra, seguraAcessorio } from './objetos.js?v=1';
 const at = u => new URL(u, import.meta.url).href, CIANO = 0x35d6e6, OURO = 0xffb765;
