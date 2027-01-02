@@ -116,13 +116,13 @@ function monta({ char = 'atlas', acoes = {}, em = null, onClose = () => {} } = {
     cam.position.set(D.mira.x + fx * D.dist, D.mira.y + D.dist * .05, D.mira.z + fz * D.dist); cam.lookAt(D.mira); cam.fov = pe && !f.osso ? 54 : 34; cam.setViewOffset(larg, alt, pe ? 0 : (larg - w) / 2, pe ? (alt - h) / 2 : 0, larg, alt);
   }
   // NH Motors: a câmera fica no veículo e a pessoa some até sair
-  async function garagem() {
-    if (prova || abrindo) return; abrindo = true; fechaFolha(); levanta(); aviso('Abrindo o mostruário…', 20000);
-    try { cssDeProva(); const [g, c] = await Promise.all([import('./garagem.js?v=1'), contaDe()]); await c.recarrega().catch(() => {}); if (fim || !cena) return; const m = await g.abreGaragem({ cena, conta: c, L: LUGAR.motors, palco: { aviso }, onFim: saiDaMostra }); if (fim || !cena) return m.fecha(); mostra_(m); } catch (e) { if (fim || !cena) return; console.warn('mostruário', e); aviso('Não consegui abrir agora. Verifique a internet.'); } finally { abrindo = false; }
+  async function garagem(casa = false) { // casa = o apartamento da NH Residence, que usa a mesma moldura
+    if (prova || abrindo) return; abrindo = true; fechaFolha(); levanta(); aviso(casa ? 'Subindo ao apartamento…' : 'Abrindo o mostruário…', 20000);
+    try { cssDeProva(); const [g, c] = await Promise.all([casa ? import('./residencia.js?v=1') : import('./garagem.js?v=1'), contaDe()]); await c.recarrega().catch(() => {}); if (fim || !cena) return; const m = await (casa ? g.abreResidencia : g.abreGaragem)({ cena, conta: c, L: casa ? LUGAR.residence : LUGAR.motors, palco: { aviso }, onFim: saiDaMostra, leve: low }); if (fim || !cena) return m.fecha(); mostra_(m); } catch (e) { if (fim || !cena) return; console.warn('mostruário', e); aviso('Não consegui abrir agora. Verifique a internet.'); } finally { abrindo = false; }
   }
   function mostra_(m) { nota.hidden = true; eu.corpo.play('idle', 0); eu.v = 0; prova = { mostra: m, est: m }; ui.classList.add('provando'); ui.append(m.box); chave = ''; acao.replaceChildren(); }
-  function saiDaMostra() { prova = null; luzNormal(); cam.clearViewOffset(); ui.classList.remove('provando'); chave = ''; tamanho(); }
-  function enquadraMostra(dt) { const m = prova.mostra, r = m.box.getBoundingClientRect(), pe = larg < alt, w = pe ? larg : r.left, h = pe ? r.top : alt; eu.corpo.root.visible = false; cam.setViewOffset(larg, alt, pe ? 0 : (larg - w) / 2, pe ? (alt - h) / 2 : 0, larg, alt); m.quadro(dt, cam, w / alt, pe ? h / alt : 1); cam.updateProjectionMatrix(); }
+  function saiDaMostra() { if (prova?.mostra.pessoa) { eu.corpo.root.position.set(eu.x, eu.y, eu.z); eu.corpo.root.rotation.y = eu.yaw; } prova = null; luzNormal(); cam.clearViewOffset(); ui.classList.remove('provando'); chave = ''; tamanho(); }
+  function enquadraMostra(dt) { const m = prova.mostra, r = m.box.getBoundingClientRect(), pe = larg < alt, w = pe ? larg : r.left, h = pe ? r.top : alt; const q = m.pessoa; eu.corpo.root.visible = !!q; if (q) { eu.corpo.root.position.set(q[0], q[1], q[2]); eu.corpo.root.rotation.y = q[3]; } cam.setViewOffset(larg, alt, pe ? 0 : (larg - w) / 2, pe ? (alt - h) / 2 : 0, larg, alt); m.quadro(dt, cam, w / alt, pe ? h / alt : 1); cam.updateProjectionMatrix(); }
   // luz de estúdio: só muda a força, a cor e o lado das três luzes que a cena já tem, para a pele e os fios aparecerem na cor certa
   const corHemi = [new THREE.Color(0xfff1e4), new THREE.Color(0x6a4a36)]; let hemiAntes = null;
   function luzDeProva() { const { hemi, sol, lado } = cena.luzes, [X, Y, Z, yaw] = prova.mostra ? prova.mostra.luz : [eu.x, eu.y, eu.z, eu.yaw], fx = -Math.sin(yaw), fz = -Math.cos(yaw); hemiAntes ||= [hemi.color.clone(), hemi.groundColor.clone(), sol.color.clone(), sol.position.clone(), lado.position.clone()]; hemi.color.copy(corHemi[0]); hemi.groundColor.copy(corHemi[1]); hemi.intensity = .75; lado.color.set(0xfff0e0); lado.intensity = 1.9; lado.position.set(X + fx * 4 + fz * 3, Y + 4.5, Z + fz * 4 - fx * 3); lado.target.position.set(X, Y + 1, Z); sol.color.set(0xffb765); sol.intensity = 1.5; sol.position.set(-fx * 6 - fz * 4, 4, -fz * 6 + fx * 4); }
@@ -179,7 +179,7 @@ function monta({ char = 'atlas', acoes = {}, em = null, onClose = () => {} } = {
     if (l.id === 'arena' && acoes.partida) return suspende(() => acoes.partida(() => sai(() => onClose())));
     if (l.id === 'arsenal' && acoes.arsenal) return suspende(() => acoes.arsenal());
     if (l.id === 'store' && acoes.loja) return suspende(() => acoes.loja({ char })); // módulo da NH Store; a promessa termina quando a loja fecha
-    if (PROVA[l.id]) return provar(l.id); if (l.id === 'motors') return garagem();
+    if (PROVA[l.id]) return provar(l.id); if (l.id === 'motors') return garagem(); if (l.id === 'residence') return garagem(true);
     if (l.id === 'avatar' && acoes.avatar) return suspende(async () => { const r = await acoes.avatar({ char }); if (r?.avatar === undefined) return; conta = null; if (r.avatar) { char = 'eu'; guarda.poe('quem', char); } if (char === 'eu') await vesteEu(); }); // módulo do Avatar Studio
     const f = painel('lugar', l.nome); f.append(el('p', '', l.texto), el('p', 'nota', /^(club|arena|arsenal)$/.test(l.id) ? 'Esta porta só funciona quando a cidade é aberta pelo lobby do jogo.' : 'Este espaço ainda está em construção. Você já pode passear por aqui; a compra e a personalização chegam em uma próxima etapa, e nada é cobrado agora.'));
   }

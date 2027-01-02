@@ -17,3 +17,4 @@
 @media (max-aspect-ratio:1/1){#cidade .estudio{left:var(--sl);right:var(--sr);width:auto;top:auto;height:48%}#cidade .ui.provando .aviso{left:50%}#cidade .estudio .itens{grid-template-columns:repeat(4,minmax(0,1fr))}}
 #cidade .estudio>footer .linha{flex-wrap:nowrap}#cidade .estudio>footer .linha>*{min-width:0}#cidade .estudio>footer .linha>:nth-child(2){flex:0 0 auto}
 #cidade .estudio .itens.veiculo{grid-template-columns:repeat(2,1fr)}#cidade .estudio .itens.pintura{grid-template-columns:1fr}#cidade .estudio .itens.veiculo i{aspect-ratio:3/2;background-color:#55504c}
+#cidade .estudio .itens.casa{grid-template-columns:1fr 1fr}#cidade .estudio .itens.casa .larga{grid-column:auto;font-size:14px;padding:0 8px;min-height:44px}#cidade .estudio .itens.casa .sub{font-weight:700;margin-top:4px}
