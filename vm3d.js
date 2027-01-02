@@ -204,7 +204,7 @@ function loop(now) {
   renderer.autoClear = false; renderer.clear();
   if (world) { try { world(dt, now); } catch (e) { console.warn('arena', e); } renderer.clearDepth(); }
   else if (lootRender()) renderer.clearDepth();
-  renderer.render(scene, camera); FX.overlay(renderer, camera, 'view');
+  if (!st.third) { renderer.render(scene, camera); FX.overlay(renderer, camera, 'view'); } // terceira pessoa: a arma está na mão do personagem, no mundo
   if (window.CLIP && CLIP.on) CLIP.paint(renderer.domElement); // clipe: copia o quadro logo depois do render
 }
 
@@ -723,7 +723,7 @@ window.VM3 = {
   enableSensors,
   setWeapon(k) { if (k !== st.wp) setWeapon(k); }, warm,
   sync(s) { st.aiming = !!s.aiming; st.hidden = !!s.hidden; if (s.wp && s.wp !== st.wp) setWeapon(s.wp); },
-  fire() {anim.recoil=1;anim.flashT=FX_STYLE[st.wp].life;flash.material.rotation=Math.random()*6.28;if(!st.hidden)muzzleFx();const R=cur?.userData.rig;if(R)rigPlay(R,'Fire',.5);},
+  fire() {anim.recoil=1;anim.flashT=FX_STYLE[st.wp].life;flash.material.rotation=Math.random()*6.28;if(!st.hidden&&!st.third)muzzleFx();const R=cur?.userData.rig;if(R)rigPlay(R,'Fire',.5);},
   resetCombatFX,
   throwNade(ms) { nadeThrow(ms); },
   setArms(c) { Object.assign(armCfg, c); buildArms(); },
@@ -735,6 +735,7 @@ window.VM3 = {
   arWorld(on) { if (!W3.scene) return null; W3.extra = !!on; return { THREE, scene: W3.scene, cam: W3.cam, q: W3.q, fov: worldFov }; },
   fovV() { return worldFov(); },
   // ---- ganchos do modo Arena 3D (sem câmera) ----
+  setThird(on) { st.third = !!on; }, get reloading() { return anim.reload; },
   setWorld(fn) { world = fn || null; }, setGyro(on) { st.gyro = !!on; if (!on) mot.yawV = mot.pitchV = mot.rollV = 0; },
   look(dYawDeg, dPitchDeg) { mot.lx += dYawDeg; mot.ly += dPitchDeg; }, walk(k) { st.walk = k; },
   gunClone(k) { const m = models[k]; if (!m) return null; const g = new THREE.Group(); g.rotation.y = m.rotation.y; const src = [], c = m.children[0].clone(); const rm = []; let i = 0;

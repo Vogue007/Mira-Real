@@ -19,3 +19,10 @@ async function run() {
   busy = queue.size ? run() : null;
 }
 export const settle = ms => busy ? Promise.race([busy, new Promise(ok => setTimeout(ok, ms))]) : undefined;
+// A skin do próprio jogador, a mesma que a arma em primeira pessoa usa (nh_skin); aparece quando ele joga em terceira pessoa.
+let code = null, paint = null;
+export const mine = () => { own(); return paint; };
+export async function own() {
+  let c = null; try { c = localStorage.getItem('nh_skin') || null; } catch (_) {} if (c === code) return; code = c; paint = null; if (!c) return;
+  try { const P = await PAINT.loadSmall(c); if (code === c) paint = P; } catch (e) { console.warn('pintura', c, e); }
+}
