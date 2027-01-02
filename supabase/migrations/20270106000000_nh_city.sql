@@ -17,14 +17,18 @@ do $$ declare t text; begin foreach t in array array['city_config','city_items',
 create trigger city_orders_ro before update or delete on public.city_orders for each row execute function public.aff_frozen();
 
 insert into public.city_items(code,kind,name,price_cents,pos)
-select k||'_'||split_part(x,':',1), k, split_part(x,':',2), p, n from (values
-  ('corte',800,'raspado:Raspado,militar:Militar,degrade:Degradê na régua,degrade_alto:Degradê alto,moicano:Moicano,black:Black curto,social:Social,texturizado:Texturizado,tigela:Franja reta,crespo:Crespo curto,nago:Nagô curto,dread:Dread longo,coque:Coque,rabo:Rabo de cavalo,liso:Liso longo,chanel:Chanel de lado,bob:Bob reto,franja:Bob com franja,tranca:Trança lateral,trancado:Coque trançado'),
-  ('barba',500,'porfazer:Por fazer,baixa:Baixa alinhada,cheia:Cheia,cavanhaque:Cavanhaque,bigode:Bigode'),
-  ('tattoo',1200,'nh:Emblema NH,tigre:Tigre,leao:Leão coroado,adaga:Adaga e rosa,dragao:Dragão,corvo:Corvo,lotus:Lótus,bussola:Bússola,beijaflor:Beija-flor,cobra:Cobra,caveira:Caveira e rosas,escorpiao:Escorpião,aguia:Águia,oni:Oni,samurai:Samurai,tucano:Tucano,ancora:Âncora,rio:Pão de Açúcar,mandala:Mandala,honor:Honor,rosa:Rosa,calcadao:Calçadão,tribal:Tribal,geo:Geométrica,linhas:Linhas'),
-  ('danca',1500,'samba:Samba no pé,passinho:Passinho,hiphop:Hip hop,step:Step,leve:Mão no alto,ritmo:No ritmo,vitoria:Vitória')) v(k,p,l), unnest(string_to_array(l,',')) with ordinality u(x,n);
+select k||'_'||split_part(x,':',1), k, split_part(x,':',2), split_part(x,':',3)::bigint, n from (values
+  ('corte','raspado:Raspado:100,militar:Militar:100,degrade:Degradê na régua:200,degrade_alto:Degradê alto:200,moicano:Moicano:200,black:Black curto:200,social:Social:200,texturizado:Texturizado:200,tigela:Franja reta:200,crespo:Crespo curto:200,nago:Nagô curto:300,dread:Dread longo:300,coque:Coque:200,rabo:Rabo de cavalo:200,liso:Liso longo:200,chanel:Chanel de lado:200,bob:Bob reto:200,franja:Bob com franja:200,tranca:Trança lateral:300,trancado:Coque trançado:300'),
+  ('barba','porfazer:Por fazer:100,baixa:Baixa alinhada:100,cheia:Cheia:100,cavanhaque:Cavanhaque:100,bigode:Bigode:100'),
+  ('tattoo','nh:Emblema NH:200,tigre:Tigre:400,leao:Leão coroado:400,adaga:Adaga e rosa:300,dragao:Dragão:400,corvo:Corvo:300,lotus:Lótus:200,bussola:Bússola:200,beijaflor:Beija-flor:300,cobra:Cobra:300,caveira:Caveira e rosas:400,escorpiao:Escorpião:300,aguia:Águia:400,oni:Oni:400,samurai:Samurai:400,tucano:Tucano:300,ancora:Âncora:200,rio:Pão de Açúcar:300,mandala:Mandala:300,honor:Honor:200,rosa:Rosa:200,calcadao:Calçadão:300,tribal:Tribal:200,geo:Geométrica:200,linhas:Linhas:200'),
+  ('danca','samba:Samba no pé:400,passinho:Passinho:400,hiphop:Hip hop:300,step:Step:300,leve:Mão no alto:300,ritmo:No ritmo:300,vitoria:Vitória:300')) v(k,l), unnest(string_to_array(l,',')) with ordinality u(x,n);
 
 create function public.city_open(p_buy boolean) returns void language plpgsql stable security definer set search_path = public, pg_temp as $$
 begin if not (select catalog_on and (buy_on or not p_buy) from city_config where id = 1) then raise exception '%', case when p_buy then 'as compras da City estão fechadas agora' else 'os estúdios da City ainda não estão abertos' end; end if; end $$;
+
+-- com dinheiro de verdade, a mesma regra da NH Store: só quem passou na verificação de 18 anos compra
+create function public.city_maior(p_user uuid) returns void language plpgsql stable security definer set search_path = public, pg_temp as $$ begin
+  if (select real_money from settings where id = 1) and avatar_adult(p_user) <> 'ok' then raise exception 'com NeewCoin de verdade, comprar na City exige a verificação de 18 anos'; end if; end $$;
 
 -- o visual só guarda o que é da pessoa; qualquer outra coisa enviada é descartada
 create function public.city_clean(p_user uuid, p jsonb) returns jsonb language sql stable security definer set search_path = public, pg_temp as $$
@@ -49,7 +53,7 @@ create function public.city_lines(p_user uuid, p_items text[]) returns jsonb lan
   select jsonb_build_object('lines',coalesce(jsonb_agg(jsonb_build_object('code',code,'name',name,'price',price_cents) order by code),'[]'),'total',coalesce(sum(price_cents),0)::bigint,'hash',md5(coalesce(string_agg(code||':'||price_cents,'|' order by code),'')))
   from city_items i where code = any(p_items) and on_sale and not exists(select 1 from city_owned o where o.user_id = p_user and o.item = i.code) $$;
 create function public.city_quote(p_items text[]) returns jsonb language plpgsql stable security definer set search_path = public, pg_temp as $$
-declare u uuid := uid_or_fail(); begin perform city_open(true); if coalesce(array_length(p_items,1),0) not between 1 and 12 then raise exception 'escolha de 1 a 12 itens'; end if; return city_lines(u,p_items) || jsonb_build_object('balance',store_cents(bal('wallet:'||u))); end $$;
+declare u uuid := uid_or_fail(); begin perform city_open(true); perform city_maior(u); if coalesce(array_length(p_items,1),0) not between 1 and 12 then raise exception 'escolha de 1 a 12 itens'; end if; return city_lines(u,p_items) || jsonb_build_object('balance',store_cents(bal('wallet:'||u))); end $$;
 create function public.city_receipt(p_order uuid) returns jsonb language sql stable security definer set search_path = public, pg_temp as $$
   select jsonb_build_object('id',id,'ref',upper(left(id::text,8)),'at',created_at,'total',total_cents,'lines',lines,'balance',store_cents(bal('wallet:'||user_id))) from city_orders where id = p_order $$;
 
@@ -60,7 +64,7 @@ begin
   if length(coalesce(p_key,'')) not between 8 and 80 then raise exception 'chave inválida'; end if;
   perform pg_advisory_xact_lock(hashtextextended('store:'||u,0)); -- a mesma trava da NH Store: uma compra por vez por pessoa
   select * into o from city_orders where user_id = u and key = p_key; if o.id is not null then return city_receipt(o.id) || jsonb_build_object('already',true); end if;
-  perform city_open(true); if coalesce(array_length(p_items,1),0) not between 1 and 12 then raise exception 'escolha de 1 a 12 itens'; end if;
+  perform city_open(true); perform city_maior(u); if coalesce(array_length(p_items,1),0) not between 1 and 12 then raise exception 'escolha de 1 a 12 itens'; end if;
   perform 1 from city_items where code = any(p_items) order by code for share; q := city_lines(u,p_items); total := (q->>'total')::bigint;
   if total <= 0 then raise exception 'você já tem estes itens'; end if; if q->>'hash' is distinct from p_hash then raise exception 'o resumo mudou: confira e confirme de novo'; end if;
   perform post_tx('store','city:'||oid,u,null,jsonb_build_array(jsonb_build_object('a','wallet:'||u,'v',-aff_nc(total)),jsonb_build_object('a','house:shop','v',aff_nc(total))),jsonb_build_object('name','NeewHonor City','order',oid));
@@ -91,4 +95,13 @@ do $$ declare f text; begin
   foreach f in array array['city_quote(text[])','city_buy(text,text[],text)','city_look_set(jsonb,jsonb)','city_place_set(jsonb)'] loop execute format('grant execute on function public.%s to authenticated', f); end loop;
   grant execute on function public.city_catalog() to anon, authenticated;
 end $$;
+-- a conferência da NH Store olha o mesmo tipo de lançamento: as compras da City têm a conferência delas
+do $$ declare d text := pg_get_functiondef('public.store_audit()'::regprocedure); a text := 't.kind = ''store'' and not exists'; begin
+  if (length(d) - length(replace(d,a,''))) / length(a) <> 1 then raise exception 'store_audit mudou: confira o trecho do débito sem pedido'; end if; execute replace(d,a,'t.kind = ''store'' and t.ref not like ''city:%'' and not exists'); end $$;
+-- Confere pedidos, carteira e entrega entre si. Vazio = tudo fecha.
+create function public.city_audit() returns table(problem text, ref text, expected numeric, found numeric) language sql stable security definer set search_path = public, pg_temp as $$
+  select 'pedido x débito', o.id::text, aff_nc(-o.total_cents), coalesce(l.v,0) from city_orders o left join lateral (select sum(e.amount) v from ledger_tx t join ledger_entries e on e.tx_id = t.id where t.ref = 'city:'||o.id and e.account = 'wallet:'||o.user_id) l on true where coalesce(l.v,0) <> aff_nc(-o.total_cents)
+  union all select 'débito sem pedido', t.ref, 1, 0 from ledger_tx t where t.ref like 'city:%' and not exists(select 1 from city_orders o where 'city:'||o.id = t.ref)
+  union all select 'pedido x itens', o.id::text, jsonb_array_length(o.lines), count(w.item) from city_orders o left join city_owned w on w.order_id = o.id group by o.id, o.lines having count(w.item) <> jsonb_array_length(o.lines) $$;
+revoke execute on function public.city_maior(uuid), public.city_audit() from public, anon, authenticated;
 commit;
