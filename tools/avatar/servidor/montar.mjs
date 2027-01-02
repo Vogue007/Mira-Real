@@ -15,9 +15,9 @@ export function nomeOsso(n) {
   let s = n.replace(/^mixamorig\d*:?/, '').replace(/^Armature[|:]/, ''); if (OSSOS.includes(s)) return s; if (UE[s]) return UE[s]; let m = /^([a-z]+)_([lr])$/.exec(s); if (m && UEL[m[1]]) return (m[2] === 'l' ? 'Left' : 'Right') + UEL[m[1]];
   s = s.replace(/_/g, ' '); if (s === 'Bip01 Pelvis') return 'Hips'; m = /^Bip01 (Spine\d?|Neck|Head)$/.exec(s); if (m) return m[1]; m = /^Bip01 ([LR]) (\w+)$/.exec(s); return m && BIP[m[2]] ? (m[1] === 'L' ? 'Left' : 'Right') + BIP[m[2]] : null;
 }
-const filho = b => { if (FILHO[b]) return FILHO[b]; const m = /^(Left|Right)(.+)$/.exec(b); return m && FILHO[m[2]] ? m[1] + FILHO[m[2]] : null; };
-let io; async function leitor() { if (io) return io; await Promise.all([MeshoptDecoder.ready, MeshoptEncoder.ready, MeshoptSimplifier.ready]); return io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder, 'meshopt.encoder': MeshoptEncoder }); }
-const mundo = n => new THREE.Matrix4().fromArray(n.getWorldMatrix());
+export const filho = b => { if (FILHO[b]) return FILHO[b]; const m = /^(Left|Right)(.+)$/.exec(b); return m && FILHO[m[2]] ? m[1] + FILHO[m[2]] : null; };
+let io; export async function leitor() { if (io) return io; await Promise.all([MeshoptDecoder.ready, MeshoptEncoder.ready, MeshoptSimplifier.ready]); return io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder, 'meshopt.encoder': MeshoptEncoder }); }
+export const mundo = n => new THREE.Matrix4().fromArray(n.getWorldMatrix());
 
 // ---------- corpo padrão ----------
 const padroes = new Map();
@@ -28,7 +28,7 @@ export async function padrao(site, corpo) {
   const topo = Math.max(...malhas.corpo.pos.filter((_, i) => i % 3 === 1)), o = { P, malhas, tons, topo }; padroes.set(k, o); return o;
 }
 // pontos no espaço da cena, na pose de descanso
-function pinta(no, pr) {
+export function pinta(no, pr) {
   const sk = no.getSkin(), js = sk ? sk.listJoints() : [], ib = sk?.getInverseBindMatrices(), M = js.map((j, i) => { const m = mundo(j); return ib ? m.multiply(new THREE.Matrix4().fromArray(ib.getElement(i, []))) : m; }), A = s => pr.getAttribute(s), n = A('POSITION').getCount(), pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), uv = new Float32Array(n * 2), pesos = [], W = mundo(no), v = V(), t = V(), u = V(), e = [], J = [], w = [];
   const dono = js.map(j => { let x = j; while (x) { const c = nomeOsso(x.getName()); if (c) return OSSOS.indexOf(c); x = x.getParentNode?.(); } return 0; });
   for (let i = 0; i < n; i++) {
@@ -88,7 +88,7 @@ async function escreve(partes, D, { alvo, tex, extras }) {
 }
 const copia = (p, manter, mais = {}) => { const mapa = new Map(), ids = []; const idx = []; for (const i of manter) { if (!mapa.has(i)) { mapa.set(i, ids.length); ids.push(i); } idx.push(mapa.get(i)); } const pega = (a, k) => { const o = new Float32Array(ids.length * k); ids.forEach((v, i) => { for (let j = 0; j < k; j++) o[i * k + j] = a[v * k + j]; }); return o; }; return { pos: pega(p.pos, 3), nor: pega(p.nor, 3), uv: pega(p.uv, 2), pesos: ids.map(i => p.pesos[i]), idx: Uint32Array.from(idx), mat: p.mat, cartao: p.cartao, ids, ...mais }; };
 const suave = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-const mascara = (n, f) => { const m = new Uint8Array(Math.ceil(n / 8)); for (let i = 0; i < n; i++) if (f(i)) m[i >> 3] |= 1 << (i & 7); return Buffer.from(m).toString('base64'); };
+export const mascara = (n, f) => { const m = new Uint8Array(Math.ceil(n / 8)); for (let i = 0; i < n; i++) if (f(i)) m[i >> 3] |= 1 << (i & 7); return Buffer.from(m).toString('base64'); };
 
 // ---------- cabeça no corpo padrão ----------
 // O pescoço é refeito: sai da gola do corpo padrão, com a pele dele, e entra por baixo da cabeça gerada. Assim a emenda não depende da gola, do cabelo ou do pescoço que vieram da foto.
@@ -114,7 +114,7 @@ function cabeca(partes, D, tons) {
 }
 
 // ---------- prova de movimento ----------
-const movs = new Map(); function movimentos(site) { if (movs.has(site)) return movs.get(site); const f = ['club/assets/movimentos.bin', 'loja/assets/andar.bin'].map(x => { const b = fs.readFileSync(path.join(site, x)), n = b.readUInt32LE(0); return [JSON.parse(b.subarray(4, 4 + n)), new Int16Array(b.buffer.slice(b.byteOffset + 4 + n, b.byteOffset + b.length))]; }); movs.set(site, f); return f; }
+const movs = new Map(); export function movimentos(site) { if (movs.has(site)) return movs.get(site); const f = ['club/assets/movimentos.bin', 'loja/assets/andar.bin'].map(x => { const b = fs.readFileSync(path.join(site, x)), n = b.readUInt32LE(0); return [JSON.parse(b.subarray(4, 4 + n)), new Int16Array(b.buffer.slice(b.byteOffset + 4 + n, b.byteOffset + b.length))]; }); movs.set(site, f); return f; }
 export const PROVAS = ['idle', 'walk', 'run', 'sit', 'dance1', 'wave'];
 function prova(partes, D, site, corpo) {
   const [[H, DA], [H2, DB]] = movimentos(site), P = D.P, Wd = H.bones.length * 4 + 3, perna = P.LeftUpLeg.distanceTo(P.LeftLeg) + P.LeftLeg.distanceTo(P.LeftFoot), pai = H.bones.map(x => x === 'Hips' ? -1 : H.bones.indexOf(OSSOS.find(o => filho(o) === x) || (/Shoulder$/.test(x) ? 'Spine2' : 'Hips'))), base = H.bones.map((b, i) => { const f = filho(b); return H.dirs[i] && f ? Q().setFromUnitVectors(P[f].clone().sub(P[b]).normalize(), V(...H.dirs[i])) : Q(); }), ord = OSSOS.map(o => H.bones.indexOf(o)), res = {}; let pior = 0;
