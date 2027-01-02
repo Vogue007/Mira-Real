@@ -15,7 +15,7 @@ assert(sw.includes("'nh-modes.css'") && sw.includes("'assets/modos/m-vale.webp'"
 // indicações: nada fixo da prévia, um endereço só, e valores sempre do banco
 assert(!/TVLEFQ|simulador|AFSIM|08\/01\/2027/.test(aff + html)); assert.equal(aff.split("'?c='").length, 2, 'um endereço só');
 assert.match(html, /affiliate\.js\?v=3/); assert(aff.includes('affiliate.css?v=3') && html.includes('openModes:()=>openQuickModes(true)'));
-assert(aff.includes("STORE.filter(k => home?.origins[k])"), 'loja e gastos só aparecem quando o banco manda'); assert(!/localStorage/.test(aff));
+assert(aff.includes("STORE.filter(k => home?.origins[k] && (home.policy.store ||") && aff.includes('if (s && store().length) item(LOJA()'), 'loja e gastos só aparecem quando o banco manda'); assert(!/localStorage/.test(aff));
 for (const m of aff.matchAll(/\bL\(('(?:[^'\\]|\\.)*'), ('(?:[^'\\]|\\.)*')(, ')?/g)) assert(m[3], 'falta espanhol: ' + m[1]);
 for (const t of [...dlg.matchAll(/<p>([^<]+)<\/p>|<span(?: id="\w+")?>([^<]+)<\/span><\/(?:span|div)>/g)].map(m => m[1] || m[2])) assert(i18n.includes(t), 'tradução: ' + t);
 console.log('PASS: modos e indicações (servidor decide, mapas, imagens, cache e traduções)');
