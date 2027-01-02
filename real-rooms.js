@@ -1,7 +1,7 @@
 // Salas entre amigos (câmera, sem NC) e salas privadas do Desafio modo Real: Arena 3D ou câmera, de 1x1 a 5x5, melhor de 3, valendo NC da carteira.
 // O servidor decide rodadas, acertos e prêmio; esta página só mostra e envia comandos. O endereço vem do config.js
 // (salasReal). O acesso ao jogo é por window.NHG, como na arena pública.
-import { showResult, hideResult } from './public-result.js?v=5';
+import { showResult, hideResult } from './public-result.js?v=6';
 import { MAPS, feeOf, prizeOf, pushState, enablePush } from './challenge-invites.js?v=6';
 const G = window.NHG, $ = id => document.getElementById(id), W = () => window.NHW, SERVER = window.NH_CONFIG?.salasReal;
 const WEAPONS = ['pistol', 'rifle', 'sniper', 'mpistol', 'smg', 'carbine'], STAKES = [5, 10, 20, 50, 100, 250, 500, 1000];
