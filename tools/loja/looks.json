@@ -78,5 +78,94 @@
    "calca-couro-preta",
    "tenis-limao"
   ]
+ },
+ "noite-rubi": {
+  "nome": "Noite Rubi",
+  "itens": [
+   "vestido-frente-unica-rubi",
+   "scarpin-preto"
+  ]
+ },
+ "verao-hibisco": {
+  "nome": "Verão Hibisco",
+  "itens": [
+   "vestido-frente-unica-hibisco",
+   "rasteirinha-caramelo"
+  ]
+ },
+ "festa-dourada": {
+  "nome": "Festa Dourada",
+  "itens": [
+   "vestido-festa-dourado",
+   "sandalia-salto-dourada"
+  ]
+ },
+ "jardim-em-flor": {
+  "nome": "Jardim em Flor",
+  "itens": [
+   "vestido-coracao-florido",
+   "sandalia-plataforma-rosa"
+  ]
+ },
+ "bolinhas-retro": {
+  "nome": "Bolinhas Retrô",
+  "itens": [
+   "vestido-coracao-bolinhas",
+   "scarpin-vermelho"
+  ]
+ },
+ "gala-esmeralda": {
+  "nome": "Gala Esmeralda",
+  "itens": [
+   "vestido-sereia-esmeralda",
+   "sandalia-salto-dourada"
+  ]
+ },
+ "corselet-e-couro": {
+  "nome": "Corselet e Couro",
+  "itens": [
+   "corselet-preto",
+   "calca-couro-preta",
+   "scarpin-preto"
+  ]
+ },
+ "petroleo-a-noite": {
+  "nome": "Petróleo à Noite",
+  "itens": [
+   "top-frente-unica-petroleo",
+   "saia-justa-noite",
+   "sandalia-salto-preta"
+  ]
+ },
+ "fim-de-semana": {
+  "nome": "Fim de Semana",
+  "itens": [
+   "camiseta-decote-v-listrada",
+   "calca-reta-jeans",
+   "sapatilha-preta"
+  ]
+ },
+ "tarde-coral": {
+  "nome": "Tarde Coral",
+  "itens": [
+   "blusa-ombro-a-ombro-coral",
+   "saia-linho-areia",
+   "scarpin-nude"
+  ]
+ },
+ "cidade-a-noite": {
+  "nome": "Cidade à Noite",
+  "itens": [
+   "body-decote-v-preto",
+   "saia-midi-chamas",
+   "bota-longa-preta"
+  ]
+ },
+ "boho-branco": {
+  "nome": "Boho Branco",
+  "itens": [
+   "vestido-camadas-branco",
+   "bota-curta-caramelo"
+  ]
  }
 }
