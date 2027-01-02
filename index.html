@@ -910,7 +910,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
   </div>
 </section>
 
-<script src="i18n.js?v=fit50"></script>
+<script src="i18n.js?v=fit51"></script>
 <script src="tutorials.js?v=1"></script>
 <script src="ar-calibration.js"></script>
 <script src="holo.js?v=2"></script>
@@ -1579,7 +1579,7 @@ window.NHG={openWallet:tab=>openWallet(tab),openModes:()=>openQuickModes(true),n
   start(id,r,link){solo=false;isHost=false;me.id=id;me.name=NHG.name();net=null;room=r;pubLink=link;return startGame()},
   stop(){pubLink=null;$('game').classList.remove('arena','dead','public');stopGame();$('vm').classList.remove('hide');isHost=false;solo=false;room={code:'',players:[],mode:'ffa',time:300,state:'lobby'}},
   hp(v,by){const was=myHp;if(v===was)return;myHp=v;drawHp();if(v<was){hurt(was-v);by&&window.ARENA&&ARENA.on&&ARENA.hurtFrom(by)}},
-  down(by){myHp=0;drawHp();groan(me.id,myChar(),.85,true);firing=false;const p=room.players.find(x=>x.id===me.id);if(p)p.alive=false;status(by?'VOCÊ CAIU · '+by+' te acertou':'VOCÊ CAIU',4000);$('vm').classList.add('hide');$('game').classList.add('dead')},
+  down(by){myHp=0;drawHp();groan(me.id,ARENA.voice(me.id)||myChar(),.85,true);firing=false;const p=room.players.find(x=>x.id===me.id);if(p)p.alive=false;status(by?'VOCÊ CAIU · '+by+' te acertou':'VOCÊ CAIU',4000);$('vm').classList.add('hide');$('game').classList.add('dead')},
   ammo(k,n){const I=inv[k];if(!I||reloading&&k===wp||I.ammo===n)return;I.ammo=Math.max(0,Math.min(WEAPONS[k].mag,n));drawAmmo()},
   kit(inv0,n){for(const k in inv){const v=inv0[k];if(v){inv[k].ammo=Math.max(0,Math.min(WEAPONS[k].mag,v[0]));inv[k].mags=v[1]}}drawAmmo();drawWbar();this.nades(n)}, // munição devolvida pelo servidor a quem reconectou
   nades(n){nades=n;$('nadeN').textContent=n},
@@ -1630,7 +1630,7 @@ async function startGame(){
   if(arena){ // Arena 3D: sem câmera e sem detector de pessoas
     $('loadTxt').textContent='Carregando a arena…';$('loadSub').textContent='Na primeira vez pode levar alguns segundos.';
     import('./loading-tips.js?v=2').then(m=>{TIPS=m;if(running&&generation===gameGeneration&&$('loading').style.display!=='none'&&!$('loading').dataset.fail)m.start({run:!pubLink||pubLink.canRun,slide:!pubLink||pubLink.canSlide,nade:!pubLink||pubLink.canNade!==false,...pubLink?.tips})}).catch(()=>{});
-    try{await load3D();if(!running||generation!==gameGeneration)return;if(solo)requireTrainingArsenal();import('./sound3d.js?v=1').then(m=>{m.load();if(audio(true)&&fxBus)m.prepare(ac,fxBus)}).catch(e=>console.warn('som 3D',e));await import('./arena.js?v=41');if(pubLink)await pubLink.prepare();else if(!solo){RM=await roomMaps();if(!running||generation!==gameGeneration)return;await RM.prepare(okMap(room.map),k=>{$('loadSub').textContent=Math.round(k*100)+'%'})}if(!running||generation!==gameGeneration)return;
+    try{await load3D();if(!running||generation!==gameGeneration)return;if(solo)requireTrainingArsenal();import('./sound3d.js?v=1').then(m=>{m.load();if(audio(true)&&fxBus)m.prepare(ac,fxBus)}).catch(e=>console.warn('som 3D',e));await import('./arena.js?v=42');if(pubLink)await pubLink.prepare();else if(!solo){RM=await roomMaps();if(!running||generation!==gameGeneration)return;await RM.prepare(okMap(room.map),k=>{$('loadSub').textContent=Math.round(k*100)+'%'})}if(!running||generation!==gameGeneration)return;
       await ARENA.start({me,link:pubLink,field:!solo&&!pubLink?RM.hooks(()=>room,me.id):null,room:()=>room,solo,pub:m=>net&&net.pub('s',m),isFoe:id=>{const a=room.players.find(p=>p.id===me.id),b=room.players.find(p=>p.id===id);return solo||!a||!b||a.team!==b.team},
         isAlive:id=>id===me.id?myAlive():!!(room.players.find(p=>p.id===id)||{}).alive,zoom,aiming:()=>aiming,wp:()=>wp,setWp:setWeapon,sensitivity:()=>nhArenaSensitivity(aiming,WEAPONS[wp].zoom),
         botAcc:room.botAcc||1,setFiring:on=>{firing=on;fireHeld=false;if(on)tryFire()},setAim:on=>{if(on!==aiming)setAim(on)},sound:sndAt,groan:groanAt,touchLoot,botHit,changeView});if(pubLink&&pubLink.ready)await pubLink.ready()}
@@ -1985,7 +1985,7 @@ function drawAlive(){if(solo){$('alive').textContent='Treino';return}if(pubLink)
   $('alive').innerHTML=(room.series?`<b style="margin-right:6px">P${room.series.round}</b>`:'')+room.players.map(p=>`<span class="dot" style="background:${esc(p.color)};opacity:${p.alive?1:.25}" title="${esc(p.name)}"></span>`).join('')}
 let stT=0;function status(t,ms){const s=$('status');s.textContent=t;s.style.display='block';clearTimeout(stT);stT=setTimeout(()=>s.style.display='none',ms)}
 function feed(html,event){const d=document.createElement('div');if(event==='kill')d.dataset.event='kill';d.innerHTML=html;$('feed').appendChild(d);setTimeout(()=>d.remove(),3600)}
-function hurt(amount){if(amount>0)groan(me.id,isArena()?myChar():armsCfg().female?'maya':'kaio',.85,myHp<=0);const v=$('vign');v.style.transition='none';v.style.opacity=.8;const generation=gameGeneration;requestAnimationFrame(()=>{if(generation!==gameGeneration||!running)return;v.style.transition='opacity .9s';v.style.opacity=myHp<30?.4:0});nhDamageFeedback(amount);deviceVibrate(120)}
+function hurt(amount){if(amount>0)groan(me.id,isArena()?ARENA.voice(me.id)||myChar():armsCfg().female?'maya':'kaio',.85,myHp<=0);const v=$('vign');v.style.transition='none';v.style.opacity=.8;const generation=gameGeneration;requestAnimationFrame(()=>{if(generation!==gameGeneration||!running)return;v.style.transition='opacity .9s';v.style.opacity=myHp<30?.4:0});nhDamageFeedback(amount);deviceVibrate(120)}
 let nhFlashT=0,nhLastFlash=-Infinity;
 function flash(){
   if(matchMedia('(prefers-reduced-motion: reduce)').matches||window.VM3?.ready)return;
@@ -2143,7 +2143,7 @@ function groan(id,char,vol,down,at){if(!running||trainingLoading||!(vol>.02)||!a
   if(last&&last.g)last.g.gain.setTargetAtTime(0,t,.02); // a mesma pessoa não geme duas vezes ao mesmo tempo
   src.buffer=b;src.playbackRate.value=tone*(.97+Math.random()*.06);g.gain.value=Math.min(1,vol);w.gain.value=.12;src.connect(g);g.connect(at&&window.S3D?S3D.at(ac,fxBus,at,{id:'voz'+id,life:b.duration/tone+.2,vol}):fxBus);g.connect(w).connect(verb);src.start(t);
   vozLast.set(id,{t:now,n,g,down})}
-function groanOf(p,down){const a=window.ARENA&&ARENA.on&&p&&ARENA.posOf(p.id),m=a&&ARENA.me;if(m)groanAt(p.id,p.char,Math.hypot(a.x-m.x,a.z-m.z),down,[a.x,(a.y||0)+(down?.6:1.5),a.z])} // com a câmera, quem geme é o celular da própria pessoa
+function groanOf(p,down){const a=window.ARENA&&ARENA.on&&p&&ARENA.posOf(p.id),m=a&&ARENA.me;if(m)groanAt(p.id,ARENA.voice(p.id)||p.char,Math.hypot(a.x-m.x,a.z-m.z),down,[a.x,(a.y||0)+(down?.6:1.5),a.z])} // com a câmera, quem geme é o celular da própria pessoa
 function groanAt(id,char,dist,down,at){if(dist<60)groan(id,char,Math.min(.7,6/Math.max(1,dist)),down,at)}
 // Combat presentation only. Online confirmations come from onHit, not predicted shots.
 let nhImpactT=0,nhNoticeT=0,nhDamageT=0,nhLastCue=-Infinity;
@@ -2761,5 +2761,5 @@ window.NHLobbyBridge = {
 };
 }
 </script>
-<script type="module" src="nh-lobby.js?v=18"></script>
+<script type="module" src="nh-lobby.js?v=19"></script>
 </body>

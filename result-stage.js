@@ -46,7 +46,7 @@ export function stage(box, o) {
   function tint() { if (!T.tint) return; const g = fx.createLinearGradient(0, 0, 0, fig.height); g.addColorStop(0, T.tint[0]); g.addColorStop(1, T.tint[1]); fx.globalCompositeOperation = 'source-atop'; fx.fillStyle = g; fx.fillRect(0, 0, fig.width, fig.height); fx.globalCompositeOperation = 'source-over'; }
   function figure(t) {
     const w = Math.round(FW * k), h = Math.round(FH * k); if (fig.width !== w || fig.height !== h) { fig.width = w; fig.height = h; figured = false; }
-    if (live === null && !weak) try { live = !!window.NHFigure?.ready(o.file); } catch (e) { live = false; }
+    if (live === null && (!weak || window.NHFigure?.dressed?.())) try { live = !!window.NHFigure?.ready(o.file); } catch (e) { live = false; }
     if (live && (!figured || level < 2)) try { fx.clearRect(0, 0, w, h); if (!NHFigure.draw(fx, { w, h, vis: VIS, face: FACE / FH, rim: T.rim, light: T.face, time: jump && calm() ? 0 : t })) throw Error('operador 3D indisponível'); tint(); figured = true; } catch (e) { console.warn('operador do resultado', e); live = false; figured = false; }
     if (!live && !figured && art) { fx.clearRect(0, 0, w, h); const s = 1.51 * k; fx.drawImage(art, w / 2 - 262 * s, 33 * k - 54 * s, 512 * s, 768 * s); tint(); figured = true; }
     return figured;
