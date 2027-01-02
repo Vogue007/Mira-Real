@@ -40,4 +40,6 @@ Só servem blusas, calças, bermudas e saias separadas. Vestido e macacão do co
 `pano_movel.py` entra antes do `leve.mjs`: grava em cada peça uma malha pequena (cerca de 600 pontos) e quanto cada ponto pode sair do lugar. `loja/pano.js` simula essa malha no aparelho (peso, balanço, dobra, corpo como obstáculo) e a placa de vídeo leva o movimento à roupa inteira. Não usa biblioteca de fora.
 Níveis: 2 completo, 1 leve, 0 desligado. Baixa sozinho quando passa de 4 ms por quadro ou o aparelho fica abaixo de 25 quadros; "Imagem leve" desliga. Em cena com muitos personagens use `criarCorpo({ tecido: false })`.
 
+Roupa nas partidas e no menu: `look.js` (na raiz) veste o corpo da loja e traz os movimentos dos operadores. `maos.mjs` liga os dedos ao corpo (`maos.{m,f}.bin`): rode de novo sempre que `corpo.{m,f}.glb` mudar, senão a roupa deixa de aparecer na arena.
+
 Pacotes: dados do MakeHuman em `ara3d-data` 1.4.0 (npm); `meshoptimizer` para Python (pip).
