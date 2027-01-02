@@ -588,7 +588,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 <p id="hubAcc" class="hubacc" hidden></p>
 <form id="dados" novalidate>
 <div class="fotobox"><button type="button" id="phPrev" class="phprev" aria-label="Escolher foto do perfil"><span id="phL"></span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg></button>
-<div><h2>Foto do perfil</h2><p id="phTxt">Aparece no seu perfil. Fica salva só neste celular.</p>
+<div><h2>Foto do perfil</h2><p id="phTxt">Aparece no seu perfil. Fica salva na sua conta.</p>
 <div class="phbtns"><label class="phpick" for="phFile"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg> <span id="phPickT">Escolher foto</span></label><input type="file" id="phFile" accept="image/*" hidden><button type="button" id="phDel" class="link" hidden>Remover</button></div></div></div>
 <div class="acNome"><label for="name">Apelido</label><div class="field"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg><input id="name" maxlength="12" placeholder="Ex.: Lobo" autocomplete="nickname" required></div><p id="nameMsg" class="nkMsg" role="status"></p><div role="alert" id="accErr"></div></div>
 <div class="acCid"><label for="city">Cidade <small>(para o ranking da sua cidade)</small></label><div class="field"><input id="city" maxlength="40" placeholder="Ex.: Recife" autocomplete="address-level2"></div></div>
@@ -601,7 +601,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 <div class="acPele"><h2>Tom de pele dos braços</h2><div id="skinPick" class="swatches" role="group" aria-label="Tom de pele"></div></div>
 <div class="acFim"><button class="gold" type="submit" id="bSaveAcc"><span id="salvar">Criar perfil</span> <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button>
 <button id="bCancelAcc" type="button" class="link" hidden>Cancelar</button>
-<p class="priv"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg> Suas escolhas ficam na conta. A foto fica só neste celular</p></div>
+<p class="priv"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg> Suas escolhas e a foto ficam na sua conta</p></div>
 </form></div></main></section>
 <!-- CARTEIRA -->
 <section class="screen nh" id="prog"><main><header><h1 class="pgT"><img src="assets/logo.png" alt=""><span>Temporada <em>01</em></span></h1><div class="ptabs" role="tablist" aria-label="Temporada"><button data-t="rank" type="button" role="tab" aria-controls="progBody">Ranking</button><button data-t="miss" type="button" role="tab" aria-controls="progBody">Missões</button><button data-t="pass" type="button" role="tab" aria-controls="progBody">Passe</button><button data-t="skin" type="button" role="tab" aria-controls="progBody">Skins</button></div><button aria-label="Sobre a temporada" class="tmInfo" id="pgInfo" type="button"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-5m0-3v.01"/></svg></button><button aria-label="Voltar" class="ajuda" id="pgBack"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg></button></header><div class="pg">
@@ -910,7 +910,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
   </div>
 </section>
 
-<script src="i18n.js?v=fit52"></script>
+<script src="i18n.js?v=fit53"></script>
 <script src="tutorials.js?v=1"></script>
 <script src="ar-calibration.js"></script>
 <script src="holo.js?v=2"></script>
@@ -924,7 +924,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 <script src="countries.js"></script>
 <script src="assets/vendor/qrcode.js"></script>
 <script src="nh-wallet.js?v=1"></script>
-<script type="module" src="wallet.js?v=9"></script>
+<script type="module" src="wallet.js?v=10"></script>
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.4/dist/mqtt.min.js"></script>
 <script>
 {
@@ -1064,17 +1064,39 @@ $('sgResend').onclick=()=>sgRun(sgSend);
 $('sgSwap').onclick=()=>{if(SG.step==='code'){SG.step='form';SG.email='';sgClear()}else SG.mode=SG.mode==='login'?'new':'login';$('sgErr').textContent='';drawSign();if(SG.step==='form'&&SG.mode==='new'&&$('sgNick').value)sgNick.check()};
 $('sgX').onclick=()=>$('signDlg').close();
 /* o apelido e a cor da conta mandam no perfil deste aparelho; cada conta guarda o seu */
-function syncAcc(){const W=NW();if(!W||!W.user||!W.info||!W.info.nick)return;const id=W.user.id,n=W.info.nick;
-  if(prof&&prof.uid&&prof.uid!==id){try{localStorage.setItem('mr_profile_'+prof.uid,JSON.stringify(prof));prof=JSON.parse(localStorage.getItem('mr_profile_'+id)||'null')}catch(e){prof=null}}
+function syncAcc(){const W=NW();if(!W||!W.user||!W.info||!W.info.nick)return;const id=W.user.id,n=W.info.nick;let trocou=false; // entrou outra conta: ela não herda os botões de quem estava aqui
+  if(prof&&prof.uid&&prof.uid!==id){trocou=true;try{localStorage.setItem('mr_profile_'+prof.uid,JSON.stringify(prof));prof=JSON.parse(localStorage.getItem('mr_profile_'+id)||'null')}catch(e){prof=null}}
   if(prof&&prof.uid===id&&prof.name===n&&me.name===n)return;
   if(!prof)prof={tag:String(Math.floor(Math.random()*9000+1000)),created:Date.now(),stats:NEWSTATS(),color:COLORS.some(c=>c[1]===W.info.color)?W.info.color:COLORS[0][1]};
-  if(!prof.uid)delete prof.pend;prof.name=n;prof.uid=id;saveProf();useProf()}
+  if(!prof.uid)delete prof.pend;if(trocou)prof.sd=1;prof.name=n;prof.uid=id;saveProf();useProf()}
 /* escolhas que moram na conta (wallet.js: prefs). prof.pend marca o que mudou aqui e ainda não foi gravado lá.
    Ao entrar, vale o que está na conta, menos o que o jogador acabou de mudar neste aparelho. */
 const PREF={char:v=>CHARS.some(c=>c[0]===v),wp:v=>typeof v==='string'&&Object.hasOwn(WEAPONS,v),color:v=>COLORS.some(c=>c[1]===v),sex:v=>v==='m'||v==='f',skin:v=>Number.isInteger(v)&&v>=0&&v<SKINS.length,city:v=>typeof v==='string'&&v.length<=40};
+/* estes ficam numa tabela da conta (settings_get/settings_set). Botões e sensibilidade: um jogo para celular (_t) e outro para computador (_p). */
+const TIPO=matchMedia('(pointer:coarse)').matches?'_t':'_p',obj=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
+const CFG={['ctl'+TIPO]:obj,['sens'+TIPO]:obj,photo:v=>typeof v==='string'&&v.length<=90000&&(!v||/^data:image\/(jpeg|png);base64,[A-Za-z0-9+\/]+=*$/.test(v))};
+let cfgFor=null,cfgBusy=null,cfgOff=false;
+/* o que o aparelho já tinha antes de as escolhas irem para a conta. A foto antiga fica de fora: a tela prometia que ela não saía do celular. */
+function seedCfg(p){if(p.sd)return;p.sd=1;try{for(const [k,key] of [['ctl','nh_controls_v1'],['sens','nh_sensitivity_v1']]){const v=JSON.parse(localStorage.getItem(key)||'null');if(obj(v)&&p[k+TIPO]===undefined)p[k+TIPO]=v}}catch(e){}}
+const SNUM=Object.keys(NEWSTATS()),num=v=>Number.isFinite(v)&&v>0?Math.floor(v):0;
+/* números: cada aparelho soma na conta só o que ainda não somou (prof.sb = o que já está lá). prof.op = envio sem resposta. */
+function takeStats(p,tot,op){const sb=p.sb||{};if(p.op){if(p.op.id===op)for(const k of SNUM)sb[k]=num(sb[k])+num(p.op.add[k]);delete p.op}
+  p.sb={};for(const k of SNUM){const t=num(tot&&tot[k]);p.stats[k]=t+Math.max(0,num(p.stats[k])-num(sb[k]));p.sb[k]=t}}
+function syncCfg(){if(cfgOff)return Promise.resolve();if(cfgBusy)return cfgBusy.then(syncCfg);
+  const W=NW(),p=prof,id=W&&W.user&&W.user.id;if(!id||!W.fresh||!p||p.uid!==id||running)return Promise.resolve();
+  if(cfgFor!==id){if(room.code)return Promise.resolve();
+    return cfgBusy=W.settings().then(a=>{if(prof!==p||running||NW()?.user?.id!==id)return;cfgFor=id;seedCfg(p);p.stats=Object.assign(NEWSTATS(),p.stats||{});takeStats(p,a.stats,a.op);const pend=p.pend=p.pend||{};
+      for(const k in CFG){if(pend[k])continue;if(CFG[k](a[k])){if(a[k]==='')delete p[k];else p[k]=a[k]}else if(k!=='photo'&&CFG[k](p[k]))pend[k]=1}
+      window.nhApplyCfg?.(p['ctl'+TIPO],p['sens'+TIPO]);saveProf();useProf()})
+      .catch(e=>{if(/could not find the function/i.test(e.message))cfgOff=true;console.warn('configurações da conta',e)}).finally(()=>{cfgBusy=null;if(cfgFor===id)setTimeout(syncCfg,0)})}
+  const out={},ks=Object.keys(p.pend||{}).filter(k=>CFG[k]&&CFG[k](p[k]??''));for(const k of ks)out[k]=p[k]??'';
+  const was={...p.stats},add={};for(const k of SNUM){const d=num(was[k])-num((p.sb||{})[k]);if(d>0)add[k]=Math.min(d,1e6)}
+  if(Object.keys(add).length){out.add=add;out.op=Date.now().toString(36)+Math.random().toString(36).slice(2,10);p.op={id:out.op,add};saveProf()}
+  if(!Object.keys(out).length)return Promise.resolve();
+  return cfgBusy=W.settingsSave(out).then(r=>{for(const k of ks)if((p[k]??'')===out[k])delete p.pend[k];takeStats(p,r.stats,r.op);if(prof===p){saveProf();drawProf()}},e=>{cfgFor=null;console.warn('configurações da conta',e)}).finally(()=>{cfgBusy=null})}
 let prefFor=null,prefT=0,prefBusy=null;
-function keepPref(k,v){if(!prof||prof[k]===v)return;prof[k]=v;(prof.pend=prof.pend||{})[k]=1;saveProf();clearTimeout(prefT);prefT=setTimeout(pushPrefs,600)}
-function syncPrefs(){const W=NW();if(!W||!W.user){prefFor=null;return}
+function keepPref(k,v){if(!prof||prof[k]===v)return;prof[k]=v;(prof.pend=prof.pend||{})[k]=1;saveProf();clearTimeout(prefT);prefT=setTimeout(CFG[k]?syncCfg:pushPrefs,600)}
+function syncPrefs(){const W=NW();if(!W||!W.user){prefFor=cfgFor=null;return}
   const id=W.user.id;if(!W.fresh||!prof||prof.uid!==id)return;
   if(prefFor!==id){if(running||room.code)return; // no meio de uma sala ou partida nada troca
     prefFor=id;const a=W.prefs(),pend=prof.pend=prof.pend||{};
@@ -1087,7 +1109,7 @@ function pushPrefs(){clearTimeout(prefT);if(prefBusy)return prefBusy.then(pushPr
   const W=NW(),p=prof,ks=Object.keys(p&&p.pend||{}).filter(k=>PREF[k]&&PREF[k](p[k]));if(!ks.length||!W||!W.user||prefFor!==W.user.id||p.uid!==prefFor)return Promise.resolve();
   const sent=Object.fromEntries(ks.map(k=>[k,p[k]]));
   return prefBusy=W.prefsSave(sent).then(()=>{for(const k of ks)if(p[k]===sent[k])delete p.pend[k];if(prof===p)saveProf()},e=>console.warn('escolhas da conta',e)).finally(()=>{prefBusy=null})}
-window.nhPrefsFlush=pushPrefs;
+window.nhPrefsFlush=()=>Promise.all([pushPrefs(),syncCfg()]);
 function afterIntro(fn){if(window.nhIntroActive)document.addEventListener('nh:intro-done',()=>setTimeout(fn,0),{once:true});else fn()}
 /* espera a conta responder antes de decidir (no máximo 6 s) */
 function whenAcc(fn){let done=false;const go=()=>{if(done)return;done=true;removeEventListener('nhw',chk);afterIntro(fn)},chk=()=>{const W=window.NHW;if(W&&(!W.configured||W.ready&&(!W.user||W.info)))go()};addEventListener('nhw',chk);setTimeout(go,6000);chk()}
@@ -1121,7 +1143,7 @@ $('dados').onsubmit=async e=>{e.preventDefault();if(!prof)return;const W=NW(),n=
     nhModal('Trocar apelido?','Você só pode trocar o apelido uma vez. O nome antigo fica livre para outros jogadores.','Trocar',async()=>{const b=$('bSaveAcc');b.disabled=true;
       try{await W.nickSet(n);syncAcc();saveAcc()}catch(err){$('accErr').textContent=err.message;nameNick.check()}finally{b.disabled=false}});return}
   saveAcc()};
-function saveAcc(){keepPref('color',me.color);keepPref('sex',accSex);if(accPhoto)prof.photo=accPhoto;else delete prof.photo;keepPref('skin',accSkin);keepPref('city',$('city').value.trim().replace(/\s+/g,' ').slice(0,40));saveProf();window.VM3?.ready&&VM3.setArms(armsCfg());useProf();show('menu');$('inviteNote').hidden=true;autoJoin()}
+function saveAcc(){keepPref('color',me.color);keepPref('sex',accSex);if(accPhoto!==(prof.photo||'')||accPhoto&&!prof.fotoOk){prof.photo=accPhoto;prof.fotoOk=1;(prof.pend=prof.pend||{}).photo=1;if(!accPhoto)delete prof.photo;setTimeout(syncCfg,600)}keepPref('skin',accSkin);keepPref('city',$('city').value.trim().replace(/\s+/g,' ').slice(0,40));saveProf();window.VM3?.ready&&VM3.setArms(armsCfg());useProf();show('menu');$('inviteNote').hidden=true;autoJoin()}
 $('name').oninput=()=>$('accErr').textContent='';
 /* foto do perfil: recorta no centro, reduz para 256 px e guarda no aparelho */
 let accPhoto='';
@@ -2386,7 +2408,7 @@ $('nhCtlSize').oninput=e=>nhCtlChange(nhCtlSelected,{size:Number(e.target.value)
 $('nhCtlOpacity').oninput=e=>nhCtlChange(nhCtlSelected,{opacity:Number(e.target.value)});
 $('nhCtlResetOne').onclick=()=>{delete nhCtlDraft[nhCtlSlot()]?.[nhCtlSelected];nhCtlRenderPositions();nhCtlRenderSliders()};
 $('nhCtlReset').onclick=()=>{delete nhCtlDraft[nhCtlSlot()];nhCtlRenderPositions();nhCtlRenderSliders()};
-$('nhCtlSave').onclick=()=>{nhCtlSaved=nhCtlNormalize(nhCtlDraft);let saved=true;try{localStorage.setItem(NH_CTL_KEY,JSON.stringify(nhCtlSaved))}catch(e){saved=false}if(running)nhApplyControls();$('nhCtlStatus').textContent=saved?'Controles salvos neste aparelho.':'Controles aplicados apenas nesta sessão.'};
+$('nhCtlSave').onclick=()=>{nhCtlSaved=nhCtlNormalize(nhCtlDraft);keepPref('ctl'+TIPO,nhCtlSaved);let saved=true;try{localStorage.setItem(NH_CTL_KEY,JSON.stringify(nhCtlSaved))}catch(e){saved=false}if(running)nhApplyControls();$('nhCtlStatus').textContent=saved?'Controles salvos.':'Controles aplicados apenas nesta sessão.'};
 window.addEventListener('resize',()=>{if(running)nhApplyControls();if(nhCtlDialog.open)nhCtlRenderPositions()});
 if(typeof ResizeObserver==='function')new ResizeObserver(()=>{if(nhCtlDialog.open)nhCtlRenderPositions()}).observe(nhCtlStage);
 
@@ -2414,15 +2436,17 @@ function nhSensOpen(fromPause){
   $('nhSensStatus').textContent='';if(document.pointerLockElement)document.exitPointerLock?.();nhSensRender();if(!nhSensDialog.open)nhSensDialog.showModal();
 }
 function nhSensSave(){
-  nhSensSaved=nhSensNormalize(nhSensDraft);let saved=true;try{localStorage.setItem(NH_SENS_KEY,JSON.stringify(nhSensSaved))}catch(e){saved=false}
+  nhSensSaved=nhSensNormalize(nhSensDraft);keepPref('sens'+TIPO,nhSensSaved);let saved=true;try{localStorage.setItem(NH_SENS_KEY,JSON.stringify(nhSensSaved))}catch(e){saved=false}
   if(running&&aiming)setAim(true);
-  $('nhSensStatus').textContent=saved?'Ajustes salvos neste aparelho.':'Ajustes aplicados apenas nesta sessão.';
+  $('nhSensStatus').textContent=saved?'Ajustes salvos.':'Ajustes aplicados apenas nesta sessão.';
 }
 $('nhSensitivityOpen').onclick=()=>nhSensOpen(false);$('nhSensitivityPause').onclick=()=>nhSensOpen(true);
 $('nhSensitivityClose').onclick=()=>nhSensDialog.close();$('nhSensMode').onchange=nhSensRender;
 for(const k of Object.keys(NH_SENS_BOUNDS))$('nhSens_'+k).oninput=e=>{nhSensDraft[k]=Number(e.target.value);nhSensDraft=nhSensNormalize(nhSensDraft);$('nhSensOut_'+k).textContent=nhSensDraft[k]+'%'};
 $('nhSensReset').onclick=()=>{for(const k of nhSensKeys())nhSensDraft[k]=100;nhSensRender()};
 $('nhSensSave').onclick=nhSensSave;
+// botões e sensibilidade que vieram da conta (syncCfg)
+window.nhApplyCfg=(ctl,sens)=>{try{if(ctl){nhCtlSaved=nhCtlNormalize(ctl);localStorage.setItem(NH_CTL_KEY,JSON.stringify(nhCtlSaved))}if(sens){nhSensSaved=nhSensNormalize(sens);localStorage.setItem(NH_SENS_KEY,JSON.stringify(nhSensSaved))}}catch(e){}};
 $('nhSensTrain').onclick=()=>{if(running)return;nhSensSave();const ar=$('nhSensMode').value==='camera';nhSensDialog.close();$('tutSheet').classList.remove('on');$(ar?'bSolo':'bArena').click()};
 
 /* controles */
@@ -2669,7 +2693,7 @@ async function drawRef(){const W=NW(),uid=W&&W.user&&W.user.id;
 $('bRefCopy').onclick=async()=>{try{await navigator.clipboard.writeText(refUrl());nhToast('Link copiado')}catch(e){nhModal('Seu link',refUrl())}};
 $('bRefWa').onclick=()=>{const tr=window.NHI18N?NHI18N.tr:x=>x;window.open('https://wa.me/?text='+encodeURIComponent(tr('Bora jogar NEEWHONOR comigo? Tiro de verdade pela câmera do celular:')+' '+refUrl()),'_blank','noopener')};
 drawRef();
-addEventListener('nhw',()=>{const W=NW();syncAcc();syncPrefs();sgFinish();drawWalletRow();drawRef();if(!drawPaid.done&&W&&W.paidWeek){drawPaid.done=1;drawPaid()}syncSkin();if(W&&W.user&&!progDot.done){progDot.done=1;progDot();seasonNo()}if($('wallet').classList.contains('on'))WUI.draw();if($('lobby').classList.contains('on'))drawBet();drawShop();
+addEventListener('nhw',()=>{const W=NW();syncAcc();syncPrefs();syncCfg();sgFinish();drawWalletRow();drawRef();if(!drawPaid.done&&W&&W.paidWeek){drawPaid.done=1;drawPaid()}syncSkin();if(W&&W.user&&!progDot.done){progDot.done=1;progDot();seasonNo()}if($('wallet').classList.contains('on'))WUI.draw();if($('lobby').classList.contains('on'))drawBet();drawShop();
   if(W&&W.ready&&!pricesLoaded){pricesLoaded=true;W.prices().then(p=>{Object.assign(prices,p);drawShop()}).catch(()=>{})}});
 drawWalletRow();
 
