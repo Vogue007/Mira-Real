@@ -2,13 +2,14 @@
 const api = window.NHLobbyBridge;
 const $ = id => document.getElementById(id);
 import { createHero } from './lobby-hero.js?v=3';
-import { createGear } from './nh-gear.js?v=2';
-import * as LOOK from './look.js?v=1';
+import { createGear } from './nh-gear.js?v=3';
+import * as LOOK from './look.js?v=2';
+import * as SHOP from './personagens.js?v=1';
 import { clone } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/utils/SkeletonUtils.js';
 const menu = $('menu'), modes = $('quickModeDlg'), art = menu.querySelector('.art');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 let studio, engine, frame=0;
-function summary(){const c=api.characters().find(x=>x.key===api.character()),w=api.weapons().find(x=>x.key===api.weapon());$('nhOperatorName').textContent=c?.name||'';$('nhOperatorGun').textContent=w?.name||'';art.setAttribute('aria-label',c?'Operador equipado: '+c.name:'Operador');}
+function summary(){const d=dressed(),c=d?.persona&&SHOP.info(d.key)||api.characters().find(x=>x.key===api.character()),w=api.weapons().find(x=>x.key===api.weapon());$('nhOperatorName').textContent=c?.name||'';$('nhOperatorGun').textContent=w?.name||'';art.setAttribute('aria-label',c?'Operador equipado: '+c.name:'Operador');}
 const base = new URL('./models/', import.meta.url);
 const hero = $('nhOperatorCanvas');
 let libs;
@@ -18,7 +19,7 @@ function getStudio(){return engine ||= createStudio().then(s=>studio=s);}
 // arquivo do personagem, lido uma vez: a prévia usa g.scene e o lobby usa a cópia limpa g.rest
 // chave de look (look.js): o corpo da NH Store com a roupa salva, no lugar do operador
 const dressed=()=>badLook===LOOK.current()?.key?null:LOOK.current();let badLook;
-async function character(key){const s=await getStudio();if(!s.files.has(key)&&key.startsWith('look|')){const look=LOOK.current();if(look?.key!==key)throw Error('look trocado');s.files.set(key,LOOK.dress(look,{walk:true}).then(b=>({scene:b.scene,rest:clone(b.scene),animations:b.clips})).catch(e=>{s.files.delete(key);throw e}))}if(!s.files.has(key)){const ch=api.characters().find(c=>c.key===key);s.files.set(key,s.loader.loadAsync(new URL('chars/'+ch.file+'.glb',base).href).then(g=>{g.rest=clone(g.scene);return g}).catch(e=>{s.files.delete(key);throw e}))}return s.files.get(key)}
+async function character(key){const s=await getStudio();if(!s.files.has(key)&&key.startsWith('look|')){const p=SHOP.info(key),look=p?LOOK.persona(key.split('|')[2],p.body):LOOK.current();if(look?.key!==key)throw Error('look trocado');s.files.set(key,LOOK.dress(look,{walk:true}).then(b=>({scene:b.scene,rest:clone(b.scene),animations:b.clips})).catch(e=>{s.files.delete(key);throw e}))}if(!s.files.has(key)){const ch=api.characters().find(c=>c.key===key);s.files.set(key,s.loader.loadAsync(new URL('chars/'+ch.file+'.glb',base).href).then(g=>{g.rest=clone(g.scene);return g}).catch(e=>{s.files.delete(key);throw e}))}return s.files.get(key)}
 let last=0,stage,shown='',asked='',slowT=0;
 const portrait=matchMedia('(max-aspect-ratio:1/1)');
 function active(){return !document.hidden&&!window.nhIntroActive&&menu.classList.contains('on')&&!modes.open}
@@ -38,7 +39,9 @@ function refreshHero(){
 }
 // telas de resultado (result-stage.js): só quando o operador em uso já está carregado aqui; nunca baixa nada
 window.NHFigure={ready:file=>!!stage&&!!shown&&!asked&&api.characters().find(c=>c.key===shown.split('\n')[0])?.file===file,dressed:()=>!!shown&&!!shown.split('\n')[3],draw:(g,o)=>stage.figure(g,o)};
-LOOK.onChange(()=>{refreshHero()});addEventListener('nhw',()=>{LOOK.own().then(()=>refreshHero())});addEventListener('pageshow',e=>{if(e.persisted)LOOK.own(true)});
-const gear=createGear({api,look:dressed,getStudio,character,drop:key=>studio?.files.delete(key),base,reduced,onClose:refreshHero});
+LOOK.onChange(()=>{refreshHero()});addEventListener('nhw',()=>{SHOP.refresh();LOOK.own().then(()=>refreshHero())});addEventListener('pageshow',e=>{if(e.persisted)LOOK.own(true)});
+const gear=createGear({api,shop:SHOP,look:dressed,getStudio,character,drop:key=>studio?.files.delete(key),base,reduced,onClose:refreshHero});
 $('nhArsenalBtn').onclick=()=>gear.show('weapon');$('nhOperatorTag').onclick=()=>gear.show('character');
+// quem a City mostra em "Meu operador"
+window.NHPersona=()=>{const d=dressed();return d?.persona?`p|${d.persona}|${d.body}`:null};
 new MutationObserver(refreshHero).observe(menu,{attributes:true,attributeFilter:['class']});document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshHero()});document.addEventListener('nh:intro-done',refreshHero);addEventListener('nhskin',refreshHero);modes.addEventListener('close',refreshHero);for(const e of ['resize','orientationchange'])addEventListener(e,()=>{if(active()&&shown)wake()});reduced.addEventListener('change',refreshHero);refreshHero();

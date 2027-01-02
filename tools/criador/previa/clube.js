@@ -1,5 +1,5 @@
 // Só para a prévia: o Club com as regras do servidor dele rodando na página. As outras pessoas são SIMULADAS e usam o look das contas de teste. Sem voz e sem rede.
-import * as layout from '../club/layout.js?v=1'; import { Club } from './regras.js'; import { openClub } from '../club/club.js?v=2';
+import * as layout from '../club/layout.js?v=1'; import { Club } from './regras.js'; import { openClub } from '../club/club.js?v=3';
 const K = parent.__previa, eu = { id: 'voce', name: await K.casa.nick(K.quem), char: 'atlas', adult: true, role: '' }, gente = (await K.casa.vestidos(K.quem)).map(p => ({ id: 's-' + p.id, name: p.nick, char: p.body === 'f' ? 'luna' : 'kaio', adult: true, role: '' })); gente.push({ id: 's-raven', name: 'Raven (sem look)', char: 'raven', adult: true, role: '' });
 const club = new Club({ layout, secret: 'previa', test: true, arena: { open: () => ({ simulated: true }) }, send: (c, m) => c.recebe(m), onDrop: (p, c, code) => c?.fecha(4000, code) });
 class Tomada { constructor() { this.readyState = 0; setTimeout(() => { this.readyState = 1; this.onopen?.(); }, 60); } recebe(m) { const d = JSON.stringify(m); setTimeout(() => { if (this.readyState === 1 || m.t === 'bye') this.onmessage?.({ data: d }); }, 25); }

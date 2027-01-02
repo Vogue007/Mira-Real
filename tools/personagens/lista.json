@@ -1,0 +1,11 @@
+[
+  {"code": "leo", "file": "leo", "name": "Leo", "sub": "Leão Branco", "sex": "m", "src": "lion", "original": "Meshy_AI_White_Lion_in_Suit_20261225_image-to-3d-texture.glb"},
+  {"code": "ryo", "file": "ryo", "name": "Ryo", "sub": "Chama Violeta", "sex": "m", "src": "purple", "original": "Meshy_AI_Purple_Flame_Anime_Character_20261221_image-to-3d-texture.glb"},
+  {"code": "hana", "file": "hana", "name": "Hana", "sub": "Flor Carmesim", "sex": "f", "src": "crimson", "original": "Meshy_AI_Crimson_Blossom_Shinobi_20261130_texture.glb"},
+  {"code": "vex", "file": "vex", "name": "Vex", "sub": "Fúria Rubra", "sex": "f", "src": "cyber", "original": "Meshy_AI_personnage_cyberpunk_pose_t_20261219_image-to-3d-texture.glb"},
+  {"code": "dante", "file": "dante", "name": "Dante", "sub": "Rei da Rua", "sex": "m", "src": "drip", "original": "Meshy_AI_Inferno_Drip_20261206_texture.glb", "ergue": {"Neck": [-18, 0, 0], "Head": [-34, 0, 0]}},
+  {"code": "valentina", "file": "valentina", "name": "Valentina", "sub": "Guarda Imperial", "sex": "f", "src": "tpose", "original": "Meshy_AI_T_Pose_The_Lower_Body_20261213_texture.glb"},
+  {"code": "kito", "file": "kito", "name": "Kito", "sub": "Raposa Sombria", "sex": "m", "src": "kitsune", "original": "Meshy_AI_Shadow_Kitsune_20260911_texture.glb"},
+  {"code": "zuri", "file": "zuri", "name": "Zuri", "sub": "Sentinela da Savana", "sex": "f", "src": "savanna", "original": "Meshy_AI_Savanna_Sentinel_20261127_texture.glb"},
+  {"code": "tox", "file": "tox", "name": "Tox", "sub": "Sentinela Amarela", "sex": "m", "src": "yellow", "original": "Meshy_AI_Yellow_Sentinel_20261122_texture.glb"}
+]

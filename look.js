@@ -1,6 +1,6 @@
 // A roupa da NH Store no personagem do jogo: o corpo da loja vestido, pronto para a arena, o lobby e os resultados.
 // O que a pessoa veste vem do banco (criador_visual): o próprio look sempre, o dos outros só de quem deixou aparecer.
-// Sem look salvo, ou se algo falhar, o jogo continua com o operador de sempre.
+// Quem usa um personagem do catálogo (personagens.js) aparece com ele, antes de qualquer roupa. Sem look salvo, ou se algo falhar, o jogo continua com o operador de sempre.
 import * as THREE from 'three';
 import { criarCorpo } from './loja/corpo.js?v=5';
 import { arquivo } from './loja/arquivos.js?v=1';
@@ -12,12 +12,13 @@ const W = () => window.NHW, open = () => !!(window.NH_CONFIG?.loja && W()?.aff &
 
 // ================= Quem veste o quê =================
 const KEEP = 'nh_look', AGAIN = 20_000; let mine = null, minePromise = null, mineAt = -1e9; const known = new Map(), subs = new Set();
-const clean = v => { if (!v || !/^[mf]$/.test(v.body) || !Array.isArray(v.pieces)) return null; const wear = {}; for (const s in BASIC) { const p = v.pieces.find(x => x.slot === s); wear[s] = p?.models?.[v.body] || `assets/pecas/${BASIC[s]}.${v.body}.glb`; }
+export const persona = (code, body = 'm') => ({ persona: code, body, key: 'look|p|' + code });
+const clean = v => { if (v?.persona && /^[a-z]{2,24}$/.test(v.persona) && /^[mf]$/.test(v.body)) return persona(v.persona, v.body); if (!v || !/^[mf]$/.test(v.body) || !Array.isArray(v.pieces)) return null; const wear = {}; for (const s in BASIC) { const p = v.pieces.find(x => x.slot === s); wear[s] = p?.models?.[v.body] || `assets/pecas/${BASIC[s]}.${v.body}.glb`; }
   const skin = Math.max(0, Math.min(4, v.skin | 0)); return { body: v.body, skin, wear, key: ['look', v.body, skin, ...Object.values(wear)].join('|') }; };
 const askDb = async nick => clean(await W().aff('criador_visual', { p_nick: nick }));
 const me = () => open() ? W().info?.nick || null : null;
 export const current = () => { const n = me(); return n && mine?.nick === n ? mine.look : null; };
-try { const k = JSON.parse(localStorage.getItem(KEEP)); if (k?.look?.key && k.look.wear) mine = k; } catch (e) {}
+try { const k = JSON.parse(localStorage.getItem(KEEP)); if (k?.look?.key && (k.look.wear || k.look.persona)) mine = k; } catch (e) {}
 // O look da própria pessoa. Responde na hora com o último conhecido e confere no banco no máximo a cada 20 s.
 export function own(force) {
   const n = me(); if (!n) return Promise.resolve(null); if (mine?.nick === n && !force && performance.now() - mineAt < AGAIN) return Promise.resolve(mine.look); if (minePromise) return minePromise;
@@ -55,6 +56,7 @@ function addFingers(flesh, bones, F) {
 // Devolve { scene, bones, clips, sex, scale, y0, drop() }: um molde, para ser copiado com SkeletonUtils.clone. clips: caminhada da loja, só quando pedida.
 const wardrobe = new Map();
 export async function dress(look, { walk = false } = {}) {
+  if (look.persona) return figure(look);
   const c = await criarCorpo({ corpo: look.body, pele: look.skin, tecido: false, balanco: false, solto: true, movimentos: walk, cache: wardrobe });
   try {
     const F = await handFile(look.body); c.raiz.updateMatrixWorld(true); let flesh; c.raiz.traverse(o => { if (o.isMesh && /^corpo/.test(o.name)) flesh = o; }); addFingers(flesh, c.ossos, F);
@@ -69,6 +71,26 @@ export async function dress(look, { walk = false } = {}) {
     return { scene: c.raiz, bones: c.ossos, sex: look.body, heel, scale, height: c.altura, clips: walk ? [c.clips.walk].filter(Boolean).map(k => { const n = heeled(k, c.ossos, heel); n.name = 'Walking'; return n; }) : [], drop: () => c.descartar() };
   } catch (e) { c.descartar(); throw e; }
 }
+// De longe, a textura cortada em milhares de ilhas vira um salpicado de cores vizinhas. Quando um ponto da tela cobre vários da textura, entra a cor média guardada em cada vértice (_tint, de montar.mjs).
+function farColor(m) {
+  m.onBeforeCompile = s => {
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 _tint; varying vec3 vTint;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvTint = mix(_tint.rgb / 12.92, pow((_tint.rgb + .055) / 1.055, vec3(2.4)), step(.04045, _tint.rgb));');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vTint;').replace('#include <map_fragment>', `float nhFar = 0.;
+#ifdef USE_MAP
+  { vec2 nhA = dFdx(vMapUv), nhB = dFdy(vMapUv); nhFar = smoothstep(1., 2.6, .5 * log2(max(max(dot(nhA, nhA), dot(nhB, nhB)) * float(textureSize(map, 0).x * textureSize(map, 0).x), 1e-6))); }
+#endif
+#include <map_fragment>
+diffuseColor.rgb = mix(diffuseColor.rgb, diffuse * vTint, nhFar);`).replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal = normalize(mix(normal, nonPerturbedNormal, nhFar));');
+  };
+}
+// Personagem do catálogo: já vem vestido e com os movimentos no arquivo (tools/personagens/montar.mjs)
+async function figure(look) {
+  const [{ GLTFLoader }, { MeshoptDecoder }] = await Promise.all([import('https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js'), import('https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/meshopt_decoder.module.js')]);
+  const g = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(new URL(`./models/chars/${look.persona}.glb?v=1`, import.meta.url).href), m = g.scene; m.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(m), scale = HEIGHT / (b.max.y - b.min.y);
+  m.traverse(o => { if (!o.isMesh) return; o.frustumCulled = false; o.material.envMapIntensity = .6; if (o.geometry.attributes._tint) farColor(o.material); if (o.boundingBox) o.boundingSphere = o.boundingBox.getBoundingSphere(new THREE.Sphere()); });
+  for (const c of g.animations) if (!/death/i.test(c.name)) for (const t of c.tracks) if (/hips\.position$/i.test(t.name)) for (let v = t.values, i = 3; i < v.length; i += 3) { v[i] = v[0]; v[i + 2] = v[2]; } // a animação fica no lugar
+  return { scene: m, sex: look.body, heel: 0, scale, y0: -b.min.y * scale, height: b.max.y - b.min.y, clips: g.animations, anims: g.animations, drop() { m.traverse(o => { if (!o.isMesh) return; o.geometry.dispose(); for (const v of Object.values(o.material)) if (v?.isTexture) { v.dispose(); v.image?.close?.(); } o.material.dispose(); }); } };
+}
 const tip = (toe, a) => { const q = Q().setFromAxisAngle(V(toe.z, 0, -toe.x).normalize(), a); return [q, q.clone().invert()]; }; // mesma conta de inclina() em loja/corpo.js
 function heeled(clip, bones, a) { // salto: o pé desce e os dedos ficam no chão, em qualquer movimento
   const c = clip.clone(); if (!a) return c; const q = Q(); for (const h of ['Left', 'Right']) { const [qf, qt] = tip(bones[h + 'ToeBase'].position, a); for (const [b, f] of [[h + 'Foot', () => q.multiply(qf)], [h + 'ToeBase', () => q.premultiply(qt)]]) { const t = c.tracks.find(t => t.name === bones[b].name + '.quaternion'); if (t) for (let i = 0; i < t.values.length; i += 4) { q.fromArray(t.values, i); f(); q.toArray(t.values, i); } } } return c;
@@ -80,7 +102,7 @@ const CHAIN = ['Hips', 'Spine', 'Spine1', 'Spine2', 'Neck', 'Head', ...['Left', 
 const NEXT = { Arm: 'ForeArm', ForeArm: 'Hand', Hand: null, UpLeg: 'Leg', Leg: 'Foot' }, FPS = 20, SKIP = /^prone_crawl/; const baked = new Map();
 /** from: { scene, anims } do operador que empresta os movimentos (cópia própria, pode ser mexida). calm: no meio da partida, uma parte por vez. */
 export async function moves(body, from, calm) {
-  const id = body.sex; if (!baked.has(id)) baked.set(id, bake(body, from, calm).catch(e => { baked.delete(id); throw e; })); return (await baked.get(id)).map(c => heeled(c, body.bones, body.heel));
+  if (body.anims) return body.anims; const id = body.sex; if (!baked.has(id)) baked.set(id, bake(body, from, calm).catch(e => { baked.delete(id); throw e; })); return (await baked.get(id)).map(c => heeled(c, body.bones, body.heel));
 }
 async function bake(body, { scene, anims }, calm) {
   const src = {}, root = new THREE.Group(); root.add(scene); root.updateMatrixWorld(true); scene.traverse(o => { if (o.isBone) src[nameOf(o)] = o; }); const T = body.bones, at = o => o.getWorldPosition(V());

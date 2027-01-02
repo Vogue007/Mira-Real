@@ -569,7 +569,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 <link rel="stylesheet" href="nh-home.css?v=1">
 <link rel="stylesheet" href="nh-rooms.css?v=1">
 <link rel="stylesheet" href="nh-result.css?v=1">
-<link rel="stylesheet" href="nh-gear.css?v=1">
+<link rel="stylesheet" href="nh-gear.css?v=2">
 </head>
 <body>
 <!-- VINHETA: vídeo de abertura, uma vez por abertura do app -->
@@ -664,7 +664,7 @@ label{font-weight:600;color:var(--dim);font-size:14px}
 <!-- CENTRAL DE EQUIPAMENTO: desenho em nh-gear.css, funções em nh-gear.js -->
 <dialog id="nhInspect" aria-labelledby="nhInsHeading">
 <div class="geHd"><img src="assets/logo.png" alt=""><h2 id="nhInsHeading"><span>Central de</span> <em>Equipamento</em></h2>
-<div class="geTabs" role="group" aria-label="Categoria"><button type="button" data-nh-mode="weapon" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 1v6m0 10v6M1 12h6m10 0h6"/></svg><span>Arsenal</span></button><button type="button" data-nh-mode="character" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="5"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Operadores</span></button></div>
+<div class="geTabs" role="group" aria-label="Categoria"><button type="button" data-nh-mode="weapon" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 1v6m0 10v6M1 12h6m10 0h6"/></svg><span>Arsenal</span></button><button type="button" data-nh-mode="character" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="5"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Operadores</span></button><button type="button" data-nh-mode="persona" aria-pressed="false" hidden><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.700 5.600 6.100.800-4.500 4.200 1.100 6.100L12 16.800l-5.400 2.900 1.100-6.100-4.500-4.200 6.100-.800z"/></svg><span>Personagens</span></button></div>
 <button id="nhInspectClose" class="geSq" type="button" aria-label="Fechar"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div>
 <div class="geRoom"><div id="geStage"><i class="geGround" aria-hidden="true"></i><img id="nhModelFallback" alt="" hidden><canvas id="nhInspectCanvas" role="img" aria-label="Prévia 3D do equipamento. Arraste para girar."></canvas>
 <div class="geTools"><button id="gePlay" class="geSq" type="button" hidden></button><button id="geBig" class="geSq" type="button" aria-label="Ampliar" title="Ampliar"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H3v5m13-5h5v5M8 21H3v-5m13 5h5v-5"/></svg></button></div>
@@ -1586,7 +1586,7 @@ $('qmReal').hidden=!(window.NH_CONFIG&&NH_CONFIG.arenaReal);
 $('qmReal').onclick=()=>{closeQuickModes();askSensors();if(needAcc('qmReal'))return;import('./public-arena.js?v=37').then(m=>m.open(true)).catch(e=>{console.warn('modo real',e);nhToast('Não consegui abrir o Desafio modo Real. Verifique a internet.')})};
 /* Arenas públicas: valendo NC da carteira onde o config.js tem arenasValendo; com arenaFilas, só créditos de teste. */
 /* Club 18+: só aparece onde o config.js tem club (endereço do servidor da sala). O 3D só é baixado no toque. */
-if(window.NH_CONFIG&&NH_CONFIG.club){const m=$('menu'),b=$('bClub');b.hidden=false;m.classList.add('comClub');const abrir=link=>{b.disabled=true;menuErr('Abrindo o Club…');import('./club/club.js?v=2').then(c=>{menuErr('');m.classList.remove('on');c.openClub({char:myChar(),link,conta:{id:()=>window.NHW&&NHW.user&&NHW.user.id,token:()=>NHW.token(),entrar:()=>openSign('','login'),verificar:()=>NHG.openWallet('wd')},onClose:()=>{m.classList.add('on');b.disabled=false;b.focus()}})}).catch(e=>{console.warn('club',e);b.disabled=false;menuErr('Não consegui abrir o Club. Verifique a internet.')})};b.onclick=()=>abrir(null);const l=/^#club=([\w.-]{20,60})$/.exec(location.hash);if(l){history.replaceState(null,'',location.pathname+location.search);setTimeout(()=>abrir(l[1]),0)}}
+if(window.NH_CONFIG&&NH_CONFIG.club){const m=$('menu'),b=$('bClub');b.hidden=false;m.classList.add('comClub');const abrir=link=>{b.disabled=true;menuErr('Abrindo o Club…');import('./club/club.js?v=3').then(c=>{menuErr('');m.classList.remove('on');c.openClub({char:myChar(),link,conta:{id:()=>window.NHW&&NHW.user&&NHW.user.id,token:()=>NHW.token(),entrar:()=>openSign('','login'),verificar:()=>NHG.openWallet('wd')},onClose:()=>{m.classList.add('on');b.disabled=false;b.focus()}})}).catch(e=>{console.warn('club',e);b.disabled=false;menuErr('Não consegui abrir o Club. Verifique a internet.')})};b.onclick=()=>abrir(null);const l=/^#club=([\w.-]{20,60})$/.exec(location.hash);if(l){history.replaceState(null,'',location.pathname+location.search);setTimeout(()=>abrir(l[1]),0)}}
 /* NeewHonor City: só aparece quando ligada no config.js. A cidade não abre partida nem Club por conta própria: chama o que já existe aqui. */
 /* ?city=1 mostra a cidade só neste navegador, nesta aba, para testar no site oficial antes de abrir para todos. */
 try{if(/[?&]city=1(&|$)/.test(location.search))sessionStorage.setItem('nh_city_teste','1');if(window.NH_CONFIG&&sessionStorage.getItem('nh_city_teste'))NH_CONFIG.city=true}catch(e){}
@@ -1595,10 +1595,10 @@ if(window.NH_CONFIG&&NH_CONFIG.city){const m=$('menu'),b=$('bCity');b.hidden=fal
   const volta=()=>{m.classList.add('on');b.disabled=false;b.focus()};
   const partida=sair=>new Promise(ok=>{const d=quickModeDlg,ir=e=>{if(e.target.closest('.qmGo')&&!e.target.closest('.qmGo').hidden)sair()},fim=()=>{d.removeEventListener('click',ir,true);ok()};d.addEventListener('click',ir,true);d.addEventListener('close',fim,{once:true});if(needAcc('bQuick')){d.removeEventListener('close',fim);fim();return}openQuickModes()});
   const arsenal=()=>new Promise(ok=>{const d=$('nhInspect');d.addEventListener('close',()=>ok(myChar()),{once:true});$('nhArsenalBtn').click()});
-  const club=NH_CONFIG.club?voltar=>import('./club/club.js?v=2').then(c=>c.openClub({char:myChar(),conta:{id:()=>window.NHW&&NHW.user&&NHW.user.id,token:()=>NHW.token(),entrar:()=>{volta();openSign('','login')},verificar:()=>{volta();NHG.openWallet('wd')}},onClose:()=>setTimeout(()=>{if(!m.classList.contains('on'))voltar()},0)})).catch(e=>{console.warn('club',e);volta();menuErr('Não consegui abrir o Club. Verifique a internet.')}):null;
+  const club=NH_CONFIG.club?voltar=>import('./club/club.js?v=3').then(c=>c.openClub({char:myChar(),conta:{id:()=>window.NHW&&NHW.user&&NHW.user.id,token:()=>NHW.token(),entrar:()=>{volta();openSign('','login')},verificar:()=>{volta();NHG.openWallet('wd')}},onClose:()=>setTimeout(()=>{if(!m.classList.contains('on'))voltar()},0)})).catch(e=>{console.warn('club',e);volta();menuErr('Não consegui abrir o Club. Verifique a internet.')}):null;
   const avatar=window.NH_AVATAR?async x=>{if(!window.nhAvatar)await import('./avatar/embed.js');return window.nhAvatar(x)}:null; /* Avatar Studio: módulo próprio, só baixado no toque da porta */
   const loja=NH_CONFIG.loja?async x=>{if(!window.nhLoja)await import('./loja/embed.js');return window.nhLoja(x)}:null; /* NH Store: módulo próprio, só baixado no toque da porta */
-  b.onclick=()=>{b.disabled=true;menuErr('Abrindo a cidade…');import('./city/city.js?v=1').then(c=>{menuErr('');m.classList.remove('on');c.openCity({char:myChar(),acoes:{partida,arsenal,club,loja,avatar},onClose:volta})}).catch(e=>{console.warn('cidade',e);b.disabled=false;menuErr('Não consegui abrir a cidade. Verifique a internet.')})}}
+  b.onclick=()=>{b.disabled=true;menuErr('Abrindo a cidade…');import('./city/city.js?v=2').then(c=>{menuErr('');m.classList.remove('on');c.openCity({char:window.NHPersona&&NHPersona()||myChar(),acoes:{partida,arsenal,club,loja,avatar},onClose:volta})}).catch(e=>{console.warn('cidade',e);b.disabled=false;menuErr('Não consegui abrir a cidade. Verifique a internet.')})}}
 /* Partida que ainda pode ser recuperada: o servidor confere e devolve o mesmo lugar, sem entrada nova. */
 function drawRejoin(){let on=false;try{on=FILAS_ON&&Date.now()-(localStorage.getItem('nh_sv_live')||0)<12e5}catch(e){}$('bRejoin').hidden=!on;$('menu').classList.toggle('live',on)}
 $('bRejoin').onclick=()=>$('qmFilas').click();drawRejoin();
@@ -1615,7 +1615,7 @@ if(window.NH_CONFIG&&NH_CONFIG.loja){const b=$('bLoja');b.hidden=false;b.onclick
 $('qmFilas').hidden=!FILAS_ON;
 $('qmFilas').onclick=()=>{closeQuickModes();askSensors();if(needAcc('qmFilas'))return;import('./public-arena.js?v=37').then(m=>m.open('filas')).catch(e=>{console.warn('salas públicas',e);nhToast('Não consegui abrir a arena pública. Verifique a internet.')})};
 /* Arena pública: a rede e a tela ficam em public-arena.js; aqui só o acesso ao jogo */
-window.NHG={openWallet:tab=>openWallet(tab),openModes:()=>openQuickModes(true),needAcc:act=>needAcc(act),
+window.NHG={openWallet:(tab,need)=>openWallet(tab,need),openModes:()=>openQuickModes(true),needAcc:act=>needAcc(act),
   openStore(need){openWallet('buy',need||10);nhToast('Faltam NC para o Desafio modo Real. Escolha quanto comprar.')}, // carrinho de NC, já com o que falta
   get room(){return room},get running(){return running},show,status,feed,esc,nhModal,nhToast,mkPlayer,myChar,
   name:()=>(window.NHW&&NHW.info&&NHW.info.nick)||(prof&&prof.name)||me.name||'Recruta',
@@ -2807,5 +2807,5 @@ window.NHLobbyBridge = {
 };
 }
 </script>
-<script type="module" src="nh-lobby.js?v=19"></script>
+<script type="module" src="nh-lobby.js?v=20"></script>
 </body>

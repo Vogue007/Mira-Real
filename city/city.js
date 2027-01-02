@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { criaCena } from './scene.js?v=1';
 import { criaMundo } from './mundo.js?v=1';
-import { createPeople } from '../club/people.js?v=3';
+import { createPeople } from '../club/people.js?v=4';
 import { DANCAS } from '../estilo/catalogo.js?v=1';
 import { PROVA, LUGARES, LUGAR, GENTE, INICIO, VISTAS, COSTA, ANDAR, CORRER } from './layout.js?v=1';
 

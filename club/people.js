@@ -37,8 +37,9 @@ export async function createPeople({ scene, glow, low = false, base, mais = null
   const fit = (m, h) => { m.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(m), s = h / (b.max.y - b.min.y); m.scale.multiplyScalar(s); m.position.y -= b.min.y * s; };
   // metros por segundo de um passo: o quanto o pé direito vai e volta
   const passo = (m, c, n) => { const probe = clone(m), mx = new THREE.AnimationMixer(probe), f = boneOf(probe)('RightFoot'), z = []; mx.clipAction(c).play(); for (let i = 0; i < 16; i++) { mx.setTime(c.duration * i / 16); probe.updateMatrixWorld(true); z.push(f.getWorldPosition(V()).z); } mx.uncacheRoot(probe); return (Math.max(...z) - Math.min(...z)) * n / c.duration; };
+  // char: um operador, ou 'p|código|corpo' para um personagem do catálogo (personagens.js)
   function operator(char, hd) {
-    const [file, sex] = CHARS[char] || CHARS.atlas; return load(hd && !low ? `models/chars/${file}.glb?v=clube` : `club/assets/operadores/${file}.glb`, g => {
+    const pr = /^p\|([a-z]{2,24})\|([mf])$/.exec(char), [file, sex] = pr ? pr.slice(1) : CHARS[char] || CHARS.atlas; return load(pr ? `models/chars/${file}.glb?v=1` : hd && !low ? `models/chars/${file}.glb?v=clube` : `club/assets/operadores/${file}.glb`, g => {
       const m = g.scene; fit(m, 1.78); track(m); m.traverse(o => { if (o.isMesh) o.material.envMapIntensity = .85; }); m.updateMatrixWorld(true); const rb = boneOf(m), repouso = { p: {}, q: {} }; for (const k of ['RightArm', 'RightForeArm', 'RightHand']) { repouso.p[k] = rb(k).getWorldPosition(V()); repouso.q[k] = rb(k).getWorldQuaternion(Q()); }
       const find = n => g.animations.find(c => c.name.toLowerCase() === n), walk = sex === 'f' && find('walking_woman') || find('walking'), run = find('running'), hip = boneOf(m)('Hips').name;
       for (const t of walk.tracks) if (/Hand(Thumb|Index|Middle|Ring|Pinky)\d\.quaternion$/.test(t.name)) { const b = m.getObjectByName(t.name.split('.')[0]); if (b) b.quaternion.fromArray(t.values, 0); }

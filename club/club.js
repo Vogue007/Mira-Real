@@ -2,7 +2,7 @@
 // Não usa carteira, partida nem conta oficial: quem decide tudo é o servidor do Club (window.NH_CONFIG.club).
 import * as THREE from 'three';
 import { createRoom } from './scene.js?v=1';
-import { createPeople, CHARS, DANCES } from './people.js?v=3';
+import { createPeople, CHARS, DANCES } from './people.js?v=4';
 import { createAudio } from './audio.js?v=1';
 import { criarCopos } from './copos.js?v=1';
 import { MENU, FAIXAS } from './cardapio.js?v=1';
@@ -82,7 +82,7 @@ function mount({ char = 'atlas', link = null, conta = null, onClose = () => {} }
   // Quem salvou um look na NH Store e deixa os outros verem aparece com ele. Sem look, ou se algo falhar, continua o operador de sempre.
   const BASICO = { top: 'camiseta-oversized-preta', bottom: 'calca-jeans-azul', shoes: 'tenis-branco' };
   async function comRoupa(p) {
-    if (!CFG.criador || !window.NHW?.aff) return null; try { const v = await window.NHW.aff('criador_visual', { p_nick: p.name }); if (!v || !people) return null; const { arquivo } = await import('../loja/arquivos.js?v=1'), roupas = {};
+    if (!CFG.criador || !window.NHW?.aff) return null; try { const v = await window.NHW.aff('criador_visual', { p_nick: p.name }); if (!v || !people) return null; if (v.persona && /^[a-z]{2,24}$/.test(v.persona)) return await people.operator(`p|${v.persona}|${v.body}`); const { arquivo } = await import('../loja/arquivos.js?v=1'), roupas = {};
       for (const s in BASICO) { const x = v.pieces.find(x => x.slot === s); roupas[s] = await arquivo(x ? x.models[v.body] : `assets/pecas/${BASICO[s]}.${v.body}.glb`).catch(() => null); } p.pecas = v.pieces; return await people.vestido({ corpo: v.body, pele: v.skin, roupas, tecido: low ? 0 : p.id === S.you ? 2 : 1 }); } catch (e) { p.pecas = null; console.warn('look', e); return null; }
   }
   function settle(p) { const s = p.seat && SEATS.find(s => s.id === p.seat); if (!s) { if (p.body) p.body.lift = 0; return; } p.x = s.x; p.z = s.z; p.yaw = s.yaw; if (p.body) p.body.lift = s.y - people.seatRef; if (p === me) view.yaw += turn(view.yaw, s.yaw) * .0; }

@@ -5,7 +5,7 @@ const dlg = html.slice(html.indexOf('<dialog id="nhInspect"'), html.indexOf('<di
 for (const id of new Set([...gear.matchAll(/\$\('(\w+)'\)/g)].map(m => m[1]))) assert(dlg.includes(`id="${id}"`), 'falta na tela: ' + id);
 assert.equal(gear.match(/api\.equip\w+\(/g).length, 2); assert(gear.indexOf('api.equipCharacter(') > gear.indexOf('async function equip()') && gear.indexOf("$('nhInspectClose').onclick") > gear.indexOf('api.equipWeapon('));
 assert(!/NHW|localStorage|skinBuy|skinEquip|XMLHttp|mqtt/.test(gear));
-assert(lobby.includes("gear.show('weapon')") && lobby.includes("gear.show('character')") && html.includes("nh-lobby.js?v=19"));
+assert(lobby.includes("gear.show('weapon')") && lobby.includes("gear.show('character')") && html.includes("nh-lobby.js?v=20"));
 for (const k of ['pistol', 'mpistol', 'rifle', 'sniper', 'smg', 'carbine', 'luna', 'raven', 'atlas', 'maya', 'kaio']) { const f = `assets/equip/${k}.webp`; assert(fs.existsSync(path.join(root, f)) && sw.includes(`'${f}'`), f); }
 for (const f of ['nh-gear.js', 'nh-gear.css']) assert(sw.includes(`'${f}'`), f);
 assert(!/#nhInspect/.test(read('nh-lobby.css') + read('nh-game.css') + read('nh-fit.css')), 'estilo antigo da janela');
