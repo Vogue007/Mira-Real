@@ -99,6 +99,9 @@ W.verify = async (email, token) => {
   const { error } = await sb.auth.verifyOtp({ email, token, type: 'email' });
   if (error) throw authErr(error);
 };
+// Foto, botões, sensibilidade e números do perfil: tabela própria (account_settings), porque são grandes demais para o login.
+W.settings = () => rpc('settings_get');
+W.settingsSave = p => rpc('settings_set', { p });
 W.logout = async () => { try { await Promise.race([window.nhPrefsFlush?.(), new Promise(ok => setTimeout(ok, 3000))]); } catch (e) {} await sb.auth.signOut(); };
 // Escolhas do jogador (personagem, arma, cor, braços, cidade) guardadas na conta: voltam em qualquer aparelho.
 // Cada uma é um campo nh_* próprio, então gravar uma nunca apaga a outra. Nada aqui vale dinheiro nem dá posse de nada.
