@@ -18,4 +18,9 @@ assert(css.includes('prefers-reduced-motion'));
 assert(!/toda segunda/.test(ui) && ui.includes('next(7 * DAY, 4 * DAY)'), 'a semana do ranking também');
 assert(!/enova\w* à meia-noite/.test(ui), 'a hora da renovação vem do relógio, não de um texto fixo');
 assert(ui.includes("<span>Renovam às</span> ${reset()}</span>"));
+// moedas mágicas: só depois do sim do servidor, sem segurar toques e sem mexer em saldo
+const magic = read('coin-magic.js');
+assert(/await W\.passClaim\([^;]*;nhToast\([^;]*;[^}]*nxMagic\(from,r\.promo\)/.test(html) && /await W\.missionClaim\([^;]*;nhToast\([^;]*;[^}]*nxMagic\(from,x\.reward\)/.test(html));
+assert(/LIFE = 5\b/.test(magic) && magic.includes('prefers-reduced-motion') && !/NHW|supabase|Claim/.test(magic));
+assert(/#coinMagic\{[^}]*pointer-events:none/.test(css) && !/#coinMagic\{[^}]*background/.test(css));
 console.log('PASS: temporada (servidor manda, arte por objetivo, cache e traduções)');
