@@ -3,6 +3,28 @@
 // Cada linha: [português, inglês, espanhol]. Começando com '=' só troca quando é o texto inteiro do elemento.
 (function () {
 const D = [
+// Escolha como jogar (nh-modes.css)
+["=Voltar ao lobby", "Back to lobby", "Volver al lobby"],
+["=Alternar tela cheia", "Toggle full screen", "Alternar pantalla completa"],
+["=Tela cheia", "Full screen", "Pantalla completa"],
+["=Tela cheia indisponível neste navegador.", "Full screen is not available in this browser.", "La pantalla completa no está disponible en este navegador."],
+["=Pontos de treino · Sem valor real", "Training points · No real value", "Puntos de entrenamiento · Sin valor real"],
+["=Explore o mapa e pratique sua mira sem gastar NC.", "Explore the map and practise your aim without spending NC.", "Explora el mapa y practica tu puntería sin gastar NC."],
+["=Trocar mapa", "Change map", "Cambiar mapa"],
+["=Usa NC da carteira", "Uses NC from your wallet", "Usa NC de tu billetera"],
+["=Conta verificada 18+", "Verified 18+ account", "Cuenta verificada 18+"],
+["=De 1x1 a 5x5 · Conta verificada 18+", "1v1 to 5v5 · Verified 18+ account", "De 1x1 a 5x5 · Cuenta verificada 18+"],
+["=Dispute partidas contra outros jogadores nas arenas Bronze, Elite e Lendária.", "Play against other players in the Bronze, Elite and Legendary arenas.", "Juega contra otros jugadores en las arenas Bronce, Elite y Legendaria."],
+["=Somente jogadores reais", "Real players only", "Solo jugadores reales"],
+["=Treine a mira sozinho ou jogue com amigos, de 1x1 a 5x5.", "Practise your aim alone or play with friends, 1v1 to 5v5.", "Entrena tu puntería solo o juega con amigos, de 1x1 a 5x5."],
+["=Solo ou em equipe", "Solo or team", "Solo o en equipo"],
+["=Programa de afiliados", "Affiliate program", "Programa de afiliados"],
+["=Indicações diretas", "Direct referrals", "Invitaciones directas"],
+["=Abrir painel", "Open panel", "Abrir panel"],
+["=Convide amigos e acompanhe suas comissões em NC.", "Invite friends and follow your commissions in NC.", "Invita a amigos y sigue tus comisiones en NC."],
+["=Toque em um modo para ver o que ele é. Escolher um modo não gasta NC.", "Tap a mode to see what it is. Choosing a mode does not spend NC.", "Toca un modo para ver qué es. Elegir un modo no gasta NC."],
+["=Câmera do celular e Treino Online não usam saldo. No treino, toque no mapa para trocar o cenário.", "Phone camera and Online Training use no balance. In training, tap the map to change the scenery.", "Cámara del celular y Entrenamiento Online no usan saldo. En el entrenamiento, toca el mapa para cambiar el escenario."],
+["=Desafio com NC e Arena pública usam NC da carteira e pedem conta verificada 18+. O valor exato aparece antes de você confirmar.", "NC Challenge and Public arena use NC from your wallet and need a verified 18+ account. The exact amount is shown before you confirm.", "Desafío con NC y Arena pública usan NC de tu billetera y piden cuenta verificada 18+. El valor exacto aparece antes de confirmar."],
 // Carteira (nh-wallet.js)
 ["=Meus saldos", "My balances", "Mis saldos"], ["=Moeda do jogo", "Game currency", "Moneda del juego"], ["=Sem saque", "Not withdrawable", "Sin retiro"], ["=Ajuda da carteira", "Wallet help", "Ayuda de la billetera"], ["=Fechar carteira", "Close wallet", "Cerrar billetera"], ["=Sua conta", "Your account", "Tu cuenta"],
 ["=Mostrar valores", "Show amounts", "Mostrar valores"], ["=Ocultar valores", "Hide amounts", "Ocultar valores"], ["=valor oculto", "hidden amount", "valor oculto"], ["=Comprar NeewCoins", "Buy NeewCoins", "Comprar NeewCoins"], ["=Quantidade de NC", "Amount of NC", "Cantidad de NC"], ["=Diminuir 1 NC", "Decrease 1 NC", "Disminuir 1 NC"],
