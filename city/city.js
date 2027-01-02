@@ -1,7 +1,7 @@
 // NeewHonor City: passeio individual pela cidade. Carregado só no toque do botão do lobby e desmontado por inteiro na saída.
 // Não usa carteira, partida nem dados de outros jogadores. As portas que levam a partes do jogo chamam o que já existe (opções em `acoes`).
 import * as THREE from 'three';
-import { criaCena } from './scene.js?v=1';
+import { criaCena } from './scene.js?v=2';
 import { criaMundo } from './mundo.js?v=1';
 import { createPeople } from '../club/people.js?v=3';
 import { DANCAS } from '../estilo/catalogo.js?v=1';
@@ -118,7 +118,7 @@ function monta({ char = 'atlas', acoes = {}, em = null, onClose = () => {} } = {
   // NH Motors: a câmera fica no veículo e a pessoa some até sair
   async function garagem(casa = false) { // casa = o apartamento da NH Residence, que usa a mesma moldura
     if (prova || abrindo) return; abrindo = true; fechaFolha(); levanta(); aviso(casa ? 'Subindo ao apartamento…' : 'Abrindo o mostruário…', 20000);
-    try { cssDeProva(); const [g, c] = await Promise.all([casa ? import('./residencia.js?v=1') : import('./garagem.js?v=1'), contaDe()]); await c.recarrega().catch(() => {}); if (fim || !cena) return; const m = await (casa ? g.abreResidencia : g.abreGaragem)({ cena, conta: c, L: casa ? LUGAR.residence : LUGAR.motors, palco: { aviso }, onFim: saiDaMostra, leve: low }); if (fim || !cena) return m.fecha(); mostra_(m); } catch (e) { if (fim || !cena) return; console.warn('mostruário', e); aviso('Não consegui abrir agora. Verifique a internet.'); } finally { abrindo = false; }
+    try { cssDeProva(); const [g, c] = await Promise.all([casa ? import('./residencia.js?v=1') : import('./garagem.js?v=2'), contaDe()]); await c.recarrega().catch(() => {}); if (fim || !cena) return; const m = await (casa ? g.abreResidencia : g.abreGaragem)({ cena, conta: c, L: casa ? LUGAR.residence : LUGAR.motors, palco: { aviso, pista: !casa && acoes.pista ? () => { prova?.est.sair(); pista(); } : null }, onFim: saiDaMostra, leve: low }); if (fim || !cena) return m.fecha(); mostra_(m); } catch (e) { if (fim || !cena) return; console.warn('mostruário', e); aviso('Não consegui abrir agora. Verifique a internet.'); } finally { abrindo = false; }
   }
   function mostra_(m) { nota.hidden = true; eu.corpo.play('idle', 0); eu.v = 0; prova = { mostra: m, est: m }; ui.classList.add('provando'); ui.append(m.box); chave = ''; acao.replaceChildren(); }
   function saiDaMostra() { if (prova?.mostra.pessoa) { eu.corpo.root.position.set(eu.x, eu.y, eu.z); eu.corpo.root.rotation.y = eu.yaw; } prova = null; luzNormal(); cam.clearViewOffset(); ui.classList.remove('provando'); chave = ''; tamanho(); }
@@ -160,7 +160,7 @@ function monta({ char = 'atlas', acoes = {}, em = null, onClose = () => {} } = {
   let lista = [], chave = '';
   function opcoes() {
     const o = [], d = dentroDe(eu.x, eu.z, .1); let l = d, m = 1.9; if (!l && !eu.assento) for (const x of LUGARES) if (x.porta) { const k = Math.hypot(x.porta[0] - eu.x, x.porta[1] - eu.z); if (k < m && eu.y < 1.5) { m = k; l = x; } }
-    if (prova) return; if (!voo && !fixa) { if (eu.assento) o.push(['Levantar', levanta]); else { if (l) o.push([l.acao, () => usa(l)]); let b = null, k = 1.25; for (const a of bancos) { if (!a.livre || Math.abs(a.y - eu.y) > .5) continue; const q = Math.min(Math.hypot(a.x - eu.x, a.z - eu.z), Math.hypot(a.frente[0] - eu.x, a.frente[1] - eu.z) + .2); if (q < k) { k = q; b = a; } } if (b) o.push(['Sentar', () => senta(b)]); } }
+    if (prova) return; if (!voo && !fixa) { if (eu.assento) o.push(['Levantar', levanta]); else { if (l) { o.push([l.acao, () => usa(l)]); if (l.id === 'motors' && acoes.pista) o.unshift(['Dirigir na pista', pista]); } let b = null, k = 1.25; for (const a of bancos) { if (!a.livre || Math.abs(a.y - eu.y) > .5) continue; const q = Math.min(Math.hypot(a.x - eu.x, a.z - eu.z), Math.hypot(a.frente[0] - eu.x, a.frente[1] - eu.z) + .2); if (q < k) { k = q; b = a; } } if (b) o.push(['Sentar', () => senta(b)]); } }
     const c = o.map(x => x[0]).join('|') + (l?.id || ''); lista = o; if (c !== chave) { chave = c; acao.replaceChildren(...o.slice(0, 2).map((x, i) => { const b = btn('', () => lista[i]?.[1]()); if (!touch && !i) b.append(el('kbd', '', 'E')); b.append(x[0]); return b; })); }
     let n = 'Rua comercial', dm = 9; for (const x of LUGARES) { const [a, b] = x.porta || x.volta, k = Math.hypot(a - eu.x, b - eu.z); if (k < dm) { dm = k; n = x.nome; } } if (d) n = d.nome; else if (Math.hypot(eu.x, eu.z) < 17) n = dm < 3.5 ? n : 'Praça central'; else if (dm === 9) n = eu.x > 30 ? 'Orla' : eu.z < -28 ? 'Calçadão da baía' : eu.z > 17 ? 'Rua comercial' : 'Jardins'; if (n !== nomeLugar) { nomeLugar = n; onde.textContent = n; }
   }
@@ -174,6 +174,8 @@ function monta({ char = 'atlas', acoes = {}, em = null, onClose = () => {} } = {
   // ---------- painéis ----------
   let folha = null, folhaNome = ''; function fechaFolha() { folha?.remove(); folha = null; folhaNome = ''; }
   function painel(nome, t) { fechaFolha(); folhaNome = nome; folha = el('div', 'folha'); const h = el('header'); h.append(el('h3', '', t), Object.assign(btn('×', fechaFolha), { ariaLabel: 'Fechar' })); folha.append(h); ui.append(folha); return folha; }
+  // a pista é outro cenário: a cidade sai da memória e volta na porta do Motors
+  function pista() { sai(() => acoes.pista(() => openCity({ char: operador, acoes, em: 'motors', onClose }))); }
   function usa(l) {
     if (l.id === 'club' && acoes.club) return sai(() => acoes.club(() => openCity({ char: operador, acoes, em: 'club', onClose })), true);
     if (l.id === 'arena' && acoes.partida) return suspende(() => acoes.partida(() => sai(() => onClose())));

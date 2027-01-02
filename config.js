@@ -15,6 +15,8 @@ window.NH_CONFIG = {
   criador: true,
   // NeewHonor City: bairro 3D para passear. true mostra o botão "Explorar cidade" no lobby e false esconde tudo.
   city: true,
+  // Pista da Baía: dirigir um carro pela porta do NH Motors. false esconde; para testar só no seu navegador, abra o site com ?pista=1. O ranking de todos depende do banco (pista_config).
+  pista: false,
   // Indique e ganhe: comissões por indicado. Regras, saldos e saques ficam no banco (aff_config). Apagar esta linha volta para "Em breve".
   afiliados: true
 };
