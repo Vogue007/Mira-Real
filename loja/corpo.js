@@ -19,14 +19,15 @@ function clipes(H, D, lista, ossos) {
     return [n, new THREE.AnimationClip(n, M / H.fps - (loop ? 1 / H.fps : 0), [new THREE.VectorKeyframeTrack(B[0].name + '.position', t, p), ...B.map((b, i) => new THREE.QuaternionKeyframeTrack(b.name + '.quaternion', t, r[i]))])];
   }));
 }
-export async function criarCorpo({ corpo = 'm', pele = 2, balanco = true, tecido = true, solto = false, cache = new Map() } = {}) {
-  arquivos ||= Promise.all([bin('../club/assets/movimentos.bin'), bin('assets/andar.bin')]).catch(e => { arquivos = null; throw e; });
-  const [g, [[H, D], [H2, D2]], tex] = await Promise.all([loader.loadAsync(at(`assets/corpos/corpo.${corpo}.glb`)), arquivos, new THREE.TextureLoader().loadAsync(at(`assets/corpos/pele.${corpo}.${pele}.webp`))]);
+export async function criarCorpo({ corpo = 'm', pele = 2, balanco = true, tecido = true, solto = false, movimentos = true, cache = new Map() } = {}) {
+  if (movimentos) arquivos ||= Promise.all([bin('../club/assets/movimentos.bin'), bin('assets/andar.bin')]).catch(e => { arquivos = null; throw e; });
+  const [g, movs, tex] = await Promise.all([loader.loadAsync(at(`assets/corpos/corpo.${corpo}.glb`)), movimentos ? arquivos : null, new THREE.TextureLoader().loadAsync(at(`assets/corpos/pele.${corpo}.${pele}.webp`))]);
   const raiz = new THREE.Group(), m = g.scene, ossos = {}, slots = {}, desc = new Set(); raiz.add(m); let carne; m.updateMatrixWorld(true);
   const pinta = t => { t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; carne.material.map?.dispose(); carne.material.map = t; carne.material.needsUpdate = true; };
-  m.traverse(o => { if (o.isBone) ossos[nome(o)] = o; if (!o.isMesh) return; o.frustumCulled = false; desc.add(o.geometry).add(o.material); if (/^corpo/.test(o.name)) carne = o; else if (/eyebrows|eyelashes/.test(o.name)) o.material.depthWrite = false; }); pinta(tex);
+  m.traverse(o => { if (o.isBone) ossos[nome(o)] = o; if (!o.isMesh) return; o.frustumCulled = false; desc.add(o.geometry).add(o.material); if (/^corpo/.test(o.name)) carne = o; else if (/eyebrows|eyelashes/.test(o.name)) o.material.depthWrite = false; else if (/^eyes/.test(o.name)) o.material.alphaTest = .5; /* a córnea é transparente na textura: sem isto ela tapa o olho de preto */ }); pinta(tex);
   const repouso = medeRepouso(ossos, m), regua = reguaPano(tecido === false ? 0 : tecido === true ? 2 : tecido);
-  const todos = carne.geometry.index.array.slice(), lista = Object.fromEntries(Object.entries(H.clips).filter(([k]) => k.endsWith('_' + corpo)).map(([k, v]) => [k.slice(0, -2), v])), clips = { ...clipes(H, D, lista, ossos), ...clipes({ ...H, clips: H2.clips }, D2, Object.fromEntries(Object.entries(H2.clips).filter(([k]) => k.endsWith('_' + corpo)).map(([k, v]) => [k.slice(0, -2), v])), ossos) };
+  const todos = carne.geometry.index.array.slice(), clips = {}; // movimentos: false quando quem chama traz os dele (as partidas da arena)
+  if (movs) { const [[H, D], [H2, D2]] = movs, so = c => Object.fromEntries(Object.entries(c).filter(([k]) => k.endsWith('_' + corpo)).map(([k, v]) => [k.slice(0, -2), v])); Object.assign(clips, clipes(H, D, so(H.clips), ossos), clipes({ ...H, clips: H2.clips }, D2, so(H2.clips), ossos)); }
   const mixer = new THREE.AnimationMixer(m), acoes = {}; let atual = '', vez = 0; const vento = { value: V() }, vel = V(), ant = V(), p = V();
   // vestido vale por blusa e saia: a parte de baixo some. Bota por baixo de calça comprida mostra só o que fica fora dela
   const emPe = x => new THREE.Matrix4().setPosition(repouso[nome(x.skeleton.bones[0])]).multiply(x.skeleton.boneInverses[0]); // a malha compactada só volta ao tamanho real pelos ossos

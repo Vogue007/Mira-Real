@@ -7,6 +7,8 @@ import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/
 import { MeshoptDecoder } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/meshopt_decoder.module.js';
 import { MAPS, MAP_KEYS, boxGeo } from './maps.js?v=14';
 import * as PEERPAINT from './peer-paint.js?v=2';
+import * as LOOK from './look.js?v=1';
+import { mobile } from './slim-textures.js?v=1';
 import { prepare as prepareLight, detail } from './light-models.js?v=2';
 import { FX } from './combat-fx.js?v=1';
 import { HEAL } from './heal-fx.js?v=1';
@@ -170,6 +172,36 @@ function loadChars() {
   charsLoading = Promise.all(Object.entries(CHARS).map(one));
   return charsLoading;
 }
+// ---- Roupa da NH Store: quem tem um look salvo aparece com ele, no lugar do operador (look.js) ----
+// Cada look vira mais um molde em CHAR_MODELS, com os mesmos movimentos. Tudo fica pronto (textura, modelo leve, placa de vídeo) antes de entrar em cena.
+const LOOKS = new Map(), LOOK_MAX = mobile ? 5 : 12, LOOK_LIFT = { m: .185, f: .13 }; // chave -> promessa; LOOK_LIFT: como PRONE_LIFT
+function wearing(key) { if (self?.A.char === key || LOOK.current()?.key === key) return true; for (const P of peers.values()) if (P.A.char === key) return true; return false; }
+function loadLook(look, calm) {
+  const k = look.key; if (LOOKS.has(k)) return LOOKS.get(k);
+  if (LOOKS.size >= LOOK_MAX) { const old = [...LOOKS.keys()].find(x => !wearing(x) && CHAR_MODELS[x]); if (!old) return Promise.resolve(null); CHAR_MODELS[old].drop(); delete CHAR_MODELS[old]; LOOKS.delete(old); }
+  const job = (async () => {
+    const woman = look.body === 'f', lend = CHAR_MODELS[woman ? 'luna' : 'raven'] || Object.values(CHAR_MODELS).find(c => c.rigged && !c.look); if (!lend) return null;
+    const B = await LOOK.dress(look); await V.slim({ scene: B.scene }); const anims = await LOOK.moves(B, { scene: SkeletonUtils.clone(lend.scene), anims: lend.anims }, calm);
+    B.scene.traverse(o => { if (o.isMesh) o.castShadow = true; }); const C = { scene: B.scene, anims, scale: B.scale, y0: 0, rigged: true, look, lift: LOOK_LIFT[look.body], drop: B.drop };
+    const parts = []; B.scene.traverse(o => { if (o.isMesh) parts.push(o); }); for (const o of parts) { await prepareLight(o); if (calm) await new Promise(ok => setTimeout(ok, 30)); }
+    CHAR_MODELS[k] = C; try { await readyLook(k, calm); } catch (e) { console.warn('preparo do look', e); } return C;
+  })();
+  LOOKS.set(k, job); job.then(C => { if (!C) LOOKS.delete(k); }, e => { LOOKS.delete(k); console.warn('look', e); }); return job.catch(() => null);
+}
+// Manda texturas e programas para a placa de vídeo antes de a pessoa aparecer: sem isso a imagem para no primeiro quadro dela
+async function readyLook(k, calm) {
+  const r = V.renderer; if (!r || !scene) return; const A = makeAvatar({ name: '', color: '#fff', char: k }, false); A.root.traverse(o => { if (o.isMesh) o.castShadow = false; }); A.tag.visible = false;
+  const tex = new Set(); A.model.traverse(o => { if (o.material) for (const v of Object.values(o.material)) if (v?.isTexture) tex.add(v); }); for (const t of tex) { r.initTexture(t); if (calm) await new Promise(ok => setTimeout(ok, 30)); }
+  await Promise.race([r.compileAsync(A.root, cam, scene), new Promise(ok => setTimeout(ok, 5000))]); A.model.traverse(o => { if (o.isSkinnedMesh) o.skeleton.dispose(); }); A.tag.material.map.dispose(); A.tag.material.dispose();
+}
+const lookOf = P => { const L = P.name && LOOK.of(P.name); return L && CHAR_MODELS[L.key] ? L.key : null; };
+// Troca o boneco de quem já está na partida, um por quadro, sem mexer em posição, vida ou área de acerto.
+function wearLook(id, P) {
+  if (!P.name || fresh || !ctx.isAlive(id)) return; const L = LOOK.of(P.name); if (L === undefined) return; const now = CHAR_MODELS[P.A.char]?.look?.key || null; if ((L?.key || null) === now) return;
+  if (L && !CHAR_MODELS[L.key]) { if (P.wants !== L.key) { P.wants = L.key; loadLook(L, on); } return; }
+  const p = roomPlayers().find(q => q.id === id); if (!p) return; fresh = true; const old = P.A, A = P.A = makeAvatar({ ...p, char: L ? L.key : p.char }, ctx.room().mode === 'team' && !ctx.isFoe(id)); if (ctx.link || ctx.field) A.root.traverse(o => { if (o.isMesh) o.castShadow = false; });
+  A.paint = old.paint; setAvatarGun(A, old.wp || 'pistol'); A.phase = old.phase; A.root.position.copy(old.root.position); A.root.rotation.copy(old.root.rotation); P.det = P.detGun = undefined; A.tag.visible = false; if (old.root.parent) scene.add(A.root); dropAvatar(old);
+}
 // Sombra no chão e anel: a mesma forma para todos e um material por cor, em vez de um novo a cada boneco.
 let FLOOR = null; const RINGS = new Map();
 function floorMarks(color) {
@@ -239,7 +271,7 @@ function charAnim(A, k, dt) { // k = velocidade / velocidade máxima da postura
   const f = Math.min(1, dt * 8);
   for (const key in A.acts) { const a = A.acts[key], cur = a.getEffectiveWeight(); a.setEffectiveWeight(cur + (a._w - cur) * f); }
   mix(A, dt);
-  if (st === 2 && has) { A.body.position.y += ((PRONE_LIFT[A.char] || 0) - A.body.position.y) * Math.min(1, dt * 40); A.phase += dt * 7 * Math.min(1.2, k); A.crawl = (A.crawl || 0) + (mv - (A.crawl || 0)) * f; crawlLegs(A); } // deitado: encosta no chão
+  if (st === 2 && has) { A.body.position.y += ((PRONE_LIFT[A.char] ?? CHAR_MODELS[A.char]?.lift ?? 0) - A.body.position.y) * Math.min(1, dt * 40); A.phase += dt * 7 * Math.min(1.2, k); A.crawl = (A.crawl || 0) + (mv - (A.crawl || 0)) * f; crawlLegs(A); } // deitado: encosta no chão
   if (A.rest) { // parado em pé: pernas e tronco voltam para a pose reta (sem perna torta)
     const want = st === 0 ? 1 - mv : 0; A.idle += (want - A.idle) * f;
     if (A.idle > .01) for (const [b, q, pos] of A.rest) { b.quaternion.slerp(q, A.idle); if (pos) b.position.lerp(pos, A.idle); } }
@@ -654,7 +686,7 @@ function stepNades(dt) {
 let dummySeed = 0;
 function makeDummies() {
   clearDummies(); dummySeed = Math.floor(Math.random() * 4);
-  for (let i = 0; i < 3; i++) { const ks = Object.keys(CHAR_MODELS), A = makeAvatar({ name: 'Alvo ' + (i + 1), color: ['#ff7a00', '#e53935', '#8e3bd1'][i], skin: i, char: ks.length ? ks[(i + dummySeed) % ks.length] : null }, false); setAvatarGun(A, WKEYS[i]); scene.add(A.root);
+  for (let i = 0; i < 3; i++) { const ks = Object.keys(CHAR_MODELS).filter(k => !CHAR_MODELS[k].look), A = makeAvatar({ name: 'Alvo ' + (i + 1), color: ['#ff7a00', '#e53935', '#8e3bd1'][i], skin: i, char: ks.length ? ks[(i + dummySeed) % ks.length] : null }, false); setAvatarGun(A, WKEYS[i]); scene.add(A.root);
     const path = PATROL[i]; dummies.push({ id: 'dummy' + i, name: 'Alvo ' + (i + 1), A, path, k: Math.random(), dir: 1, x: path[0][0], z: path[0][1], hp: 100, alive: true, fall: 0, back: 0, yaw: 0, wp: WKEYS[i], st: 0, see: 0, lost: 9, cd: 1, shots: 0, alert: 0, react: .7 + Math.random() * .5 }); }
   graceT = 3;
 }
@@ -732,16 +764,17 @@ function peer(id) {
   let P = peers.get(id); if (P) return P;
   const p = roomPlayers().find(q => q.id === id); if (!p) return null;
   const ally = ctx.room().mode === 'team' && !ctx.isFoe(id);
-  const A = makeAvatar(p, ally); setAvatarGun(A, 'pistol'); scene.add(A.root); if (ctx.link || ctx.field) A.root.traverse(o => { if (o.isMesh) o.castShadow = false; });
+  const look = !p.npc && !ctx.solo && lookOf(p), A = makeAvatar(look ? { ...p, char: look } : p, ally); setAvatarGun(A, 'pistol'); scene.add(A.root); if (ctx.link || ctx.field) A.root.traverse(o => { if (o.isMesh) o.castShadow = false; });
   const sp = spawnFor(p, roomPlayers());
   P = { A, s: [{ t: performance.now() - 200, x: sp.x, z: sp.z, y: sp.yaw, q: 0, w: 0, h: 0, st: 0 }], cur: { x: sp.x, z: sp.z, y: WORLD ? groundAt(sp.x, sp.z, 20) : 0 }, fall: 0, speed: 0 };
-  P.key = id; P.name = !p.npc && !ctx.solo ? p.name : ''; if (P.name) PEERPAINT.ask(P.name); peers.set(id, P); return P;
+  P.key = id; P.name = !p.npc && !ctx.solo ? p.name : ''; if (P.name) { PEERPAINT.ask(P.name); LOOK.ask(P.name); } peers.set(id, P); return P;
 }
 // Quando alguém volta para o treino, os NPCs que tinham caído voltam juntos: até 11 bonecos novos na mesma mensagem.
 // No meio da partida nasce um por quadro; os outros esperam a próxima mensagem do servidor (0,05 s), e a imagem não para.
 let joinedAt = -1e9; // última vez que apareceu alguém novo; as medidas de ritmo contam as travadas logo depois
 let fresh = false; // já nasceu um boneco neste quadro
-function dropPeer(id, P) { scene.remove(P.A.root); P.A.tag.material.map?.dispose(); P.A.tag.material.dispose(); P.A.model?.traverse(o => { if (o.isSkinnedMesh) o.skeleton.dispose(); }); peers.delete(id); }
+function dropAvatar(A) { A.root.parent?.remove(A.root); A.tag.material.map?.dispose(); A.tag.material.dispose(); A.model?.traverse(o => { if (o.isSkinnedMesh) o.skeleton.dispose(); }); }
+function dropPeer(id, P) { dropAvatar(P.A); peers.delete(id); }
 function onState(d) {
   if (d.gone) { const P = peers.get(String(d.i)); if (P && P.live && ctx.isAlive(String(d.i))) { P.live = false; P.s.length = 0; P.A.root.visible = false; P.A.tag.visible = false; } return; } // fora de vista: o servidor parou de mandar a posição
   const id = String(d.i || ''); if (!id || id === myId()) return;
@@ -782,7 +815,7 @@ function stepPeers(dt) {
   const t = viewT = performance.now() - (ctx.link ? ctx.link.delay : 130);
   for (const [id, P] of peers) {
     if (!roomPlayers().some(p => p.id === id)) { dropPeer(id, P); continue; }
-    const S = samplePeer(P, t); if (!S) continue;
+    const S = samplePeer(P, t); if (!S) continue; wearLook(id, P);
     const px = P.cur.x, pz = P.cur.z, ph = P.cur.y; P.cur = { x: S.x, z: S.z, y: S.h || 0, st: S.st | 0, yaw: S.y };
     const sp = Math.hypot(S.x - px, S.z - pz) / Math.max(dt, 1e-3); P.speed += (sp - P.speed) * Math.min(1, dt * 8);
     const A = P.A, dist = Math.hypot(S.x - me.x, S.z - me.z); if (A.mixer) peerMove(P, A, S, px, pz, ph, dist, dt, ctx.isAlive(id)); stepSound(P, id, dist, Math.hypot(S.x - px, S.z - pz), S);
@@ -875,14 +908,15 @@ function backCam(dt, alive) {
   view.back = room < view.back ? room : view.back + (room - view.back) * Math.min(1, dt * 9);
   const shake = [cam.position.x - me.x, cam.position.z - me.z]; cam.position.set(from[0] - d[0] * view.back + shake[0], from[1] - d[1] * view.back, from[2] - d[2] * view.back + shake[1]); cam.rotation.z = 0;
 }
-function dropSelf() { if (!self) return; const A = self.A; A.root.parent?.remove(A.root); A.model?.traverse(o => { if (o.isSkinnedMesh) o.skeleton.dispose(); }); A.tag.material.map?.dispose(); A.tag.material.dispose(); self = null; }
+function dropSelf() { if (self) dropAvatar(self.A); self = null; }
 function makeSelf() {
-  const p = roomPlayers().find(q => q.id === myId()) || ctx.me, char = CHAR_MODELS[p.char] ? p.char : Object.keys(CHAR_MODELS)[0]; if (self) return;
+  const p = roomPlayers().find(q => q.id === myId()) || ctx.me, mine = LOOK.current()?.key, char = CHAR_MODELS[mine] ? mine : CHAR_MODELS[p.char] ? p.char : Object.keys(CHAR_MODELS)[0]; if (self) return;
   const A = makeAvatar({ name: '', color: p.color || '#fff', skin: p.skin, char }, false); A.tag.visible = false; A.root.traverse(o => { if (o.isMesh) o.castShadow = false; }); // a sombra do mapa é fixa
   self = { A, self: true, key: 'eu', speed: 0, fall: 0, x: me.x, z: me.z, y: me.y }; A.paint = PEERPAINT.mine(); setAvatarGun(A, ctx.wp());
 }
 function stepSelf(dt, alive) {
   if (!view.now) { if (self) show(self.A, false); return; }
+  const L = LOOK.current(); if (self && alive && (L ? CHAR_MODELS[L.key] && self.A.char !== L.key : CHAR_MODELS[self.A.char]?.look)) dropSelf(); // o look ficou pronto (ou foi tirado) com a partida andando
   if (!self) makeSelf();
   const P = self, A = P.A, S = { x: me.x, z: me.z, h: me.y, st: alive ? me.st : 0, y: me.yaw }, far = Math.hypot(me.x - P.x, me.z - P.z) > 3, load = V.reloading; // load: de 1 a 0 durante a recarga
   if (far) { P.air = 0; A.move = null; } else if (A.mixer) peerMove(P, A, S, P.x, P.z, P.y, 0, dt, alive);
@@ -1107,7 +1141,7 @@ let warmed = null;
 async function warm() {
   const wait = () => new Promise(ok => setTimeout(ok, 0)), r = V.renderer;
   try {
-    for (const k in CHAR_MODELS) { await prepareLight(CHAR_MODELS[k].scene); await wait(); }
+    for (const k in CHAR_MODELS) if (!CHAR_MODELS[k].look) { await prepareLight(CHAR_MODELS[k].scene); await wait(); } // os looks já chegam preparados
     const low = groundAt(me.x, me.z, me.y); cam.position.set(me.x, low + EYE, me.z); cam.rotation.set(0, me.yaw, 0); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix();
     for (const P of peers.values()) { P.A.root.traverse(o => { if (o.isMesh) o.castShadow = false; }); P.A.root.position.set(P.cur.x, P.cur.y || 0, P.cur.z); show(P.A, true); } // a sombra do mapa é fixa: personagem não entra nela
     if (warmed) { warmed.visible = true; scene.add(warmed); } else {
@@ -1126,6 +1160,15 @@ async function warm() {
   } catch (e) { console.warn('preparo da arena', e); }
   if (warmed) scene.remove(warmed); // fica guardado: assim nada do que foi preparado é descartado
 }
+// Ainda na tela de carregamento: o look da própria pessoa e os de quem já está na partida. Quem demorar entra depois, sem parar o jogo.
+async function dressRoom() {
+  const wait = (p, ms) => Promise.race([p, new Promise(ok => setTimeout(ok, ms))]);
+  try {
+    const eu = await wait(LOOK.own(), 2500) || LOOK.current(), jobs = eu ? [loadLook(eu)] : []; await LOOK.settle(2500);
+    for (const P of peers.values()) { const L = P.name && LOOK.of(P.name); if (L) jobs.push(loadLook(L)); }
+    if (jobs.length) await wait(Promise.all(jobs), 8000); for (const [id, P] of peers) { fresh = false; wearLook(id, P); } fresh = false;
+  } catch (e) { console.warn('looks da partida', e); }
+}
 async function start(c) {
   ctx = c; if (!built) build(); await loadChars(); useMap(ctx.field?.map || ctx.room().map || 'patio');
   const r = V.renderer; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; r.shadowMap.autoUpdate = false; r.shadowMap.needsUpdate = true;
@@ -1142,6 +1185,7 @@ async function start(c) {
   Object.assign(me, { x: sp.x, z: sp.z, y: WORLD ? groundAt(sp.x, sp.z, 20) : 0, vy: 0, st: 0, eyeH: EYE, air: false, yaw: sp.yaw, pitch: 0, vx: 0, vz: 0, kick: 0, kickYaw: 0, shake: 0, deadT: 0, eye: EYE, run: false, runK: 0, foot: 0 }); stanceUI();
   for (const p of players) if (p.id !== myId()) peer(p.id);
   if (ctx.solo) makeDummies();
+  await dressRoom();
   lastSent = null; sendT = 0; pushHist(myId(), me.x, me.z); view.back = 0; if (view.third) { makeSelf(); await PEERPAINT.own(); }
   await PEERPAINT.settle(2500); // as skins de quem já está na arena chegam ainda na tela de carregamento
   if (ctx.link || ctx.field) await warm();
@@ -1161,7 +1205,8 @@ function onNet(d) { if (!on || !d) return; if (d.t === 's') onState(d); else if 
 // ctx.link: partida decidida pelo servidor (public-arena.js, real-rooms.js). ctx.field: sala entre amigos num mapa de 330 m (room-maps.js).
 window.ARENA = {
   start, stop, onNet, fire, throwNade, aimLock, draw2d, release, hurtFrom, respawn, place, nudge, heal, remake, forget(k) { delete SCENES[k]; }, get cam() { return cam; }, get world() { return WORLD; }, get me() { return me; },
+  voice(id) { const A = id === myId() ? null : peers.get(String(id))?.A, L = A ? CHAR_MODELS[A.char]?.look : id === myId() ? LOOK.current() : null; return L ? L.body === 'f' ? 'maya' : 'kaio' : null; }, // gemido: acompanha o corpo que aparece
   checkShot, checkNade, near, posOf, jump, stance, setView, get third() { return view.third; }, get stanceNow() { return me.st; }, addLoot, removeLoot, clearLoot,
   get on() { return on; }, MAPS: MAP_KEYS, get map() { return MAPKEY; }, CHARS: Object.keys(CHARS), loadChars,
-  _debug: { me, peers, hist, get BOXES() { return BOXES; }, get SOLID() { return SOLID; }, get SPAWN_F() { return SPAWN_F; }, get SPAWN_A() { return SPAWN_A; }, get PATROL() { return PATROL; }, rayMap, rayPlayer, collide, dummies, pose: poseAvatar, set botsOff(v) { botsOff = !!v; } },
+  _debug: { me, peers, CHAR_MODELS, makeAvatar, charAnim, setAvatarGun, poseAvatar, mix, loadLook, hist, get BOXES() { return BOXES; }, get SOLID() { return SOLID; }, get SPAWN_F() { return SPAWN_F; }, get SPAWN_A() { return SPAWN_A; }, get PATROL() { return PATROL; }, rayMap, rayPlayer, collide, dummies, pose: poseAvatar, set botsOff(v) { botsOff = !!v; } },
 };

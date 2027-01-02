@@ -4,6 +4,7 @@ const C = window.NH_CONFIG || {};
 const W = window.NHW = {
   configured: !!(C.supabaseUrl && C.supabaseAnonKey),
   ready: false, user: null, info: null,
+  fresh: false, // true = W.user veio agora do servidor (e não do que estava guardado no aparelho)
 };
 const emit = () => window.dispatchEvent(new Event('nhw'));
 let sb = null, profiled = null;
@@ -98,7 +99,17 @@ W.verify = async (email, token) => {
   const { error } = await sb.auth.verifyOtp({ email, token, type: 'email' });
   if (error) throw authErr(error);
 };
-W.logout = async () => { await sb.auth.signOut(); };
+// Foto, botões, sensibilidade e números do perfil: tabela própria (account_settings), porque são grandes demais para o login.
+W.settings = () => rpc('settings_get');
+W.settingsSave = p => rpc('settings_set', { p });
+W.logout = async () => { try { await Promise.race([window.nhPrefsFlush?.(), new Promise(ok => setTimeout(ok, 3000))]); } catch (e) {} await sb.auth.signOut(); };
+// Escolhas do jogador (personagem, arma, cor, braços, cidade) guardadas na conta: voltam em qualquer aparelho.
+// Cada uma é um campo nh_* próprio, então gravar uma nunca apaga a outra. Nada aqui vale dinheiro nem dá posse de nada.
+W.prefs = () => { const m = W.user?.user_metadata || {}; return Object.fromEntries(Object.entries(m).filter(([k]) => k.startsWith('nh_')).map(([k, v]) => [k.slice(3), v])); };
+W.prefsSave = async p => {
+  const id = W.user?.id, { data, error } = await sb.auth.updateUser({ data: Object.fromEntries(Object.entries(p).map(([k, v]) => ['nh_' + k, v])) });
+  if (error) throw authErr(error); if (data.user && data.user.id === id && W.user?.id === id) W.user = data.user;
+};
 W.daily = async () => { W.info = await rpc('claim_daily'); emit(); return W.info; };
 W.history = () => rpc('history', { p_limit: 100 });
 W.buy = async (item, key, room) => { const r = await rpc('buy_item', { p_item: item, p_key: key, p_room: room || null }); if (W.info) { W.info.balance = r.balance; if (r.promo != null) W.info.promo = r.promo; } emit(); return r; };
@@ -149,6 +160,14 @@ W.deposit = async (provider, coins, fee = 0) => { // fee: a taxa que a pessoa vi
   return data;
 };
 
+// Confere no servidor as escolhas da conta. Se a rede falhar, tenta de novo em 3 s e depois a cada 20 s, até conseguir.
+let freshing = false;
+async function freshen(again = true) {
+  const id = W.user?.id; if (!id || W.fresh || freshing) return; freshing = true;
+  try { const { data, error } = await sb.auth.getUser(); if (error) throw error; if (data.user?.id === id && W.user?.id === id && !W.fresh) { W.user = data.user; W.fresh = true; emit(); } }
+  catch (e) { console.warn('conta', e); if (again) setTimeout(() => freshen(false), 3000); }
+  finally { freshing = false; }
+}
 if (W.configured) {
   try {
     const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
@@ -157,10 +176,12 @@ if (W.configured) {
     W.user = data.session?.user || null;
     sb.auth.onAuthStateChange((_ev, session) => {
       const u = session?.user || null;
-      if ((u && u.id) !== (W.user && W.user.id)) { W.user = u; W.info = null; W.contact = undefined; W.refresh(); }
+      if ((u && u.id) !== (W.user && W.user.id)) { W.user = u; W.fresh = !!u; W.info = null; W.contact = undefined; W.refresh(); }
     });
     W.ready = true; emit(); W.refresh();
+    // a sessão guardada pode ter escolhas antigas: pega as de agora, que outro aparelho pode ter mudado
+    freshen();
     // depósitos chegam pelo servidor: atualiza o saldo de tempos em tempos
-    setInterval(() => { if (W.user && document.visibilityState === 'visible') W.refresh() }, 20000);
+    setInterval(() => { if (W.user && document.visibilityState === 'visible') { W.refresh(); freshen(false); } }, 20000);
   } catch (e) { console.warn('carteira', e); W.configured = false; emit(); }
 } else emit();

@@ -19,3 +19,6 @@ assert(aff.includes("STORE.filter(k => home?.origins[k] && (home.policy.store ||
 for (const m of aff.matchAll(/\bL\(('(?:[^'\\]|\\.)*'), ('(?:[^'\\]|\\.)*')(, ')?/g)) assert(m[3], 'falta espanhol: ' + m[1]);
 for (const t of [...dlg.matchAll(/<p>([^<]+)<\/p>|<span(?: id="\w+")?>([^<]+)<\/span><\/(?:span|div)>/g)].map(m => m[1] || m[2])) assert(i18n.includes(t), 'tradução: ' + t);
 console.log('PASS: modos e indicações (servidor decide, mapas, imagens, cache e traduções)');
+// Os ajustes de gráfico da arena também usam data-q: os títulos dos modos só podem mexer nas próprias janelas (senão o Jogar agora não abre depois do treino).
+{ const qs = html.match(/function qmTitles\(\)\{.*?querySelectorAll\('([^']+)'\)/)[1]; for (const q of qs.split(',')) assert.match(q, /^#(quickModeDlg|camDlg) \[data-q\]$/);
+  const keys = [...html.slice(html.indexOf('<dialog id="quickModeDlg"')).matchAll(/data-q="(\w+)"/g)].map(m => m[1]), known = html.match(/const QM_T=\{.*?\};/)[0]; assert(keys.length); for (const k of keys) assert(known.includes(k + ':['), k); }

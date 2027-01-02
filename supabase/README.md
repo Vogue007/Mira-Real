@@ -81,3 +81,9 @@ Aprovou ou recusou (no painel ou pela Didit), o jogador recebe um aviso no e-mai
 
 Só decisões tomadas depois de ligar são avisadas. Envios: `select created_at, kind, status, error from kyc_mails order by created_at desc;`
 A cota da Resend é a mesma dos códigos de login.
+
+
+## Configurações do jogador na conta
+
+`20270108000000_account_settings.sql` cria a tabela `account_settings` (foto, botões, sensibilidade e números do perfil) e as funções `settings_get` e `settings_set`.
+Aplique antes de publicar a página. Sem ela, o jogo segue guardando no aparelho. Desfazer: `drop function settings_get(), settings_set(jsonb); drop table account_settings;`

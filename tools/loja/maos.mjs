@@ -1,0 +1,14 @@
+// Dedos do corpo da NH Store, para segurar a arma nas partidas: liga os vértices da mão aos 15 ossos de dedo que o esqueleto comum não tem.
+// Uso: node maos.mjs <pasta com ara3d-data/assets> ; precisa do python3 com numpy. Grava loja/assets/corpos/maos.{m,f}.bin. Refazer sempre que corpo.{m,f}.glb mudar.
+import fs from 'node:fs'; import path from 'node:path'; import { execFileSync } from 'node:child_process'; import { fileURLToPath, pathToFileURL } from 'node:url';
+const aqui = path.dirname(fileURLToPath(import.meta.url)), C = path.join(aqui, '../../loja/assets/corpos'), THREE_DIR = process.env.THREE_DIR || '/tmp/three';
+const { MeshoptDecoder } = await import(pathToFileURL(path.join(THREE_DIR, 'examples/jsm/libs/meshopt_decoder.module.js')).href); await MeshoptDecoder.ready;
+for (const s of 'mf') {
+  const b = fs.readFileSync(`${C}/corpo.${s}.glb`), n = b.readUInt32LE(12), j = JSON.parse(b.subarray(20, 20 + n)), bin = b.subarray(28 + n);
+  const visto = new Map(), vista = i => { if (!visto.has(i)) { const v = j.bufferViews[i], e = v.extensions?.EXT_meshopt_compression; let o; if (e) { o = new Uint8Array(e.count * e.byteStride); MeshoptDecoder.decodeGltfBuffer(o, e.count, e.byteStride, bin.subarray(e.byteOffset || 0, (e.byteOffset || 0) + e.byteLength), e.mode, e.filter); } else o = bin.subarray(v.byteOffset || 0, (v.byteOffset || 0) + v.byteLength); visto.set(i, [Buffer.from(o.buffer, o.byteOffset, o.byteLength), e?.byteStride || v.byteStride]); } return visto.get(i); };
+  const T = { 5120: ['readInt8', 1, 127], 5121: ['readUInt8', 1, 255], 5122: ['readInt16LE', 2, 32767], 5123: ['readUInt16LE', 2, 65535], 5126: ['readFloatLE', 4, 1] }, L = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4, MAT4: 16 };
+  const le = i => { const a = j.accessors[i], [d, st] = vista(a.bufferView), [f, z, mx] = T[a.componentType], k = L[a.type], p = st || k * z, r = []; for (let x = 0; x < a.count; x++) r.push(Array.from({ length: k }, (_, y) => { const v = d[f]((a.byteOffset || 0) + x * p + y * z); return a.normalized ? Math.max(-1, v / mx) : v; })); return r; };
+  const no = j.nodes.find(x => x.name === 'corpo'), at = j.meshes[no.mesh].primitives[0].attributes, sk = j.skins[no.skin], inv = le(sk.inverseBindMatrices)[0], r0 = j.nodes[sk.joints[0]].translation || [0, 0, 0]; // sem giro no descanso: basta escala e posição
+  const V = le(at.POSITION).map(p => [0, 1, 2].map(i => inv[i * 5] * p[i] + inv[12 + i] + r0[i])), jo = le(at.JOINTS_0), we = le(at.WEIGHTS_0), nomes = sk.joints.map(i => j.nodes[i].name.replace(/^mixamorig:/, ''));
+  const tmp = `/tmp/maos.${s}.json`; fs.writeFileSync(tmp, JSON.stringify({ V, mao: jo.map((q, i) => q.reduce((t, k, n) => t + (nomes[k].endsWith('Hand') ? we[i][n] : 0), 0)) })); execFileSync('python3', [path.join(aqui, 'maos.py'), process.argv[2], s, tmp, `${C}/maos.${s}.bin`], { stdio: 'inherit' });
+}

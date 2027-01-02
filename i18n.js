@@ -7,6 +7,7 @@ const D = [
 ["=Trocar visão", "Switch view", "Cambiar vista"], ["=VISÃO", "VIEW", "VISTA"], ["=Primeira pessoa", "First person", "Primera persona"], ["=Terceira pessoa", "Third person", "Tercera persona"],
 ["=Visão: primeira pessoa", "View: first person", "Vista: primera persona"], ["=Visão: terceira pessoa", "View: third person", "Vista: tercera persona"],
 // Central de equipamento (nh-gear.js)
+["=Com a sua roupa da NH Store", "Wearing your NH Store outfit", "Con tu ropa de NH Store"], ["=Sua roupa da NH Store aparece no lugar do uniforme", "Your NH Store outfit replaces the uniform", "Tu ropa de NH Store aparece en lugar del uniforme"],
 ["=Central de", "Equipment", "Central de"], ["=Equipamento", "Center", "Equipo"], ["=Arsenal virtual", "Virtual arsenal", "Arsenal virtual"], ["=Tiro muito rápido", "Very fast fire", "Disparo muy rápido"],
 ["=Skin", "Skin", "Skin"], ["=Girar arma", "Spin weapon", "Girar arma"], ["=Parar giro", "Stop spinning", "Detener giro"], ["=Pausar caminhada", "Pause walk", "Pausar caminata"], ["=Continuar caminhada", "Resume walk", "Reanudar caminata"],
 ["=Ampliar", "Enlarge", "Ampliar"], ["=Reduzir", "Shrink", "Reducir"], [", em uso", ", in use", ", en uso"], ["=Selecionar equipamento", "Choose equipment", "Elegir equipo"],
@@ -678,7 +679,7 @@ const D = [
 ["Mira curta: 1,5–1,6× · média: 1,9× · longa: 3,5×","Low scope: 1.5–1.6× · medium: 1.9× · high: 3.5×","Mira corta: 1,5–1,6× · media: 1,9× · larga: 3,5×"],
 ["Salvar ajustes","Save settings","Guardar ajustes"],
 ["Salvar e testar no treino","Save and test in training","Guardar y probar en entrenamiento"],
-["Ajustes salvos neste aparelho.","Settings saved on this device.","Ajustes guardados en este dispositivo."],
+["Ajustes salvos.","Settings saved.","Ajustes guardados."],
 ["Ajustes aplicados apenas nesta sessão.","Settings applied for this session only.","Ajustes aplicados solo en esta sesión."],
 ["=Personalizar controles","Customize controls","Personalizar controles"],
 ["=Modo de jogo","Game mode","Modo de juego"],
@@ -695,7 +696,7 @@ const D = [
 ["=Restaurar layout","Reset layout","Restaurar diseño"],
 ["=Salvar controles","Save controls","Guardar controles"],
 ["=Alguns botões estão sobrepostos. Afaste-os para facilitar o toque.","Some buttons overlap. Move them apart for easier tapping.","Algunos botones se superponen. Sepáralos para facilitar el toque."],
-["=Controles salvos neste aparelho.","Controls saved on this device.","Controles guardados en este dispositivo."],
+["=Controles salvos.","Controls saved.","Controles guardados."],
 ["=Controles aplicados apenas nesta sessão.","Controls applied for this session only.","Controles aplicados solo durante esta sesión."],
 ["=Atirar","Fire","Disparar"],["=Em jogo","At stake","En juego"],["=Seus pontos","Your points","Tus puntos"],
 ["=ELIMINAÇÃO","ELIMINATION","ELIMINACIÓN"],
@@ -817,7 +818,7 @@ const D = [
 ["Você pode trocar o apelido mais 1 vez.", "You can change your nickname 1 more time.", "Puedes cambiar el apodo 1 vez más."],
 ["Trocar apelido?", "Change nickname?", "¿Cambiar apodo?"],
 ["Você só pode trocar o apelido uma vez. O nome antigo fica livre para outros jogadores.", "You can only change your nickname once. The old name becomes available to other players.", "Solo puedes cambiar el apodo una vez. El nombre anterior queda libre para otros jugadores."],
-["Foto e cores ficam salvas neste celular", "Photo and colors are saved on this phone", "La foto y los colores se guardan en este celular"],
+["Suas escolhas e a foto ficam na sua conta", "Your choices and photo are saved to your account", "Tus elecciones y la foto se guardan en tu cuenta"],
 ["Você foi chamado para a sala", "You were invited to room", "Te invitaron a la sala"],
 ["Não existe conta com este e-mail. Toque em Criar conta.", "There is no account with this email. Tap Create account.", "No existe cuenta con este correo. Toca Crear cuenta."],
 ["Muitos cadastros agora. Tente de novo em alguns minutos.", "Too many sign-ups right now. Try again in a few minutes.", "Demasiados registros ahora. Intenta de nuevo en unos minutos."],
@@ -836,7 +837,7 @@ const D = [
 ['Instalar o app no celular','Install the app on your phone','Instalar la app en el celular'],['Instalar o app','Install the app','Instalar la app'],['Instalar no iPhone','Install on iPhone','Instalar en iPhone'],
 ['Como jogar','How to play','Cómo jugar'],
 // ---- tela do jogador logado, instalar o app e tela deitada
-['Seu perfil','Your profile','Tu perfil'],['Foto do perfil','Profile photo','Foto de perfil'],['Editar perfil e foto','Edit profile and photo','Editar perfil y foto'],['Escolher foto do perfil','Choose profile photo','Elegir foto de perfil'],['Aparece no seu perfil. Fica salva só neste celular.','Shows on your profile. Saved only on this phone.','Aparece en tu perfil. Se guarda solo en este celular.'],['Escolher foto','Choose photo','Elegir foto'],['Trocar foto','Change photo','Cambiar foto'],['=Remover','Remove','Quitar'],['Não foi possível abrir essa imagem. Tente outra foto.','Could not open this image. Try another photo.','No se pudo abrir esta imagen. Prueba otra foto.'],
+['Seu perfil','Your profile','Tu perfil'],['Foto do perfil','Profile photo','Foto de perfil'],['Editar perfil e foto','Edit profile and photo','Editar perfil y foto'],['Escolher foto do perfil','Choose profile photo','Elegir foto de perfil'],['Aparece no seu perfil. Fica salva na sua conta.','Shows on your profile. Saved to your account.','Aparece en tu perfil. Se guarda en tu cuenta.'],['Escolher foto','Choose photo','Elegir foto'],['Trocar foto','Change photo','Cambiar foto'],['=Remover','Remove','Quitar'],['Não foi possível abrir essa imagem. Tente outra foto.','Could not open this image. Try another photo.','No se pudo abrir esta imagen. Prueba otra foto.'],
 
 ['De volta ao combate','Back in action','De vuelta al combate'],
 ['Nível','Level','Nivel'],

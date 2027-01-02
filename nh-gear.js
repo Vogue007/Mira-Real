@@ -10,7 +10,7 @@ const I = d => `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="
 const ICON = { play: I('<path d="M6 4v16l14-8z"/>'), pause: I('<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>'), max: I('<path d="M8 3H3v5m13-5h5v5M8 21H3v-5m13 5h5v-5"/>'), min: I('<path d="M3 8h5V3m13 5h-5V3M3 16h5v5m13-5h-5v5"/>'), ok: I('<circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/>'), go: I('<path d="M5 12h14m-7-7 7 7-7 7"/>'), tick: I('<path d="m5 12.500 5 5L20 7"/>') };
 
 // getStudio() devolve o desenhista compartilhado com o lobby; character(chave) o arquivo do operador; drop(chave) esquece esse arquivo
-export function createGear({ api, getStudio, character, drop, base, reduced, onClose }) {
+export function createGear({ api, look = () => null, getStudio, character, drop, base, reduced, onClose }) {
   const dialog = $('nhInspect'), view = $('nhInspectCanvas'), still = $('nhModelFallback'), status = $('nhViewStatus'), stage = $('geStage');
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(33, 1, .05, 30), flat = new THREE.OrthographicCamera(-1, 1, 1, -1, .01, 30), items = new Map();
   const sun = (c, i, x, y, z) => { const l = new THREE.DirectionalLight(c, i); l.position.set(x, y, z); scene.add(l); return l; };
@@ -55,8 +55,10 @@ export function createGear({ api, getStudio, character, drop, base, reduced, onC
     }
     c.resetDuration(); const mixer = new THREE.AnimationMixer(m); mixer.clipAction(c).play(); mixer.update(0); return { mixer };
   }
-  function load(kind, key) {
-    const id = kind + ':' + key; if (items.has(id)) return items.get(id);
+  // o operador em uso aparece com a roupa da NH Store que a pessoa escolheu
+  const model = key => key === api.character() && look()?.key || key;
+  function load(kind, name) {
+    const key = kind === 'character' ? model(name) : name, id = kind + ':' + key; if (items.has(id)) return items.get(id);
     const p = getStudio().then(async s => { scene.environment = s.environment; if (kind === 'weapon') return makeGun(s, key); const g = await character(key); return { ...frame(g.scene, 1.8), ...walkOf(g.scene, g.animations, key) }; });
     items.set(id, p); p.catch(() => { if (items.get(id) === p) items.delete(id); }); return p;
   }
@@ -65,7 +67,7 @@ export function createGear({ api, getStudio, character, drop, base, reduced, onC
   }
   // ao fechar, larga tudo menos o operador em uso, que o lobby também desenha
   function release() {
-    for (const [id, p] of items) { const [kind, key] = id.split(':'); if (kind === 'character' && key === api.character()) continue; items.delete(id); p.then(x => { free(x.root); if (kind === 'character') drop(key); }, () => {}); }
+    for (const [id, p] of items) { const [kind, key] = id.split(':'); if (kind === 'character' && key === model(api.character())) continue; items.delete(id); p.then(x => { free(x.root); if (kind === 'character') drop(key); }, () => {}); }
   }
 
   // ---- desenho ----
@@ -102,7 +104,7 @@ export function createGear({ api, getStudio, character, drop, base, reduced, onC
   function describe() {
     const all = list(), key = picked[mode], x = all.find(i => i.key === key), now = worn(), on = now === key, guest = mode === 'character' && !api.hasProfile(), gun = mode === 'weapon';
     $('geSerie').textContent = gun ? 'Arsenal virtual' : 'Operador'; $('geNum').textContent = String(all.indexOf(x) + 1).padStart(2, '0') + ' / ' + String(all.length).padStart(2, '0');
-    $('nhInspectTitle').textContent = x.name; const info = (x.detail || '').replace(x.name + ', ', ''); $('nhInspectDetail').textContent = info.charAt(0).toUpperCase() + info.slice(1); const sk = gun && skin(); $('geSkin').hidden = !sk; $('geSkinN').textContent = sk ? sk.name : '';
+    $('nhInspectTitle').textContent = x.name; const suit = !gun && look(), info = suit ? on ? 'Com a sua roupa da NH Store' : 'Sua roupa da NH Store aparece no lugar do uniforme' : (x.detail || '').replace(x.name + ', ', ''); $('nhInspectDetail').textContent = info.charAt(0).toUpperCase() + info.slice(1); const sk = gun && skin(); $('geSkin').hidden = !sk; $('geSkinN').textContent = sk ? sk.name : '';
     for (const b of $('nhChoices').children) { const me = b.dataset.k === now; b.setAttribute('aria-pressed', b.dataset.k === key); b.querySelector('i').hidden = !me; b.setAttribute('aria-label', x && all.find(i => i.key === b.dataset.k).name + (me ? ', em uso' : '')); }
     const q = $('nhEquip'); q.disabled = on || guest || busy; q.classList.toggle('on', on); q.innerHTML = on ? ICON.ok + '<span></span>' : '<span></span>' + ICON.go; q.querySelector('span').textContent = on ? gun ? 'Equipada' : 'Equipado' : 'Equipar';
     $('geNote').hidden = !guest; $('nhSkins').hidden = !gun;
@@ -110,7 +112,7 @@ export function createGear({ api, getStudio, character, drop, base, reduced, onC
   function select(key) {
     picked[mode] = key; yaw = 0; tilt = 0; item = null; failed = false; drag = null; const my = ++token, kind = mode, x = list().find(i => i.key === key); moving = kind === 'character' && !reduced.matches; describe(); playBtn();
     $('nhGestureHint').hidden = true; status.textContent = 'Carregando modelo 3D…'; view.getContext('2d').clearRect(0, 0, view.width, view.height); stage.classList.add('wait');
-    still.hidden = false; still.src = kind === 'weapon' ? `assets/equip/${key}.webp` : `assets/chars/${x.file}.webp`;
+    still.hidden = false; still.src = kind === 'weapon' ? `assets/equip/${key}.webp` : `assets/chars/${x.file}.webp`; if (kind === 'character' && model(key) !== key) still.hidden = true;
     Promise.all([getStudio(), load(kind, key), kind === 'weapon' ? PAINT.load(api.skin()).catch(e => { console.warn('pintura', e); return null; }) : null]).then(([s, it, paint]) => {
       if (my !== token || !dialog.open) { if (!dialog.open) release(); return; }
       if (it.gun) PAINT.apply(it.gun, key, paint); studio = s; item = it; still.hidden = true; stage.classList.remove('wait'); status.textContent = kind === 'character' && !it.mixer ? 'Caminhada ainda não disponível para este operador.' : ''; $('nhGestureHint').hidden = !!status.textContent; playBtn(); last = 0; redraw();
@@ -122,7 +124,7 @@ export function createGear({ api, getStudio, character, drop, base, reduced, onC
   async function equip() {
     if (busy) return; const kind = mode, key = picked[kind], name = list().find(x => x.key === key).name; let ok = false; busy = true; describe();
     try { await (kind === 'character' ? api.equipCharacter(key) : api.equipWeapon(key)); ok = (kind === 'character' ? api.character() : api.weapon()) === key; } catch (e) { console.warn('equipar', e); }
-    busy = false; if (!dialog.open) return; describe(); ok ? toast(name, 'Em uso') : toast('', 'Não deu para equipar. O equipamento anterior continua em uso.', true);
+    busy = false; if (!dialog.open) return; describe(); if (ok && kind === 'character' && look() && picked[mode] === key) select(key); ok ? toast(name, 'Em uso') : toast('', 'Não deu para equipar. O equipamento anterior continua em uso.', true);
   }
 
   $('nhInspectClose').onclick = () => dialog.close(); $('gePrev').onclick = () => step(-1); $('geNext').onclick = () => step(1); $('nhEquip').onclick = equip;
