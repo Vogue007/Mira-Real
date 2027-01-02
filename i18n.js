@@ -818,7 +818,7 @@ const D = [
 ["Você pode trocar o apelido mais 1 vez.", "You can change your nickname 1 more time.", "Puedes cambiar el apodo 1 vez más."],
 ["Trocar apelido?", "Change nickname?", "¿Cambiar apodo?"],
 ["Você só pode trocar o apelido uma vez. O nome antigo fica livre para outros jogadores.", "You can only change your nickname once. The old name becomes available to other players.", "Solo puedes cambiar el apodo una vez. El nombre anterior queda libre para otros jugadores."],
-["Foto e cores ficam salvas neste celular", "Photo and colors are saved on this phone", "La foto y los colores se guardan en este celular"],
+["Suas escolhas ficam na conta. A foto fica só neste celular", "Your choices are saved to your account. The photo stays on this phone", "Tus elecciones se guardan en la cuenta. La foto queda solo en este celular"],
 ["Você foi chamado para a sala", "You were invited to room", "Te invitaron a la sala"],
 ["Não existe conta com este e-mail. Toque em Criar conta.", "There is no account with this email. Tap Create account.", "No existe cuenta con este correo. Toca Crear cuenta."],
 ["Muitos cadastros agora. Tente de novo em alguns minutos.", "Too many sign-ups right now. Try again in a few minutes.", "Demasiados registros ahora. Intenta de nuevo en unos minutos."],
